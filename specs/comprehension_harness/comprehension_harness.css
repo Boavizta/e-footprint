@@ -90,6 +90,16 @@
   .event .test .quiet { color: var(--muted); }
   .node.actor { color: #b45309; border-color: #b45309; background: #fffbeb; }
   .node.world { color: #1d4ed8; border-color: #1d4ed8; background: #eff6ff; }
+  .arrival { display: grid; grid-template-columns: 2rem 1fr 1fr; gap: 0 .9rem; padding: .45rem 0; border-top: 1px dotted #99f6e4; font-size: .88rem; color: var(--muted); align-items: start; }
+  .arrival.without-watch { grid-template-columns: 2rem 1fr auto; }
+  .arrival > b, .after { color: #0f766e; }
+  .arrival .test { display: block; margin-top: .15rem; font-size: .74rem; color: var(--faint); }
+  .arrival:target { background: #f0fdfa; }
+  .node.data { color: #0f766e; border-color: #14b8a6; background: #f0fdfa; }
+  .after { display: block; margin-top: .35rem; padding-left: .6rem; border-left: 2px solid #99f6e4; font-size: .84rem; }
+  .after a { color: inherit; }
+  .after small { display: inline; color: var(--muted); }
+  .after .via { display: block; color: var(--ink); }
   .segment { border-left: 3px solid #fde68a; padding-left: .6rem; margin: 0 0 .4rem .4rem; }
   .rides { margin: .2rem 0 .3rem 2.9rem; font-size: .78rem; color: var(--muted); }
   .rides > summary { margin: 0; font-size: inherit; }
@@ -98,7 +108,7 @@
   .rides.nested { margin-left: 4.1rem; }
   .rides .ride-details { margin: .25rem 0 .4rem 1rem; }
   .rides .test { display: block; margin-top: .15rem; font-size: .74rem; color: var(--faint); }
-  @media (max-width: 46rem) { .event { grid-template-columns: 1.6rem 1fr; } .event .watch { grid-column: 2; margin-top: .35rem; } }
+  @media (max-width: 46rem) { .event, .arrival { grid-template-columns: 1.6rem 1fr; } .event .watch, .arrival .watch { grid-column: 2; margin-top: .35rem; } }
   details > summary { cursor: pointer; font-size: .8rem; color: var(--muted); margin-top: .3rem; }
   .named { margin: 0 0 .3rem; display: flex; flex-wrap: wrap; gap: .3rem .5rem; }
   .mark { display: inline-flex; align-items: baseline; gap: .2rem; font-size: .72rem; line-height: 1.3; }
@@ -196,7 +206,8 @@
   .verdict { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin: .3rem 0 0 .9rem; font-size: .84rem; }
   .verdict button, #approve-plan { font: 600 .8rem/1.5 system-ui, sans-serif; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: .1rem .6rem; cursor: pointer; color: var(--ink); }
   .verdict button:hover:not(:disabled), #approve-plan:hover:not(:disabled) { border-color: var(--accent); } .verdict button:disabled, #approve-plan:disabled { color: var(--faint); cursor: default; }
-  .verdict[data-state="approved"] .vstate { color: #15803d; font-weight: 600; } .verdict[data-state="refused"] .vstate { color: #b91c1c; font-weight: 600; }
+  .verdict[data-state="saving"] .vstate { color: var(--muted); }
+  .verdict[data-state="approved"] .vstate { color: #15803d; font-weight: 600; } .verdict:is([data-state="refused"], [data-state="failed"]) .vstate { color: #b91c1c; font-weight: 600; }
   .verdict .vhint { color: var(--faint); } .verdict .vform { display: flex; gap: .4rem; align-items: flex-end; flex-basis: 100%; } .verdict .vform[hidden], .verdict .vhint[hidden] { display: none; }
   .verdict textarea { flex: 1; max-width: 44rem; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .4rem; }
   .pbox.review { font-size: .9rem; } #approve-plan { margin-left: .4rem; background: var(--accent-soft); }

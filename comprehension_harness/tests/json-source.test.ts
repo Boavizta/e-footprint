@@ -63,6 +63,16 @@ describe('sites read from a document', () => {
     expect(index.sitesUnder(['shop/']).map((s) => s.id)).toEqual(['shop/checkout.py#Basket.total#1', 'shop/checkout.py#charge#1', 'shop/pricing.py#with_tax#1']);
   });
 
+  it('hold an arrival by its name, which takes no ordinal from the steps beside it, and what a step comes after', () => {
+    const doc = document();
+    const after = { arrivals: ['the-total'], via: 'It is charged.' };
+    doc.files[CHECKOUT].sites.push({ kind: 'arrival', line: 22, column: 5, fn: 'charge', sentence: 'The total answers.', arrival: 'the-total' });
+    doc.files[CHECKOUT].sites.find((s) => s.line === 23)!.after = after;
+    const index = new SourceIndex(new JsonSource(checkSourceIndex(doc, 'x.json'), isSource));
+    const [arrival, step] = [22, 23].map((line) => index.sites(CHECKOUT).get(line)!);
+    expect([arrival.id, arrival.arrival, step.id, step.after, index.siblings(step)]).toEqual(['arrival:the-total', 'the-total', 'shop/checkout.py#charge#1', after, 1]);
+  });
+
   it('find again, by its sentence, a site a run recorded two lines lower', () => {
     const index = new SourceIndex(reader());
     const story = { hits: [{ kind: 'step', sentence: 'The amount **is charged**.', site: { file: CHECKOUT, line: 25, column: 5, fn: 'charge' } }] } as unknown as Story;
@@ -182,6 +192,12 @@ describe('a document of another shape', () => {
     const noSentence = document();
     noSentence.files[CHECKOUT].sites[2].sentence = null;
     expect(() => checkSourceIndex(noSentence, 'x.json')).toThrow(/the planned call at shop\/checkout\.py:18 needs a literal sentence/);
+    const nameless = document();
+    nameless.files[CHECKOUT].sites.push({ kind: 'arrival', line: 22, column: 5, fn: 'charge', sentence: 'The total answers.' });
+    expect(() => checkSourceIndex(nameless, 'x.json')).toThrow(/an arrival, and nothing else, has a name .*: shop\/checkout\.py:22/);
+    const onACause = document();
+    onACause.files[CHECKOUT].sites.find((s) => s.kind === 'event')!.after = { arrivals: ['the-total'], via: 'It is charged.' };
+    expect(() => checkSourceIndex(onACause, 'x.json')).toThrow(/"after" at shop\/checkout\.py:16 is a step's/);
     expect(() => checkSourceIndex({ files: {} }, 'x.json')).toThrow(/"narratives" is not a list/);
     expect(() => checkSourceIndex({ ...document(), looksDeclared: undefined }, 'x.json')).toThrow(/x\.json — "looksDeclared" is not the source of a regular expression/);
     expect(() => checkSourceIndex({ ...document(), looksDeclared: '(' }, 'x.json')).toThrow(/"looksDeclared" is not the source of a regular expression/);

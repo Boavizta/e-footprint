@@ -8,7 +8,7 @@ gives the tools four things. This page is the contract a stack is written to. As
 | What | Written or answered by |
 |---|---|
 | **Stories**: what each test crossed, in order, with the call stack | A hook of the test runner, one JSON file per test file |
-| **The source index**: every `narrate`, `event` and `planned` call with its function, where a named symbol is declared, each narrative's declaration, who calls what | A reader of the source: a compiler's API, or a script on the language's own parser |
+| **The source index**: every `narrate`, `event`, `arrival` and `planned` call with its function, where a named symbol is declared, each narrative's declaration, who calls what | A reader of the source: a compiler's API, or a script on the language's own parser |
 | **Test titles**: planned and written, with the piece and the rule each names | A reader of a test file's text |
 | **A journey run**: screens, captures, planned cases. Optional | A helper over the browser tests |
 
@@ -29,7 +29,7 @@ every stack.
 ## Rules the four share
 
 - A path is relative to the repository root, with `/`. Lines and columns start at 1.
-- **A site is a file and a line.** One `narrate`, `event`, `planned` or `built` call per line. A template makes the
+- **A site is a file and a line.** One `narrate`, `event`, `arrival`, `planned` or `built` call per line. A template makes the
   calls too, where the stack reads them: there a site is a tag, in no function.
 - **A function has one name**: the one the stack's own frames print (V8's in JavaScript,
   `__qualname__` in Python). A story's frame and an indexed function are matched by `file` and
@@ -62,13 +62,13 @@ crossed by the narrative. A collector that records the test body alone omits the
 | `hits` | The calls crossed, in order |
 | `reproduction` | Optional. The test is declared to fail today, for a bug its piece fixes: it has a story whatever it crossed |
 | `failure` | Optional. How the test failed, of a failure the run expected too: `{ message, file, line }` |
-| `capped` | Optional. `[{ file, line, phase?, kept, omitted }]`: a site keeps its first 50 hits per phase and counts the rest. A `built` call keeps its first hit per phase and counts nothing: one crossing tells where the place lands. Without phases, the limits apply to the test |
+| `capped` | Optional. `[{ file, line, phase?, kept, omitted }]`: a site keeps its first hits per phase, up to a cap the stack sets, and counts the rest. A `built` call keeps its first hit per phase and counts nothing: one crossing tells where the place lands. Without phases, the limits apply to the test |
 
 A hit:
 
 | Field | Holds |
 |---|---|
-| `kind` | `step`, `event` or `planned` |
+| `kind` | `step`, `event`, `arrival` or `planned`. An `arrival` hit holds no name: its site does |
 | `phase` | Optional. `setup`, `call` (the test body), or `teardown`; omitted when the collector records the test body alone |
 | `planned` | For a `planned` hit: `{ feature, slug, change }`, with `place` where the call's tag names one. A `built` call is a `planned` hit whose change is `built` |
 | `expect` | Optional, for a `planned` hit whose site says what it should see: that, at this crossing, a key of the watch each. `{ "error": "…" }` when computing it threw |
@@ -90,9 +90,34 @@ plan: by `commands.tests`, or by the command `commands.testsUnder` gives the fol
 under, so a runner configured apart from the unit tests installs the collector too. A browser's
 are left out, and so are those of a folder `testsUnder` gives null.
 
-The three calls are inert in production: none does anything unless a collector is installed,
+The calls are inert in production: none does anything unless a collector is installed,
 which only a test run does. The watch is passed as a function the collector calls, so nothing
 is computed for it outside a test.
+
+### Arrivals
+
+Optional: a stack that records none and names none loses nothing else. An **arrival** marks data
+that has come (`arrival(name, sentence, watch)`), one call a name in the source. It says the data
+is there, not that anything ran because of it, so it opens no segment and is no step. A step names
+the arrivals it needs and how they lead to it: the source site of an arrival holds
+`"arrival": "<name>"`, and a step's `"after": { "arrivals": ["<name>", …], "via": "…" }`. Neither
+is in a hit.
+
+The tools link each name to its last crossing before the step's first, in each case. **A run
+holds that order, and the author alone says it is a cause**: a link inferred from what came last
+would be false wherever reads overlap. Only the crossings some step needs are drawn. An answer the
+code drops, such as a read whose key changed while it was out, still crosses its call: a case that
+does that can be linked to it, and is read with that in mind. The check fails:
+
+- when the reference case crosses no such arrival before the step, or another case crosses it only
+  after. Another case may cross none: the read may not apply to it;
+- on a name no call carries or two calls do, and on an arrival no step needs;
+- on an arrival's sentence over 25 words, a `via` over 40, or a bold in either.
+
+When to mark one is the stack's to say, in its own folder: no shared skill or format asks for an
+arrival, so a project whose stack has none reads nothing about writing them.
+
+A named arrival takes no ordinal: adding one changes no step's identity.
 
 ### Intended narrative sequences
 
@@ -126,7 +151,7 @@ row.
 
 | Asked | Answered with | How sure |
 |---|---|---|
-| The sites of a file | Each call: `kind`, `line`, `column`, `fn`, its sentence when it is a literal, and `hasWatch: true` when it declares a watch (omitted otherwise); for a `planned` call its tag, the place it names in it, whether it changes, removes or adds, and a shell's signature; a `built` call is a `planned` site whose change is `built`, with its tag, its place and an empty sentence | Exact |
+| The sites of a file | Each call: `kind`, `line`, `column`, `fn`, its sentence when it is a literal, and `hasWatch: true` when it declares a watch (omitted otherwise); for a `planned` call its tag, the place it names in it, whether it changes, removes or adds, and a shell's signature; a `built` call is a `planned` site whose change is `built`, with its tag, its place and an empty sentence; an `arrival` call its name; a step the arrivals it needs, and how they lead to it | Exact |
 | A narrative's declaration | In its test file: the line, the first paragraph of the comment above it, the title of its first test. Also: which test files declare one | Exact |
 | Where a name of a sentence is declared, seen from a site | In order: an import of the file, a local of the functions around the call (nearest first), a top-level declaration of the file, one unique across the source. Otherwise the reason, for `--check` | Identities with a type checker, names without |
 | The same with no site | For a name `plan.md`, a test title or a page of rules gives: in the files named beside it, else unique across the source, else nearest to the piece's places | Same |
@@ -141,8 +166,9 @@ sentence renderer's links and resolving names through the test's imports and loc
 
 The stack's reader refuses, with the file and the line: a `planned` call whose tag or sentence is
 not a literal, a tag that is not `<feature>#<slug>` or `<feature>#<slug>:<place>`, a place named
-on a removing or an evidence call, a `built` call that is not one literal naming its place, a
-shell that throws anything but `planned: <feature>#<slug>`.
+on a removing or an evidence call, a `built` call that is not one literal naming its place, an
+arrival whose name is not one kebab-case literal or whose sentence is no literal, a step that says
+`after` or `via` alone or not as literals, a shell that throws anything but `planned: <feature>#<slug>`.
 
 The JSON form, for a stack that does not run in Node. The command prints it; it is asked for at
 each render. [`json-source.ts`](json-source.ts) answers the interface from it, and
@@ -184,6 +210,8 @@ source by the test.
   should see a value of its own for, a list of names. It is the source's alone: a bug shows there
   where two crossings of a test saw the same values for them, which the tools tell from the
   watches, and no story holds it.
+- An `arrival` site adds `"arrival"`, its name, and its sentence is a literal. A `step` site may
+  add `"after": { "arrivals": ["<name>", …], "via": "…" }` (§ 1, "Arrivals").
 - A site of a template has `"fn": "(template)"`, in a story too, and its file lists nothing but
   its sites.
 - `functions`: every named function, with the line its name is on. A site or a local belongs to
@@ -191,8 +219,8 @@ source by the test.
 - `declarations` are the top-level ones; `locals` every other one (a parameter, a variable, an
   inner function, a method, a field).
 - `imports` and `uses` give the declaration a name refers to, as far as the stack can tell; a
-  reference it cannot place is left out, and so is what stands inside a `narrate`, `event` or
-  `planned` call. Callers and callees are read from `uses`.
+  reference it cannot place is left out, and so is what stands inside a `narrate`, `event`,
+  `arrival` or `planned` call. Callers and callees are read from `uses`.
 - The project's configuration names the two commands in place of a module, and optionally a
   third, `strip` ("The strip of an archive" below):
   `"stack": { "sourceIndex": ["python3", "…"], "titles": ["python3", "…"] }`.

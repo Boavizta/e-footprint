@@ -56,6 +56,9 @@ Every line carries a `file:line`. When you do open a file, Read that range.
 
 - **Steps, causes, branches, "rides on", tests reaching a step** come from test runs: they are what
   happened, in order.
+- **Where the stack records arrivals, `◆` is data that came, at the point of the run where it did,
+  and `↳ after` is what a step needs.** The run says each came before the step. That they set it
+  off, and how, is what the author wrote.
 - **`around` and the "referred to by / calls" lists** come from the stack's reader of the source, not from a
   run: candidates. A handler reached only through a context value is missed; a helper everything
   uses is left out on purpose.

@@ -85,7 +85,7 @@ function snapshot() {
   if (stories > 0 && run(tool('map-build.ts'))) return read(SNAPSHOT);
   const tests = new Set();
   for (const n of map?.narratives ?? []) {
-    const files = new Set([n.file, ...n.steps.map((s) => s.file), ...n.branches.map((b) => b.file)]);
+    const files = new Set([n.file, ...n.steps.map((s) => s.file), ...n.arrivals.map((a) => a.file), ...n.branches.map((b) => b.file)]);
     if (changed.some((f) => files.has(f))) tests.add(n.file);
   }
   if (tests.size === 0) for (const folder of config.tests.narrative) tests.add(folder.replace(/\/$/, ''));
@@ -150,6 +150,9 @@ const edited = (n) => (n.editedSince.length
   ? ['', `note: ${n.editedSince.join(', ')} changed after the run these steps were read from. They were found again by their sentences; to observe the narrative again: ${typed(TESTS, n.file)}`]
   : []);
 
+/** The arrivals a step needs, in the order they came, and how they lead to it. */
+const afterLines = (s) => (s.after ? [`     ↳ after ${s.after.arrivals.join(', ')} — ${s.after.via}`] : []);
+
 function narrative(map, name) {
   const n = pick(map, name);
   say(`# ${n.title}  [${n.kind}${n.scope ? `, ${n.scope}` : ''}]`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
@@ -161,7 +164,8 @@ function narrative(map, name) {
   let cause;
   for (const s of n.steps) {
     if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); }
-    say(`  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`);
+    for (const a of n.arrivals) if (a.before === s.n) say(`  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
+    say(`  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s));
   }
   if (n.branches.length) {
     say('', 'Branches — a `narrate` the reference case does not reach, told by another case:');
@@ -183,7 +187,7 @@ function step(map, name) {
     return;
   }
   if (!s) fail(`${n.slug} has steps 1 to ${n.steps.length}; ask for ${n.slug}#<n>`);
-  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, '');
+  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, ...afterLines(s), '');
   if (s.range) {
     const lines = readFileSync(join(ROOT, s.file), 'utf8').split('\n');
     const [from, to] = s.range;
@@ -237,6 +241,7 @@ function where(map, what) {
   for (const n of map.narratives) {
     for (const s of n.intended?.steps ?? []) if (match(s)) out.push(`  intended step ${s.n} of ${n.slug} (not an observed crossing)  ${at(s)}  in ${s.fn}\n     ${s.sentence}`);
     for (const s of n.steps) if (match(s)) out.push(`  step ${s.n} of ${n.slug}  ${at(s)}  in ${s.fn}\n     ${s.sentence}`);
+    for (const a of n.arrivals) if (match(a)) out.push(`  arrival ${a.name} of ${n.slug}, needed by step ${n.steps.filter((s) => s.after?.arrivals.includes(a.name)).map((s) => s.n).join(', ')}  ${at(a)}  in ${a.fn}\n     ${a.sentence}`);
     for (const b of n.branches) if (match(b)) out.push(`  a branch of ${n.slug}  ${at(b)}  in ${b.fn}, told by "${b.toldBy}"\n     ${b.sentence}`);
   }
   const near = new Map();
@@ -250,7 +255,7 @@ function where(map, what) {
   if (out.length) say(`${what} carries ${plural(out.length, 'narrated site')}:`, ...out);
   if (near.size) say(out.length ? '' : `${what} holds no \`narrate\`, and is next to narrated code:`, ...(out.length ? ['Also next to narrated code, holding no `narrate` itself:'] : []), ...[...near.values()].slice(0, 20), ...(near.size > 20 ? [`  … and ${near.size - 20} more`] : []));
   const tests = new Set();
-  for (const n of map.narratives) if (n.steps.some(match) || n.branches.some(match) || n.intended?.steps.some(match)) tests.add(`${n.file} (the narrative's test)`);
+  for (const n of map.narratives) if (n.steps.some(match) || n.arrivals.some(match) || n.branches.some(match) || n.intended?.steps.some(match)) tests.add(`${n.file} (the narrative's test)`);
   if (tests.size) say('', 'Before editing, the tests that tell it:', ...[...tests].map((t) => `  ${t}`));
   say('', 'next: npm run map -- step <slug>#<n>');
 }
@@ -366,6 +371,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
   if (done && !whole) return [...out, ...builtLine, ...(writtenTests.length ? ['  tests:', ...writtenTests] : []), ...besideLines, ...pieceNotes];
   if (piece.doc) {
     out.push(...blockLines(piece.doc.why, '  why: '));
+    out.push(...(piece.doc.confirmed ?? []).map((c) => `  confirmed: ${c.text}`));
     if (piece.doc.ask) out.push(`  TO CONFIRM: ${piece.doc.ask.question}${piece.doc.ask.detail ? ` ${piece.doc.ask.detail}` : ''}${piece.doc.ask.commits.length ? `  · git show ${piece.doc.ask.commits.join(', ')}` : ''}`);
     out.push(...pieceNotes);
   } else if (plan.doc) out.push(`  (no section "## #${piece.slug}" in ${plan.doc.file}: the piece has no statement)`);

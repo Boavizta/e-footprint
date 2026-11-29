@@ -28,6 +28,29 @@ function repository(journeys: string[] = []) {
   return { root, put, intent, run };
 }
 
+describe('map narrative, step and where', () => {
+  it('print an arrival where it came, and under a step what it comes after', () => {
+    const { root, put } = repository();
+    const site = { file: 'src/list.ts', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], cause: 'The buyer opens the list.' };
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [{
+      slug: 'the-list-opens', kind: 'product', title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'opens', variants: [],
+      steps: [{ ...site, n: 1, line: 3, fn: 'List', sentence: 'It is empty.' }, { ...site, n: 2, line: 9, fn: 'List', sentence: 'It is shown.', after: { arrivals: ['the-rows'], via: 'The answer renders the list.' } }],
+      arrivals: [{ name: 'the-rows', file: 'src/read.ts', line: 5, fn: 'readRows', sentence: 'The read answers.', before: 2 }],
+      branches: [], ridesOn: [], exercisedBy: [], editedSince: [],
+    }] }));
+    const ask = (...args: string[]) => {
+      const asked = spawnSync(process.execPath, ['map.mjs', ...args], { cwd: root, encoding: 'utf8' });
+      expect(asked.status, asked.stderr).toBe(0);
+      return asked.stdout;
+    };
+    expect(ask('narrative', 'the-list-opens')).toContain(['  1. It is empty.', '     src/list.ts:3  in List', '  ◆ the-rows: The read answers.', '     src/read.ts:5  in readRows',
+      '  2. It is shown.', '     src/list.ts:9  in List', '     ↳ after the-rows — The answer renders the list.'].join('\n'));
+    expect(ask('step', 'the-list-opens#2')).toContain('↳ after the-rows — The answer renders the list.');
+    expect(ask('where', 'readRows')).toContain('arrival the-rows of the-list-opens, needed by step 2  src/read.ts:5  in readRows');
+  });
+});
+
 describe('map spec and optional screen journeys', () => {
   it('reads the current spec without snapshots or tool runs when journeys are disabled', () => {
     const { root, put, intent, run } = repository();

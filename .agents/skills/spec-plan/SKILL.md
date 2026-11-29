@@ -45,14 +45,17 @@ format. Port an older plan to the current format before delivery resumes.
   reference case, useful variants and step functions. Use the doc scope for documentation flows.
 - **Review the narratives used as planning context before relying on them.** Correct misleading
   steps first. When a new narrative of existing behaviour is chosen as planning context, tell it
-  and have it read first, in its own commit and preferably its own session, taking out the prose
-  it replaces. A new flow can be planned with intended narration when the stack supports it.
+  with `narrative-write` and have it read first, in its own commit and preferably its own
+  session. A new flow can be planned with intended narration when the stack supports it.
   Planning can proceed with direct code links and ordinary tests when a narrative adds little.
 - **Keep documentation in its owning form.** Apply `workflow.md` § "Documentation ownership":
   patterns and execution belong in narratives, structuring decisions in architecture, local
   semantics beside code. State deliberate conventions and their reasons at the relevant steps.
   Link the representative example; remove prose the narrative replaces when it is delivered.
   Add only information needed to understand or evolve the change, once in its canonical home.
+  A hand-maintained page the change would make stale (a drawn screen of a journey, a flow's steps
+  on an architecture page) is not tagged for a hand edit by default: propose its port, as that
+  section says.
 - **Trace the real code and tests** along every path the feature touches: success, error,
   cancellation, retry, rendering, persistence. A document is no evidence of what a function does
   today.
@@ -173,9 +176,11 @@ calls for. Plan rule owners in any appropriate tier here; additional unit covera
   alternative. Only what is the reviewer's to decide.
 - **State the content, never a rule's name alone.** "Applied offline is owned by one case" reads
   as if offline saving were planned.
-- An answer "Yes, as proposed" is written in by the approval command, word for word, into the
-  piece's reason: the check counts the proposal in the reason's budget from the day you write it.
-  Any other answer is yours to write into the piece as a statement, and the paragraph goes.
+- An answer "Yes, as proposed" is written in by the approval command, word for word, as a
+  `Confirmed:` paragraph where the question stood. The proposal has the question's budget and is
+  no part of the piece's reason: give it the words a reader needs to answer without the code.
+  Any other answer is yours to write into the piece, as a statement or as a `Confirmed:`
+  paragraph of your own, and the question goes.
 
 ## While editing, and before handing over
 

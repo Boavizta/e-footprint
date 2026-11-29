@@ -46,17 +46,21 @@ export interface StoryFrame extends Location {
   mappedFn?: string | null;
 }
 
+/** What a call is: a narrative step (`narrate`), the cause the steps that follow answer (`event`), data that has
+ *  come and that later steps name as needed (`arrival`), a site of a plan (`planned`, `built`). */
+export type SiteKind = 'step' | 'event' | 'arrival' | 'planned';
+export const SITE_KINDS: readonly SiteKind[] = ['step', 'event', 'arrival', 'planned'];
+
 export type TestPhase = 'setup' | 'call' | 'teardown';
 
 export interface StoryHit {
   /** Stable identity of an explicitly named narrative step. */
   step?: string;
-  /** A narrative step, the cause (`event`) the steps that follow answer, or a `planned` change on existing code. */
-  kind: 'step' | 'event' | 'planned';
+  kind: SiteKind;
   sentence: string;
   /** The watch's value, made plain; `{ error }` when computing it threw. */
   watch: unknown;
-  /** The call site: the first frame outside the three calls' own file. */
+  /** The call site: the first frame outside the calls' own file. */
   site: StoryFrame;
   /** The frames above it, nearest first, of the repository's own files. */
   stack: StoryFrame[];
@@ -135,11 +139,21 @@ export interface PlannedSite {
   distinct?: string[];
 }
 
-/** A `narrate`, `event` or `planned` call, as the source holds it. */
+/** The arrivals a step needs, by name, and how they lead to it, in one sentence: what no run records. */
+export interface After {
+  arrivals: string[];
+  via: string;
+}
+
+/** A `narrate`, `event`, `arrival` or `planned` call, as the source holds it. */
 export interface RawSite extends Location {
   /** Intended steps are source declarations only; promoted steps keep the same id. */
   narration?: { id: string; planned: boolean; changes: string[] };
-  kind: 'step' | 'event' | 'planned';
+  /** Only on a step that names the arrivals it needs. */
+  after?: After;
+  /** Only on an arrival, and always there: its name, which one site of the source holds. */
+  arrival?: string;
+  kind: SiteKind;
   /** The function the call sits in, named as a frame of it would be. */
   fn: string;
   /** The call's sentence when it is a literal, else null. */
@@ -245,10 +259,13 @@ export interface SourceIndexDocument {
 }
 
 export interface SourceFileIndex {
-  /** The `narrate`, `event` and `planned` calls, in source order. A `planned` one says its piece and its change. */
+  /** The `narrate`, `event`, `arrival` and `planned` calls, in source order. A `planned` one says its piece and
+   *  its change, an `arrival` its name. */
   sites: Array<{
     narration?: RawSite['narration'];
-    kind: 'step' | 'event' | 'planned';
+    after?: After;
+    arrival?: string;
+    kind: SiteKind;
     line: number;
     column: number;
     fn: string;
@@ -266,7 +283,7 @@ export interface SourceFileIndex {
   /** Every declaration that is no top-level one: a parameter, a variable, an inner function, a method, a field. */
   locals: Array<{ name: string; line: number; column: number }>;
   /** A reference to a name declared in the source, with that declaration. What stands inside a `narrate`,
-   *  `event` or `planned` call is left out (a watch is documentation, not use), and so is a reference the stack
+   *  `event`, `arrival` or `planned` call is left out (a watch is documentation, not use), and so is a reference the stack
    *  cannot place. Callers and callees are read from these. */
   uses: Array<{ name: string; line: number; column: number; at: Location }>;
 }

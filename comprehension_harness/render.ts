@@ -70,6 +70,12 @@
  *    A cause whose right answer is silence says so, "…; nothing follows." — then a step
  *    after it is the finding;
  *  - the chip, from the file's folder; the watch names and values, from the thunk;
+ *  - arrivals: an `arrival` hit opens no segment, since what came last is no cause of what runs next. A step
+ *    names the arrivals it needs, and how they lead to it (`after`, `via`). Each is linked to its last crossing
+ *    before the step's first, and that crossing alone is a row, where it came; an arrival no step of the story
+ *    needs is not drawn. A run holds the order, and the author alone says it is a cause: `--check` fails when
+ *    the reference case crosses no such arrival before the step, when another case crosses it only after, and
+ *    on a name no call or two calls carry, or no step needs;
  *  - nesting, from the call stack: a run of steps whose nearest enclosing `src/` frame is
  *    one function that is itself no step's site is rendered inside a "within" row naming
  *    that function. The row's claim is checked over every stop of every grouped step:
@@ -91,15 +97,16 @@
  */
 import { renderStamp } from './render-stamp';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONFIG_FILE, FEATURES, JOURNEYS, PAGES, ROOT, STORIES, STORIES_DIR, config, featureFolder, layout, testCommandOf, typed } from './config';
 import { blocksHtml, parseIntent, type MdBlock } from './intent-md';
 import { loadPlanDiff, openSource, strip, titles } from './project-stack';
+import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
-import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext } from './stack';
-import { approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, type BuiltLanding, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, reproductionKeyOf, type PieceCommit, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite } from './plan';
+import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
+import { approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, type BuiltLanding, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, reproductionKeyOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite } from './plan';
 import { commitsOfLines, hunkReader, readPieceCommits, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -322,11 +329,78 @@ function deriveSegments(story: Story): Segment[] {
   const segments: Segment[] = [];
   for (const hit of story.hits) {
     if (hit.kind === 'event') segments.push({ event: hit, hits: [] });
+    else if (segments.length === 0 && hit.kind === 'arrival') continue;
     else if (segments.length === 0) segments.push({ event: null, hits: [hit] });
     else segments[segments.length - 1].hits.push(hit);
   }
   return segments;
 }
+
+/** How many hits of a segment its cause can answer for: data that came is no step it set off. */
+const answered = (segment: Segment): number => segment.hits.filter((h) => h.kind !== 'arrival').length;
+
+/** An arrival a step needs, as one story recorded it. */
+export interface ArrivalLink {
+  name: string;
+  /** Its last crossing before the step's first; null when there is none. A live read answers again, and what
+   *  the step runs on is the latest answer. */
+  hit: StoryHit | null;
+  /** How many of its crossings came before the step's first: `hit` is that one. */
+  nth: number;
+  /** Crossed, but never before the step's first crossing. */
+  late: boolean;
+}
+
+/** The arrivals `step` needs, as `story` recorded them: in the order they came, then those that did not.
+ *  `step` is one of that story's own (`deriveSteps`): its first stop is a hit of it. */
+export function arrivalLinks(story: Story, step: Step, index: SourceIndex): ArrivalLink[] {
+  const first = story.hits.indexOf(step.stops[0]);
+  const at = (link: ArrivalLink) => (link.hit ? story.hits.indexOf(link.hit) : Infinity);
+  return (step.source.after?.arrivals ?? []).map((name): ArrivalLink => {
+    const crossed = story.hits.filter((h) => h.kind === 'arrival' && index.identity(h.site).arrival === name);
+    const before = crossed.filter((h) => story.hits.indexOf(h) < first);
+    return { name, hit: before.at(-1) ?? null, nth: before.length, late: crossed.length > 0 && before.length === 0 };
+  }).sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
+}
+
+/** What the source alone says of the arrivals: a name no call carries, or two do; one no step needs; a sentence
+ *  over its budget. */
+export function arrivalIssues(index: SourceIndex): string[] {
+  const issues: string[] = [];
+  const sites = index.sourceSites();
+  const where = (s: SourceSite) => `${s.file}:${s.line}`;
+  const declared = new Map<string, SourceSite>();
+  for (const site of sites) {
+    if (site.kind !== 'arrival') continue;
+    const other = declared.get(site.arrival!);
+    if (other) issues.push(`arrival ${site.arrival} at ${where(site)} is also the name of ${where(other)}`);
+    else declared.set(site.arrival!, site);
+    for (const over of overArrivalBudget('sentence', site.sentence!)) issues.push(`arrival ${site.arrival} at ${where(site)}: its sentence ${over}`);
+  }
+  const needed = new Set<string>();
+  for (const site of sites) {
+    if (!site.after) continue;
+    for (const name of site.after.arrivals) {
+      needed.add(name);
+      if (!declared.has(name)) issues.push(`the step at ${where(site)} needs the arrival ${name}, and no call carries that name`);
+    }
+    for (const over of overArrivalBudget('via', site.after.via)) issues.push(`the step at ${where(site)}: its via ${over}`);
+  }
+  for (const [name, site] of declared) if (!needed.has(name)) issues.push(`no step needs the arrival ${name} at ${where(site)}: an arrival is marked for the step it explains`);
+  return issues;
+}
+
+/** Where the runs of a narrative do not hold what its steps say they need. The reference case crosses every
+ *  arrival first. In another case a read may not apply, so it may cross none, but never only after the step. */
+export function arrivalOrderIssues(n: Narrative, narratives: Narrative[], index: SourceIndex): string[] {
+  const exclude = ownedByOthers(n, ownership(narratives));
+  return narrativeStories(n).flatMap((story) => deriveSteps(story, index, exclude).flatMap((step) => arrivalLinks(story, step, index)
+    .filter((link) => !link.hit && (link.late || story === n.canonical))
+    .map((link) => `${n.title}: the step at ${step.source.file}:${step.source.line} needs the arrival ${link.name}, and "${story.test}" crosses it ${link.late ? 'only after the step' : 'nowhere'}`)));
+}
+
+/** The sites another narrative owns: no step of `n`. */
+const ownedByOthers = (n: Narrative, owner: Map<string, Narrative>): ReadonlySet<string> => new Set([...owner].filter(([, m]) => m !== n).map(([id]) => id));
 
 /** The actor of an event, from the sentence's subject: the learner, or the world. */
 const ACTOR = new RegExp(`^The ${config.actor}\\b`);
@@ -488,11 +562,21 @@ function srcLink(file: string, line: number, column: number, text: string, extra
   return `<a class="src"${extra} href="vscode://file/${abs}:${line}:${column}" data-review-source-href="${sourceHref({ file, line, column })}"${alts}>${esc(text)}</a>`;
 }
 
-/** Where the test file declares the case: the line the stack's title reader gives the test of that title, or 1. */
+/** The tests of each test file a line was asked of, as the file stood when it was last changed. */
+const testsRead = new Map<string, { changed: number; tests: TestTitle[] }>();
+
+/** Where the test file declares the case: the line the stack's title reader gives the test of that title, or 1.
+ *  A page asks it of every story, several times a story: a file is read again only once it has changed. */
 function testLine(file: string, test: string): number {
   const abs = join(ROOT, file);
   if (!existsSync(abs)) return 1;
-  return titles.read(file, readFileSync(abs, 'utf8')).tests.find((t) => t.title === test)?.line ?? 1;
+  const changed = statSync(abs).mtimeMs;
+  let read = testsRead.get(file);
+  if (read?.changed !== changed) {
+    read = { changed, tests: titles.read(file, readFileSync(abs, 'utf8')).tests };
+    testsRead.set(file, read);
+  }
+  return read.tests.find((t) => t.title === test)?.line ?? 1;
 }
 
 function testLink(story: Story, extra = '', text = story.file.replace(/\.test\.tsx?$/, '')): string {
@@ -553,8 +637,38 @@ interface RenderContext {
   anchored: Set<string> | null;
 }
 
+/** The arrivals the steps of one story need, by step. */
+type Needed = ReadonlyMap<Step, ArrivalLink[]>;
+
+const arrivalAnchor = (ctx: RenderContext, link: ArrivalLink) => `${ctx.narrative.slug}-arrival-${link.name}-${link.nth}`;
+
+/** A step's "after" line: each arrival it needs, linked to its row, when it came, which came last in this run;
+ *  then how they lead to the step, as its author says it. */
+function afterHtml(step: Step, links: ArrivalLink[], ctx: RenderContext): string {
+  if (!step.source.after) return '';
+  const came = links.filter((l) => l.hit);
+  const one = (link: ArrivalLink) => {
+    if (!link.hit) return `<code>${esc(link.name)}</code> <small>${link.late ? 'only came after this step' : 'did not come in this case'}</small>`;
+    const name = ctx.anchored === null ? `<code>${esc(link.name)}</code>` : `<a href="#${esc(arrivalAnchor(ctx, link))}"><code>${esc(link.name)}</code></a>`;
+    return `${name} <small>+${link.hit.atMs} ms${came.length > 1 && link === came.at(-1) ? ', the last to come in this run' : ''}</small>`;
+  };
+  return `<span class="after" data-after="${esc(step.source.after.arrivals.join(' '))}">↳ after ${links.map(one).join(', ')}<span class="via">${sentenceHtml(step.source.after.via, step.source, ctx.index, narrativeStories(ctx.narrative), ctx.narrative.steps.map((s) => s.source)).html}</span></span>`;
+}
+
+/** An arrival's row, at the crossing a step needs. */
+function arrivalHtml(link: ArrivalLink, hit: StoryHit, story: Story, ctx: RenderContext): string {
+  const source = ctx.index.identity(hit.site);
+  const total = story.hits.filter((h) => h.kind === 'arrival' && ctx.index.identity(h.site).id === source.id).length;
+  return `
+  <div class="arrival${source.hasWatch ? '' : ' without-watch'}" data-arrival="${esc(link.name)}"${ctx.anchored === null ? '' : ` id="${esc(arrivalAnchor(ctx, link))}"`}><b>◆</b>
+    <div><span class="node data">data arrives</span><code>${esc(link.name)}</code> ${sentenceHtml(hit.sentence, source, ctx.index).html}
+      <span class="test">${srcLink(source.file, source.line, source.column, `${source.file}:${source.line}`)} in <code>${esc(source.fn)}</code>${total > 1 ? ` · answer ${link.nth} of ${total}` : ''}</span></div>
+    ${source.hasWatch ? `<div class="watch">${stopHtml(hit, 1, 1)}</div>` : `<small>+${hit.atMs} ms</small>`}
+  </div>`;
+}
+
 /** A step row; `stops` are the stops to show here (this segment's), numbered among all the step's stops. */
-function stepHtml(step: Step, nested: boolean, story: Story, variants: Story[], ctx: RenderContext, stops: StoryHit[]): string {
+function stepHtml(step: Step, nested: boolean, story: Story, variants: Story[], ctx: RenderContext, stops: StoryHit[], links: ArrivalLink[]): string {
   const { index } = ctx;
   const { site } = step;
   const reach = variants.filter((v) => v.hits.some((h) => h.kind === 'step' && index.identity(h.site).id === step.id)).length;
@@ -572,7 +686,7 @@ function stepHtml(step: Step, nested: boolean, story: Story, variants: Story[], 
   const hasWatch = step.source.hasWatch;
   return `
   <div class="step${nested ? ' nested' : ''}${hasWatch ? '' : ' without-watch'}" data-step="${esc(step.id)}"${anchor}><b>${step.n}</b>
-    <div>${hasWatch ? '' : markers}${chip(site.file)}${sentence.html}
+    <div>${hasWatch ? '' : markers}${chip(site.file)}${sentence.html}${stops.includes(step.stops[0]) ? afterHtml(step, links, ctx) : ''}
       <span class="test">${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn ?? site.mappedFn ?? '(anonymous)')}</code> · ${testLink(story)} · ${total} stop${total === 1 ? '' : 's'}${stops.length < total ? ` (${stops.length} here)` : ''}${variants.length ? ` · reached by ${reach} of ${variants.length} variant${variants.length === 1 ? '' : 's'}` : ''}</span></div>
     ${hasWatch ? `<div class="watch">${markers}Stop at ${srcLink(site.file, site.line, site.column, 'the call', ' data-watch')}.${shown}${folded}</div>` : ''}
   </div>`;
@@ -671,14 +785,21 @@ function withinHtml(group: Step[], key: string, stopsByStep: Map<Step, StoryHit[
 type Item =
   | { kind: 'step'; step: Step; stops: StoryHit[] }
   | { kind: 'rides'; mechanism: Narrative; hits: StoryHit[] }
+  | { kind: 'arrival'; link: ArrivalLink; hit: StoryHit }
   | { kind: 'planned'; site: SourceSite; hits: StoryHit[] };
 
 /** One segment's hits as rows, in the order they were first hit: a step with the segment's stops, a
- *  mechanism's sites collapsed into one "rides on" row at the first hit, or a planned site's hits as one
- *  planned row at the first. */
-function deriveItems(segment: Segment, steps: Step[], ctx: RenderContext): Item[] {
+ *  mechanism's sites collapsed into one "rides on" row at the first hit, a planned site's hits as one
+ *  planned row at the first, or an arrival at each crossing a step needs. */
+function deriveItems(segment: Segment, steps: Step[], needed: Needed, ctx: RenderContext): Item[] {
   const items: Item[] = [];
+  const links = [...needed.values()].flat();
   for (const hit of segment.hits) {
+    if (hit.kind === 'arrival') {
+      const link = links.find((l) => l.hit === hit);
+      if (link) items.push({ kind: 'arrival', link, hit });
+      continue;
+    }
     const source = ctx.index.identity(hit.site);
     const id = source.id;
     if (hit.kind === 'planned') {
@@ -703,10 +824,10 @@ function deriveItems(segment: Segment, steps: Step[], ctx: RenderContext): Item[
   return items;
 }
 
-/** The rows of one segment; the within-row grouping runs over the step rows, a rides-on row between
- *  two grouped steps stays inside the group. */
-function segmentStepsHtml(segment: Segment, steps: Step[], story: Story, variants: Story[], ctx: RenderContext): string {
-  const items = deriveItems(segment, steps, ctx);
+/** The rows of one segment; the within-row grouping runs over the step rows, a rides-on row or an arrival
+ *  between two grouped steps stays inside the group. */
+function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], ctx: RenderContext): string {
+  const items = deriveItems(segment, steps, needed, ctx);
   const stopsByStep = new Map<Step, StoryHit[]>();
   for (const i of items) if (i.kind === 'step') stopsByStep.set(i.step, i.stops);
   const out: string[] = [];
@@ -714,6 +835,10 @@ function segmentStepsHtml(segment: Segment, steps: Step[], story: Story, variant
   items.forEach((item, i) => {
     if (item.kind === 'rides') {
       out.push(ridesHtml(item.mechanism, item.hits, openKey !== null, ctx));
+      return;
+    }
+    if (item.kind === 'arrival') {
+      out.push(arrivalHtml(item.link, item.hit, story, ctx));
       return;
     }
     if (item.kind === 'planned') {
@@ -732,7 +857,7 @@ function segmentStepsHtml(segment: Segment, steps: Step[], story: Story, variant
       out.push(withinHtml(group, key, stopsByStep));
     }
     openKey = key;
-    out.push(stepHtml(item.step, key !== null, story, variants, ctx, item.stops));
+    out.push(stepHtml(item.step, key !== null, story, variants, ctx, item.stops, needed.get(item.step) ?? []));
   });
   return out.join('');
 }
@@ -749,15 +874,16 @@ function eventFrames(e: StoryHit): { primary: StoryFrame; via: StoryFrame | null
 function eventHtml(segment: Segment, ctx: RenderContext, n: number): string {
   const e = segment.event;
   if (e === null) {
-    return `\n  <div class="event"><b>·</b><div><span class="node world">before any event</span>${segment.hits.length} step hit${segment.hits.length === 1 ? '' : 's'} fired before anything was said to cause them — a gap: narrate the cause as an <code>event</code>.</div></div>`;
+    return `\n  <div class="event"><b>·</b><div><span class="node world">before any event</span>${answered(segment)} step hit${answered(segment) === 1 ? '' : 's'} fired before anything was said to cause them — a gap: narrate the cause as an <code>event</code>.</div></div>`;
   }
   const { index } = ctx;
   const watch = e.watch && typeof e.watch === 'object' ? Object.entries(e.watch as Record<string, unknown>) : [];
   const rows = watch.map(([name, v]) => `<div class="kv"><span class="k">${esc(name)}</span>${value(v)}</div>`).join('');
   const silent = EXPECTS_SILENCE.test(e.sentence);
-  const after = segment.hits.length === 0
+  const followed = answered(segment);
+  const after = followed === 0
     ? (silent ? ` · <span class="quiet">no step followed, as the sentence says</span>` : ` · <span class="none">dead action: no step followed</span>`)
-    : (silent ? ` · <span class="none">${segment.hits.length} step hits followed a cause that says nothing follows</span>` : '');
+    : (silent ? ` · <span class="none">${followed} step hits followed a cause that says nothing follows</span>` : '');
   const { primary, via } = eventFrames(e);
   const alternates: Alternate[] = via ? [{ label: `via ${via.fn ?? via.mappedFn ?? '(anonymous)'}`, at: { file: via.file, line: via.line, column: via.column } }] : [];
   const inFn = via ? 'the case' : (primary.fn ?? primary.mappedFn ?? '(anonymous)');
@@ -771,10 +897,11 @@ function eventHtml(segment: Segment, ctx: RenderContext, n: number): string {
 /** The story as segments: each cause, then the steps it set off. */
 function stepsHtml(story: Story, steps: Step[], variants: Story[], ctx: RenderContext): string {
   const segments = deriveSegments(story);
+  const needed: Needed = new Map(steps.map((step) => [step, arrivalLinks(story, step, ctx.index)]));
   let n = 0;
   return segments.map((segment) => {
     if (segment.event) n += 1;
-    return `${eventHtml(segment, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, story, variants, ctx)}\n  </div>`;
+    return `${eventHtml(segment, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, needed, story, variants, ctx)}\n  </div>`;
   }).join('');
 }
 
@@ -816,8 +943,7 @@ function runDetailsHtml(story: Story, steps: Step[], ctx: RenderContext, extra =
 
 function variantHtml(story: Story, ctx: RenderContext): string {
   const { index, narrative, owner } = ctx;
-  const exclude = new Set([...owner].filter(([, m]) => m !== narrative).map(([id]) => id));
-  const steps = deriveSteps(story, index, exclude);
+  const steps = deriveSteps(story, index, ownedByOthers(narrative, owner));
   const missed = narrative.steps.filter((c) => !steps.some((s) => s.id === c.id));
   const beyond = steps.filter((s) => !narrative.stepIds.has(s.id));
   const stepLink = (s: Step) => srcLink(s.source.file, s.source.line, s.source.column, label(s, index), ` title="${esc(s.sentence.replace(/\*\*|`/g, ''))}"`);
@@ -942,7 +1068,7 @@ ${pageStyle()}${extraStyle}</style>
 </head>
 <body>
 
-<p class="crumb">${HUB ? `${HUB} / ` : ''}${crumb} · ${renderStamp()}</p>
+<p class="crumb">${HUB ? `${HUB} / ` : ''}${crumb} · ${stampOfRender ?? renderStamp()}</p>
 ${body}
 <footer>${esc(config.name)} comprehension · ${HUB ? `${HUB} · ` : ''}generated by <code>${esc(SELF)}</code> from the stories the test run wrote under <code>${esc(STORIES)}/</code> · ${footerNote}</footer>
 <script src="${TO_DOCS}review-links.js" defer></script>
@@ -1128,7 +1254,7 @@ function pointerTarget(feature: string, repository: string, slug: string): Point
 /** The reviewer's answers, written from the pages by the local app (`npm run comprehension`); deleted by an approval. */
 const FEEDBACK_FILE = 'plan-feedback.json';
 const feedbackPath = (feature: string) => join(ROOT, featureFolder(feature), FEEDBACK_FILE);
-const readFeedback = (feature: string): PlanFeedback => (existsSync(feedbackPath(feature)) ? JSON.parse(readFileSync(feedbackPath(feature), 'utf8')) as PlanFeedback : {});
+export const readFeedback = (feature: string): PlanFeedback => (existsSync(feedbackPath(feature)) ? JSON.parse(readFileSync(feedbackPath(feature), 'utf8')) as PlanFeedback : {});
 
 /** One answer from a page: approved, or not, with what should change. It replaces the answer the item had. */
 export function saveFeedback(feature: string, answer: { key: string; unit: string; what: string; verdict: string; note: string }): void {
@@ -1175,8 +1301,8 @@ export function approve(feature: string, source: SourceReader = openSource()): {
   const refusal = approvalRefusal(read);
   if (refusal) throw new Error(`comprehension-render --approve ${feature}: ${refusal}`);
   const md = join(ROOT, read.doc.file);
-  // A point answered "Yes, as proposed" on the page is written in as its proposal, and the plan read again: the
-  // approval holds the line.
+  // A point answered "Yes, as proposed" on the page is written in as a `Confirmed:` paragraph, and the plan read
+  // again: the approval holds the line.
   const answered = writeAcceptedAnswers(readFileSync(md, 'utf8'), read);
   if (answered.applied.length) writeFileSync(md, answered.text);
   const plan = answered.applied.length ? planOf()! : read;
@@ -1903,7 +2029,7 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   const group = plan.groups.find((g) => g.pieces.includes(piece));
   const doc = piece.doc;
   const statement = doc
-    ? `<p class="what">${planInline(doc.what, plan)} <small>${srcLink(plan.doc!.file, doc.section.line, 1, 'plan.md')}</small></p>${doc.why.length ? `<div class="why">${mdBlocks(doc.why, plan)}</div>` : ''}`
+    ? `<p class="what">${planInline(doc.what, plan)} <small>${srcLink(plan.doc!.file, doc.section.line, 1, 'plan.md')}</small></p>${doc.why.length ? `<div class="why">${mdBlocks(doc.why, plan)}</div>` : ''}${doc.confirmed.map((c) => `<p class="built-note"><span class="notemark">confirmed</span> ${planInline(c.text, plan)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`).join('')}`
     : plan.doc ? `<p class="what"><span class="pending">No section "## #${esc(piece.slug)}" in plan.md: the piece has no statement.</span></p>` : '';
   const moved = (plan.delta ?? []).find((d) => d.kind === 'piece' && d.name === `#${piece.slug}`);
   // A bug's piece says each thing once: a place its reproductions crossed and the reproductions themselves are
@@ -1954,7 +2080,7 @@ function planRulesHtml(plan: Plan): string {
         : r.owners.length === 1 ? owner(r.owners[0])
           : r.owners.length === 0 ? `<span class="pending">no owner yet</span>`
             : `<span class="flag">${r.owners.length} owners — a rule has one</span> ${r.owners.map(owner).join(' ')}`;
-    return `<div class="pline" id="rule-${r.slug}"><span class="rule">${r.slug}</span><span class="clause">${planInline(headClause(r.text), plan)} <small>${srcLink(plan.rulesFile!, r.line, 1, `spec.md:${r.line}`)}</small></span><span class="where">${state}</span></div>${r.waiver?.toConfirm ? verdictHtml(waiverQuestion(r.waiver), plan) : ''}`;
+    return `<div class="pline" id="rule-${r.slug}"><span class="rule">${r.slug}</span><span class="clause">${planInline(headClause(r.text), plan)} <small>${srcLink(plan.rulesFile!, r.line, 1, `spec.md:${r.line}`)}</small></span><span class="where">${state}</span></div>${r.waiver?.toConfirm ? verdictHtml(waiverQuestion(r.waiver)) : ''}`;
   });
   const stray = plan.unknownRules.map((t) => `<div class="pline"><span class="flag">[${esc(t.rule!)}]</span><span class="clause"><span class="flag">is no rule of spec.md</span></span><span class="where">${owner(t)}</span></div>`);
   const owned = plan.rules.filter((r) => r.owners.length === 1 && !r.waiver).length;
@@ -2035,7 +2161,7 @@ ${planRulesHtml(plan)}
 ${across.length ? `
 <h2 id="across">Decided across pieces</h2>
 <div class="cards">${across.map((s) => `<section class="card" id="${s.anchor}"><h2>${srcLink(doc!.file, s.line, 1, s.title)}</h2>${mdBlocks(s.blocks, plan)}</section>`).join('')}</div>` : ''}
-${REVIEW_SCRIPT}
+${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
   return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, which step a change lands in from the reference case of each narrative`, dbCss);
@@ -2173,27 +2299,25 @@ function movesHtml(plan: Plan, index: SourceIndex): string {
 /** The legend of the delta's rows. */
 const DELTA_LEGEND = 'An edit at a time: what moved in bold, why, then the lines that edit comes to, then the commits it names: a hash opens its commit in VS Code, every file it changed in one diff. <span class="dl add inline"><span class="sign">+</span></span> in the plan now, not in what you approved · <span class="dl rem inline"><span class="sign">−</span></span> approved, no longer in the plan · <b>was / now</b> one place reworded · <b>file</b>, <b>test goes</b> on a <span class="dl add inline"><span class="sign">+</span></span> line with no place in the plan: what a commit did beyond it · <b>not built</b> a planned place taken off, in a function that gained no line since, or a file its commits added nothing to · <b>taken back</b> a place that read as built, which its edit names: the code does not do what its clause said · <b>at no place</b> a function the lot changed, or lines above a template\'s first place, that no place of the plan names: shown, and asked about only when an edit names it · <b>reproduction</b>, was / now: a test you approved as the bug\'s reproduction was edited since, by more than its declaration. A place that became code is no difference: it is listed with its piece, as built.';
 
-/** The reviewer's answer to one item, and the buttons that give it. The page posts to the local app, which
- *  writes `plan-feedback.json`; opened as a file, the buttons are off and say where to open it. */
-function verdictHtml(item: ReviewItem, plan: Plan): string {
-  const given = plan.feedback[item.key];
-  const state = given ? (given.verdict === 'approved' ? `approved` : `not approved: ${given.note}`) : '';
+/** Where one item is answered: its buttons, and the place its answer is drawn in by the page's script
+ *  (`review-answers.ts`). */
+function verdictHtml(item: ReviewItem): string {
   const [yes, no, ask] = item.kind === 'question' ? ['Yes, as proposed', 'Answer…', 'Your answer'] : ['Approve', 'Not this…', 'What should change'];
-  return `<div class="verdict" data-feature="${esc(plan.feature)}" data-key="${item.key}" data-unit="${esc(item.unit)}" data-what="${esc(item.what)}" data-state="${given?.verdict ?? ''}">`
+  return `<div class="verdict" data-key="${item.key}" data-unit="${esc(item.unit)}" data-what="${esc(item.what)}" data-state="">`
     + `<button type="button" data-act="approve">${yes}</button><button type="button" data-act="open">${no}</button>`
-    + `<span class="vstate">${esc(state)}</span><span class="vhint" hidden>open this page through <code>npm run comprehension</code> to answer here</span>`
-    + `<span class="vform" hidden><textarea rows="2" placeholder="${ask}">${given?.verdict === 'refused' ? esc(given.note) : ''}</textarea><button type="button" data-act="send">Send</button></span></div>`;
+    + `<span class="vstate"></span><span class="vhint" hidden>open this page through <code>npm run comprehension</code> to answer here</span>`
+    + `<span class="vform" hidden><textarea rows="2" placeholder="${ask}"></textarea><button type="button" data-act="send">Send</button></span></div>`;
 }
 
 /** A question that stands in `plan.md`, with the reviewer's answer under it. */
-const askHtml = (item: ReviewItem, text: string, plan: Plan, id: string, commits = '') => `<div class="edit" id="${id}"><p class="ask"><span class="askmark">to confirm</span> ${text}</p>${commits}${verdictHtml(item, plan)}</div>`;
+const askHtml = (item: ReviewItem, text: string, id: string, commits = '') => `<div class="edit" id="${id}"><p class="ask"><span class="askmark">to confirm</span> ${text}</p>${commits}${verdictHtml(item)}</div>`;
 
 /** A piece's question on its card, of the plan page and of the delivery page: answered where it is stated, from
  *  the first draft on. The commits it names are listed under it: what was built the proposed way. */
 function pieceAskHtml(piece: PlanPiece, plan: Plan): string {
   const item = pieceQuestion(piece);
   const ask = piece.doc?.ask;
-  return item && ask ? askHtml(item, `<b>${planInline(ask.question, plan)}</b> ${planInline(ask.detail, plan)}`, plan, `ask-${piece.slug}`, namedCommitsHtml(ask.commits, plan, piece.slug)) : '';
+  return item && ask ? askHtml(item, `<b>${planInline(ask.question, plan)}</b> ${planInline(ask.detail, plan)}`, `ask-${piece.slug}`, namedCommitsHtml(ask.commits, plan, piece.slug)) : '';
 }
 
 /**
@@ -2209,7 +2333,7 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
   const items = editItems(d);
   const said = (c: PlanChange) => `<p class="chg"><span class="askmark">changed</span> ${c.what ? `<b>${codeInline(c.what, plan, files, index)}.</b> ` : ''}${codeInline(c.why, plan, files, index)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`;
   const need = d.reason === 'needed' ? `<p class="note red">Not as approved, and its section of plan.md says no <code>Changed:</code> — <code>--check</code> fails on it.</p>` : '';
-  const edits = d.edits.map((e, n) => `<div class="edit">${said(e.change)}${e.lines.length ? `<div class="plines">${deltaLinesHtml(e.lines, d, plan, index)}</div>` : ''}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n], plan)}</div>`).join('');
+  const edits = d.edits.map((e, n) => `<div class="edit">${said(e.change)}${e.lines.length ? `<div class="plines">${deltaLinesHtml(e.lines, d, plan, index)}</div>` : ''}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
   const lines = d.unclaimed.filter((l) => !isOwnNotice(l.facet));
   // A line no edit has to name is listed with no flag: what the lot changed at no place of the plan.
@@ -2219,51 +2343,18 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
 }
 
 /** Where the review stands, and the one button that approves the plan once every item is approved and no
- *  question stands. Drawn while there is something to answer, and for a plan never approved. */
+ *  question stands: both drawn by the page's script, from the items named here. Present while there is something
+ *  to answer, and for a plan never approved. */
 function reviewBarHtml(plan: Plan): string {
   const items = reviewItems(plan);
   if (items.length === 0 && plan.approved !== null) return '';
-  const of = (verdict: string) => items.filter((i) => plan.feedback[i.key]?.verdict === verdict).length;
-  const [yes, no] = [of('approved'), of('refused')];
   const asks = items.filter((i) => i.kind === 'question').length;
-  const ready = yes === items.length && asks === 0;
-  const blocked = ready ? '' : asks ? ` ${plural(asks, 'question')} still ${asks === 1 ? 'stands' : 'stand'} in plan.md: an answer becomes a statement there first.` : ' Every item is approved first.';
+  const blocked = asks ? ` ${plural(asks, 'question')} still ${asks === 1 ? 'stands' : 'stand'} in plan.md: an answer becomes a statement there first.` : ' Every item is approved first.';
   const standing = items.length === 0 ? '<b>Nothing to answer.</b> '
-    : `<b>${plural(items.length, 'item')} to answer</b> — ${yes} approved, ${no} not approved, ${items.length - yes - no} not read. Your answers go to <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>; the agent reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>. `;
-  return `<div class="pbox review">${standing}`
-    + `<button type="button" id="approve-plan" data-feature="${esc(plan.feature)}"${ready ? '' : ' disabled'}>Approve the plan</button> <span id="approve-state">${blocked}</span></div>`;
+    : `<b>${plural(items.length, 'item')} to answer</b> — <span id="review-count"></span>. Your answers go to <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>; the agent reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>. `;
+  return `<div class="pbox review" id="review-bar" data-keys="${items.map((i) => i.key).join(' ')}" data-asks="${asks}">${standing}`
+    + `<button type="button" id="approve-plan" disabled>Approve the plan</button> <span id="review-blocked">${blocked}</span><span id="approve-state"></span></div>`;
 }
-
-/** The answers' behaviour, the same on the plan page and the delivery page. */
-const REVIEW_SCRIPT = `<script>
-(function () {
-  var served = location.protocol.indexOf('http') === 0;
-  var post = function (path, body) { return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); };
-  document.querySelectorAll('.verdict').forEach(function (box) {
-    var form = box.querySelector('.vform'), state = box.querySelector('.vstate'), area = form.querySelector('textarea');
-    if (!served) { box.querySelector('.vhint').hidden = false; box.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); return; }
-    box.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button');
-      if (!b) return;
-      if (b.dataset.act === 'open') { form.hidden = false; area.focus(); return; }
-      var verdict = b.dataset.act === 'approve' ? 'approved' : 'refused', note = verdict === 'refused' ? area.value.trim() : '';
-      if (verdict === 'refused' && !note) { area.focus(); return; }
-      post('/__feedback', { feature: box.dataset.feature, key: box.dataset.key, unit: box.dataset.unit, what: box.dataset.what, verdict: verdict, note: note }).then(function (res) {
-        if (!res.ok) return res.text().then(function (t) { state.textContent = 'not saved: ' + t; });
-        box.dataset.state = verdict; form.hidden = true;
-        state.textContent = verdict === 'approved' ? 'approved' : 'not approved: ' + note;
-      });
-    });
-  });
-  var go = document.getElementById('approve-plan');
-  if (go) {
-    if (!served) go.disabled = true;
-    go.addEventListener('click', function () {
-      post('/__approve', { feature: go.dataset.feature }).then(function (res) { return res.text().then(function (t) { document.getElementById('approve-state').textContent = res.ok ? ' approved: ' + t : ' not approved: ' + t; }); });
-    });
-  }
-})();
-</script>`;
 
 // ── What is built ──
 
@@ -2485,7 +2576,7 @@ export function renderDeliveryPage(plan: Plan, stories: Story[], index: SourceIn
   const count = (d: UnitDelta) => d.facets.map((f) => `${esc(f.facet === 'sites' ? 'code' : f.facet === 'comments' ? 'tests and types' : f.facet === 'tests' ? 'tests to write' : LINE_KIND[f.facet] ?? f.facet)}${f.added.length ? ` +${f.added.length}` : ''}${f.removed.length ? ` −${f.removed.length}` : ''}`).join(', ');
   const others = delta.filter((d) => d.kind !== 'piece');
   // The rules are drawn on the plan page: a waiver to confirm is answered here too, under the bar.
-  const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, plan, `ask-rule-${w.rule}`)).join('')}`;
+  const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, `ask-rule-${w.rule}`)).join('')}`;
   const since = plan.approved === null
     ? `<h2 id="since">Never approved</h2><p class="pbox">On the reviewer's word: <code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code>. From then on this block lists what moved.</p>${answers}`
     : `
@@ -2506,7 +2597,7 @@ ${lot.pieces.map((slug) => deliveryPieceHtml(plan.pieces.find((x) => x.slug === 
 ${since}
 ${lots.length ? lots.map((l, i) => lotHtml(l, i + 1)).join('\n') : `<h2>No delivery yet</h2><p class="pbox">plan.md holds no "## Delivery": the tasks stage writes it.</p>`}
 ${loose.length && lots.length ? `<h2 id="loose">In no lot</h2>${ledgerHtml(plan, null, loose, index)}${loose.map((x) => deliveryPieceHtml(x, x.slug, plan, index)).join('\n')}` : ''}
-${REVIEW_SCRIPT}
+${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} / delivery · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
   return pageHtml(`Delivery — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), 'the lots hand-written in plan.md § "Delivery", each <code>Changed:</code> in its section; the approval read from plan.approved.json; every other line from the <code>planned</code> calls, the <code>@planned</code> comments and the tagged test titles; a piece\'s commits from git, by the line <code>Piece: feature#piece</code> of their message.');
@@ -2580,10 +2671,31 @@ export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[
 `;
 }
 
+/** Writes a page whole. The local app serves the pages from another process while they are rendered (`dev.ts`):
+ *  a page read while it is written in place would be served cut short, without the end that keeps it current. */
+function writePage(file: string, html: string): void {
+  const draft = `${file}.writing`;
+  writeFileSync(draft, html);
+  renameSync(draft, file);
+}
+
+/** The stamp of the render in progress: every page of one render says the same tree, which git is asked once.
+ *  A page drawn outside a render asks for its own. */
+let stampOfRender: string | null = null;
+
 /** `diffs` are the database diffs of the plans' proposed migrations (`planDbDiffs`, the one part that is async
  *  and wants the local stack); a plan page drawn without them says so under the piece. `sources` is the scan
  *  both were made from, when the caller already has it. */
 export function render(source: SourceReader = openSource(), diffs: DbDiffs = new Map(), sources: PlanSources = readPlanSources()): { stories: number; pages: string[] } {
+  stampOfRender = renderStamp();
+  try {
+    return renderPages(source, diffs, sources);
+  } finally {
+    stampOfRender = null;
+  }
+}
+
+function renderPages(source: SourceReader, diffs: DbDiffs, sources: PlanSources): { stories: number; pages: string[] } {
   const stories = readStories();
   const index = new SourceIndex(source);
   index.realign(stories);
@@ -2599,7 +2711,7 @@ export function render(source: SourceReader = openSource(), diffs: DbDiffs = new
     for (const f of readdirSync(dir)) if (f.endsWith('.html') && !f.endsWith('.skeleton.html') && !kept.has(f)) rmSync(join(dir, f));
     for (const n of own) {
       const out = join(dir, `${n.slug}.html`);
-      writeFileSync(out, kind === 'product' ? renderNarrativePage(n, stories, narratives, index, backlinks) : renderMechanismPage(n, stories, narratives, index, backlinks));
+      writePage(out, kind === 'product' ? renderNarrativePage(n, stories, narratives, index, backlinks) : renderMechanismPage(n, stories, narratives, index, backlinks));
       pages.push(relative(ROOT, out));
     }
   }
@@ -2611,14 +2723,14 @@ export function render(source: SourceReader = openSource(), diffs: DbDiffs = new
   for (const f of readdirSync(PLANS_DIR)) if (f.endsWith('.html') && !kept.has(f)) rmSync(join(PLANS_DIR, f));
   for (const p of plans) {
     const out = join(PLANS_DIR, `${p.feature}.html`);
-    writeFileSync(out, renderPlanPage(p, stories, narratives, index, diffs));
+    writePage(out, renderPlanPage(p, stories, narratives, index, diffs));
     pages.push(relative(ROOT, out));
     if (!delivered(p)) continue;
     const delivery = join(PLANS_DIR, deliveryPage(p.feature));
-    writeFileSync(delivery, renderDeliveryPage(p, stories, index));
+    writePage(delivery, renderDeliveryPage(p, stories, index));
     pages.push(relative(ROOT, delivery));
   }
-  writeFileSync(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE))));
+  writePage(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE))));
   pages.push(relative(ROOT, INDEX_PAGE));
   return { stories: stories.length, pages };
 }
@@ -2681,13 +2793,14 @@ export function stripFeature(feature: string, write: boolean, source: SourceRead
 
 /** Lists every backticked token of every canonical step that the rules did not resolve, with the reason;
  *  returns the gate's misses: a token that looks like a declared symbol and is not a watch key, a step
- *  before any cause, a cause with no step (unless it says "nothing follows"), a step after one that does. */
+ *  before any cause, a cause with no step (unless it says "nothing follows"), a step after one that does, an arrival out of order
+ *  (`arrivalIssues`, `arrivalOrderIssues`). */
 export function check(source: SourceReader = openSource(), archive: string | null = null): string[] {
   const index = new SourceIndex(source);
   const stories = readStories();
   index.realign(stories);
   const narratives = deriveNarratives(stories, index);
-  const flagged: string[] = narrativePlanIssues(narratives, index);
+  const flagged: string[] = [...narrativePlanIssues(narratives, index), ...arrivalIssues(index), ...narratives.flatMap((n) => arrivalOrderIssues(n, narratives, index))];
   const calledHere = { total: 0, traced: 0, static: 0, caller: 0, sibling: 0, disagree: [] as string[] };
   for (const n of narratives) {
     console.log(`\n${n.kind} "${n.title}" — ${n.file}`);
@@ -2696,7 +2809,8 @@ export function check(source: SourceReader = openSource(), archive: string | nul
       continue;
     }
     for (const step of n.steps) {
-      const { tokens } = sentenceHtml(step.sentence, step.source, index, narrativeStories(n), n.steps.map((s) => s.source));
+      const tokens = [step.sentence, ...(step.source.after ? [step.source.after.via] : [])]
+        .flatMap((said) => sentenceHtml(said, step.source, index, narrativeStories(n), n.steps.map((s) => s.source)).tokens);
       const keys = watchKeys(step);
       const linked = tokens.filter((t) => t.resolution.linked);
       const unlinked = tokens.filter((t) => !t.resolution.linked);
@@ -2721,14 +2835,14 @@ export function check(source: SourceReader = openSource(), archive: string | nul
       // A story the collector cut short counts fewer stops than the run made: nothing derived from it holds.
       for (const c of story.capped ?? []) flagged.push(`capped: "${story.test}" hit ${c.file}:${c.line} ${c.kept + c.omitted} times and the collector kept ${c.kept} — a narrative's case must not loop over a narrated site`);
       const segments = deriveSegments(story);
-      const shape = segments.map((s) => (s.event ? `${actor(s.event.sentence)}:${s.hits.length}${EXPECTS_SILENCE.test(s.event.sentence) ? ' (silent)' : ''}` : `GAP:${s.hits.length}`)).join(' → ');
+      const shape = segments.map((s) => (s.event ? `${actor(s.event.sentence)}:${answered(s)}${EXPECTS_SILENCE.test(s.event.sentence) ? ' (silent)' : ''}` : `GAP:${answered(s)}`)).join(' → ');
       console.log(`  segments of "${story.test.slice(0, 60)}…": ${shape}`);
-      if (segments[0] && segments[0].event === null) flagged.push(`gap: ${segments[0].hits.length} step hits before any event in "${story.test}"`);
+      if (segments[0] && segments[0].event === null) flagged.push(`gap: ${answered(segments[0])} step hits before any event in "${story.test}"`);
       for (const s of segments) {
         if (!s.event) continue;
         const silent = EXPECTS_SILENCE.test(s.event.sentence);
-        if (s.hits.length === 0 && !silent) flagged.push(`dead action: no step after "${s.event.sentence}" in "${story.test}"`);
-        if (s.hits.length > 0 && silent) flagged.push(`not silent: ${s.hits.length} step hits after "${s.event.sentence}" in "${story.test}"`);
+        if (answered(s) === 0 && !silent) flagged.push(`dead action: no step after "${s.event.sentence}" in "${story.test}"`);
+        if (answered(s) > 0 && silent) flagged.push(`not silent: ${answered(s)} step hits after "${s.event.sentence}" in "${story.test}"`);
       }
     }
   }
@@ -2879,10 +2993,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       flagged.push(`the reproductions did not run as expected — ${run.command}`);
     }
     if (flagged.length) {
-      console.error(`\ncomprehension-render --check: ${flagged.length} finding${flagged.length === 1 ? '' : 's'} (a symbol that looks declared and did not link, a gap, a dead action, a cause that was not silent, a sentence over its budget, a plan out of order):\n  ${flagged.join('\n  ')}`);
+      console.error(`\ncomprehension-render --check: ${flagged.length} finding${flagged.length === 1 ? '' : 's'} (a symbol that looks declared and did not link, a gap, a dead action, a cause that was not silent, an arrival out of order, a sentence over its budget, a plan out of order):\n  ${flagged.join('\n  ')}`);
       process.exit(1);
     }
-    console.log('\ncomprehension-render --check: every symbol that looks declared is linked; every step has a cause and every cause a step; every sentence is within its budget; every planned site names a feature folder, every rule a test claims exists and has one owner, every #slug of a plan.md names a piece, every piece of a plan is within its budget of words, every new function is named by the site that will call it, every difference from an approved plan says why, every piece of a plan with a delivery is in one lot, every piece of a delivered lot is named by a commit, and no commit of a lot added a test under no planned title');
+    console.log('\ncomprehension-render --check: every symbol that looks declared is linked; every step has a cause and every cause a step; every arrival a step needs came before it, and is needed; every sentence is within its budget; every planned site names a feature folder, every rule a test claims exists and has one owner, every #slug of a plan.md names a piece, every piece of a plan is within its budget of words, every new function is named by the site that will call it, every difference from an approved plan says why, every piece of a plan with a delivery is in one lot, every piece of a delivered lot is named by a commit, and no commit of a lot added a test under no planned title');
   } else {
     const sources = readPlanSources();
     // A plan's page shows what its reproductions see now: they run first, whole files.

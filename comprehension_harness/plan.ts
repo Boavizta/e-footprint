@@ -19,7 +19,8 @@
  * Each fact has one home. A site says what changes at its place, in one clause. A test title says the behaviour
  * and its case. `specs/features/<feature>/plan.md` holds the rest: a title, a lead, then one `## #slug` section
  * per piece — its statement (the first paragraph), its reason (what follows), at most one paragraph opening
- * `To confirm:` for a point the reviewer must answer, its proposal in bold, and any paragraph opening `Note:`
+ * `To confirm:` for a point the reviewer must answer, its proposal in bold, a paragraph opening `Confirmed:` for
+ * each proposal the reviewer accepted, which is no part of the reason, and any paragraph opening `Note:`
  * for something the piece was built with that no line of the plan says and what follows stands on, its
  * point in bold: it is read, kept, and asks no answer. A section with any other title is a
  * decision across pieces; it names the pieces it concerns as `#slug`, and each piece lists the sections naming it.
@@ -429,6 +430,10 @@ export interface PlanPieceDoc {
    *  approval writes in when the page answered "Yes, as proposed". `commits` are those it names after ` → `, as
    *  a `Changed:` does (`PlanChange.commits`): what was built the proposed way, for the reviewer to read. */
   ask: { question: string; detail: string; commits: string[]; line: number } | null;
+  /** What the reviewer confirmed: the paragraphs opening `Confirmed:`, each a proposal accepted as it was put,
+   *  its bold marks off. A decision and no reason: the reason's budget does not count it, and the approval
+   *  holds it as a line of the reason, so taking one back asks a `Changed:` as a reason's line does. */
+  confirmed: Array<{ text: string; line: number }>;
   /** What the piece was built with that no line of the plan says, and that a later lot or the reader of the
    *  code stands on: the paragraphs opening `Note:`, the bold part the point. A note asks no answer and no
    *  `Changed:`; it stays in the plan, and the approval holds it. */
@@ -443,8 +448,12 @@ export interface PlanNote {
   line: number;
 }
 
+/** What a paragraph the reviewer answers may hold, in words: a point to confirm, the point once confirmed, an
+ *  edit of an approved plan. One number, so that the three move together. */
+const ANSWERED = 80;
+
 /** Words at most. A piece over its budget fails `--check`: the page is read, so it stays short. */
-export const BUDGET = { clause: 25, title: 20, what: 30, why: 60, ask: 60, bug: 60, changed: 80, lot: 40, note: 40, pointer: 40 } as const;
+export const BUDGET = { clause: 25, title: 20, what: 30, why: 60, ask: ANSWERED, bug: 60, changed: ANSWERED, lot: 40, note: 40, pointer: 40 } as const;
 
 export const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
@@ -459,6 +468,18 @@ export function overSentenceBudget(sentence: string): string[] {
   const bolds = (sentence.match(/\*\*[^*]+\*\*/g) ?? []).length;
   if (n > SENTENCE_BUDGET.words) over.push(`tells its step in ${n} words, and the budget is ${SENTENCE_BUDGET.words} — a step tells its own line, and a branch is its test's`);
   if (bolds > SENTENCE_BUDGET.bolds) over.push(`holds ${bolds} bolds, and a sentence has ${SENTENCE_BUDGET.bolds} at most — the bold is the rule the step enacts`);
+  return over;
+}
+
+/** An arrival's sentence, and a step's `via`: words at most. Neither holds a bold, which is the step's rule. */
+export const ARRIVAL_BUDGET = { sentence: 25, via: 40 } as const;
+
+/** What one of them is over, one line per budget; empty when it is within both. */
+export function overArrivalBudget(kind: keyof typeof ARRIVAL_BUDGET, text: string): string[] {
+  const over: string[] = [];
+  const n = words(text);
+  if (n > ARRIVAL_BUDGET[kind]) over.push(`takes ${n} words, and the budget is ${ARRIVAL_BUDGET[kind]}`);
+  if (/\*\*/.test(text)) over.push('holds a bold, and the bold is the step\'s rule');
   return over;
 }
 
@@ -823,11 +844,14 @@ const questionItem = (unit: string, what: string): ReviewItem => ({ key: hash(`$
 /** A piece's question, in one line: what it asks, then the alternative. */
 export const askLine = (ask: NonNullable<PlanPieceDoc['ask']>) => `${ask.question}${ask.detail ? ` ${ask.detail}` : ''}`;
 
-/** The line a "Yes, as proposed" writes into the piece's reason: the proposal, ended as a sentence. */
+/** The proposal a "Yes, as proposed" confirms, ended as a sentence. */
 export const proposalLine = (ask: NonNullable<PlanPieceDoc['ask']>) => {
   const proposal = ask.question.trim();
   return /[.!?]$/.test(proposal) ? proposal : `${proposal}.`;
 };
+
+/** The paragraph a "Yes, as proposed" leaves where the question stood: the proposal, word for word, confirmed. */
+export const confirmedLine = (ask: NonNullable<PlanPieceDoc['ask']>) => `Confirmed: **${proposalLine(ask)}**`;
 
 /** The question a piece asks, as an item to answer; null when it asks none. */
 export const pieceQuestion = (piece: PlanPiece): ReviewItem | null => (piece.doc?.ask ? questionItem(`#${piece.slug}`, askLine(piece.doc.ask)) : null);
@@ -847,7 +871,8 @@ export function reviewItems(plan: Pick<Plan, 'delta' | 'pieces' | 'doc'>): Revie
 }
 
 /** `plan.md`, given as `text`, with each point the reviewer answered "Yes, as proposed" on the page written in as
- *  its proposal: a piece's `To confirm:` paragraph becomes its bold part, a waiver loses the prefix. Any other
+ *  its proposal: a piece's `To confirm:` paragraph becomes a `Confirmed:` one holding its bold part, a waiver
+ *  loses the prefix. Any other
  *  answer is the agent's to write in. `applied` names the units written in. */
 export function writeAcceptedAnswers(text: string, plan: Pick<Plan, 'pieces' | 'doc' | 'feedback'>): { text: string; applied: string[] } {
   const accepted = (item: ReviewItem) => plan.feedback[item.key]?.verdict === 'approved';
@@ -859,7 +884,7 @@ export function writeAcceptedAnswers(text: string, plan: Pick<Plan, 'pieces' | '
     if (!item || !ask || !accepted(item)) continue;
     let end = ask.line - 1;
     while (end + 1 < lines.length && lines[end + 1].trim() !== '') end += 1;
-    edits.push({ start: ask.line - 1, end, lines: [proposalLine(ask)], unit: item.unit });
+    edits.push({ start: ask.line - 1, end, lines: [confirmedLine(ask)], unit: item.unit });
   }
   for (const waiver of plan.doc?.waivers ?? []) {
     const item = waiverQuestion(waiver);
@@ -874,9 +899,9 @@ export function writeAcceptedAnswers(text: string, plan: Pick<Plan, 'pieces' | '
 /**
  * Why a plan is not approved as it stands, or null when it is: a point the page did not answer "Yes, as
  * proposed", then a failure of the check. Read before the approval writes anything, the accepted answers
- * included: the reviewer said yes to the plan they read, and a proposal is counted in its piece's reason while
- * it stands (`findings`), so the line a yes writes breaks no budget. Read after, against the approval it
- * replaces, that line would be an edit no `Changed:` names.
+ * included: the reviewer said yes to the plan they read, and a proposal has one budget asked or confirmed
+ * (`findings`), so the paragraph a yes writes breaks none. Read after, against the approval it replaces, that
+ * paragraph would be an edit no `Changed:` names.
  */
 export function approvalRefusal(plan: Plan): string | null {
   const said = (item: ReviewItem) => {
@@ -1088,6 +1113,7 @@ export function replaceSlugRefs(text: string, link: (slug: string) => string): s
 }
 
 const ASK = /^To confirm:\s*/;
+const CONFIRMED = /^Confirmed:\s*/;
 const CHANGED = /^Changed:\s*/;
 const NOTE = /^Note:\s*/;
 const PIECE_KIND = /^Kind:/;
@@ -1252,7 +1278,7 @@ export function pieceDocOf(section: PlanSection, file: string): PlanPieceDoc {
   }
   const kind = markers.length ? 'refactoring' : null;
   const [first, ...rest] = kind ? section.blocks.slice(1) : section.blocks;
-  if (!first || first.kind !== 'p' || ASK.test(first.text) || CHANGED.test(first.text) || NOTE.test(first.text)) throw new Error(`comprehension-plan: ${file}:${section.line} — "## ${section.title}" opens with its statement, one paragraph saying what the piece changes`);
+  if (!first || first.kind !== 'p' || ASK.test(first.text) || CONFIRMED.test(first.text) || CHANGED.test(first.text) || NOTE.test(first.text)) throw new Error(`comprehension-plan: ${file}:${section.line} — "## ${section.title}" opens with its statement, one paragraph saying what the piece changes`);
   const asks = rest.filter((b): b is Extract<MdBlock, { kind: 'p' }> => b.kind === 'p' && ASK.test(b.text));
   if (asks.length > 1) throw new Error(`comprehension-plan: ${file}:${asks[1].line} — "## ${section.title}" holds ${asks.length} "To confirm:" paragraphs, and a piece asks one thing`);
   let ask: PlanPieceDoc['ask'] = null;
@@ -1267,8 +1293,12 @@ export function pieceDocOf(section: PlanSection, file: string): PlanPieceDoc {
     const bold = /^\*\*(.+?)\*\*\s*/.exec(text);
     return [{ what: bold ? bold[1].replace(/\.$/, '') : null, detail: bold ? text.slice(bold[0].length) : text, text, line: b.line }];
   });
-  return { section, kind, what: first.text, why: rest.filter((b) => b !== asks[0] && !(b.kind === 'p' && (CHANGED.test(b.text) || NOTE.test(b.text)))), ask, notes };
+  const confirmed = rest.flatMap((b) => (b.kind === 'p' && CONFIRMED.test(b.text) ? [{ text: b.text.replace(CONFIRMED, '').replace(/^\*\*(.+?)\*\*/, '$1'), line: b.line }] : []));
+  return { section, kind, what: first.text, why: rest.filter((b) => b !== asks[0] && !(b.kind === 'p' && (CHANGED.test(b.text) || NOTE.test(b.text) || CONFIRMED.test(b.text)))), ask, confirmed, notes };
 }
+
+/** The lines the approval holds as a piece's reason: its reason, then what the reviewer confirmed. */
+const reasonLinesOf = (doc: PlanPieceDoc) => [...blockTexts(doc.why), ...doc.confirmed.map((c) => c.text)];
 
 export const RULES_SECTION = 'Behavioral requirements';
 
@@ -1320,7 +1350,7 @@ export function snapshotOf(plan: Pick<Plan, 'pieces' | 'doc' | 'journeyCases'> &
     facets: {
       ...(piece.doc?.kind ? { kind: [piece.doc.kind] } : {}),
       statement: piece.doc ? [piece.doc.what] : [],
-      reason: piece.doc ? blockTexts(piece.doc.why) : [],
+      reason: piece.doc ? reasonLinesOf(piece.doc) : [],
       sites: [...piece.sites.map(siteLineOf), ...piece.built.sites],
       comments: [...piece.statics.map(commentLineOf), ...piece.built.comments],
       tests: piece.todos.map(testLineOf),
@@ -1339,7 +1369,7 @@ export function snapshotOf(plan: Pick<Plan, 'pieces' | 'doc' | 'journeyCases'> &
       if (section.piece !== null) {
         if (plan.pieces.some((x) => x.slug === section.piece)) continue;
         const own = pieceDocOf(section, doc.file);
-        units.push({ kind: 'piece', name: `#${section.piece}`, facets: { ...(own.kind ? { kind: [own.kind] } : {}), statement: [own.what], reason: blockTexts(own.why), sites: [], comments: [], tests: [] } });
+        units.push({ kind: 'piece', name: `#${section.piece}`, facets: { ...(own.kind ? { kind: [own.kind] } : {}), statement: [own.what], reason: reasonLinesOf(own), sites: [], comments: [], tests: [] } });
       } else units.push({ kind: 'decision', name: unitNameOf(section), facets: { text: blockTexts(section.blocks.filter((b) => !(b.kind === 'p' && CHANGED.test(b.text)))) } });
     }
     if (doc.waivers.length) units.push({ kind: 'waivers', name: WAIVERS_SECTION, facets: { waivers: doc.waivers.map((w) => `${w.rule} — ${w.toConfirm ? 'To confirm: ' : ''}${w.reason}`) } });
@@ -2023,12 +2053,13 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
     if (s.doc) {
       const where = `${plan.doc!.file}:${s.doc.section.line} #${s.slug}`;
       over(words(s.doc.what), BUDGET.what, where, 'states the piece', 'the statement is the first paragraph, the reason the next');
-      // A proposal still to confirm is counted in the reason: a yes writes it there, as approved, and no one
-      // rewords it to fit afterwards.
+      // The reason alone: a proposal, asked or confirmed, is a decision of the reviewer's and has its own paragraph.
       const why = s.doc.why.reduce((n, b) => n + (b.kind === 'p' ? words(b.text) : b.items.reduce((m, i) => m + words(i.text), 0)), 0);
-      if (s.doc.ask) over(why + words(proposalLine(s.doc.ask)), BUDGET.why, where, 'gives its reason and the proposal a yes writes into it', 'what the sites and the titles already say is not said again');
-      else over(why, BUDGET.why, where, 'gives its reason', 'what the sites and the titles already say is not said again');
+      over(why, BUDGET.why, where, 'gives its reason', 'what the sites and the titles already say is not said again');
       if (s.doc.ask) over(words(`${s.doc.ask.question} ${s.doc.ask.detail}`), BUDGET.ask, `${plan.doc!.file}:${s.doc.ask.line} #${s.slug}`, 'asks its question', 'the proposal in bold, then the alternative');
+      // A yes writes the proposal alone, so one that fits as a question fits once confirmed; this holds the
+      // paragraph an agent writes for any other answer.
+      for (const c of s.doc.confirmed) over(words(c.text), BUDGET.ask, `${plan.doc!.file}:${c.line} #${s.slug}`, 'says what was confirmed', 'the decision as the reviewer took it: its reason is the piece\'s');
       if (s.doc.ask) namesCommits(`${plan.doc!.file}:${s.doc.ask.line} #${s.slug}`, s.doc.ask.commits);
       for (const n of s.doc.notes) {
         over(words(n.text), BUDGET.note, `${plan.doc!.file}:${n.line} #${s.slug}`, 'notes what it was built with', 'one point a note: a second point is a second "Note:"');

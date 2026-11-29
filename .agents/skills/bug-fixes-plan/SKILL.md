@@ -102,6 +102,8 @@ alternatives, in a clause each.
   those is no place of the plan.
 - **A ripple needs a place in each file it changes**: the lot check refuses a file of the
   product's code no place names.
+- **A page the fix makes stale** (a mockup to redraw, a flow told by hand) is no hand edit by
+  default: `spec-plan` § "Before writing" has its port proposed first, as a refactoring piece.
 
 Then make the reproductions tell it:
 

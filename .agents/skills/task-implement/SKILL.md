@@ -93,7 +93,8 @@ The reproductions are the piece's tests. Nothing else is written (rule 3 of "A p
 ## The lot's last commit
 
 - **The steps**: write the `narrate` and `event` calls the lot's pieces add, remove those of what
-  went, in one pass. A step is where a reader would stop, not every line that changed. Run the
+  went, in one pass. Follow `narrative-write` ("Within a lot"). A comment that a step written
+  here makes redundant goes in this commit. A step is where a reader would stop, not every line that changed. Run the
   narrative tests that cross them. Read the affected narrative as a guide through the code. Keep
   it focused on one coherent question. Add a step where the reader needs an explanation; add a
   variant when it materially changes their understanding of that question. A feature requirement

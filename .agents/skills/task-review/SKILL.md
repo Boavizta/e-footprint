@@ -51,7 +51,9 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
      and are any explanations missing? Does each added or changed step and variant help answer
      its central question? Flag additions that expand coverage without helping the reader
      understand the flow. Check that removing a variant preserves its necessary assertions in
-     an appropriate test. Keep this review within the narrative touched by the change.
+     an appropriate test. Does a comment on the changed path still say what a step says, or did
+     one that went hold a reason found nowhere else (`narrative-write` § 4)? Keep this review
+     within the narrative touched by the change.
    - **A piece that fixes a bug** (`specs/workflow-formats.md` § "A bug"): the check holds that
      each reproduction is declared a written test and reads as approved. Its pre-fix failure
      for the diagnosed reason has already been checked upstream. Review whether its assertions

@@ -13,9 +13,9 @@ import { describe, expect, it } from 'vitest';
 import { parseIntent, sluggedItems } from '../intent-md';
 import {
   commitBlocks, commitsNamed,
-  BUDGET, SENTENCE_BUDGET, overSentenceBudget,
+  ARRIVAL_BUDGET, BUDGET, SENTENCE_BUDGET, overArrivalBudget, overSentenceBudget,
   assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier,
-  lotLeft, planDocOf, reviewItems, writeAcceptedAnswers, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
+  lotLeft, planDocOf, reviewItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
   type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
 } from '../plan';
 import * as plan from '../plan';
@@ -434,7 +434,7 @@ describe('findings', () => {
       `planned: src/t.ts:3 states its change in ${BUDGET.clause + 2} words, and the budget is ${BUDGET.clause}`,
       `planned: tests/x.test.ts:4 is titled in ${BUDGET.title + 1} words, and the budget is ${BUDGET.title}`,
       `planned: specs/features/demo/plan.md:3 #cut states the piece in ${BUDGET.what + 1} words, and the budget is ${BUDGET.what}`,
-      `planned: specs/features/demo/plan.md:3 #cut gives its reason and the proposal a yes writes into it in ${BUDGET.why + 2 + BUDGET.ask} words, and the budget is ${BUDGET.why}`,
+      `planned: specs/features/demo/plan.md:3 #cut gives its reason in ${BUDGET.why + 2} words, and the budget is ${BUDGET.why}`,
       `planned: specs/features/demo/plan.md:11 #cut asks its question in ${BUDGET.ask + 1} words, and the budget is ${BUDGET.ask}`,
     ]);
   });
@@ -729,32 +729,49 @@ describe('answers given as proposed', () => {
   const keyOf = (unit: string) => reviewItems(planWith({})).find((i) => i.unit === unit)!.key;
   const answer = (verdict: 'approved' | 'refused', ...units: string[]): PlanFeedback => Object.fromEntries(units.map((u) => [keyOf(u), { unit: u, what: '', verdict, note: verdict === 'refused' ? 'three' : '', at: '' }]));
 
-  it("writes a piece's proposal in as a statement, and the whole paragraph goes", () => {
+  it("writes a piece's proposal in as a paragraph of its own, confirmed, and the alternative goes", () => {
     const { text, applied } = writeAcceptedAnswers(TEXT, planWith(answer('approved', '#cut')));
     expect(applied).toEqual(['#cut']);
-    expect(text).toContain('The reader cuts.\n\nThe cap is two.\n\n## #save');
+    expect(text).toContain('The reader cuts.\n\nConfirmed: **The cap is two.**\n\n## #save');
     expect(text).toContain('To confirm: **Save retries once**');
   });
 
   it('ends a proposal with a full stop, and takes the prefix off a waiver', () => {
     const { text } = writeAcceptedAnswers(TEXT, planWith(answer('approved', '#save', 'no test for owned-by-none')));
-    expect(text).toContain('Save sends it.\n\nSave retries once.\n');
+    expect(text).toContain('Save sends it.\n\nConfirmed: **Save retries once.**\n');
     expect(text).toContain('- **owned-by-none** the reader returns what the rule says.');
   });
 
-  it("counts a proposal still to confirm in its piece's reason, so the line a yes writes in fits", () => {
+  it('holds a proposal, asked or confirmed, to its own budget and never to the reason\'s', () => {
     const long = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
-    const asking = (proposal: number) => `# P\n\n## #cut\n\nThe reader cuts.\n\n${long(BUDGET.why - 5)}\n\nTo confirm: **${long(proposal)}.** Or not.\n`;
+    const asking = (reason: number, proposal: number) => `# P\n\n## #cut\n\nThe reader cuts.\n\n${long(reason)}\n\nTo confirm: **${long(proposal)}.** Or not.\n`;
     const read = (md: string, feedback: PlanFeedback = {}) => assemble({ sites: [site('cut', 'src/reader.ts', 1)], docs: (f) => ({ ...docs(md, null)(f), feedback }) })[0];
     const yes = (md: string): PlanFeedback => ({ [reviewItems(read(md))[0].key]: { unit: '#cut', what: '', verdict: 'approved', note: '', at: '' } });
     const written = (md: string) => read(writeAcceptedAnswers(md, read(md, yes(md))).text);
     const heads = (plan: ReturnType<typeof read>) => findings(plan).failures.map((f) => f.split(' — ')[0]);
-    // A reason that fits with its proposal fits once the answer is written in.
-    expect(heads(read(asking(5)))).toEqual([]);
-    expect(heads(written(asking(5)))).toEqual([]);
-    // One word more fails while the question stands, with the count the written plan would have.
-    expect(heads(read(asking(6)))).toEqual([`planned: specs/features/demo/plan.md:3 #cut gives its reason and the proposal a yes writes into it in ${BUDGET.why + 1} words, and the budget is ${BUDGET.why}`]);
-    expect(heads(written(asking(6)))).toEqual([`planned: specs/features/demo/plan.md:3 #cut gives its reason in ${BUDGET.why + 1} words, and the budget is ${BUDGET.why}`]);
+    // A full reason beside a full question passes, and still passes once the answer is written in.
+    const full = asking(BUDGET.why, BUDGET.ask - 2);
+    expect(heads(read(full))).toEqual([]);
+    expect(heads(written(full))).toEqual([]);
+    expect(written(full).pieces[0].doc).toMatchObject({ ask: null, confirmed: [{ text: `${long(BUDGET.ask - 2)}.`, line: 9 }] });
+    // The reason is counted alone, with a question or with what was confirmed.
+    const over = asking(BUDGET.why + 1, 5);
+    const reason = `planned: specs/features/demo/plan.md:3 #cut gives its reason in ${BUDGET.why + 1} words, and the budget is ${BUDGET.why}`;
+    expect(heads(read(over))).toEqual([reason]);
+    expect(heads(written(over))).toEqual([reason]);
+    // What an agent writes for another answer is held to the question's budget.
+    const byHand = `# P\n\n## #cut\n\nThe reader cuts.\n\nConfirmed: **${long(BUDGET.ask + 1)}.**\n`;
+    expect(heads(read(byHand))).toEqual([`planned: specs/features/demo/plan.md:7 #cut says what was confirmed in ${BUDGET.ask + 1} words, and the budget is ${BUDGET.ask}`]);
+  });
+
+  it('gives a point to confirm and an edit of an approved plan one budget', () => {
+    expect(BUDGET.ask).toBe(BUDGET.changed);
+  });
+
+  it('holds what was confirmed as a line of the reason, which the approval keeps', () => {
+    const md = '# P\n\n## #cut\n\nThe reader cuts.\n\nIt is cheaper.\n\nConfirmed: **The cap is two.**\n';
+    const [plan] = assemble({ sites: [site('cut', 'src/reader.ts', 1)], docs: docs(md, null) });
+    expect(snapshotOf(plan, []).units.find((u) => u.name === '#cut')!.facets.reason).toEqual(['It is cheaper.', 'The cap is two.']);
   });
 
   it('leaves a point answered otherwise, or not answered, for the agent', () => {
@@ -1535,6 +1552,15 @@ describe('the commits of a piece, in blocks that each read as one diff', () => {
 
   it('throws on a commit the history read does not hold: it cannot be placed', () => {
     expect(() => commitBlocks([a, b], [touch(a)])).toThrow('holds no commit bbb');
+  });
+});
+
+describe('overArrivalBudget', () => {
+  it.each(['sentence', 'via'] as const)('holds its %s to its words, and to no bold', (kind) => {
+    const of = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
+    expect(overArrivalBudget(kind, of(ARRIVAL_BUDGET[kind]))).toEqual([]);
+    expect(overArrivalBudget(kind, of(ARRIVAL_BUDGET[kind] + 1))).toEqual([`takes ${ARRIVAL_BUDGET[kind] + 1} words, and the budget is ${ARRIVAL_BUDGET[kind]}`]);
+    expect(overArrivalBudget(kind, 'The **rows** answer.')).toEqual([expect.stringContaining('holds a bold')]);
   });
 });
 

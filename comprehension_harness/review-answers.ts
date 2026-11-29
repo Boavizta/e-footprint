@@ -1,0 +1,108 @@
+/**
+ * The reviewer's answers on a plan's pages: the data a page carries, and the script that draws it.
+ *
+ * **A page's HTML says what there is to answer; the answers are one JSON element beside it.** The script alone
+ * draws them: the state and the note of each item, the counts, and whether the plan can be approved. So saving
+ * an answer needs no render. The local app puts the answers as they are now into each page it serves
+ * (`withCurrentAnswers`); a page opened as a file shows those of its last render, with its buttons off.
+ */
+import type { PlanFeedback } from './plan';
+
+/** One answer as a page sends it, and as the open pages are told of it. */
+export interface SentAnswer { feature: string; key: string; unit: string; what: string; verdict: string; note: string }
+
+/** The event of the app's stream that tells the open pages of a saved answer. */
+export const ANSWER_EVENT = 'review-answer';
+
+const ELEMENT = /(<script type="application\/json" id="review-answers" data-feature="([a-z0-9-]+)">)[^<]*(<\/script>)/;
+
+/** No `<` in it: nothing a reviewer writes closes the element. */
+const asData = (answers: PlanFeedback) => JSON.stringify(answers).replace(/</g, '\\u003c');
+
+/** The element a plan's page carries its answers in, then the script that draws them. */
+export const reviewHtml = (feature: string, answers: PlanFeedback) => `<script type="application/json" id="review-answers" data-feature="${feature}">${asData(answers)}</script>
+${REVIEW_SCRIPT}`;
+
+/** A page with its answers as `read` gives them now, in place of those of its render; any other page as it is. */
+export function withCurrentAnswers(html: string, read: (feature: string) => PlanFeedback): string {
+  return html.replace(ELEMENT, (_, open: string, feature: string, close: string) => `${open}${asData(read(feature))}${close}`);
+}
+
+/** The same on the plan page and the delivery page. An item can be drawn at several places of a page: what is
+ *  shown of it is kept by its key. "approved" is drawn once the app has saved it, never before. */
+const REVIEW_SCRIPT = `<script>
+(function () {
+  var served = location.protocol.indexOf('http') === 0;
+  var data = document.getElementById('review-answers');
+  var feature = data.dataset.feature, answers = JSON.parse(data.textContent);
+  var boxes = Array.from(document.querySelectorAll('.verdict'));
+  var bar = document.getElementById('review-bar'), go = document.getElementById('approve-plan');
+  var saving = {}, failed = {}, approving = false;
+  var post = function (path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.text().then(function (t) { if (!res.ok) throw new Error(t); return t; }); });
+  };
+  function draw() {
+    boxes.forEach(function (box) {
+      var key = box.dataset.key, given = answers[key];
+      box.dataset.state = saving[key] ? 'saving' : failed[key] ? 'failed' : given ? given.verdict : '';
+      box.querySelector('.vstate').textContent = saving[key] ? 'saving…' : failed[key] ? 'not saved: ' + failed[key]
+        : !given ? '' : given.verdict === 'approved' ? 'approved' : 'not approved: ' + given.note;
+      box.querySelectorAll('button').forEach(function (b) { b.disabled = !served || !!saving[key]; });
+    });
+    if (!bar) return;
+    var keys = bar.dataset.keys ? bar.dataset.keys.split(' ') : [];
+    var count = function (verdict) { return keys.filter(function (k) { return answers[k] && answers[k].verdict === verdict; }).length; };
+    var yes = count('approved'), no = count('refused');
+    var ready = yes === keys.length && bar.dataset.asks === '0';
+    if (keys.length) document.getElementById('review-count').textContent = yes + ' approved, ' + no + ' not approved, ' + (keys.length - yes - no) + ' not read';
+    document.getElementById('review-blocked').hidden = ready;
+    go.disabled = !served || !ready || approving || Object.keys(saving).length > 0;
+  }
+  function take(answer) {
+    answers[answer.key] = answer;
+    delete failed[answer.key];
+    draw();
+  }
+  boxes.forEach(function (box) {
+    var form = box.querySelector('.vform'), area = form.querySelector('textarea'), key = box.dataset.key;
+    if (answers[key] && answers[key].verdict === 'refused') area.value = answers[key].note;
+    if (!served) { box.querySelector('.vhint').hidden = false; return; }
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b || saving[key]) return;
+      if (b.dataset.act === 'open') { form.hidden = false; area.focus(); return; }
+      var verdict = b.dataset.act === 'approve' ? 'approved' : 'refused', note = verdict === 'refused' ? area.value.trim() : '';
+      if (verdict === 'refused' && !note) { area.focus(); return; }
+      var answer = { feature: feature, key: key, unit: box.dataset.unit, what: box.dataset.what, verdict: verdict, note: note };
+      saving[key] = true;
+      draw();
+      post('/__feedback', answer).then(function () {
+        delete saving[key];
+        form.hidden = true;
+        take(answer);
+      }).catch(function (err) {
+        delete saving[key];
+        failed[key] = err.message;
+        draw();
+      });
+    });
+  });
+  if (go) {
+    go.addEventListener('click', function () {
+      var said = document.getElementById('approve-state');
+      approving = true;
+      said.textContent = ' approving…';
+      draw();
+      post('/__approve', { feature: feature }).then(function (t) { said.textContent = ' approved: ' + t; }).catch(function (err) {
+        approving = false;
+        said.textContent = ' not approved: ' + err.message;
+        draw();
+      });
+    });
+  }
+  // An answer saved from another open page of this plan.
+  document.addEventListener('${ANSWER_EVENT}', function (ev) { if (ev.detail.feature === feature) take(ev.detail); });
+  draw();
+})();
+</script>`;

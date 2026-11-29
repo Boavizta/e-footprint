@@ -13,14 +13,14 @@
  * A document that is not of the shape `stack.ts` gives stops the tool, naming the file and the table.
  */
 import { execFileSync } from 'node:child_process';
-import { PLANNED_CHANGES } from './stack';
+import { PLANNED_CHANGES, SITE_KINDS } from './stack';
 import type { Around, Declaration, Location, Neighbour, RawSite, Resolution, SourceFileIndex, SourceIndexDocument, SourceReader, SymbolContext } from './stack';
 
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const TABLES = ['sites', 'functions', 'declarations', 'imports', 'locals', 'uses'] as const;
 /** A name is ambient when this many files use it (a logger, a helper everything calls): not a neighbour worth listing. */
 const AMBIENT_FILES = 12;
-const THE_CALLS = ['narrate', 'event', 'planned', 'canonical'];
+const THE_CALLS = ['narrate', 'event', 'arrival', 'planned', 'canonical'];
 
 type Fn = SourceFileIndex['functions'][number] & { file: string };
 const same = (a: Location, b: Location) => a.file === b.file && a.line === b.line && a.column === b.column;
@@ -48,7 +48,9 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
     for (const table of TABLES) if (!Array.isArray((tables as Partial<SourceFileIndex>)?.[table])) fail(`"${table}" of ${file} is not a list`);
     for (const site of tables.sites) {
       if (site.narration && (site.kind !== 'step' || typeof site.narration.id !== 'string' || typeof site.narration.planned !== 'boolean' || !Array.isArray(site.narration.changes) || !site.narration.changes.every((tag) => typeof tag === 'string'))) fail(`invalid narrative step at ${file}:${site.line}`);
-      if (!['step', 'event', 'planned'].includes(site.kind) || typeof site.line !== 'number' || typeof site.column !== 'number' || typeof site.fn !== 'string') fail(`a site of ${file} is not { kind, line, column, fn, sentence }: ${JSON.stringify(site)}`);
+      if (!SITE_KINDS.includes(site.kind) || typeof site.line !== 'number' || typeof site.column !== 'number' || typeof site.fn !== 'string') fail(`a site of ${file} is not { kind, line, column, fn, sentence }: ${JSON.stringify(site)}`);
+      if (site.kind === 'arrival' ? typeof site.arrival !== 'string' || site.sentence === null : site.arrival !== undefined) fail(`an arrival, and nothing else, has a name ("arrival") and a literal sentence: ${file}:${site.line}`);
+      if (site.after && (site.kind !== 'step' || !Array.isArray(site.after.arrivals) || !site.after.arrivals.length || !site.after.arrivals.every((name) => typeof name === 'string') || typeof site.after.via !== 'string')) fail(`"after" at ${file}:${site.line} is a step's, { arrivals: [a name each], via }`);
       if (site.kind === 'planned' && (site.sentence === null || typeof site.planned?.feature !== 'string' || typeof site.planned.slug !== 'string' || !PLANNED_CHANGES.includes(site.planned.change))) {
         fail(`the planned call at ${file}:${site.line} needs a literal sentence and "planned": { feature, slug, change, signature }`);
       }
@@ -96,6 +98,8 @@ export class JsonSource implements SourceReader {
     return this.tables(file).sites.map((s): RawSite => ({
       file, line: s.line, column: s.column, kind: s.kind, fn: s.fn, sentence: s.sentence,
       ...(s.narration ? { narration: s.narration } : {}),
+      ...(s.after ? { after: s.after } : {}),
+      ...(s.arrival ? { arrival: s.arrival } : {}),
       ...(s.hasWatch ? { hasWatch: true } : {}),
       ...(s.planned ? { planned: { ...s.planned, sentence: s.sentence! } } : {}),
     }));

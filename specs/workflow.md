@@ -70,6 +70,20 @@ In a brownfield project, retain useful handwritten explanations until a narrativ
 Then remove the overlapping prose and leave a link; retain structuring decisions the flow does not
 express. Consolidate material as it is touched, without requiring a wholesale documentation rewrite.
 
+**A change that would make a hand-maintained telling of a flow stale proposes its port.** Where a
+plan would edit by hand a page that tells a flow (a drawn screen of a journey, the steps of a flow
+written out on an architecture page), it proposes the generated form in its place: the journey's
+cases where screen journeys are configured, a narrative otherwise.
+
+- The port is a piece of its own, marked `Kind: refactoring`, put to the reviewer as a
+  `To confirm:` whose alternative is the hand edit. When it is more work than the change that
+  prompted it, it has a lot of its own, after the lot that changes what the page shows.
+- It carries the whole page, or says what stays written by hand and why: a screen no test can
+  reach, a structuring decision the flow does not express.
+- A port is a chance to say less. What carries over is what a reader could not get back from the
+  code or the tests: a decision and its reason. The rest goes with the page, which the port
+  replaces.
+
 ## Scope
 
 Features go through the five stages. A user's clear request to implement an already agreed change

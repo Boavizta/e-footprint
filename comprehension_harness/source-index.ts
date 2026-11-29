@@ -5,6 +5,7 @@
  *
  *  - a step's identity is derived, `<file>#<function>#<ordinal>`: the ordinal counts the `narrate` and `event`
  *    sites of one function in source order, so a story's hit is matched to a step by its call site alone;
+ *  - an arrival is known by its name, `arrival:<name>`, and is not counted among them;
  *  - a site a run recorded at a line that has since moved is found again by its sentence (`siteNow`, `realign`).
  *
  * Every other question goes to the reader as it is asked.
@@ -12,9 +13,11 @@
 import type { Around, Declaration, Location, RawSite, Resolution, SourceReader, Story, StoryFrame, SymbolContext } from './stack';
 
 export interface SourceSite extends RawSite {
-  /** Among the `narrate`/`event` sites of the function; 0 for a planned site, which its piece's slug names. */
+  /** Among the `narrate`/`event` sites of the function; 0 for a planned site, which its piece's slug names, and
+   *  for an arrival. */
   ordinal: number;
-  /** `<file>#<function>#<ordinal>`; `planned:<feature>#<slug>@<file>:<line>` for a planned site (a piece has several). */
+  /** `<file>#<function>#<ordinal>`; `arrival:<name>` for an arrival;
+   *  `planned:<feature>#<slug>@<file>:<line>` for a planned site (a piece has several). */
   id: string;
 }
 
@@ -28,7 +31,7 @@ export class SourceIndex {
     return this.reader.looksDeclared;
   }
 
-  /** The `narrate`, `event` and `planned` sites of a file, keyed by line, each with its function and ordinal. */
+  /** The sites of a file, keyed by line, each with its function and ordinal. */
   sites(file: string): Map<number, SourceSite> {
     let sites = this.sitesByFile.get(file);
     if (sites) return sites;
@@ -39,6 +42,8 @@ export class SourceIndex {
       if (s.kind === 'planned') {
         const planned = s.planned!;
         sites.set(s.line, { ...s, ordinal: 0, id: `planned:${planned.feature}#${planned.slug}@${s.file}:${s.line}` });
+      } else if (s.kind === 'arrival') {
+        sites.set(s.line, { ...s, ordinal: 0, id: `arrival:${s.arrival}` });
       } else {
         byFn.set(s.fn, [...(byFn.get(s.fn) ?? []), s]);
       }
@@ -98,13 +103,13 @@ export class SourceIndex {
   /** The derived identity of a story's call site. Loud when the story is stale. */
   identity(site: StoryFrame): SourceSite {
     const found = this.sites(site.file).get(site.line);
-    if (!found) throw new Error(`comprehension-render: no narrate/event call at ${site.file}:${site.line} — the story is older than the source; re-run its test`);
+    if (!found) throw new Error(`comprehension-render: no narrate/event/arrival call at ${site.file}:${site.line} — the story is older than the source; re-run its test`);
     return found;
   }
 
   /** How many narrate sites the function of a site has (one → the ordinal can be left unsaid). */
   siblings(site: SourceSite): number {
-    return [...this.sites(site.file).values()].filter((s) => s.fn === site.fn && s.kind !== 'planned').length;
+    return [...this.sites(site.file).values()].filter((s) => s.fn === site.fn && (s.kind === 'step' || s.kind === 'event')).length;
   }
 
   /** The `narrate` sites of every source file under one of `folders` — the mechanism folders `--check` sweeps. */
@@ -144,6 +149,11 @@ export class SourceIndex {
   narrativeDeclarations() { return this.reader.narrativeDeclarations(); }
 
   namedSteps(): SourceSite[] {
-    return this.reader.siteFiles().flatMap((file) => [...this.sites(file).values()].filter((s) => s.narration));
+    return this.sourceSites().filter((s) => s.narration);
+  }
+
+  /** Every site of the source files, by file then line. */
+  sourceSites(): SourceSite[] {
+    return this.reader.siteFiles().flatMap((file) => [...this.sites(file).values()].sort((a, b) => a.line - b.line));
   }
 }

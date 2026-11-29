@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
-import { deriveNarratives, derivePlans, renderNarrativePage } from '../render';
+import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, renderNarrativePage } from '../render';
 import { SourceIndex } from '../source-index';
 import type { SourceIndexDocument, Story, StoryHit } from '../stack';
 
@@ -116,5 +116,125 @@ describe('narratives scoped to the test body', () => {
     expect(setup.reachedBy.flatMap((r) => r.titles)).toContain('test_charges_the_total_with_tax');
     expect(setup.crossedBy).toEqual([]);
     expect(body.crossedBy).toEqual([{ narrative: TITLE, at: 1, step: null }]);
+  });
+});
+
+/**
+ * Arrivals: data a step needs, linked to what a run recorded.
+ *
+ * What is worth fencing: that an arrival is no cause, so it opens no segment and answers for none; that a step
+ * is linked to the last answer before it, whatever else came in between; and what the check refuses of the
+ * names, and of the order each case recorded. The example is the shop's, whose `pay` is told as if its basket
+ * and its card were read first.
+ */
+const [CAUSE, BASKET, CARD, CHARGE] = [16, 17, 19, 23];
+
+function arriving(edit: (sites: SourceIndexDocument['files'][string]['sites']) => void = () => {}) {
+  const doc = JSON.parse(readFileSync(join(SHOP, 'source-index.json'), 'utf8')) as SourceIndexDocument;
+  const { sites } = doc.files[FILE];
+  sites.push(
+    { kind: 'arrival', arrival: 'the-basket', line: BASKET, column: 5, fn: 'pay', sentence: 'The basket answers.', hasWatch: true },
+    { kind: 'arrival', arrival: 'the-card', line: CARD, column: 5, fn: 'pay', sentence: 'The card answers.' },
+  );
+  sites.find((s) => s.line === CHARGE)!.after = { arrivals: ['the-card', 'the-basket'], via: 'Both answers reach `charge`.' };
+  edit(sites);
+  const index = new SourceIndex(new JsonSource(checkSourceIndex(doc, 'the example'), (f) => !f.startsWith('tests/')));
+  const title = doc.narratives[0].title;
+  /** A case crossing these lines in order, a millisecond apart, each watch saying which crossing it is. */
+  const story = (test: string, ...lines: number[]): Story => ({
+    file: 'tests/test_checkout.py', test, narrative: { title, kind: 'product' }, canonical: test === 'reference', order: 1, state: 'pass', durationMs: 1,
+    hits: lines.map((line, i): StoryHit => {
+      const { kind, sentence, ...site } = index.sites(FILE).get(line)!;
+      return { kind, sentence: sentence!, site, stack: [], watch: { crossing: i }, atMs: i };
+    }),
+  });
+  const told = (...stories: Story[]) => {
+    const narratives = deriveNarratives(stories, index);
+    const [narrative] = narratives;
+    return {
+      narrative,
+      links: arrivalLinks(narrative.canonical!, narrative.steps[0], index),
+      order: arrivalOrderIssues(narrative, narratives, index),
+      html: renderNarrativePage(narrative, stories, narratives, index, { entries: [], byKey: new Map() }),
+    };
+  };
+  return { index, story, told };
+}
+
+describe('the arrivals a step needs', () => {
+  it('are each linked to the last answer before the step, in the order they came, with no step of their own', () => {
+    const { story, told } = arriving();
+    const { narrative, links, order } = told(story('reference', CAUSE, BASKET, CARD, BASKET, CHARGE, CARD));
+    expect(links.map((l) => [l.name, l.hit?.atMs, l.nth, l.late])).toEqual([['the-card', 2, 1, false], ['the-basket', 3, 2, false]]);
+    expect(narrative.steps.map((s) => [s.n, s.site.fn])).toEqual([[1, 'charge']]);
+    expect(order).toEqual([]);
+  });
+
+  it('are drawn at the crossing the step needs, and nowhere else, under the cause that was open', () => {
+    const { story, told } = arriving();
+    const { html } = told(story('reference', CAUSE, BASKET, CARD, BASKET, CHARGE));
+    expect(html.match(/<div class="event"/g)).toHaveLength(1);
+    expect([...html.matchAll(/data-arrival="([^"]+)" id="([^"]+)"/g)].map((m) => m[1])).toEqual(['the-card', 'the-basket']);
+    expect(html).toContain('answer 2 of 2');
+    expect(html).toMatch(/#[a-z-]+-arrival-the-basket-2"><code>the-basket<\/code><\/a> <small>\+3 ms, the last to come in this run/);
+    expect(html).toMatch(/class="via">Both answers reach .*charge/);
+  });
+
+  it('are not drawn when no step of the story needs them', () => {
+    const { story, told } = arriving((sites) => { delete sites.find((s) => s.line === CHARGE)!.after; });
+    expect(told(story('reference', CAUSE, BASKET, CHARGE)).html).not.toContain('data-arrival');
+  });
+
+  it('say in another case that a read did not come there', () => {
+    const { story, told } = arriving();
+    const { html } = told(story('reference', CAUSE, BASKET, CARD, CHARGE), story('no card', CAUSE, BASKET, CHARGE));
+    expect(html).toContain('<code>the-card</code> <small>did not come in this case</small>');
+  });
+});
+
+describe('an arrival is no cause', () => {
+  it('answers for no cause, and before any cause it is no gap', () => {
+    const { story, told } = arriving();
+    expect(told(story('reference', CAUSE, BASKET, CARD, CHARGE), story('silent', BASKET, CAUSE, CARD)).html).toContain('dead action: no step followed');
+    expect(told(story('reference', BASKET, CAUSE, BASKET, CARD, CHARGE)).html).not.toContain('before any event');
+  });
+});
+
+describe('what the check refuses', () => {
+  it.each([
+    ['nowhere', [CAUSE, BASKET, CHARGE]],
+    ['only after the step', [CAUSE, BASKET, CHARGE, CARD]],
+  ])('a reference case that crosses an arrival %s', (where, lines) => {
+    const { story, told } = arriving();
+    expect(told(story('reference', ...lines)).order).toEqual([expect.stringMatching(new RegExp(`needs the arrival the-card, and "reference" crosses it ${where}$`))]);
+  });
+
+  it('another case that crosses one only after the step, and not one a read does not apply to', () => {
+    const { story, told } = arriving();
+    const reference = story('reference', CAUSE, BASKET, CARD, CHARGE);
+    expect(told(reference, story('no card', CAUSE, BASKET, CHARGE)).order).toEqual([]);
+    expect(told(reference, story('late', CAUSE, BASKET, CHARGE, CARD)).order).toEqual([expect.stringContaining('"late" crosses it only after the step')]);
+  });
+
+  it('nothing of names that each have one call and one step that needs them', () => {
+    expect(arrivalIssues(arriving().index)).toEqual([]);
+  });
+
+  it('a name two calls carry, a name none carries, and an arrival no step needs', () => {
+    expect(arrivalIssues(arriving((sites) => { sites.find((s) => s.line === CARD)!.arrival = 'the-basket'; }).index)).toEqual([
+      `arrival the-basket at ${FILE}:${CARD} is also the name of ${FILE}:${BASKET}`,
+      `the step at ${FILE}:${CHARGE} needs the arrival the-card, and no call carries that name`,
+    ]);
+    expect(arrivalIssues(arriving((sites) => { sites.find((s) => s.line === CHARGE)!.after!.arrivals = ['the-card']; }).index)).toEqual([
+      expect.stringContaining(`no step needs the arrival the-basket at ${FILE}:${BASKET}`),
+    ]);
+  });
+
+  it('a sentence or a via over its budget', () => {
+    const { index } = arriving((sites) => {
+      sites.find((s) => s.line === CARD)!.sentence = 'The **card** answers.';
+      sites.find((s) => s.line === CHARGE)!.after!.via = 'word '.repeat(41);
+    });
+    expect(arrivalIssues(index)).toEqual([expect.stringContaining('its sentence holds a bold'), expect.stringContaining('its via takes 41 words')]);
   });
 });

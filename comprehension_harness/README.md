@@ -199,7 +199,7 @@ plugin and the declarations, which are pytest's.
 
 | File | Gives |
 |---|---|
-| `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package |
+| `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package. It has no `arrival` yet, which is optional ([`stack.md`](stack.md) § "Arrivals") |
 | `declare.py` | What a test declares: `@narrative`, `@canonical`, `@titled`, `@planned_test`, `@reproduces` |
 | `collector.py` | The pytest plugin that writes the stories |
 | `source_index.py`, `titles.py`, `watch.py` | The three commands of the configuration |

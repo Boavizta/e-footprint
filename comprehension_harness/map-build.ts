@@ -21,10 +21,10 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { dirname, join, relative } from 'node:path';
 import { MAP_DIR, STORIES_DIR, featureFolder, storyFile } from './config';
 import { openSource, toolSources } from './project-stack';
-import type { Neighbour } from './stack';
+import type { After, Neighbour } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, type Narrative } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, type Narrative } from './render';
 
 export { MAP_DIR };
 export const NARRATIVE_MAP = join(MAP_DIR, 'narratives.json');
@@ -39,6 +39,8 @@ export interface MapStep {
   sentence: string;
   /** The cause (`event`) the step answers in the canonical case, when one preceded it. */
   cause: string | null;
+  /** The arrivals the step needs, by name, in the order they came; how they lead to it. */
+  after?: After;
   stops: number;
   /** First and last line of the function the site sits in. */
   range: [number, number] | null;
@@ -48,6 +50,17 @@ export interface MapStep {
   named: Array<{ kind: string; title: string; page: string; line: number; via: string }>;
   callers: Neighbour[];
   callees: Neighbour[];
+}
+
+/** An arrival the steps of a narrative need, at the crossing they need. */
+export interface MapArrival {
+  name: string;
+  file: string;
+  line: number;
+  fn: string;
+  sentence: string;
+  /** The first step the reference case crosses after it. */
+  before: number;
 }
 
 export interface MapNarrative {
@@ -63,6 +76,7 @@ export interface MapNarrative {
   canonical: string | null;
   variants: string[];
   steps: MapStep[];
+  arrivals: MapArrival[];
   /** `narrate` sites the reference case does not reach and another case of the narrative does. */
   branches: Array<{ file: string; line: number; fn: string; sentence: string; toldBy: string }>;
   /** Mechanisms the reference case rides on, with the number of hits. */
@@ -137,6 +151,14 @@ function build(): NarrativeMap {
       const m = owner.get(id);
       if (m && m !== n) rides.set(m, (rides.get(m) ?? 0) + 1);
     }
+    const links = new Map(n.steps.map((s) => [s, arrivalLinks(n.canonical!, s, index)]));
+    const hits = n.canonical?.hits ?? [];
+    const arrivals = hits.flatMap((hit, at): MapArrival[] => {
+      const link = hit.kind === 'arrival' ? [...links.values()].flat().find((l) => l.hit === hit) : undefined;
+      if (!link) return [];
+      const { file, line, fn } = index.identity(hit.site);
+      return [{ name: link.name, file, line, fn, sentence: hit.sentence, before: n.steps.find((s) => hits.indexOf(s.stops[0]) > at)!.n }];
+    });
     const branches: MapNarrative['branches'] = [];
     const seen = new Set<string>();
     for (const story of n.variants) for (const hit of story.hits) {
@@ -170,6 +192,7 @@ function build(): NarrativeMap {
           fn: s.source.fn,
           sentence: s.sentence,
           cause: causes.get(s.id) ?? null,
+          ...(s.source.after ? { after: { arrivals: links.get(s)!.map((l) => l.name), via: s.source.after.via } } : {}),
           stops: s.stops.length,
           range: around?.range ?? null,
           reachedBy: { tests: [...files.values()].reduce((a, t) => a + t.size, 0), files: [...files.keys()].sort() },
@@ -179,10 +202,11 @@ function build(): NarrativeMap {
           callees: around?.callees ?? [],
         };
       }),
+      arrivals,
       branches,
       ridesOn: [...rides].map(([m, hits]) => ({ slug: m.slug, title: m.title, hits })),
       exercisedBy: [],
-      editedSince: ((ranAt) => [...new Set([...n.steps.map((s) => s.source.file), ...branches.map((b) => b.file)])]
+      editedSince: ((ranAt) => [...new Set([...n.steps.map((s) => s.source.file), ...arrivals.map((a) => a.file), ...branches.map((b) => b.file)])]
         .filter((f) => statSync(join(ROOT, f)).mtimeMs > ranAt).sort())(existsSync(storyFile(n.file)) ? statSync(storyFile(n.file)).mtimeMs : 0),
     };
   });

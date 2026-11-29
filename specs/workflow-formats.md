@@ -203,11 +203,12 @@ optional: its reason says why it belongs in the delivery and whether the feature
 Adding or removing the marker changes the approved piece. Behavior corrections remain separate
 pieces.
 
-Three paragraphs have a prefix:
+Four paragraphs have a prefix:
 
 | Prefix | Is | Written when |
 |---|---|---|
-| `To confirm: **the proposal.** the alternative → its commits` | A point to decide, one per piece at most: the proposal stated as the plan would state it | Only the reviewer can decide. Answered as proposed on the page, the approval command writes the proposal in; another answer is the agent's to write in. Either way the paragraph goes |
+| `To confirm: **the proposal.** the alternative → its commits` | A point to decide, one per piece at most: the proposal stated as the plan would state it | Only the reviewer can decide. Answered as proposed on the page, the approval command makes it a `Confirmed:` paragraph; another answer is the agent's to write in. Either way the paragraph goes |
+| `Confirmed: **the proposal.**` | A point the reviewer decided, as it was put to them. A decision and no reason: it stands beside the piece's reason, outside its budget | The approval command writes it for a "Yes, as proposed"; the agent writes it for another answer that is a decision of the same kind |
 | `Changed: **what moved.** why → its lines; its commits` | One edit of an approved plan | A unit no longer reads as approved |
 | `Note: **the point.** what follows from it` | Something to know, asking no answer | A piece was built with a choice no line of the plan says and a later lot stands on |
 
@@ -249,17 +250,19 @@ Each fact has one home, and each home a budget in words, which the check enforce
 | The behaviour, and its case | The test title | 20 |
 | What a piece changes, as a whole | The first paragraph of its section | 30 |
 | Why, and what was refused | The rest of the section | 60 |
-| A point to confirm, a waiver | Its paragraph, its item | 60 |
+| A waiver | Its item | 60 |
 | What is wrong, for whoever meets a bug | The bug's section | 60 |
-| An edit | Its `Changed:` paragraph | 80 |
+| A point to confirm, a point confirmed, an edit | Its `To confirm:`, `Confirmed:` or `Changed:` paragraph | 80 |
 | A note, a lot's reason | Its paragraph, its item | 40 |
 
 A word is a run of characters between spaces. The tag, the `[rule]` suffix, the prefixes and a
 paragraph's claims are not counted.
 
-**A proposal still to confirm is counted in its piece's reason too**: a "Yes, as proposed" writes
-it there as read, so whoever writes the point makes the reason fit with it, and no one rewords an
-approved line afterwards.
+**The three paragraphs a reviewer answers share one budget**: a point to confirm, the point once
+confirmed, an edit. A proposal is no part of its piece's reason, asked or confirmed: the reason
+keeps its own words, and a "Yes, as proposed" leaves the proposal as read, in a paragraph of its
+own, so no one rewords an approved line afterwards. The approval holds a confirmed point as a line
+of the reason: taking one back asks a `Changed:`, as taking back a reason does.
 
 ## A feature that changes two repositories
 
@@ -300,7 +303,8 @@ which, the page says so.
 The command approves a plan that passes the check, read before it writes anything: refused, it
 leaves `plan.md` as the reviewer read it. It refuses while a `To confirm:` stands that the page did
 not answer "Yes, as proposed", saying what the page answered. It then writes each accepted
-proposal in, word for word, and takes the `Changed:` paragraphs off `plan.md`.
+proposal in, word for word, as a `Confirmed:` paragraph where the question stood, and takes the
+`Changed:` paragraphs off `plan.md`.
 
 From then on the check lists every unit that is not as approved, and fails:
 
@@ -411,9 +415,11 @@ still names a tag of it or a path into the folder: one in the code fails it.
 A step lives in a named function, one call a line. **It stands in the function it tells**, as its
 first statement, unless that function runs more than once per action or the step is a decision
 of its caller: then it stands in the caller. The function's docstring keeps its contract and does
-not repeat the step. **A call stands above the code it tells, as a comment would**, and its watch
-shows what that code starts from or decides. It stands after only when what the code produced is
-the point of the step, and its watch then shows that result.
+not repeat the step. Nor does a comment on the path: it keeps only what neither the code nor the
+step says, such as a trap at the line. Which comments go when a narrative is written is in the
+`narrative-write` skill. **A call stands above the code it tells, as a comment would**, and its
+watch shows what that code starts from or decides. It stands after only when what the code
+produced is the point of the step, and its watch then shows that result.
 
 A user's action calls `event` at its handler; a cause a test simulates calls it in the test. No
 prose names a step by its number: it moves.
