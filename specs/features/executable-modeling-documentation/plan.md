@@ -23,6 +23,8 @@ Extend the existing example and guide registries with source and reading paths, 
 
 Keep introductory examples and how-to scenarios as their existing owners, with several guides allowed per scenario. Output-free Markdown beside each packaged JSON gives installed consumers complete explanations without Jupytext, execution or notebook outputs. Listing metadata and reading paths remain passive.
 
+Note: **Focused-guide checks are staged until their source tags land.** While focused-guide section tags await #focused-guides, guide-link checks with nonempty section selections read their existing pages. #focused-guides removes that temporary branch and verifies every guide from its generated source selection.
+
 ## #baseline-tools
 
 Execute the selected construction in a fresh kernel with deterministic object and source ids, then save inputs-only JSON to the explicit destination.
@@ -59,6 +61,8 @@ Introduce the independent Industrial IoT tutorial and packaged baseline using Ed
 
 Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays.
 
+Changed: **Commit the generated IoT baseline and readings with its migrated source.** The approved IoT tutorial requires a packaged baseline and complete reading but did not separately mark their output files. Commit introductory/iot_industrial.json and introductory/iot_industrial.md plus cleared notebook conversions with the source, retaining the grouped 15-site, 750-sensor model and its independent explanation. → commit 13a74db1
+
 ## #ml-guide
 
 Convert machine learning into a complete executable how-to with editable demand and consistent retraining labels.
@@ -67,11 +71,15 @@ Keep training and inference as separate patterns and document the hourly builder
 
 Keep 12 training runs per year and describe an annual retraining volume spread uniformly across hours, correcting the weekly and monthly labels.
 
+Changed: **Commit the generated ML baseline and readings with its migrated source.** The approved ML migration named its sequential source and baseline equality but did not list the generated package files as separate places. Commit the regenerated machine_learning_workflow.json and its plot-free machine_learning_workflow.md beside that source, plus the cleared notebook conversions, so installed readers and baseline tests consume the same authored model; cadence-label corrections are reflected in the saved input names. → commit 39c1d585
+
 ## #streaming-guide
 
 Extract the streaming service-builder lesson into a focused executable scenario.
 
 Retain service installation, derived job resources and an editable demand projection. Explain replacement of the old synthetic daily and seasonal arrays with the hourly-volume builder's smooth projection. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive.
+
+Changed: **Commit the generated streaming baseline and readings with its migrated source.** The approved streaming extraction registers a packaged scenario without separate places on the generated files. Commit how_to/video_streaming.json and how_to/video_streaming.md plus its cleared notebook conversions with the source, so baseline equality and installed reading work as soon as the scenario is registered. → commit 6e2b3cee
 
 ## #interface-exports
 

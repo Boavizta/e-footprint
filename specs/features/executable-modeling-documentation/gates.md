@@ -16,7 +16,7 @@ The original run delivered generation-tools and web-pilot. On 30 November 2026 t
 
 ## Post-run operations
 
-None.
+The interface shared-starter handoff remains separate: author and approve its companion plan in the interface checkout before replacing the interface-local IoT starter with the packaged iot_industrial baseline. This run changes only the library repository. No release or website publication is performed.
 
 ## Evidence
 
@@ -42,11 +42,15 @@ Review catalogue metadata compatibility and final documentation resource URLs wh
 
 Check catalogue paths and passive reading when the catalogue lands. Regenerate derived artifacts after archive strips temporary workflow calls. Recheck website resource URLs and visualization CDN dependencies at publication. The current HTML preview's chart and four-node explanation graph were visually inspected in isolated headless Chrome, appearing once beside their explanatory prose.
 
-The full comprehension check's existing publication-narrative cause gap is recorded in [the backlog](../../backlog/publication-narrative-cause/README.md).
+The publication narrative opening-event gap recorded in [the backlog](../../backlog/publication-narrative-cause/README.md) was resolved by web-analysis; the full comprehension check now passes.
 
 ### web-analysis
 
 Independent STANDARD review found no issues. Check Sankey sizing and resource URLs in the final website layout, preserve plot-free numerical/export completeness in IoT, and regenerate derived artifacts after archive strips workflow markers. No shared visualization helpers were added.
+
+### remaining-scenarios
+
+Independent FULL review found no issues. Inspect IoT visual layout in the final website, verify published resource/download URLs, and remove the temporary focused-guide assertion branch when source sections land. Catalogue paths and all four packaged baselines are ready for reference consolidation. The interface starter handoff remains pending its companion plan.
 
 ## End-of-run gate
 
@@ -55,6 +59,8 @@ generation-tools: full suite after review fixes passed (1,846 passed, 29 skipped
 web-pilot: full suite after the independent FULL review's test-isolation fix a8678ebe passed (1,848 passed, 26 skipped). No remaining review findings. Conversion freshness and final approved-plan check pass; both authorized lots read as delivered. Strict MkDocs build is deferred to publish-documentation because this run does not change the website content or build. The remaining delivery's global review is not started.
 
 web-analysis: full suite passed (1,848 passed, 27 skipped, 134 subtests); narrow publication/baseline/export checks and approved-plan check pass. Full comprehension check passes after the missing publication opening event was corrected. Independent review found no issues.
+
+remaining-scenarios: full suite passed (1,862 passed, 23 skipped, 134 subtests); final narrow suite passed all 36 tests. Strict MkDocs passed against the pre-integration generated site. Independent FULL review found no issues and independently verified conversion freshness for all four scenarios. Plan check passes with generated-artifact decisions recorded in plan.md.
 
 ## Spend
 
