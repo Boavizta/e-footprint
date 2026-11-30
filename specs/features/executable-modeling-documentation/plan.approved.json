@@ -1,6 +1,6 @@
 {
   "feature": "executable-modeling-documentation",
-  "base": "b6261d553df4d50b0526f04d0f493f97566c73d9",
+  "base": "1b1204177b611c21ba5c32f204ea2160d5a21025",
   "approvedOn": "2026-11-30",
   "units": [
     {
@@ -260,23 +260,51 @@
     },
     {
       "kind": "piece",
+      "name": "#web-analysis",
+      "facets": {
+        "statement": [
+          "Extend e-commerce result inspection with interpreted Sankey attribution, a scoped object relationship graph, and hourly/cumulative server footprints."
+        ],
+        "reason": [
+          "These views answer allocation, structure and time questions omitted by the pilot. Keep the overview and calculus graph. Use existing public APIs and regenerate the pilot artifacts. Tag plotting imports, code and dependent prose together; retain complete plot-free modeling and unchanged baseline inputs. Keep direct scenario calls rather than introducing shared visualization helpers."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
+        ],
+        "comments": [
+          "changes tests/narratives/test_example_publication.py — Verify Sankey and relationship HTML plus hourly/cumulative images publish beside their prose, and plot-free conversion omits all added plotting cells."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
       "name": "#edge-tutorial",
       "facets": {
         "statement": [
-          "Introduce `EdgeDeviceGroup` as a sensor-site template in the independent Industrial IoT tutorial and packaged example, with one deployment representing one site."
+          "Introduce the independent Industrial IoT tutorial and packaged baseline using EdgeDeviceGroup site templates, with fleet/cloud attribution, relationship inspection and hourly/cumulative footprint analysis."
         ],
         "reason": [
-          "Fifteen sites of fifty sensors preserve the existing 750-sensor rollout: one month of starts, six-year device usage, three-year dashboard demand. Keep these periods and constant recurrent demand explicit. The interface must consume the library entry and retire its local IoT source, JSON and regeneration entry through a companion plan authored there; picker presentation stays."
+          "Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays."
         ],
         "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate."
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
         ],
         "comments": [
           "changes efootprint/modeling_examples/introductory/registry.py — Register iot_industrial with its packaged baseline JSON using the existing introductory metadata.",
-          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to the registered IoT source and its packaged model."
+          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots."
         ],
         "tests": [
-          "unit tests/test_modeling_examples.py — Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs"
+          "unit tests/test_modeling_examples.py — Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs",
+          "unit tests/test_modeling_examples.py — IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results"
         ],
         "reproductions": [],
         "question": [],
@@ -462,13 +490,23 @@
       }
     },
     {
+      "kind": "decision",
+      "name": "Analysis lessons across tutorials",
+      "facets": {
+        "text": [
+          "#web-analysis owns the general explanations; #edge-tutorial applies them to fleet/cloud attribution, site composition and deployment/lifetime timelines with enough interpretation to stand alone. #ml-guide and #streaming-guide retain focused numerical inspection and link to the broader lessons instead of repeating the visualization sequence."
+        ]
+      }
+    },
+    {
       "kind": "delivery",
       "name": "Delivery",
       "facets": {
         "lots": [
           "generation-tools #source-format #presentation-tools #baseline-tools — Build and test selection, conversion and isolated execution using small source fixtures. Existing scenarios, constructor tests and the website stay green; no registry-backed authoring command is exposed yet.",
           "web-pilot #ecommerce-tutorial #baseline-generation #interface-exports #generation-narrative — Generate only e-commerce using explicit paths. Its conversion and equality-test replacement share one commit naming both pieces. User review of its notebook, Markdown and executed documentation blocks later scenario migration.",
-          "remaining-scenarios #ml-guide #edge-tutorial #edge-exports #streaming-guide #catalogue — After pilot approval, migrate ML, IoT and streaming, extending baseline equality per scenario. Add catalogue-wide paths after their baselines and Markdown exist. The interface companion plan gates the shared-starter handoff, not independent library delivery.",
+          "web-analysis #web-analysis — Add and interpret the three missing web analysis views, extend publication checks and regenerate the pilot artifacts for user validation before migrating other scenarios.",
+          "remaining-scenarios #ml-guide #edge-tutorial #edge-exports #streaming-guide #catalogue — After user validation of web-analysis, migrate ML, IoT and streaming; apply IoT lessons and extend baseline equality. Add catalogue paths after readings exist. The interface companion plan gates only the shared-starter handoff.",
           "reference-pages #reference-examples #reference-context — Consolidate class examples after all packaged scenarios exist, then add their context links. Preserve existing class coverage and keep supplementary objects without an origin; each commit maintains the reference generator's callers.",
           "publish-documentation #focused-guides #publication-command #presentations #shared-guidance — Integrate focused guides after catalogue metadata exists, then switch the documentation build and navigation. Retire the old notebook with its replacement test. Run the complete sequence matrix, conversion freshness check and strict documentation build."
         ]
@@ -526,8 +564,16 @@
     "focused-guides": {
       "shared-sections": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
     },
+    "web-analysis": {
+      "sankey": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
+      "relationships": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
+      "footprint-timeline": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
+    },
     "edge-tutorial": {
-      "scenario": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate."
+      "scenario": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
+      "impact-analysis": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
+      "site-relationships": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
+      "fleet-timeline": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
     },
     "edge-exports": {
       "edge-files": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."

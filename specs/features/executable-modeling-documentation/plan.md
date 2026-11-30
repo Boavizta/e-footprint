@@ -53,15 +53,11 @@ Extend e-commerce result inspection with interpreted Sankey attribution, a scope
 
 These views answer allocation, structure and time questions omitted by the pilot. Keep the overview and calculus graph. Use existing public APIs and regenerate the pilot artifacts. Tag plotting imports, code and dependent prose together; retain complete plot-free modeling and unchanged baseline inputs. Keep direct scenario calls rather than introducing shared visualization helpers.
 
-Changed: **Restore three complementary analysis lessons in a separate lot.** The approved pilot retained an overview chart and a calculation graph, leaving these inspection methods undemonstrated. Add interpreted views and refresh the review artifacts before migrating other scenarios. Extend the existing publication case rather than adding another generation narrative → affects #web-analysis:sankey; affects #web-analysis:relationships; affects #web-analysis:footprint-timeline; affects #web-analysis "Verify Sankey and relationship HTML"
-
 ## #edge-tutorial
 
 Introduce the independent Industrial IoT tutorial and packaged baseline using EdgeDeviceGroup site templates, with fleet/cloud attribution, relationship inspection and hourly/cumulative footprint analysis.
 
 Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays.
-
-Changed: **Apply the analysis lessons to the independent IoT tutorial.** The approved piece covered site composition and editable deployment but left visualization coverage unspecified. Add fleet/cloud Sankey interpretation, a readable site relationship view and hourly/cumulative fleet footprints; explain rollout versus device/dashboard horizons. Keep the tutorial independently understandable, with optional links to e-commerce for general mechanics. Reuse the plotting APIs and baseline coverage → affects #edge-tutorial:impact-analysis; affects #edge-tutorial:site-relationships; affects #edge-tutorial:fleet-timeline; affects #edge-tutorial "shared baseline equality case"; affects #edge-tutorial "IoT analysis publishes"
 
 ## #ml-guide
 
@@ -140,8 +136,6 @@ Keep methodology conceptual and link to executable result inspection; constructi
 ## Analysis lessons across tutorials
 
 #web-analysis owns the general explanations; #edge-tutorial applies them to fleet/cloud attribution, site composition and deployment/lifetime timelines with enough interpretation to stand alone. #ml-guide and #streaming-guide retain focused numerical inspection and link to the broader lessons instead of repeating the visualization sequence.
-
-Changed: **Make analysis teaching explicit across the two introductory tutorials.** The approved plan moved reusable inspection to e-commerce but did not specify which visual lessons survived. Define the web lesson as the general explanation and IoT as an independent application; keep the focused guides concise → text "#web-analysis owns the general explanations"
 
 ## Delivery
 
