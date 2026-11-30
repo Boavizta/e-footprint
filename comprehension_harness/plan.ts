@@ -1786,20 +1786,25 @@ function affectedVersions(snapshot: PlanSnapshot, ids: NonNullable<PlanBaseline[
     const piece = pieces.find((p) => p.slug === slug);
     const lotIndex = lots.findIndex((l) => slugRefs(l).includes(slug));
     const lot = lotIndex < 0 ? null : `${lotIndex + 1} · ${lots[lotIndex].split(' ')[0]}`;
-    return (['sites', 'comments', 'tests'] as const).flatMap((facet) => (u.facets[facet] ?? []).flatMap((text): AffectedWorkVersion[] => {
+    return (['sites', 'comments', 'tests'] as const).flatMap((facet) => (u.facets[facet] ?? []).flatMap((text, position, texts): AffectedWorkVersion[] => {
       const site = /^(?:changed|added|removed|evidence) (\S+) in (\S+) — /.exec(facet === 'sites' ? text : '');
       const filed = /^(?:changes|removes|unit|server|narrative) (\S+) — /.exec(facet !== 'sites' ? text : '');
       const file = site?.[1] ?? filed?.[1];
       if (!file) return [];
-      const at = facet === 'sites' ? piece?.sites.find((s) => siteLineOf(s) === text) ?? piece?.marks.find((s) => s.place && piece.ids[s.place] === text)
+      const calls = facet === 'sites' ? [...(piece?.sites.filter((s) => siteLineOf(s) === text) ?? []), ...(piece?.marks.filter((s) => s.place && piece.ids[s.place] === text) ?? [])] : [];
+      const at = facet === 'sites' ? calls[0]
         : facet === 'comments' ? piece?.statics.find((s) => commentLineOf(s) === text) : piece?.todos.find((t) => testLineOf(t) === text);
       const places = facet === 'sites' ? [...new Set([
         ...Object.entries(ids[slug] ?? {}).filter(([, line]) => line === text).map(([id]) => id),
-        ...(at && 'place' in at && at.place ? [at.place] : []),
+        ...calls.flatMap((s) => s.place ? [s.place] : []),
       ])] : [];
-      return [{ piece: u.name, facet, text, file, fn: site?.[2] ?? null, places, lot,
-        ...(at ? { line: at.line, column: at.column, ...('on' in at ? { on: at.on } : {}) } : {}),
-      }];
+      if (places.length && texts.indexOf(text) !== position) return [];
+      return (places.length ? places.map((id) => [id]) : [[]]).map((named) => {
+        const location = named.length ? calls.find((s) => s.place === named[0]) : at;
+        return { piece: u.name, facet, text, file, fn: site?.[2] ?? null, places: named, lot,
+          ...(location ? { line: location.line, column: location.column, ...('on' in location ? { on: location.on } : {}) } : {}),
+        };
+      });
     }));
   });
 }
@@ -1811,10 +1816,11 @@ function affectedChanges(changes: PlanChange[], before: AffectedWorkVersion[], a
     if (samePieceId.length) return samePieceId;
     const sameId = others.filter((o) => o.file === v.file && o.fn === v.fn && v.places.some((id) => o.places.includes(id)));
     if (sameId.length) return sameId;
-    const exact = others.filter((o) => o.facet === v.facet && o.text === v.text);
+    const identityCompatible = (o: AffectedWorkVersion) => !v.places.length || !o.places.length || v.places.some((id) => o.places.includes(id));
+    const exact = others.filter((o) => identityCompatible(o) && o.facet === v.facet && o.text === v.text);
     if (exact.length) return exact;
     // An older approval may not have saved an id. A unique function is still a concrete match.
-    return v.facet === 'sites' ? others.filter((o) => o.facet === v.facet && o.file === v.file && o.fn === v.fn) : [];
+    return v.facet === 'sites' ? others.filter((o) => identityCompatible(o) && o.facet === v.facet && o.file === v.file && o.fn === v.fn) : [];
   };
   return changes.map((change) => {
     const affected: AffectedWork[] = [];

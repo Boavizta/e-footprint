@@ -1013,6 +1013,18 @@ describe('the approved plan', () => {
     expect(findings(plan).failures).toEqual([]);
   });
 
+  it('keeps equal clauses with distinct ids separate and never pairs a removed call with its surviving sibling', () => {
+    const sibling = { ...crossedSite, place: 'other', line: 160 };
+    const baseline = approvedAs({ ...base, sites: [crossedSite, sibling] }, MD);
+    const text = says(MD, 'Only one call remains. → affects #cut:at-151; affects #cut:other');
+    const plan = now({ sites: [sibling] }, text, baseline);
+    const effects = plan.delta![0].edits[0].affected;
+    expect(effects.map((a) => [a.status, a.before?.places, a.after?.places])).toEqual([
+      ['removed', ['at-151'], undefined], ['unchanged', ['other'], ['other']],
+    ]);
+    expect(plan.delta![0].edits[0].invalidAffects).toEqual([]);
+  });
+
   it('keeps affected ids resolvable after their annotations become built calls', () => {
     const md = `${MD}\n## Delivery\n\n- **delivery** #cut — together\n`;
     const baseline = approvedAs({ ...base, sites: [crossedSite] }, md);
