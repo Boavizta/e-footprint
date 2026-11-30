@@ -2,6 +2,13 @@
 
 <!-- @planned agent-guidance#executable-doc-examples Use a named region from the executable example, including corrected constructors, storage units and explicit shared database setup. -->
 
+# How to model server-to-server interaction
+
+Connect an application's jobs and its database queries in one usage journey.
+
+[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+
+
 ```
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
@@ -171,8 +178,6 @@ Browsing the catalogue triggers both `serve_catalog` and `read_catalog`, so they
 belong to the same step. The other steps pair a web request with its database
 write in the same way. Passing the existing job objects connects their work;
 there is no need to recreate the database server or a separate database journey.
-
-[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
 ```

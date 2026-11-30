@@ -6,6 +6,8 @@
 # that work, give it a volume of shoppers, and see how e-footprint turns the two
 # into infrastructure needs and a carbon footprint.
 #
+# [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
+#
 # We will build the model in layers: hardware, work per request, a shopping
 # journey, then demand. After inspecting the result, we will try a smaller page
 # payload and compare it with the original model.
@@ -197,8 +199,6 @@ submit_order = Job(
 # belong to the same step. The other steps pair a web request with its database
 # write in the same way. Passing the existing job objects connects their work;
 # there is no need to recreate the database server or a separate database journey.
-#
-# [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 # %% {"tags": ["section:journey"]}
 browse_step = UsageJourneyStep.from_defaults(
@@ -306,7 +306,7 @@ for shoppers in (france_shoppers, us_shoppers):
     print(shoppers.name, attributed.sum().display_quantity)
 
 # %% [markdown] {"tags": ["plot"]}
-# ## Optional footprint chart
+# ## Footprint chart
 #
 # The numerical total tells us the size of the footprint. A breakdown by physical
 # source helps us decide what to inspect next: devices, network, servers or storage.

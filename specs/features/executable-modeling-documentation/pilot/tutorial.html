@@ -7806,6 +7806,7 @@ a.anchor-link {
 makes the web application do some work and query a database. We will describe
 that work, give it a volume of shoppers, and see how e-footprint turns the two
 into infrastructure needs and a carbon footprint.</p>
+<p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load this scenario in the interface</a>.</p>
 <p>We will build the model in layers: hardware, work per request, a shopping
 journey, then demand. After inspecting the result, we will try a smaller page
 payload and compare it with the original model.</p>
@@ -7875,7 +7876,7 @@ that are not numeric quantities.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:21,765 - INFO - Imported BoaviztaCloudServer in 0.03400 seconds.
+<pre>2026-11-30 19:46:40,523 - INFO - Imported BoaviztaCloudServer in 0.03321 seconds.
 </pre>
 </div>
 </div>
@@ -8111,7 +8112,6 @@ uses the service, put the relevant jobs into a <code>UsageJourneyStep</code>.</p
 belong to the same step. The other steps pair a web request with its database
 write in the same way. Passing the existing job objects connects their work;
 there is no need to recreate the database server or a separate database journey.</p>
-<p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load this scenario in the interface</a>.</p>
 </div>
 </div>
 </div>
@@ -8279,14 +8279,14 @@ needed to support them.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:21,981 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 85 ms.
+<pre>2026-11-30 19:46:40,747 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 96 ms.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:22,056 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
+<pre>2026-11-30 19:46:40,822 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 </pre>
 </div>
 </div>
@@ -8357,7 +8357,7 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Optional-footprint-chart">Optional footprint chart<a class="anchor-link" href="#Optional-footprint-chart">¶</a></h2><p>The numerical total tells us the size of the footprint. A breakdown by physical
+<h2 id="Footprint-chart">Footprint chart<a class="anchor-link" href="#Footprint-chart">¶</a></h2><p>The numerical total tells us the size of the footprint. A breakdown by physical
 source helps us decide what to inspect next: devices, network, servers or storage.
 Look for the largest contributions before refining small assumptions.</p>
 <p>The plotting method writes an interactive HTML file; <code>IFrame</code> displays that file
@@ -8436,14 +8436,14 @@ percentages; small contributions may be grouped.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:22,224 - INFO - Function build took 11.8 ms to execute.
+<pre>2026-11-30 19:46:40,984 - INFO - Function build took 12.3 ms to execute.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:22,258 - INFO - Function figure took 45.5 ms to execute.
+<pre>2026-11-30 19:46:41,015 - INFO - Function figure took 44.1 ms to execute.
 </pre>
 </div>
 </div>
@@ -8711,7 +8711,7 @@ the difference as the effect of this intervention under the model's assumptions.
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:34:22,709 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+<pre>2026-11-30 19:46:41,449 - INFO - 1 changes affected 10 reactive slots in 0.1 ms.
 </pre>
 </div>
 </div>

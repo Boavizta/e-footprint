@@ -55,6 +55,12 @@ def _presentation_notebook(example, *, website_links: bool = False):
         notebook.cells = [nbformat.v4.new_markdown_cell(introduction.strip(), id="database-introduction"),
                           *notebook.cells,
                           nbformat.v4.new_markdown_cell(pitfalls.strip(), id="database-pitfalls")]
+    elif example.id == "server_to_server_interaction":
+        notebook.cells.insert(0, nbformat.v4.new_markdown_cell(
+            f"# {example.name}\n\n"
+            "Connect an application's jobs and its database queries in one usage journey.\n\n"
+            "[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).",
+            id="interaction-introduction"))
     if getattr(example, "section_ids", ()):
         notebook.cells.append(nbformat.v4.new_markdown_cell(
             f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "

@@ -86,11 +86,12 @@ def test_generated_example_presentations_are_current(monkeypatch):
         scenario_label = {
             "ecommerce": "Load this scenario in the interface",
             "database_modeling": "Load the full e-commerce scenario",
-            "server_to_server_interaction": "Load this scenario in the interface",
+            "server_to_server_interaction": "Load the full e-commerce scenario",
         }.get(presentation.id)
         if scenario_label:
             assert website_prose.count(scenario_url) == 1
             assert f"[{scenario_label}]({scenario_url})" in website_prose
+            assert f"[{scenario_label}]({scenario_url})" in website.cells[0].source
         if getattr(presentation, "section_ids", ()):
             assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
         elif presentation.id != "ecommerce":

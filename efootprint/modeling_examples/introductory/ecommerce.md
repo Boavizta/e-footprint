@@ -5,6 +5,8 @@ makes the web application do some work and query a database. We will describe
 that work, give it a volume of shoppers, and see how e-footprint turns the two
 into infrastructure needs and a carbon footprint.
 
+[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
+
 We will build the model in layers: hardware, work per request, a shopping
 journey, then demand. After inspecting the result, we will try a smaller page
 payload and compare it with the original model.
@@ -195,8 +197,6 @@ Browsing the catalogue triggers both `serve_catalog` and `read_catalog`, so they
 belong to the same step. The other steps pair a web request with its database
 write in the same way. Passing the existing job objects connects their work;
 there is no need to recreate the database server or a separate database journey.
-
-[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
 ```

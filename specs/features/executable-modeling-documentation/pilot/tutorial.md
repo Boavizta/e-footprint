@@ -5,6 +5,8 @@ makes the web application do some work and query a database. We will describe
 that work, give it a volume of shoppers, and see how e-footprint turns the two
 into infrastructure needs and a carbon footprint.
 
+[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
+
 We will build the model in layers: hardware, work per request, a shopping
 journey, then demand. After inspecting the result, we will try a smaller page
 payload and compare it with the original model.
@@ -44,7 +46,7 @@ built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
 built("executable-modeling-documentation#focused-guides:shared-sections")
 ```
 
-    2026-11-30 19:34:21,765 - INFO - Imported BoaviztaCloudServer in 0.03400 seconds.
+    2026-11-30 19:46:40,523 - INFO - Imported BoaviztaCloudServer in 0.03321 seconds.
 
 
 
@@ -205,8 +207,6 @@ belong to the same step. The other steps pair a web request with its database
 write in the same way. Passing the existing job objects connects their work;
 there is no need to recreate the database server or a separate database journey.
 
-[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
-
 
 ```python
 browse_step = UsageJourneyStep.from_defaults(
@@ -294,10 +294,10 @@ needed to support them.
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 19:34:21,981 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 85 ms.
+    2026-11-30 19:46:40,747 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 96 ms.
 
 
-    2026-11-30 19:34:22,056 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
+    2026-11-30 19:46:40,822 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 
 
 ## Inspect numerical results
@@ -334,7 +334,7 @@ for shoppers in (france_shoppers, us_shoppers):
     Daily shoppers in the US 8.93 metric_ton
 
 
-## Optional footprint chart
+## Footprint chart
 
 The numerical total tells us the size of the footprint. A breakdown by physical
 source helps us decide what to inspect next: devices, network, servers or storage.
@@ -385,10 +385,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 19:34:22,224 - INFO - Function build took 11.8 ms to execute.
+    2026-11-30 19:46:40,984 - INFO - Function build took 12.3 ms to execute.
 
 
-    2026-11-30 19:34:22,258 - INFO - Function figure took 45.5 ms to execute.
+    2026-11-30 19:46:41,015 - INFO - Function figure took 44.1 ms to execute.
 
 
 
@@ -558,7 +558,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 19:34:22,709 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+    2026-11-30 19:46:41,449 - INFO - 1 changes affected 10 reactive slots in 0.1 ms.
 
 
     Original: 12.7 metric_ton
