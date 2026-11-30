@@ -48,6 +48,7 @@ planned("executable-modeling-documentation#focused-guides:shared-sections", "Tag
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")
+include_calculated_values = False
 
 # %% [markdown]
 # ## Infrastructure assumptions
@@ -252,5 +253,39 @@ print("Original:", system.total_footprint.sum().display_quantity)
 print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 
+# %% [markdown]
+# ## Export to the interface
+#
+# Choose `output_dir` near the start before running this section. Load the single
+# JSON model in the [e-footprint interface](https://e-footprint.boavizta.org/) to
+# inspect or edit it there. The comparison file holds the original first and the
+# smaller-page variant second. Plotting is independent: these exports work in the
+# sequence without plots too.
+#
+# Inputs-only is a valid single-model import and keeps the file small. Set
+# `include_calculated_values = True` to explicitly materialize all serializable
+# calculated values before export. Serialization itself does not compute missing
+# results. Comparison files include the values already cached on each system;
+# materializing first gives a complete snapshot for both models.
+#
+# These are reader-selected output files, separate from regenerating the packaged
+# starter, which saves only the initial construction with deterministic IDs.
+
 # %%
-planned("executable-modeling-documentation#interface-exports:web-files", "Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration.")
+built("executable-modeling-documentation#interface-exports:web-files")
+from efootprint.api_utils.system_to_json import (
+    materialize_serialized_state, system_to_json, systems_to_json,
+)
+
+output_dir.mkdir(parents=True, exist_ok=True)
+if include_calculated_values:
+    materialize_serialized_state(system)
+    materialize_serialized_state(smaller_pages)
+system_to_json(
+    system, save_computed_state=include_calculated_values,
+    output_filepath=str(output_dir / "ecommerce.json"),
+)
+systems_to_json(
+    [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
+)
+print("Exported model and reference-first comparison to", output_dir.resolve())

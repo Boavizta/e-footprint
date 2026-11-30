@@ -248,9 +248,37 @@ def test_installed_example_reading_is_passive():
 
 # @planned executable-modeling-documentation#edge-exports Extend the shared export case to IoT, checking its source actually writes comparable files without plotting.
 
-@planned_test("executable-modeling-documentation#interface-exports: Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")
-def test_tutorial_exports_keep_models_comparable():
-    pass
+@titled("executable-modeling-documentation#interface-exports: Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")
+def test_tutorial_exports_keep_models_comparable(tmp_path):
+    for materialized in (False, True):
+        work_dir = tmp_path / ("materialized-run" if materialized else "inputs-run")
+        destination = tmp_path / ("chosen-materialized" if materialized else "chosen-inputs")
+        work_dir.mkdir()
+        _run_ecommerce_sequence(work_dir, without_plots=True, output_dir=destination,
+                                materialized=materialized)
+        assert {path.name for path in destination.iterdir()} == {"ecommerce.json", "ecommerce_comparison.json"}
+        assert not (work_dir / "ecommerce_outputs").exists()
+        single = json.loads((destination / "ecommerce.json").read_text())
+        reference, variant = json.loads((destination / "ecommerce_comparison.json").read_text())["models"]
+        reference_system = next(iter(reference["System"].values()))
+        variant_system = next(iter(variant["System"].values()))
+        assert reference_system["name"] == "E-commerce web and database system"
+        assert variant_system["name"] == "E-commerce with smaller catalogue pages"
+        assert reference_system["id"] != variant_system["id"]
+        assert next(iter(single["System"].values()))["id"] == reference_system["id"]
+        if materialized:
+            assert single["System"] == reference["System"]
+        for class_name in reference.keys() - {"efootprint_version", "Sources", "System", "calculation_graph"}:
+            assert reference[class_name].keys() == variant[class_name].keys()
+        assert ("calculation_graph" in single) is materialized
+        if materialized:
+            assert next(iter(single["System"].values()))["total_footprint"]
+            assert single["calculation_graph"]
+        jobs = {job["name"]: job for job in reference["Job"].values()}
+        variant_jobs = {job["name"]: job for job in variant["Job"].values()}
+        assert jobs["Serve catalog page"]["data_transferred"]["value"] != (
+            variant_jobs["Serve catalog page"]["data_transferred"]["value"])
+
 
 
 @planned_test("executable-modeling-documentation#edge-tutorial: Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
@@ -299,17 +327,19 @@ cloud.call_boaviztapi = fixed_cloud_response
 """
 
 
-def _run_ecommerce_sequence(work_dir, *, without_plots, after="", output_dir=None):
+def _run_ecommerce_sequence(work_dir, *, without_plots, after="", output_dir=None, materialized=False):
+    example = _ecommerce_presentation()
     import nbformat
     from docs_sources.doc_utils import modeling_examples
-
-    example = _ecommerce_presentation()
     notebook = modeling_examples.select_example_cells(
         modeling_examples.read_example_notebook(example.source_path), without_plots=without_plots)
     if output_dir is not None:
         for cell in notebook.cells:
             cell.source = cell.source.replace('output_dir = Path("ecommerce_outputs")',
                                               f"output_dir = Path({str(output_dir)!r})")
+    for cell in notebook.cells:
+        cell.source = cell.source.replace("include_calculated_values = False",
+                                          f"include_calculated_values = {materialized!r}")
     notebook.cells.append(nbformat.v4.new_code_cell(
         "from efootprint.api_utils.system_to_json import system_to_json\n" + after))
     return modeling_examples._execute_notebook(
