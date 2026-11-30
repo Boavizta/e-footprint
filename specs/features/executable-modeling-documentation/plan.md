@@ -45,8 +45,6 @@ Turn the existing e-commerce scenario into the main web tutorial, retaining its 
 
 Teach infrastructure, jobs, journeys, geographic demand, numerical results, attribution and explainability with explicit assumptions. Keep Boavizta-backed servers and editable volumes. Review this pilot's generated outputs before migrating IoT, ML and streaming.
 
-Changed: **Replace the introductory constructor test in the joint conversion commit.** The approved removal belongs to #baseline-generation; converting its constructor and replacing the test land together, as the delivery requires. The checker also attributes the deletion to #ecommerce-tutorial because both pieces share that commit. The new baseline case compares every input and relationship and preserves the original through complete runs → test "test_introductory_authoring_script_round_trips_to_committed_json"; affects #baseline-generation "The planned baseline equality case below"; commit d8ac3ddc
-
 ## #focused-guides
 
 Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce.

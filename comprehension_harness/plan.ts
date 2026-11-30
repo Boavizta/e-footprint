@@ -1003,12 +1003,12 @@ const CLOSER: Partial<Record<Marker, string>> = { '<!--': '-->', '/*': '*/' };
 /** Comment lines a tag's text may run over. */
 const MAX_TEXT_LINES = 6;
 
-/** What a comment site stands on: what the first line under it that is not a comment opens, as the stack's
- *  title reader has it. Two comments stacked on one test stand on that test, both of them. */
+/** Bind through blank/comment lines to a declaration, including inside its decorator header.
+ *  An intervening statement still stops the binding. */
 function standUnder(markers: readonly Marker[], lines: string[], from: number, stands: Stand[]): Stand | null {
   let k = from;
-  while (k < lines.length && markers.some((m) => lines[k].trimStart().startsWith(m))) k += 1;
-  return stands.find((s) => s.line === k + 1) ?? null;
+  while (k < lines.length && (lines[k].trim() === '' || markers.some((m) => lines[k].trimStart().startsWith(m)))) k += 1;
+  return stands.find((s) => s.line <= k + 1 && k + 1 <= (s.definitionLine ?? s.line)) ?? null;
 }
 
 /** Every `@planned <feature>#<slug> <text>` comment of one file, and every `@planned.remove` one. A malformed

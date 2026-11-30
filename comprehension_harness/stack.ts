@@ -330,9 +330,11 @@ export interface JourneyCaseDeclaration extends Location {
   title: string;
 }
 
-/** What a line opens: a test, a group of tests or a declaration. A `@planned` comment right above it stands on it. */
+/** What a declaration opens: a test, a group of tests or another declaration. */
 export interface Stand {
   line: number;
+  /** The declaration line when decorators precede it; comments may occur anywhere in that header. */
+  definitionLine?: number;
   /** What the pages print: `it "<title>"`, a declared name. */
   label: string;
   /** The test's title, when the line opens one test. */

@@ -13,7 +13,8 @@ commit.
   ``def`` down: what an approval holds of a reproduction, which is not edited to pass. A reproduction is one
   test: a parametrized one is refused.
 - A stand is the line that opens a test, a class or another declaration of the file or of a class: its first
-  decorator when it has one. A ``@planned`` comment right above that line stands on it.
+  decorator when it has one. ``definitionLine`` marks the declaration after decorators, so ``@planned``
+  comments can bind across blank lines and from inside the decorator header.
 - A journey case is ``@planned_case("<feature>", "<screen>", "<title>")`` on a test with an empty body, in a
   class under ``@journey("<name>", …)`` (``journey.py``): a case a feature will add to that journey. It is no
   test of the file until it is written. The feature is a string, or a constant of the file holding one.
@@ -54,6 +55,12 @@ def name_position(node, lines: list[str]) -> tuple[int, int]:
 def opening_line(node) -> int:
     """The line that opens a definition: its first decorator's, else its own."""
     return min([node.lineno, *(decorator.lineno for decorator in getattr(node, "decorator_list", []))])
+
+
+def declaration_stand(node, label: str, test: str | None = None) -> dict:
+    line = opening_line(node)
+    return {"line": line, "label": label, "test": test,
+            **({"definitionLine": node.lineno} if line != node.lineno else {})}
 
 
 def decorator_name(decorator) -> str | None:
@@ -175,8 +182,7 @@ def read(file: str, text: str) -> dict:
                 case = planned_case(node, file, journey, constants)
                 if case:
                     answer["journeyCases"].append(case)
-                    answer["stands"].append({"line": opening_line(node), "label": f'case "{case["title"]}"',
-                                             "test": None})
+                    answer["stands"].append(declaration_stand(node, f'case "{case["title"]}"'))
                     continue
                 title, declared_by = declared_title(node, file)
                 test = collected and is_test_function(node)
@@ -187,10 +193,10 @@ def read(file: str, text: str) -> dict:
                                             **({"reproduction": True} if declared_by == "reproduces" else {}),
                                             **({"body": body_hash(node, lines)}
                                                if declared_by in ("titled", "reproduces") else {})})
-                answer["stands"].append({"line": opening_line(node), "label": f'test "{title}"' if test else node.name,
-                                         "test": title if test else None})
+                answer["stands"].append(declaration_stand(node, f'test "{title}"' if test else node.name,
+                                                          title if test else None))
             elif isinstance(node, ast.ClassDef):
-                answer["stands"].append({"line": opening_line(node), "label": node.name, "test": None})
+                answer["stands"].append(declaration_stand(node, node.name))
                 visit(node.body, collected and is_test_class(node), journey_name(node))
             elif isinstance(node, (ast.Assign, ast.AnnAssign)):
                 target = node.targets[0] if isinstance(node, ast.Assign) else node.target

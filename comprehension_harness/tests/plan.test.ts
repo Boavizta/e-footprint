@@ -664,8 +664,8 @@ describe('what a comment site stands on', () => {
     expect(on('tests/x.test.ts', `// ${TAG} demo#cut reads Y's range\n// ${TAG} demo#cut reads the fourth row\nit('the reference case', () => {\n`)).toEqual(['it "the reference case"', 'it "the reference case"']);
   });
 
-  it('is nothing after a blank line, and over a line the reader says opens nothing', () => {
-    expect(on('tests/x.test.ts', `// ${TAG} demo#cut a note\n\nit('far', () => {});\n`)).toEqual([null]);
+  it('binds across a blank line, but not over a line the reader says opens nothing', () => {
+    expect(on('tests/x.test.ts', `// ${TAG} demo#cut a note\n\nit('far', () => {});\n`)).toEqual(['it "far"']);
     expect(on('tests/x.test.ts', `// ${TAG} demo#cut the select names the column\n  .select(COLUMNS)\n`)).toEqual([null]);
   });
 });
