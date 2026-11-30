@@ -261,14 +261,20 @@ for pattern in (edge_usage_pattern, analyst_usage_pattern):
 # from the three-year dashboard demand. Hover the flows to identify the largest
 # contributions under these assumptions before deciding what to refine.
 # Successive columns allocate the same period footprint; never add their totals.
+# From left to right they show the system total, lifecycle phase, country, usage
+# pattern, journey, step or edge function, recurrent need, job or component need,
+# object category, edge device, then physical hardware/components. Hover nodes
+# to read full object names, amounts and percentages. Open the generated chart
+# file for a wider view.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#edge-tutorial:impact-analysis")
 from IPython.display import IFrame, display
 from efootprint.utils.impact_repartition import ImpactRepartitionSankey
 
-ImpactRepartitionSankey(system).figure(filename="iot_sankey.html", height=650, width=1100)
-display(IFrame("iot_sankey.html", width="100%", height=700))
+ImpactRepartitionSankey(system, display_column_information=False).figure(
+    filename="iot_sankey.html", height=900, width=1800)
+display(IFrame("iot_sankey.html", width="100%", height=950))
 
 # %% [markdown] {"tags": ["plot"]}
 # ## Inspect site relationships
