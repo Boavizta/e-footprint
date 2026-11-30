@@ -11,7 +11,11 @@
 
 ## Modeling analysis
 
-<!-- @planned executable-modeling-documentation#shared-guidance Link conceptual result interpretation to the tutorials' numerical inspection sections without copying executable recipes. -->
+The tutorials apply this analysis to a complete [web service](tutorial.md#inspect-numerical-results)
+and [edge fleet](tutorial_edge.md#inspect-numerical-results). Start with period totals
+and lifecycle phases, then examine the activities and physical sources behind them. Attribution
+views redistribute the same total; their successive columns are not additional emissions. The
+tutorials keep numerical inspection, optional visualizations and explicit assumptions together.
 
 If the system is big enough, and once the model has been refined enough, comes the analysis time. It consists in **diving into the results of the model to understand where emissions come from and what the emission reduction opportunities are**. For example, if the analysis shows that much of the impact comes from the network, I can look up the network ecodesign best practices for inspiration, or simply ask the tech team. 
 

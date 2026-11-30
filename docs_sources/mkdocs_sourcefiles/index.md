@@ -10,9 +10,8 @@ Ecodesigning a service is less about "what could I do?" than "what should I do f
 
 ## Start here
 
-<!-- @planned executable-modeling-documentation#shared-guidance Route new modelers to the independent web or edge tutorial and relevant existing reference pages. -->
-
-- New to e-footprint? Read the [explanation section](explanation_overview.md), then follow the [tutorial](tutorial.md).
+- New to e-footprint? Read the [explanation section](explanation_overview.md), then choose the independent [e-commerce web tutorial](tutorial.md) or [Industrial IoT edge tutorial](tutorial_edge.md). Both construct a model, inspect its results, compare an experiment and export to the interface.
+- For a focused task, follow the [database](database_modeling.md), [server-to-server](server_to_server_interaction.md), [machine-learning](machine_learning_workflow.md) or [streaming-service](video_streaming.md) guide.
 - Every object, parameter, and calculated attribute is in the [object reference](object_reference.md).
 - The source code lives in the [e-footprint GitHub repository](https://github.com/Boavizta/e-footprint), and a [graphical interface](https://e-footprint.boavizta.org/) makes the model easy to use.
 
