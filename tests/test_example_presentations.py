@@ -78,6 +78,10 @@ raise AssertionError("conversion executed a cell")
 # Plot-dependent explanation.
 # %% {"tags": ["plot"]}
 plot()
+# %% [markdown] {"tags": ["notebook-setup"]}
+# Notebook setup instructions.
+# %% {"tags": ["notebook-setup"]}
+raise AssertionError("notebook setup executed")
 ''')
     notebook = read_example_notebook(source)
     notebook.cells[1].outputs = [nbformat.v4.new_output("stream", text="sentinel-output")]
@@ -91,8 +95,14 @@ plot()
     for name in ("notebook", "notebook_without_plots"):
         derived = nbformat.read(paths[name], as_version=4)
         assert all(cell.outputs == [] and cell.execution_count is None for cell in derived.cells if cell.cell_type == "code")
-    assert "Plot-dependent explanation." in paths["reading"].read_text()
+    reading = paths["reading"].read_text()
+    assert "The complete lesson." in reading
+    assert "Plot-dependent explanation." not in reading
+    assert "plot()" not in reading
+    assert "Notebook setup instructions." not in reading
+    assert "notebook setup executed" not in reading
     assert "Plot-dependent explanation." in paths["python"].read_text()
+    assert "Notebook setup instructions." in paths["python"].read_text()
     assert "Plot-dependent explanation." not in paths["python_without_plots"].read_text()
     compile(paths["python"].read_text(), str(paths["python"]), "exec")
     write_example_presentations(example, output_dir=output)

@@ -64,7 +64,7 @@ def write_example_presentations(example, *, output_dir: Path, check: bool = Fals
     complete = _cleared_notebook(select_example_cells(notebook, section_ids=sections))
     without_plots = _cleared_notebook(select_example_cells(notebook, section_ids=sections, without_plots=True))
     narrate("Conversion derives cleared notebooks and complete readings from the same source without running the scenario or contacting external services.", step="example-publication:convert")
-    markdown, _ = MarkdownExporter().from_notebook_node(complete)
+    markdown, _ = MarkdownExporter().from_notebook_node(without_plots)
     contents = {
         "notebook": (f"{example.id}.ipynb", nbformat.writes(complete) + "\n"),
         "notebook_without_plots": (f"{example.id}_without_plots.ipynb", nbformat.writes(without_plots) + "\n"),
