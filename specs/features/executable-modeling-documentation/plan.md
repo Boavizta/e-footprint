@@ -17,7 +17,7 @@ Convert selected cells into cleared notebooks and output-free readings, and exec
 
 Keep conversion independent of execution. Preserve notebook-exported outputs and explicitly embed generated chart and graph resources; execution failures propagate. These functions accept scenario metadata before the website switches to them.
 
-Changed: **Build conversion and execution before switching the website.** The approved plan grouped notebook conversion, documentation execution and website integration in one piece. Separate the generation functions so they can produce the e-commerce pilot's notebook, reading and executed documentation for review first. Keep website integration for the final publication lot, after the other scenarios have been converted. → statement "Convert selected cells"; reason "Keep conversion independent"; affects #presentation-tools:execute-docs; affects #presentations:docs-build
+Changed: **Build conversion and execution before switching the website.** The approved plan grouped notebook conversion, documentation execution and website integration in one piece. Separate the generation functions so they can produce the e-commerce pilot's notebook, reading and executed documentation for review first. Keep website integration for the final publication lot, after the other scenarios have been converted. → split-from #presentations; statement "Convert selected cells"; reason "Keep conversion independent"; affects #presentation-tools:execute-docs; affects #presentations:docs-build
 
 Changed: **Allow reading conversion before a source becomes sequential.** The approved conversion annotation did not say whether a construction boundary was required. The delivery needs ML's reading while ML still defines build_system(), so make that requirement explicit in the conversion function: generating a reading must work without a baseline-end marker. Construction-only model regeneration continues to require that marker. → affects #presentation-tools:convert
 
@@ -33,7 +33,7 @@ Execute the selected construction in a fresh kernel with deterministic object an
 
 Set both id flags before scenario imports. Tests use a small real model to verify stable serialization and process isolation; catalogue-wide equality belongs to #baseline-generation.
 
-Changed: **Test isolated construction before replacing the existing constructors.** The approved plan grouped the new regeneration function with removal of the old constructor-based writers. Build and test the function first using a small model. Later, remove each writer when its last scenario is converted. This lets us verify deterministic ids and kernel isolation before changing how the packaged examples are constructed. → affects #baseline-tools:regenerate; affects #baseline-generation:explicit-intro-ids; affects #ml-guide:explicit-howto-ids
+Changed: **Test isolated construction before replacing the existing constructors.** The approved plan grouped the new regeneration function with removal of the old constructor-based writers. Build and test the function first using a small model. Later, remove each writer when its last scenario is converted. This lets us verify deterministic ids and kernel isolation before changing how the packaged examples are constructed. → split-from #baseline-generation; affects #baseline-tools:regenerate; affects #baseline-generation:explicit-intro-ids; affects #ml-guide:explicit-howto-ids
 
 ## #baseline-generation
 
@@ -87,15 +87,19 @@ Apply the e-commerce export lesson to the IoT source, producing single-model and
 
 Keep the shared export explanation in e-commerce and link back from IoT. Land this after #edge-tutorial so its source and duplicates already exist.
 
-Changed: **Deliver the two export lessons with their respective tutorials.** The approved plan grouped e-commerce and IoT exports in one piece. Complete and review the e-commerce export lesson during the web pilot, then add IoT exports after constructing its tutorial in the next lot. This lets the pilot include the complete web lesson without requiring the IoT source to be converted before the pilot review. → affects #interface-exports:web-files; affects #edge-exports:edge-files
+Changed: **Deliver the two export lessons with their respective tutorials.** The approved plan grouped e-commerce and IoT exports in one piece. Complete and review the e-commerce export lesson during the web pilot, then add IoT exports after constructing its tutorial in the next lot. This lets the pilot include the complete web lesson without requiring the IoT source to be converted before the pilot review. → split-from #interface-exports; affects #interface-exports:web-files; affects #edge-exports:edge-files
 
 ## #presentations
 
-Generate downloadable notebooks and output-free readings by conversion, and publish tutorials and guides with executed results through the existing documentation build.
+Publish the generated tutorials and guides through the documentation build, update navigation and notebook downloads, and retire the old tutorial pipeline.
 
-Commit cleared notebooks under notebooks/. Execute documentation in fresh kernels with separate output directories. Replace content-specific regex rewriting with notebook export and explicit resource embedding; a failed execution stops the build. Retire the old tutorial notebook with its execution-test replacement.
+Commit generated notebooks under notebooks/. Wire executed tutorial and guide pages into the existing documentation build with separate output directories. Update navigation and download links.
 
-Changed: **Retire the old notebook together with its execution test.** The approved publication piece replaced the single-notebook test with execution checks for every published sequence, but left notebook retirement in the earlier streaming piece. Move retirement here so the old file and its test disappear in the same commit. Until that replacement is ready, the existing test continues to exercise the old notebook. → affects #presentations "efootprint_tutorial_to_md"; affects #presentations "published-sequence execution case below"; affects #presentations "Published notebook and Python sequences"
+Retire the old tutorial notebook and content-specific rewriting with the replacement sequence-execution test; failed documentation execution stops the build.
+
+Changed: **Retire the old notebook together with its execution test.** The approved publication piece replaced the single-notebook test with execution checks for every published sequence, but left notebook retirement in the earlier streaming piece. Move retirement here so the old file and its test disappear in the same commit. Until that replacement is ready, the existing test continues to exercise the old notebook. → reason "Retire the old tutorial"; affects #presentations "efootprint_tutorial_to_md"; affects #presentations "published-sequence execution case below"; affects #presentations "Published notebook and Python sequences"
+
+Changed: **Keep the remaining piece focused on publication.** The approved piece covered generation and website integration. After extracting the conversion and execution functions into #presentation-tools, retain the documentation build hook, navigation, notebook downloads and retirement of the old pipeline here. This makes the two scopes explicit without changing the planned generated outputs. → statement "Publish the generated"; reason "Commit generated notebooks"; reason "Commit cleared notebooks"; code "write_example_presentations"
 
 ## #publication-command
 
@@ -103,7 +107,7 @@ Expose conversion, documentation execution and packaged-model regeneration throu
 
 Use the existing command shell and dispatch to the tested generation functions. Keep command availability together with the website switch, after all scenarios are migrated.
 
-Changed: **Expose the authoring command after all registered sources are converted.** The approved plan grouped command dispatch with the percent-cell reader and selector. Build those functions first, and expose the command in the final publication lot. Before ML is converted, its source defines a constructor rather than binding the initial system in a marked cell, so the new construction-only regeneration command could not process it. → affects #publication-command:command; affects #source-format:read-percent; affects #source-format:ordered-selection
+Changed: **Expose the authoring command after all registered sources are converted.** The approved plan grouped command dispatch with the percent-cell reader and selector. Build those functions first, and expose the command in the final publication lot. Before ML is converted, its source defines a constructor rather than binding the initial system in a marked cell, so the new construction-only regeneration command could not process it. → split-from #source-format; affects #publication-command:command; affects #source-format:read-percent; affects #source-format:ordered-selection
 
 ## #reference-examples
 
