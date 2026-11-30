@@ -288,6 +288,8 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
     def archetypes(cls):
         return []
 
+    planned("bug-fixes-2026-11#zero-duration-refused:strictly-positive-inputs", "Add a classmethod listing the inputs a class refuses at 0, none by default.")
+
     @classmethod
     def attributes_that_can_have_negative_values(cls):
         return []
@@ -422,6 +424,7 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
             raise ValueError(
                 f"Value {input_value} for attribute {name} is not homogeneous to "
                 f"{expected_unit} ({expected_unit.dimensionality})")
+        planned("bug-fixes-2026-11#zero-duration-refused:refuse-zero", "Refuse a 0 too, naming the input, when the class lists it as strictly positive.", lambda: {"input": name, "holds a 0": bool(np.any(input_value.magnitude == 0))})
         if np.any(input_value.magnitude < 0) and name not in self.attributes_that_can_have_negative_values():
             raise ValueError(f"Value {input_value} for attribute {name} should be positive but is negative")
 

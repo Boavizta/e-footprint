@@ -32,6 +32,13 @@ IoT visual validation. Actual publication and feature archive remain separate op
 The interface companion plan must still be authored and approved in its own checkout before
 replacing its local IoT starter with the packaged baseline; no interface change was made here.
 
+### Zero request duration (`bug-fixes-2026-11`) — planned, awaiting approval
+
+[`features/bug-fixes-2026-11/`](features/bug-fixes-2026-11/README.md): the library's piece of a bug batch that
+`e-footprint-interface` drives. A job's request duration of 0 is accepted today and fails later on a bare division
+by zero; the piece refuses it at input, naming it. Planned on 2026-11-30 with its reproduction, one lot. Next: the
+approval, then `feature-implement`.
+
 ### Agent guidance — on hold for executable modeling documentation
 
 [`features/agent-guidance/`](features/agent-guidance/spec.md): a short guide for coding agents ships

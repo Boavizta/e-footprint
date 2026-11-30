@@ -102,6 +102,8 @@ class JobBase(ModelingObject):
     def default_values(cls):
         pass
 
+    planned("bug-fixes-2026-11#zero-duration-refused:job-duration", "List request_duration among the inputs a job refuses at 0.")
+
     pitfalls = (
         "{param:Job.request_duration} drives concurrency. If the duration exceeds one hour the job is in flight "
         "across multiple modeling buckets at once and consumes a fraction of the server's resources in each.")
