@@ -1,9 +1,15 @@
 """Planned checks of generated example artifacts."""
+from pathlib import Path
+from types import SimpleNamespace
+
 import nbformat
 import pytest
 
 from comprehension_harness.python.declare import planned_test, titled
-from docs_sources.doc_utils.modeling_examples import read_example_notebook, select_example_cells
+from docs_sources.doc_utils import modeling_examples
+from docs_sources.doc_utils.modeling_examples import (
+    build_example_documentation, read_example_notebook, select_example_cells, write_example_presentations,
+)
 
 
 @planned_test("executable-modeling-documentation#publication-command: `main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
@@ -55,14 +61,85 @@ variant = system + 1
         select_example_cells(notebook, baseline_only=True)
 
 
-@planned_test("executable-modeling-documentation#presentation-tools: Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells")
-def test_conversion_is_passive_and_reproducible():
-    pass
+@titled("executable-modeling-documentation#presentation-tools: Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells")
+def test_conversion_is_passive_and_reproducible(tmp_path, monkeypatch):
+    source = tmp_path / "source.py"
+    source.write_text('''# %% [markdown]
+# The complete lesson.
+# %%
+raise AssertionError("conversion executed a cell")
+# %% [markdown] {"tags": ["plot"]}
+# Plot-dependent explanation.
+# %% {"tags": ["plot"]}
+plot()
+''')
+    notebook = read_example_notebook(source)
+    notebook.cells[1].outputs = [nbformat.v4.new_output("stream", text="sentinel-output")]
+    notebook.cells[1].execution_count = 42
+    monkeypatch.setattr(modeling_examples, "read_example_notebook", lambda path: notebook)
+    example = SimpleNamespace(id="lesson", source_path=source)
+    output = tmp_path / "derived"
+    paths = write_example_presentations(example, output_dir=output)
+    before = {name: path.read_bytes() for name, path in paths.items()}
+    assert all(b"sentinel-output" not in data for data in before.values())
+    for name in ("notebook", "notebook_without_plots"):
+        derived = nbformat.read(paths[name], as_version=4)
+        assert all(cell.outputs == [] and cell.execution_count is None for cell in derived.cells if cell.cell_type == "code")
+    assert "Plot-dependent explanation." in paths["reading"].read_text()
+    assert "Plot-dependent explanation." in paths["python"].read_text()
+    assert "Plot-dependent explanation." not in paths["python_without_plots"].read_text()
+    compile(paths["python"].read_text(), str(paths["python"]), "exec")
+    write_example_presentations(example, output_dir=output)
+    write_example_presentations(example, output_dir=output, check=True)
+    assert {name: path.read_bytes() for name, path in paths.items()} == before
+    paths["reading"].write_text("stale")
+    with pytest.raises(ValueError, match="stale"):
+        write_example_presentations(example, output_dir=output, check=True)
+    assert paths["reading"].read_text() == "stale"
+    missing = tmp_path / "missing"
+    with pytest.raises(ValueError, match="missing or stale"):
+        write_example_presentations(example, output_dir=missing, check=True)
+    assert not missing.exists()
 
 
-@planned_test("executable-modeling-documentation#presentation-tools: Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
-def test_documentation_execution_is_isolated_and_retains_resources():
-    pass
+@titled("executable-modeling-documentation#presentation-tools: Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
+def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
+    source = tmp_path / "source.py"
+    source.write_text('''# %% [markdown]
+# Executed results
+# %%
+from pathlib import Path
+import matplotlib.pyplot as plt
+seen = globals().get("seen", 0) + 1
+print(f"fresh session: {seen}")
+print(Path.cwd())
+plt.plot([1, 2], [3, 4]);
+# %%
+Path("graphs").mkdir()
+Path("graphs/graph with spaces.html").write_text('<html><script src="graph.js"></script>real graph</html>')
+Path("graphs/graph.js").write_text("window.graphLoaded = true;")
+Path("graphs/shape.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+''')
+    example = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
+    first = build_example_documentation(example, output_dir=tmp_path / "first")
+    second = build_example_documentation(example, output_dir=tmp_path / "second")
+    for artifacts in (first, second):
+        markdown = artifacts["reading"].read_text()
+        assert "fresh session: 1" in markdown
+        assert "fresh session: 2" not in markdown
+        assert '<iframe src="lesson_files/graphs/graph%20with%20spaces.html"' in markdown
+        assert "![shape](lesson_files/graphs/shape.svg)" in markdown
+        assert (artifacts["resources"] / "graphs/graph.js").read_text() == "window.graphLoaded = true;"
+        assert list(artifacts["resources"].glob("*.png"))
+        executed = nbformat.read(artifacts["notebook"], as_version=4)
+        assert any(cell.get("outputs") for cell in executed.cells)
+        assert not any(cell.source == "%matplotlib inline" for cell in executed.cells)
+    assert not (tmp_path / "graphs").exists()
+    assert not Path("graphs/graph with spaces.html").exists()
+    source.write_text("# %%\nraise RuntimeError('authoring failure')\n")
+    with pytest.raises(Exception, match="authoring failure"):
+        build_example_documentation(example, output_dir=tmp_path / "failed")
+    assert not (tmp_path / "failed").exists()
 
 
 @planned_test("executable-modeling-documentation#baseline-tools: Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells")
