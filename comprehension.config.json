@@ -40,7 +40,7 @@
     ],
     "app": [
       "efootprint/",
-      "docs_sources/"
+      "docs_sources/doc_utils/"
     ],
     "product": [
       "efootprint/"
