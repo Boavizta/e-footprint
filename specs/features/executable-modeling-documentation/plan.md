@@ -17,10 +17,6 @@ Convert selected cells into cleared notebooks and plot-free, output-free reading
 
 Keep conversion independent of execution. Preserve explicit notebook displays at their source cells, rewrite local resource URLs, and copy dependencies without appending displays. Execution failures propagate. These functions accept scenario metadata before the website switches to them.
 
-Changed: **Display generated resources explicitly at their source cells.** The approved plan required embedded resources without choosing how file outputs appear. Automatically appending generated files duplicates displayed charts and moves visuals past their explanatory prose. Preserve explicit notebook displays, rewrite their local resource URLs, and copy dependencies without appending additional displays. File-only plotting calls must explicitly display files intended for documentation → reason "Preserve explicit notebook displays"; affects #presentation-tools:execute-docs; commit f58664cf
-
-Changed: **Generate the Markdown reading from the selection without plots.** The approved conversion clause did not specify the Markdown selection. Using the complete notebook includes plotting instructions and setup, contrary to the spec's complete reading requirement. Select without-plots cells for Markdown; retain full notebooks, full Python, and executed documentation for plotting guidance → statement "plot-free, output-free readings"; affects #presentation-tools:convert; commit 0a96ff2e
-
 ## #catalogue
 
 Extend the existing example and guide registries with source and reading paths, tutorial destinations and explicit guide sections.
@@ -116,8 +112,6 @@ Builds on #reference-examples. Keep origin as documentation-only metadata paired
 Tell how e-commerce becomes the notebook, reading, packaged model and published documentation as a doc-scoped narrative of the recurring generation pattern.
 
 The source and recorded generation steps give authors the example to follow when adding another scenario. Deliberate selection and execution boundaries are explained where they apply. Architecture retains source ownership and the runtime/development boundary, linking to the narrative. No separate contributor instructions are maintained.
-
-Changed: **Retain generated e-commerce reading and JSON for pilot validation.** The approved narrative used explicit paths without naming these generated package files as source places. Save the reading beside the packaged JSON and retain live-regenerated inputs for user review. Regenerated JSON preserves every baseline input and relationship; its ordering changes with traversal. No catalogue rollout or website switch is included → code "ecommerce.json"; code "ecommerce.md"; commit bfe6db23
 
 ## #shared-guidance
 

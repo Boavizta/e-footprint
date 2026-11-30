@@ -8,7 +8,7 @@ This run delivers only generation-tools and web-pilot, in that order. Pilot appr
 
 1. Open [the executed e-commerce tutorial](pilot/tutorial.html), then review the [cleared notebook](../../../notebooks/ecommerce.ipynb) and [plot-free reading](../../../efootprint/modeling_examples/introductory/ecommerce.md). The [artifact index](pilot/README.md) links all versions, the baseline, and interface exports. Check the modeling assumptions, teaching sequence, numerical inspection, comparison, and exports before approving further scenario migration. Temporary workflow markers remain visible until feature archive; they are not modeling instructions.
 
-   Verdict: pending user validation.
+   Verdict: approved by the user on 30 November 2026; the user will launch the remaining implementation separately.
 
 ## Post-run operations
 
@@ -18,7 +18,7 @@ None.
 
 Validate the generated pilot retained by fdbe94b9. [Provenance and artifact links](pilot/README.md): generated on 30 November 2026 with live Boavizta Scaleway ent1-s/ent1-l responses, independently of fixed test responses. Later commits that change tests or plan records do not change these numerical outputs.
 
-Pilot approval: pending. remaining-scenarios must not begin until the user approves.
+Pilot approval: granted by the user on 30 November 2026. The prerequisite for remaining-scenarios is cleared; no remaining lot is started in this approval handoff.
 
 ## Watch in normal use
 

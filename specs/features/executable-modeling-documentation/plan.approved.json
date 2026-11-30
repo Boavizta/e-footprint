@@ -1,8 +1,80 @@
 {
   "feature": "executable-modeling-documentation",
-  "base": "38c7385ab074e18fd03c6d6653949cef3b9acdbf",
+  "base": "b6261d553df4d50b0526f04d0f493f97566c73d9",
   "approvedOn": "2026-11-30",
   "units": [
+    {
+      "kind": "piece",
+      "name": "#source-format",
+      "facets": {
+        "statement": [
+          "Define percent-cell selection for complete tutorials, versions without plots, construction-only generation and the existing focused guides."
+        ],
+        "reason": [
+          "Keep the source valid Python. Plot-tagged cells include plotting imports and chart-dependent prose; without-plots also omits notebook setup. Use Jupytext instead of maintaining another parser. Selection accepts only the published views, without dependency inference."
+        ],
+        "sites": [
+          "added docs_sources/doc_utils/modeling_examples.py in read_example_notebook — Read py:percent cells and JSON-form metadata with development-only Jupytext without importing the scenario.",
+          "added docs_sources/doc_utils/modeling_examples.py in select_example_cells — Select source-order cells using plot, notebook-setup, baseline-end and section:<name> tags; baseline-end marks the cell binding system."
+        ],
+        "comments": [
+          "changes pyproject.toml — Add Jupytext as development-only tooling and update the lockfile.",
+          "changes specs/architecture/layers-and-modeling.html — Record scenario-source ownership and the development-only notebook dependency; link generation mechanics to the documentation narrative."
+        ],
+        "tests": [
+          "unit tests/test_example_presentations.py — Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#presentation-tools",
+      "facets": {
+        "statement": [
+          "Convert selected cells into cleared notebooks and plot-free, output-free readings, and execute documentation in fresh kernels with isolated output directories."
+        ],
+        "reason": [
+          "Keep conversion independent of execution. Preserve explicit notebook displays at their source cells, rewrite local resource URLs, and copy dependencies without appending displays. Execution failures propagate. These functions accept scenario metadata before the website switches to them."
+        ],
+        "sites": [
+          "added docs_sources/doc_utils/modeling_examples.py in write_example_presentations — Use `read_example_notebook` and `select_example_cells` to write cleared notebooks and output-free Markdown/Python; convert --check compares committed artifacts without execution.",
+          "added docs_sources/doc_utils/modeling_examples.py in build_example_documentation — Use `read_example_notebook` and `select_example_cells` to execute fresh notebooks and retain their outputs and resources in generated documentation."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/test_example_presentations.py — Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells",
+          "unit tests/test_example_presentations.py — Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#baseline-tools",
+      "facets": {
+        "statement": [
+          "Execute the selected construction in a fresh kernel with deterministic object and source ids, then save inputs-only JSON to the explicit destination."
+        ],
+        "reason": [
+          "Set both id flags before scenario imports. Tests use a small real model to verify stable serialization and process isolation; catalogue-wide equality belongs to #baseline-generation."
+        ],
+        "sites": [
+          "added docs_sources/doc_utils/modeling_examples.py in regenerate_example — Use `read_example_notebook` and `select_example_cells` to execute construction with deterministic ids in a fresh kernel and save inputs-only JSON."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/test_example_presentations.py — Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
     {
       "kind": "piece",
       "name": "#reference-examples",
@@ -89,78 +161,6 @@
     },
     {
       "kind": "piece",
-      "name": "#source-format",
-      "facets": {
-        "statement": [
-          "Define percent-cell selection for complete tutorials, versions without plots, construction-only generation and the existing focused guides."
-        ],
-        "reason": [
-          "Keep the source valid Python. Plot-tagged cells include plotting imports and chart-dependent prose; without-plots also omits notebook setup. Use Jupytext instead of maintaining another parser. Selection accepts only the published views, without dependency inference."
-        ],
-        "sites": [
-          "added docs_sources/doc_utils/modeling_examples.py in read_example_notebook — Read py:percent cells and JSON-form metadata with development-only Jupytext without importing the scenario.",
-          "added docs_sources/doc_utils/modeling_examples.py in select_example_cells — Select source-order cells using plot, notebook-setup, baseline-end and section:<name> tags; baseline-end marks the cell binding system."
-        ],
-        "comments": [
-          "changes pyproject.toml — Add Jupytext as development-only tooling and update the lockfile.",
-          "changes specs/architecture/layers-and-modeling.html — Record scenario-source ownership and the development-only notebook dependency; link generation mechanics to the documentation narrative."
-        ],
-        "tests": [
-          "unit tests/test_example_presentations.py — Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#presentation-tools",
-      "facets": {
-        "statement": [
-          "Convert selected cells into cleared notebooks and output-free readings, and execute documentation in fresh kernels with isolated output directories."
-        ],
-        "reason": [
-          "Keep conversion independent of execution. Preserve notebook-exported outputs and explicitly embed generated chart and graph resources; execution failures propagate. These functions accept scenario metadata before the website switches to them."
-        ],
-        "sites": [
-          "added docs_sources/doc_utils/modeling_examples.py in write_example_presentations — Use `read_example_notebook` and `select_example_cells` to write cleared notebooks and output-free Markdown/Python; convert --check compares committed artifacts without execution.",
-          "added docs_sources/doc_utils/modeling_examples.py in build_example_documentation — Use `read_example_notebook` and `select_example_cells` to execute fresh notebooks and retain their outputs and resources in generated documentation."
-        ],
-        "comments": [],
-        "tests": [
-          "unit tests/test_example_presentations.py — Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells",
-          "unit tests/test_example_presentations.py — Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#baseline-tools",
-      "facets": {
-        "statement": [
-          "Execute the selected construction in a fresh kernel with deterministic object and source ids, then save inputs-only JSON to the explicit destination."
-        ],
-        "reason": [
-          "Set both id flags before scenario imports. Tests use a small real model to verify stable serialization and process isolation; catalogue-wide equality belongs to #baseline-generation."
-        ],
-        "sites": [
-          "added docs_sources/doc_utils/modeling_examples.py in regenerate_example — Use `read_example_notebook` and `select_example_cells` to execute construction with deterministic ids in a fresh kernel and save inputs-only JSON."
-        ],
-        "comments": [],
-        "tests": [
-          "unit tests/test_example_presentations.py — Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
       "name": "#publication-command",
       "facets": {
         "statement": [
@@ -236,52 +236,6 @@
     },
     {
       "kind": "piece",
-      "name": "#baseline-generation",
-      "facets": {
-        "statement": [
-          "Regenerate packaged inputs-only JSON explicitly from each source's initial construction, isolated from notebook execution and later experiments."
-        ],
-        "reason": [
-          "Fresh kernels set name-based object and source ids before scenario imports, preserving reviewable JSON without leaking process globals. The regenerate command targets the catalogue JSON by scenario id and appends saving after construction. Construction-only execution omits plots and notebook setup."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
-          "removed efootprint/modeling_examples/introductory/_authoring/__init__.py in _write_example — Replace the constructor writer with explicit percent-source baseline regeneration in documentation tooling."
-        ],
-        "comments": [
-          "changes tests/test_modeling_examples.py — Accept constant and weekly-profile recurrent builders and preserve authored form inputs without imposing a three-year horizon on every hourly input.",
-          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases; no duplicate case is added."
-        ],
-        "tests": [
-          "unit tests/test_modeling_examples.py — Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#ecommerce-tutorial",
-      "facets": {
-        "statement": [
-          "Turn the existing e-commerce scenario into the main web tutorial, retaining its initial model and teaching a comparison on a duplicate."
-        ],
-        "reason": [
-          "Teach infrastructure, jobs, journeys, geographic demand, numerical results, attribution and explainability with explicit assumptions. Keep Boavizta-backed servers and editable volumes. Review this pilot's generated outputs before migrating IoT, ML and streaming."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
-        ],
-        "comments": [],
-        "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
       "name": "#focused-guides",
       "facets": {
         "statement": [
@@ -291,7 +245,7 @@
           "Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model."
         ],
         "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
         ],
         "comments": [
           "changes docs_sources/mkdocs_sourcefiles/database_modeling.md — Generate the worked example and its assumptions from the prerequisite-complete database selection of the e-commerce source.",
@@ -299,28 +253,6 @@
           "changes efootprint/modeling_examples/how_to/registry.py — Select the shared e-commerce imports and prerequisite sections explicitly for the database and server-to-server guides."
         ],
         "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#interface-exports",
-      "facets": {
-        "statement": [
-          "Teach single-model and ordered comparison exports independently of Python plotting, using duplicates that preserve corresponding object ids."
-        ],
-        "reason": [
-          "E-commerce owns the general export explanation; IoT applies it and links back. Set output_dir near the source's start for reader-chosen destinations, separate from package regeneration. Use system_to_json, reference-first systems_to_json and optional materialize_serialized_state when complete calculated values are wanted; inputs-only import remains valid."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration."
-        ],
-        "comments": [],
-        "tests": [
-          "unit tests/test_modeling_examples.py — Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values"
-        ],
         "reproductions": [],
         "question": [],
         "notes": []
@@ -444,6 +376,74 @@
       }
     },
     {
+      "kind": "piece",
+      "name": "#baseline-generation",
+      "facets": {
+        "statement": [
+          "Regenerate packaged inputs-only JSON explicitly from each source's initial construction, isolated from notebook execution and later experiments."
+        ],
+        "reason": [
+          "Fresh kernels set name-based object and source ids before scenario imports, preserving reviewable JSON without leaking process globals. The regenerate command targets the catalogue JSON by scenario id and appends saving after construction. Construction-only execution omits plots and notebook setup."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
+          "removed efootprint/modeling_examples/introductory/_authoring/__init__.py in _write_example — Replace the constructor writer with explicit percent-source baseline regeneration in documentation tooling."
+        ],
+        "comments": [
+          "changes tests/test_modeling_examples.py — Accept constant and weekly-profile recurrent builders and preserve authored form inputs without imposing a three-year horizon on every hourly input.",
+          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases; no duplicate case is added."
+        ],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#interface-exports",
+      "facets": {
+        "statement": [
+          "Teach single-model and ordered comparison exports independently of Python plotting, using duplicates that preserve corresponding object ids."
+        ],
+        "reason": [
+          "E-commerce owns the general export explanation; IoT applies it and links back. Set output_dir near the source's start for reader-chosen destinations, separate from package regeneration. Use system_to_json, reference-first systems_to_json and optional materialize_serialized_state when complete calculated values are wanted; inputs-only import remains valid."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#ecommerce-tutorial",
+      "facets": {
+        "statement": [
+          "Turn the existing e-commerce scenario into the main web tutorial, retaining its initial model and teaching a comparison on a duplicate."
+        ],
+        "reason": [
+          "Teach infrastructure, jobs, journeys, geographic demand, numerical results, attribution and explainability with explicit assumptions. Keep Boavizta-backed servers and editable volumes. Review this pilot's generated outputs before migrating IoT, ML and streaming."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
+        ],
+        "comments": [],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
       "kind": "decision",
       "name": "Coverage during source migration",
       "facets": {
@@ -489,6 +489,17 @@
     }
   ],
   "ids": {
+    "source-format": {
+      "read-percent": "added docs_sources/doc_utils/modeling_examples.py in read_example_notebook — Read py:percent cells and JSON-form metadata with development-only Jupytext without importing the scenario.",
+      "ordered-selection": "added docs_sources/doc_utils/modeling_examples.py in select_example_cells — Select source-order cells using plot, notebook-setup, baseline-end and section:<name> tags; baseline-end marks the cell binding system."
+    },
+    "presentation-tools": {
+      "convert": "added docs_sources/doc_utils/modeling_examples.py in write_example_presentations — Use `read_example_notebook` and `select_example_cells` to write cleared notebooks and output-free Markdown/Python; convert --check compares committed artifacts without execution.",
+      "execute-docs": "added docs_sources/doc_utils/modeling_examples.py in build_example_documentation — Use `read_example_notebook` and `select_example_cells` to execute fresh notebooks and retain their outputs and resources in generated documentation."
+    },
+    "baseline-tools": {
+      "regenerate": "added docs_sources/doc_utils/modeling_examples.py in regenerate_example — Use `read_example_notebook` and `select_example_cells` to execute construction with deterministic ids in a fresh kernel and save inputs-only JSON."
+    },
     "reference-examples": {
       "supplements": "changed docs_sources/doc_utils/docs_case.py in (module) — Replace the overlapping documentation scenario with small class supplements to packaged scenario objects.",
       "example-set": "added docs_sources/doc_utils/docs_case.py in build_documentation_examples — Load packaged baselines and combine their objects with explicit supplements, selecting one example per class already documented.",
@@ -502,17 +513,6 @@
       "example-origins": "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Retain each selected object's originating catalogue tutorial or guide entry alongside it, with no origin for supplementary examples.",
       "forward-origins": "changed docs_sources/doc_utils/generate_object_reference.py in generate_object_reference — Forward optional example origins to reference-page rendering while retaining object-only class discovery for placeholder links."
     },
-    "source-format": {
-      "read-percent": "added docs_sources/doc_utils/modeling_examples.py in read_example_notebook — Read py:percent cells and JSON-form metadata with development-only Jupytext without importing the scenario.",
-      "ordered-selection": "added docs_sources/doc_utils/modeling_examples.py in select_example_cells — Select source-order cells using plot, notebook-setup, baseline-end and section:<name> tags; baseline-end marks the cell binding system."
-    },
-    "presentation-tools": {
-      "convert": "added docs_sources/doc_utils/modeling_examples.py in write_example_presentations — Use `read_example_notebook` and `select_example_cells` to write cleared notebooks and output-free Markdown/Python; convert --check compares committed artifacts without execution.",
-      "execute-docs": "added docs_sources/doc_utils/modeling_examples.py in build_example_documentation — Use `read_example_notebook` and `select_example_cells` to execute fresh notebooks and retain their outputs and resources in generated documentation."
-    },
-    "baseline-tools": {
-      "regenerate": "added docs_sources/doc_utils/modeling_examples.py in regenerate_example — Use `read_example_notebook` and `select_example_cells` to execute construction with deterministic ids in a fresh kernel and save inputs-only JSON."
-    },
     "publication-command": {
       "command": "added docs_sources/doc_utils/modeling_examples.py in main — Expose python -m docs_sources.doc_utils.modeling_examples with convert, build-docs and regenerate, dispatching to `write_example_presentations`, `build_example_documentation` and `regenerate_example`."
     },
@@ -523,23 +523,23 @@
     "streaming-guide": {
       "scenario": "changed efootprint/modeling_examples/how_to/_authoring/video_streaming.py in (module) — Extract streaming service and job construction into sequential percent cells with editable demand, explicit assumptions, numerical inspection and export."
     },
-    "baseline-generation": {
-      "explicit-intro-ids": "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports."
-    },
-    "ecommerce-tutorial": {
-      "sequential-source": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
-    },
     "focused-guides": {
-      "shared-sections": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
-    },
-    "interface-exports": {
-      "web-files": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration."
+      "shared-sections": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
     },
     "edge-tutorial": {
       "scenario": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate."
     },
     "edge-exports": {
       "edge-files": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."
+    },
+    "baseline-generation": {
+      "explicit-intro-ids": "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports."
+    },
+    "interface-exports": {
+      "web-files": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration."
+    },
+    "ecommerce-tutorial": {
+      "sequential-source": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
     }
   }
 }
