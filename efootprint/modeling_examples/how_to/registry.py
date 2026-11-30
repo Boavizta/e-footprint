@@ -19,12 +19,13 @@ HERE = Path(__file__).parent
 # @planned agent-guidance#example-discovery Add script paths to existing example metadata; keep the two current registries as the catalogue owners.
 
 @dataclass(frozen=True)
-# @planned executable-modeling-documentation#catalogue Add source_path and reading_path to how-to scenario metadata without merging scenarios with their guides.
 class HowToExample:
     id: str
     name: str
     description: str
     json_path: Path
+    source_path: Path
+    reading_path: Path
     category: str = "how_to"
 
 
@@ -35,20 +36,24 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         name="Machine learning workflow",
         description="Training on a {class:GPUServer} plus recurrent inference jobs.",
         json_path=HERE / "machine_learning_workflow.json",
+        source_path=HERE / "_authoring" / "machine_learning_workflow.py",
+        reading_path=HERE / "machine_learning_workflow.md",
     ),
     HowToExample(id="video_streaming", name="Video streaming service",
                  description="A streaming service derives resource needs for its video jobs.",
-                 json_path=HERE / "video_streaming.json"),
+                 json_path=HERE / "video_streaming.json",
+                 source_path=HERE / "_authoring" / "video_streaming.py",
+                 reading_path=HERE / "video_streaming.md"),
 )
 
 
 @dataclass(frozen=True)
-# @planned executable-modeling-documentation#catalogue Add section_ids to guide metadata and use explicit prerequisite-inclusive section selections for generated guide content.
 class HowToGuide:
     id: str
     name: str
     doc_path: str
     example_id: str  # the picker example the guide walks through (guides may share one)
+    section_ids: tuple[str, ...] = ()
 
 
 HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
@@ -63,12 +68,14 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     ),
     HowToGuide(
         id="database_modeling",
+        section_ids=("imports", "database"),
         name="How to model a database",
         doc_path="database_modeling.md",
         example_id="ecommerce",
     ),
     HowToGuide(
         id="server_to_server_interaction",
+        section_ids=("imports", "database", "web", "journey"),
         name="How to model server-to-server interaction",
         doc_path="server_to_server_interaction.md",
         example_id="ecommerce",

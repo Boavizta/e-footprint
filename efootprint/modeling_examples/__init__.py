@@ -1,16 +1,11 @@
-"""Public API for the modeling-examples sub-package.
+"""Passive catalogue and JSON loaders for packaged modeling examples.
 
-Examples are reference systems that ship with e-footprint and back the
-how-to pages in the mkdocs documentation. Each is regenerable from a Python
-constructor under ``how_to/_authoring/`` and loadable via ``load_system_document``.
-
-Imports inside ``load_example_system`` are kept lazy so that authoring
-scripts (under ``how_to/_authoring/``) can flip ``_use_name_as_id`` on the
-``Source`` class before ``api_utils.json_to_system`` triggers
-``constants.sources`` to instantiate the source singletons.
+Each scenario has a canonical sequential percent-cell Python source, a generated
+plot-free Markdown reading and an inputs-only JSON baseline. Listing metadata or
+reading those files does not import authoring code or require notebook tooling.
+Conversion and baseline regeneration are explicit development actions; generation
+is explained by the documentation-publication narrative.
 """
-# @planned executable-modeling-documentation#catalogue Describe canonical percent sources, generated readings and explicit regeneration without importing authoring modules during discovery.
-
 from efootprint.modeling_examples.how_to.registry import (
     HOW_TO_GUIDES,
     HOW_TO_EXAMPLES,

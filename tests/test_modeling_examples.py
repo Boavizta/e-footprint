@@ -6,7 +6,6 @@ Each test is parametrized over ``HOW_TO_EXAMPLES`` so adding a new example
 automatically exercises load, compute, doc cross-references, and round-trip
 stability against its authoring script.
 """
-import importlib
 import inspect
 import json
 from collections import Counter
@@ -154,21 +153,21 @@ def test_guide_example_id_resolves_to_a_loadable_example(guide: HowToGuide):
 
 
 @_guide_params
-# @planned executable-modeling-documentation#catalogue Resolve generated guide destinations through catalogue metadata rather than requiring a second handwritten Markdown page.
 
 def test_guide_doc_path_exists(guide: HowToGuide):
-    target = MKDOCS_SOURCEFILES / guide.doc_path
-    assert target.is_file(), (
-        f"Guide {guide.id} doc_path {target} does not exist; "
-        f"the prose track must land the matching How-to page.")
+    example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
+    assert example.source_path.is_file() and example.reading_path.is_file()
+    assert guide.doc_path.endswith(".md") and not Path(guide.doc_path).is_absolute()
+
 
 
 @_guide_params
-# @planned executable-modeling-documentation#catalogue Check generated guide presentations retain their interface scenario links.
 
 def test_how_to_page_references_its_example(guide: HowToGuide):
     """The How-to page must deep-link to the picker example it walks through."""
-    text = (MKDOCS_SOURCEFILES / guide.doc_path).read_text()
+    example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
+    # Focused selections switch to generated source sections in the final publication lot.
+    text = ((MKDOCS_SOURCEFILES / guide.doc_path) if guide.section_ids else example.reading_path).read_text()
     assert "interface_base_url" in text and f"/example/{guide.example_id}/" in text, (
         f"How-to page {guide.doc_path} does not link to example {guide.example_id} via "
         f"the interface_base_url /example/<id>/ deep link.")
@@ -201,8 +200,8 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
-    examples = [_ecommerce_presentation(), _scenario_presentation("machine_learning_workflow"),
-                _scenario_presentation("iot_industrial"), _scenario_presentation("video_streaming")]
+    _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.
+    examples = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
@@ -233,9 +232,55 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
-@planned_test("executable-modeling-documentation#catalogue: Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling [generation-is-explicit]")
-def test_installed_example_reading_is_passive():
-    pass
+@titled("executable-modeling-documentation#catalogue: Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling [generation-is-explicit]")
+def test_installed_example_reading_is_passive(tmp_path):
+    import subprocess
+    import sys
+    import zipfile
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(["poetry", "build", "--format", "wheel", "--output", str(tmp_path / "dist")],
+                   cwd=root, check=True, capture_output=True, text=True)
+    wheel = next((tmp_path / "dist").glob("*.whl"))
+    installed = tmp_path / "installed"
+    with zipfile.ZipFile(wheel) as archive:
+        archive.extractall(installed)
+    code = r'''import importlib.abc
+import pathlib
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+
+class BlockExecutionImports(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split(".")[0] in {"jupytext", "nbclient", "nbformat", "nbconvert", "IPython"}:
+            raise AssertionError("Notebook tooling imported: " + fullname)
+        if fullname.startswith(("efootprint.core", "efootprint.builders", "efootprint.abstract_modeling_classes")):
+            raise AssertionError("Modeling imported: " + fullname)
+
+sys.meta_path.insert(0, BlockExecutionImports())
+
+def no_side_effects(event, args):
+    if event.startswith("socket.") or event in {"os.mkdir", "os.remove", "os.rename", "os.rmdir"}:
+        raise AssertionError((event, args))
+    if event == "open":
+        mode = args[1]
+        if isinstance(mode, str) and any(flag in mode for flag in "wax+"):
+            raise AssertionError((event, args))
+
+sys.addaudithook(no_side_effects)
+from efootprint.modeling_examples import list_how_to_examples, list_introductory_examples, list_how_to_guides
+examples = [*list_how_to_examples(), *list_introductory_examples()]
+assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming"}
+for example in examples:
+    assert pathlib.Path(sys.argv[1]) in example.source_path.parents
+    assert example.json_path.read_text().startswith("{")
+    assert "#" in example.reading_path.read_text()
+    assert "# %%" in example.source_path.read_text()
+assert len(list_how_to_guides()) == 4
+'''
+    subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
+                   check=True, capture_output=True, text=True)
 
 
 
@@ -308,6 +353,7 @@ assert upload_sensor_data.recurrent_volume_per_edge_device.form_inputs == {"cons
 @titled("executable-modeling-documentation#edge-tutorial: IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
 @needs_viz
 def test_iot_analysis_publications(tmp_path, monkeypatch):
+    example = _scenario_presentation("iot_industrial")
     from docs_sources.doc_utils import modeling_examples
     execute = modeling_examples._execute_notebook
 
@@ -329,7 +375,7 @@ def test_iot_analysis_publications(tmp_path, monkeypatch):
     assert reading.count("<iframe") == 2
     assert "Follow fleet and cloud attribution" in reading and "Period total:" in reading
     assert "Read hourly and cumulative fleet footprints" in reading
-    assert reading.count("![png](iot_industrial_files/") == 2
+    assert reading.count("![png](tutorial_edge_files/") == 2
     converted = modeling_examples.write_example_presentations(example, output_dir=tmp_path / "converted")
     plot_free = converted["python_without_plots"].read_text()
     for absent in ("IPython", "ImpactRepartitionSankey", "build_object_relationships_graph", ".plot(",
@@ -359,17 +405,7 @@ assert inference_pattern.hourly_occurrences.value.magnitude[-1] > inference_patt
 
 
 def _ecommerce_presentation():
-    pytest.importorskip("jupytext")
-    pytest.importorskip("nbclient")
-    pytest.importorskip("nbconvert")
-    from types import SimpleNamespace
-
-    return SimpleNamespace(
-        id="ecommerce",
-        source_path=Path(__file__).resolve().parents[1] /
-        "efootprint/modeling_examples/introductory/_authoring/ecommerce.py",
-        doc_path="tutorial.md",
-    )
+    return _scenario_presentation("ecommerce")
 
 
 _ECOMMERCE_API_SETUP = """
@@ -395,11 +431,10 @@ cloud.call_boaviztapi = fixed_cloud_response
 
 
 def _scenario_presentation(example_id):
-    from types import SimpleNamespace
-    family = "introductory" if example_id in ("ecommerce", "iot_industrial") else "how_to"
-    return SimpleNamespace(id=example_id, source_path=Path(__file__).resolve().parents[1] /
-                           f"efootprint/modeling_examples/{family}/_authoring/{example_id}.py",
-                           doc_path=f"{example_id}.md")
+    pytest.importorskip("jupytext")
+    pytest.importorskip("nbclient")
+    pytest.importorskip("nbconvert")
+    return next(entry for entry in [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES] if entry.id == example_id)
 
 
 def _run_ecommerce_sequence(work_dir, **kwargs):

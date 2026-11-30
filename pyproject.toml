@@ -46,13 +46,14 @@ all = [
 ]
 
 [tool.poetry]
-# @planned executable-modeling-documentation#catalogue Include generated example Markdown alongside packaged JSON in wheels and sdists; canonical Python sources remain normal package files.
 
 include = ["efootprint/constants/custom_units.txt",
     "efootprint/builders/services/ecobenchmark_analysis/ecobenchmark_data_for_job_defaults.csv",
     "efootprint/builders/hardware/boavizta_cloud_instances_snapshot.json",
     "efootprint/modeling_examples/how_to/*.json",
-    "efootprint/modeling_examples/introductory/*.json"]
+    "efootprint/modeling_examples/introductory/*.json",
+    {path = "efootprint/modeling_examples/how_to/*.md", format = ["sdist", "wheel"]},
+    {path = "efootprint/modeling_examples/introductory/*.md", format = ["sdist", "wheel"]}]
 
 [tool.black]
 line-length = 120

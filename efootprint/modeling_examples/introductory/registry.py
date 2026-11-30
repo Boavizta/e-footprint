@@ -8,20 +8,31 @@ HERE = Path(__file__).parent
 # @planned agent-guidance#example-discovery Add names, descriptions and script paths to introductory metadata and register the canonical reference model with its JSON and authoring wrapper.
 
 @dataclass(frozen=True)
-# @planned executable-modeling-documentation#catalogue Add names, descriptions, source_path, reading_path and doc_path to introductory entries while retaining their existing ids and JSON lookup.
 class IntroductoryExample:
     id: str
+    name: str
+    description: str
     json_path: Path
+    source_path: Path
+    reading_path: Path
+    doc_path: str
     category: str = "introductory"
 
 
 INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
 
-    # @planned executable-modeling-documentation#catalogue Publish the e-commerce tutorial as tutorial.md, retaining the existing scenario id and packaged model lookup.
 
     IntroductoryExample(
-        id="ecommerce",
+        id="ecommerce", name="E-commerce web and database",
+        description="A shopping journey with a web application and shared product database.",
         json_path=HERE / "ecommerce.json",
+        source_path=HERE / "_authoring" / "ecommerce.py",
+        reading_path=HERE / "ecommerce.md", doc_path="tutorial.md",
     ),
-    IntroductoryExample(id="iot_industrial", json_path=HERE / "iot_industrial.json"),
+    IntroductoryExample(
+        id="iot_industrial", name="Industrial IoT fleet",
+        description="Fifteen factory sites of fifty sensors upload data for analyst dashboards.",
+        json_path=HERE / "iot_industrial.json",
+        source_path=HERE / "_authoring" / "iot_industrial.py",
+        reading_path=HERE / "iot_industrial.md", doc_path="tutorial_edge.md"),
 )
