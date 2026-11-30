@@ -83,6 +83,28 @@ describe('optional behavioral requirements', () => {
 });
 
 describe('affected work on review pages', () => {
+  it('shows an unchanged pending relocation without a plan-change card or approval buttons', () => {
+    const { plan: source, index } = example();
+    const site = { ...source.pieces[0].sites[0], place: 'shared-sections', fn: 'build_system' };
+    const md = `# Gift cards\n\n## #${site.slug}\n\nExplain the scenario.\n\n## Delivery\n\n- **guides** #${site.slug} — later\n`;
+    const build = (sites: PlanSite[], baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites, statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const approved = build([site]);
+    const current = build([{ ...site, fn: '(module)' }], approved);
+    for (const html of [renderPlanPage(current, [], [], index), renderDeliveryPage(current, [], index)]) {
+      expect(html).toContain('Pending work relocated, unchanged');
+      expect(html).toContain('nothing to approve');
+      expect(html).toContain('shared-sections');
+      expect(html).toContain('build_system');
+      expect(html).toContain('(module)');
+      expect(html).not.toContain('data-act="approve"');
+    }
+  });
+
   it.each(['moved', 'changed', 'context-only'])('shows actual changes before collapsed context, regardless of reference order (%s)', (mode) => {
     const { plan: source, index } = example();
     const sites = source.pieces.flatMap((p) => p.sites);

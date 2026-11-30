@@ -51,8 +51,6 @@ Replace the database and server-to-server sketches with explicitly selected pros
 
 Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model.
 
-Changed: **Keep guide section tagging pending in the sequential source.** The approved marker stood inside the constructor removed by the web pilot. Relocate the pending declaration to the module with a new place id; the original constructor place is taken back. Guide selection remains work for publish-documentation → unbuilt "build_system"; affects #focused-guides:shared-sections; affects #focused-guides:sequential-sections; commit d8ac3ddc; commit fdbe94b9
-
 ## #edge-tutorial
 
 Introduce `EdgeDeviceGroup` as a sensor-site template in the independent Industrial IoT tutorial and packaged example, with one deployment representing one site.

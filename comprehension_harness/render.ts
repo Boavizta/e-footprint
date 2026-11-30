@@ -2053,6 +2053,7 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   ${statement}
   ${notesHtml(piece, plan, (t) => planInline(t, plan))}
   ${pieceAskHtml(piece, plan)}
+  ${relocationsHtml(piece, plan)}
   ${bug.html}
   ${fixedBugHtml(piece, plan)}
   ${placesHead}
@@ -2283,8 +2284,18 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
   }).join('');
 }
 
-/** What moved from a piece to another, word for word: the same thing is planned, by another piece and maybe
- *  in another lot. Of second order: it is listed once, under where it went, and nothing is asked. */
+/** A pending place whose stable identity and promised behavior survived a source relocation. */
+function relocationsHtml(piece: PlanPiece, plan: Plan): string {
+  const moved = plan.relocations.filter((r) => r.piece === `#${piece.slug}`);
+  if (moved.length === 0) return '';
+  return `<div class="pbox relocations"><b>Pending work relocated, unchanged</b> — nothing to approve.${moved.map((r) => {
+    const before = builtPlaceOf(r.before)!;
+    const site = piece.sites.find((s) => s.place === r.place)!;
+    return `<p><code>${esc(r.place)}</code>: <code>${esc(before.file)} · ${esc(before.fn)}</code> → ${placeLink(site.file, site.line, site.column)} <code>in ${esc(site.fn)}</code></p>`;
+  }).join('')}</div>`;
+}
+
+/** What moved between pieces unchanged: listed once, with no approval requested. */
 function movesHtml(plan: Plan, index: SourceIndex): string {
   if (plan.moves.length === 0) return '';
   const lot = (name: string) => {
@@ -2599,6 +2610,7 @@ function deliveryPieceHtml(piece: PlanPiece | undefined, slug: string, plan: Pla
   ${piece.doc ? `<p class="what">${codeInline(piece.doc.what, plan, filesOf(piece), index)}</p>` : ''}
   ${notesHtml(piece, plan, (t) => codeInline(t, plan, filesOf(piece), index))}
   ${pieceAskHtml(piece, plan)}
+  ${relocationsHtml(piece, plan)}
   ${d ? `${unitDeltaHtml(d, plan, index)}` : ''}
   ${fixedBugHtml(piece, plan)}
   ${builtLines ? `<div class="plines">${builtLines}</div>` : ''}

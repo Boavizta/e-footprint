@@ -14,7 +14,7 @@ import { parseIntent, sluggedItems } from '../intent-md';
 import {
   commitBlocks, commitsNamed,
   ARRIVAL_BUDGET, BUDGET, SENTENCE_BUDGET, overArrivalBudget, overSentenceBudget,
-  assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier,
+  assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier, siteLineOf,
   lotLeft, planDocOf, reviewItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
   type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
 } from '../plan';
@@ -1307,6 +1307,58 @@ describe('a plan being implemented', () => {
   // Built: the place of #cut is code, and its `built` call stands where the `planned` one stood.
   const cutCall: PlanSite = { ...site('cut', 'src/reader.ts', 151, [], 'built'), place: cut.place, sentence: '' };
   const built = { sites: [save, cutCall], statics: [], todos: written };
+
+  it.each([
+    { file: cut.file, fn: '(module)' },
+    { file: 'src/elsewhere.ts', fn: 'generate' },
+  ])('keeps an unchanged stable-id place pending after relocation to $file in $fn', (location) => {
+    const relocated = { ...cut, ...location };
+    const plan = now({ sites: [relocated, save] });
+    const piece = plan.pieces.find((x) => x.slug === 'cut')!;
+    expect(piece.built.sites).toEqual([]);
+    expect(lotLeft(plan, plan.doc!.lots[0])).toEqual({ sites: 2, tests: 1, cases: 0 });
+    expect(plan.delta).toEqual([]);
+    expect(findings(plan).failures).toEqual([]);
+    expect(plan.relocations).toEqual([{ piece: '#cut', place: cut.place, before: siteLineOf(cut), after: siteLineOf(relocated) }]);
+    // The next approval keeps the actual destination; the existing approval remains untouched.
+    expect(approvalOf(plan).ids!.cut[cut.place!]).toBe(siteLineOf(relocated));
+    expect(BASELINE.ids!.cut[cut.place!]).toBe(siteLineOf(cut));
+  });
+
+  it.each([
+    { sentence: 'cut reads less.' },
+    { change: 'added' as const },
+  ])('still requires review when a relocated stable-id place changes its behavior: %s', (change) => {
+    const plan = now({ sites: [{ ...cut, fn: '(module)', ...change }, save] });
+    expect(plan.pieces.find((x) => x.slug === 'cut')!.built.sites).toEqual([]);
+    expect(plan.relocations).toEqual([]);
+    expect(plan.delta).toMatchObject([{ name: '#cut', reason: 'needed' }]);
+    expect(findings(plan).failures).toEqual(expect.arrayContaining([expect.stringContaining('#cut is not as approved')]));
+  });
+
+  it('keeps distinct ids separate when equal instructions relocate into the same enclosing scope', () => {
+    const other = { ...site('cut', cut.file, 160), fn: 'other_build' };
+    const baseline = { ...BASELINE, ...approvalOf(assemble({ ...planned, sites: [cut, other, save], docs: docs(MD, null) })[0]) };
+    const [plan] = assemble({
+      ...planned, sites: [{ ...cut, fn: '(module)' }, { ...other, fn: '(module)' }, save],
+      docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline } }),
+    });
+    expect(plan.relocations.map((r) => r.place)).toEqual([cut.place, other.place]);
+    expect(plan.pieces.find((p) => p.slug === 'cut')!.built.sites).toEqual([]);
+    expect(plan.delta).toEqual([]);
+    expect(findings(plan).failures).toEqual([]);
+  });
+
+  it('reports a generated file once under its first piece when another piece later refreshes it', () => {
+    const file = { file: 'src/generated.md', added: 1, removed: 0, line: 1 };
+    const plan = now({}, [
+      commit('1111111122', ['cut'], { files: [file] }),
+      commit('2222222233', ['save'], { files: [file] }),
+    ]);
+    expect(plan.delta!.map((d) => [d.name, d.facets])).toEqual([
+      ['#cut', [{ facet: 'unplanned', added: ['file src/generated.md — changed, and no place of the plan names it'], removed: [] }]],
+    ]);
+  });
 
   it('reads the commits a "Changed:" and a "To confirm:" name, of whatever piece, and fails a hash that one commit of the feature does not have', () => {
     const md = (ask: string, edit = '') => MD.replace('Save sends it.\n', `Save sends it.\n\nTo confirm: **Save sends null.** The alternative keeps the number.${ask}\n\nChanged: **The cap is taken in as null.** A count move brought it back.${edit}\n`);

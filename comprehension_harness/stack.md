@@ -210,6 +210,10 @@ source by the test.
   should see a value of its own for, a list of names. It is the source's alone: a bug shows there
   where two crossings of a test saw the same values for them, which the tools tell from the
   watches, and no story holds it.
+  A pending place's identity is its feature, piece and place id. Moving it to another file or
+  enclosing function leaves it pending. When its change kind, sentence, expectations and distinct
+  keys are unchanged, the tools show a relocation without asking for a plan-change explanation.
+  The next approval records its current location; the existing approval is never rewritten.
 - An `arrival` site adds `"arrival"`, its name, and its sentence is a literal. A `step` site may
   add `"after": { "arrivals": ["<name>", …], "via": "…" }` (§ 1, "Arrivals").
 - A site of a template has `"fn": "(template)"`, in a story too, and its file lists nothing but

@@ -458,6 +458,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
     if (todos.length) out.push(`  ${tier} tests (${toWrite} to write${failing ? `, ${failing} failing today` : ''}${todos.length > toWrite + failing ? `, ${todos.length - toWrite - failing} written` : ''}):`, ...todos.filter((t) => whole || !t.written || t.reproduction).flatMap((t) => [`    ${at(t)}  ${said(t)}${t.title}${t.rule ? `  [owns ${t.rule}]` : ''}`, ...(notes.get(t) ?? []).map((x) => `      how: ${x.text}  (the comment at :${x.line}, which goes)`)]));
   }
   if (piece.todos.length === 0) out.push('  no test to write');
+  for (const r of plan.relocations ?? []) if (r.piece === `#${piece.slug}`) out.push(`  relocated, unchanged and still pending: :${r.place}`, `    from: ${r.before}`, `    to:   ${r.after}`);
   const moved = code ? (plan.delta ?? []).find((d) => d.kind === 'piece' && d.name === `#${piece.slug}`) : undefined;
   if (moved) out.push(`  not as approved (${moved.state}):`, ...unitLines(plan, moved).map((l) => `  ${l}`));
   return out;
@@ -596,6 +597,7 @@ function check(map, feature) {
     for (const d of p.delta) say(`  ${d.state} ${d.kind} ${d.name} — ${d.facets.map((f) => `${f.facet}${f.added.length ? ` +${f.added.length}` : ''}${f.removed.length ? ` −${f.removed.length}` : ''}`).join(', ')}${d.reason === 'needed' ? '  — NO "Changed:" in its section' : ''}`);
   }
   for (const m of p.moves ?? []) say(`  moved, unchanged: ${m.from} → ${m.to} — ${m.facet}: ${m.text}`);
+  for (const r of p.relocations ?? []) say(`  relocated, unchanged and still pending: ${r.piece}:${r.place}`, `    from: ${r.before}`, `    to:   ${r.after}`);
   for (const line of p.info) say(`info: ${line}`);
   const failures = [...p.failures, ...narrativeIssues];
   if (failures.length === 0) return say('', `check ${feature}: the plan passes. Its lines: npm run map -- brief ${feature}/<lot>`);

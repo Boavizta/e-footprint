@@ -35,7 +35,7 @@ from efootprint.narrate import built, planned
 from pathlib import Path
 
 built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-planned("executable-modeling-documentation#focused-guides:sequential-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
+planned("executable-modeling-documentation#focused-guides:shared-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")
