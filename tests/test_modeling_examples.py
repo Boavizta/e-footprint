@@ -218,14 +218,21 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
-def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path):
+def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
     example = _ecommerce_presentation()
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 
     flags_before = ModelingObject._use_name_as_id, Source._use_name_as_id
-    generated = modeling_examples.regenerate_example(example, output_path=tmp_path / "baseline.json")
+    execute = modeling_examples._execute_notebook
+
+    def execute_with_fixed_external_responses(notebook, *, work_dir, setup):
+        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
+
+    with monkeypatch.context() as baseline_patch:
+        baseline_patch.setattr(modeling_examples, "_execute_notebook", execute_with_fixed_external_responses)
+        generated = modeling_examples.regenerate_example(example, output_path=tmp_path / "baseline.json")
     committed = json.loads(INTRODUCTORY_EXAMPLES[0].json_path.read_text())
     assert json.loads(generated.read_text()) == committed
     assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags_before
