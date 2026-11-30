@@ -83,7 +83,7 @@ describe('optional behavioral requirements', () => {
 });
 
 describe('affected work on review pages', () => {
-  it.each([false, true])('renders moved work, retained context and approved/proposed behavior with source links (behavior changed: %s)', (changed) => {
+  it.each(['moved', 'changed', 'context-only'])('shows actual changes before collapsed context, regardless of reference order (%s)', (mode) => {
     const { plan: source, index } = example();
     const sites = source.pieces.flatMap((p) => p.sites);
     const generation = { ...sites[0], slug: 'website', place: 'convert', sentence: 'Convert notebook sources.' };
@@ -96,26 +96,40 @@ describe('affected work on review pages', () => {
       }),
     })[0];
     const before = build([generation, integration], beforeText);
-    const md = `${beforeText}\n## #tools\n\nGenerate before publication.\n\nChanged: **Generate first.** Review its output first. → affects #tools:convert; affects #website:hook\n\n## Delivery\n\n- **tools** #tools — first\n- **publication** #website — last\n`;
-    const current = build([{ ...generation, slug: 'tools', sentence: changed ? 'Convert sources without <setup> & outputs.' : generation.sentence }, integration], md, before);
+    const md = mode === 'context-only'
+      ? `${beforeText.replace('Publish examples.', 'Publish curated examples.')}\nChanged: **Clarify publication.** Review its output first. → affects #website:hook; affects #website:convert\n\n## Delivery\n\n- **publication** #website — last\n`
+      : `${beforeText}\n## #tools\n\nGenerate before publication.\n\nChanged: **Generate first.** Review its output first. → affects #website:hook; affects #tools:convert\n\n## Delivery\n\n- **tools** #tools — first\n- **publication** #website — last\n`;
+    const current = build([{ ...generation, slug: mode === 'context-only' ? 'website' : 'tools', sentence: mode === 'changed' ? 'Convert sources without <setup> & outputs.' : generation.sentence }, integration], md, before);
     for (const html of [renderPlanPage(current, [], [], index), renderDeliveryPage(current, [], index)]) {
-      const affected = html.split('class="affected-work"')[1].split('Other plan changes')[0];
-      expect(affected).toContain('Affected work');
-      expect(affected).toContain('>Approved</th>');
-      expect(affected).toContain('>Proposed</th>');
-      expect(affected).toContain('#website');
-      expect(affected).toContain('#tools');
-      expect(affected).toContain('lot 1 · tools');
-      expect(affected).toContain('lot 2 · publication');
-      expect(affected).toContain('vscode://');
-      expect(affected).toContain('Convert notebook sources.');
-      expect(affected).toContain('Planned behavior unchanged.'); // The retained integration is context.
-      const first = affected.split('class="affected-item"')[1];
-      expect(first.includes('Planned behavior unchanged.')).toBe(!changed);
-      expect(first).toContain(`class="badge">${changed ? 'changed' : 'moved'}</span>`);
-      if (changed) {
-        expect(first).toContain('&lt;setup&gt; &amp; outputs.');
-        expect(first).not.toContain('<setup>');
+      const contextStart = html.indexOf('<details class="unchanged-context">');
+      expect(contextStart).toBeGreaterThan(-1); // No open attribute: context is collapsed by default.
+      const context = html.slice(contextStart, html.indexOf('</details>', contextStart));
+      expect(context).toContain(`Unchanged context (${mode === 'context-only' ? 2 : 1})`);
+      expect(context).toContain('#website:hook');
+      expect(context).toContain(`lot ${mode === 'context-only' ? 1 : 2} · publication`);
+      expect(context).toContain('Connect the website.');
+      expect(context).toContain('vscode://');
+      if (mode === 'context-only') {
+        expect(html).not.toContain('<h4>Changed work</h4>');
+        expect(context).toContain('#website:convert');
+        continue;
+      }
+      const changedStart = html.indexOf('class="affected-work"');
+      expect(changedStart).toBeGreaterThan(-1);
+      expect(changedStart).toBeLessThan(contextStart);
+      const actual = html.slice(changedStart, contextStart);
+      expect(actual).toContain('<h4>Changed work</h4>');
+      expect(actual).toContain('>Approved</th>');
+      expect(actual).toContain('>Proposed</th>');
+      expect(actual).toContain('lot 1 · tools');
+      expect(actual).toContain('Convert notebook sources.');
+      expect(actual).toContain('vscode://');
+      expect(actual).not.toContain('#website:hook');
+      expect(actual.includes('Planned behavior unchanged.')).toBe(mode === 'moved');
+      expect(actual).toContain(`class="badge">${mode}</span>`);
+      if (mode === 'changed') {
+        expect(actual).toContain('&lt;setup&gt; &amp; outputs.');
+        expect(actual).not.toContain('<setup>');
       }
     }
   });

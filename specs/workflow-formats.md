@@ -236,6 +236,9 @@ delivery lot and source link: moved, changed, added, removed, or unchanged conte
 multiple annotations in one function distinct. A quoted fragment that matches both versions can
 compare a reworded test or comment. Missing and ambiguous references fail the check; use a more
 specific fragment or the call's id. Claims and references do not spend the paragraph's word budget.
+The page shows actual changes first and keeps unchanged references under a closed-by-default
+"Unchanged context" disclosure. Those references explain the decision's surroundings; they are
+not presented as changes to approve.
 
 Update the planned annotation itself when its behavior changes; the approval supplies the old
 wording. Keep the reason and any consequence the descriptions do not explain in the Changed

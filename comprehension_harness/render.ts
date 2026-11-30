@@ -2334,7 +2334,7 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
   const said = (c: PlanChange) => `<p class="chg"><span class="askmark">changed</span> ${c.what ? `<b>${codeInline(c.what, plan, files, index)}.</b> ` : ''}${codeInline(c.why, plan, files, index)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`;
   const need = d.reason === 'needed' ? `<p class="note red">Not as approved, and its section of plan.md says no <code>Changed:</code> — <code>--check</code> fails on it.</p>` : '';
   const edits = d.edits.map((e, n) => {
-    const affected = e.affected.map((a) => {
+    const renderAffected = (a: typeof e.affected[number]) => {
       const v = a.after ?? a.before!;
       const at = v.line ? { file: v.file, line: v.line, column: v.column ?? 1 } : v.fn ? functionPlace(index, v.file, v.fn) : null;
       const label = `${v.file}${v.fn && v.fn !== '(module)' ? ` · ${v.fn}` : ''}`;
@@ -2346,10 +2346,14 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
       };
       const unchanged = a.before && a.after && affectedBehavior(a.before) === affectedBehavior(a.after);
       return `<div class="affected-item"><p><b>${location}</b> <span class="badge">${esc(a.status)}</span> <code>${esc(a.reference)}</code></p><table><tbody><tr><th scope="row">Approved</th><td>${version(a.before)}</td></tr><tr><th scope="row">Proposed</th><td>${version(a.after)}</td></tr></tbody></table>${unchanged ? '<p class="note">Planned behavior unchanged.</p>' : ''}</div>`;
-    }).join('');
+    };
+    const changed = e.affected.filter((a) => a.status !== 'unchanged').map(renderAffected).join('');
+    const context = e.affected.filter((a) => a.status === 'unchanged');
+    const affected = changed ? `<div class="affected-work"><h4>Changed work</h4>${changed}</div>` : '';
+    const unchanged = context.length ? `<details class="unchanged-context"><summary>Unchanged context (${context.length})</summary>${context.map(renderAffected).join('')}</details>` : '';
     const lines = e.lines.filter((l) => !e.affected.some((a) => [a.before, a.after].some((v) => v && v.piece === d.name && v.facet === l.facet && v.text === l.text)));
     const other = lines.length ? `<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
-    return `<div class="edit">${said(e.change)}${affected ? `<div class="affected-work"><h4>Affected work</h4>${affected}</div>` : ''}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${affected && other ? `<details><summary>Other plan changes</summary>${other}</details>` : other}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
+    return `<div class="edit">${said(e.change)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${e.affected.length && other ? `<details><summary>Other plan changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
   }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
   const lines = d.unclaimed.filter((l) => !isOwnNotice(l.facet));

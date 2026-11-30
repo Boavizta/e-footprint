@@ -218,6 +218,7 @@
   .affected-item p { margin: .25rem 0; } .affected-item table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   .affected-item th, .affected-item td { text-align: left; vertical-align: top; padding: .3rem .45rem; border-top: 1px solid var(--line); }
   .affected-item th { width: 5.5rem; color: var(--muted); }
+  .unchanged-context { margin: .5rem 0 .5rem .9rem; } .unchanged-context > summary { color: var(--muted); cursor: pointer; }
   .piece.moved { border-left: 3px solid #f59e0b; } .piece .chg { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
   h2 small { font-weight: 400; font-size: .8rem; color: var(--muted); margin-left: .4rem; }
   .ledger h3 { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: .7rem 0 .2rem; } .ledger h3:first-child { margin-top: 0; }
