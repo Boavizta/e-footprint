@@ -1,4 +1,4 @@
-"""Planned conversion and explicit execution of canonical modeling examples."""
+"""Conversion and explicit execution of canonical modeling examples."""
 from copy import deepcopy
 import os
 import shutil
@@ -16,7 +16,7 @@ from efootprint.narrate import built, narrate, planned
 
 def read_example_notebook(source_path: Path):
     built("executable-modeling-documentation#source-format:read-percent")
-    narrate.planned("example-publication:read", "The scenario source supplies prose, code cells and presentation tags without importing or executing its modeling code.", changes=("executable-modeling-documentation#source-format:read-percent",))
+    narrate("The scenario source supplies prose, code cells and presentation tags without importing or executing its modeling code.", step="example-publication:read")
     notebook = jupytext.read(source_path, fmt="py:percent")
     for index, cell in enumerate(notebook.cells):
         cell["id"] = f"cell-{index:03d}"
@@ -26,7 +26,7 @@ def read_example_notebook(source_path: Path):
 def select_example_cells(notebook, *, without_plots: bool = False, baseline_only: bool = False,
                          section_ids: tuple[str, ...] = ()):
     built("executable-modeling-documentation#source-format:ordered-selection")
-    narrate.planned("example-publication:select", "Selection preserves source order: plot-dependent prose follows its plot cells, and packaged-model generation stops at the initial construction boundary.", changes=("executable-modeling-documentation#source-format:ordered-selection",))
+    narrate("Selection preserves source order: plot-dependent prose follows its plot cells, and packaged-model generation stops at the initial construction boundary.", step="example-publication:select")
     selected = deepcopy(notebook)
     cells = notebook.cells
     if baseline_only:
@@ -58,11 +58,11 @@ def write_example_presentations(example, *, output_dir: Path, check: bool = Fals
     A check compares bytes without creating directories or changing any existing artifact.
     """
     built("executable-modeling-documentation#presentation-tools:convert")
-    narrate.planned("example-publication:convert", "Conversion derives cleared notebooks and complete readings from the same source without running the scenario or contacting external services.", changes=("executable-modeling-documentation#presentation-tools:convert",))
     notebook = read_example_notebook(example.source_path)
     sections = getattr(example, "section_ids", ())
     complete = _cleared_notebook(select_example_cells(notebook, section_ids=sections))
     without_plots = _cleared_notebook(select_example_cells(notebook, section_ids=sections, without_plots=True))
+    narrate("Conversion derives cleared notebooks and complete readings from the same source without running the scenario or contacting external services.", step="example-publication:convert")
     markdown, _ = MarkdownExporter().from_notebook_node(complete)
     contents = {
         "notebook": (f"{example.id}.ipynb", nbformat.writes(complete) + "\n"),
@@ -99,8 +99,8 @@ def build_example_documentation(example, *, output_dir: Path):
     The notebook runs in a temporary directory; only its presentation files reach output_dir.
     """
     built("executable-modeling-documentation#presentation-tools:execute-docs")
-    narrate.planned("example-publication:publish", "Documentation execution publishes numerical outputs, charts and their resources from a fresh session; its results never overwrite the packaged model.", changes=("executable-modeling-documentation#presentation-tools:execute-docs",))
     notebook = select_example_cells(read_example_notebook(example.source_path), section_ids=getattr(example, "section_ids", ()))
+    narrate("Documentation execution publishes numerical outputs, charts and their resources from a fresh session; its results never overwrite the packaged model.", step="example-publication:publish")
     destination = Path(output_dir) / getattr(example, "doc_path", f"{example.id}.md")
     resource_name = f"{destination.stem}_files"
     resource_dir = destination.parent / resource_name
@@ -133,8 +133,8 @@ def build_example_documentation(example, *, output_dir: Path):
 
 def regenerate_example(example, *, output_path: Path):
     built("executable-modeling-documentation#baseline-tools:regenerate")
-    narrate.planned("example-publication:baseline", "Explicit regeneration saves the initial model with stable ids in an isolated session, leaving later experiments and visualizations outside the packaged example.", changes=("executable-modeling-documentation#baseline-tools:regenerate",))
     notebook = select_example_cells(read_example_notebook(example.source_path), baseline_only=True, without_plots=True)
+    narrate("Explicit regeneration saves the initial model with stable ids in an isolated session, leaving later experiments and visualizations outside the packaged example.", step="example-publication:baseline")
     target = Path(output_path).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     setup = (
