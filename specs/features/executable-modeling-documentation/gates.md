@@ -2,7 +2,7 @@
 
 ## Standing calls
 
-This run delivers only generation-tools and web-pilot, in that order. Pilot approval is required before remaining-scenarios starts. No publication or archive is authorized by this run.
+The original run delivered generation-tools and web-pilot. On 30 November 2026 the user explicitly requested implementation from lot 3 through the end: web-analysis, remaining-scenarios, reference-pages and publish-documentation. This authorizes continuing through the expanded pilot visual review; checklist item 2 remains a post-run validation. No publication or archive is authorized. The supervisor uses the session model rather than the implementer-hard role’s pinned model; implementation and independent reviews use the prescribed roles.
 
 ## Checklist
 
@@ -10,9 +10,9 @@ This run delivers only generation-tools and web-pilot, in that order. Pilot appr
 
    Verdict: approved by the user on 30 November 2026; the user will launch the remaining implementation separately.
 
-2. After web-analysis is implemented, review its regenerated pilot artifacts: Sankey allocation and unchanged totals between columns, readable object relationships, and hourly versus cumulative server footprints. Check the explanations, units and smooth-demand interpretation, and confirm that plot-free views remain complete before remaining-scenarios begins.
+2. After web-analysis is implemented, review its regenerated pilot artifacts: Sankey allocation and unchanged totals between columns, readable object relationships, and hourly versus cumulative server footprints. Check the explanations, units and smooth-demand interpretation, and confirm that plot-free views remain complete. The user authorized the remaining implementation in this run; record any visual corrections here.
 
-   Verdict: pending; the expanded artifacts are not implemented yet.
+   Verdict: pending user validation. Expanded artifacts are implemented in 65af0283, regenerated from live Boavizta responses; independent review found the relationship graph readable. See pilot/README.md for provenance and artifact links.
 
 ## Post-run operations
 
@@ -22,7 +22,7 @@ None.
 
 Validate the generated pilot retained by fdbe94b9. [Provenance and artifact links](pilot/README.md): generated on 30 November 2026 with live Boavizta Scaleway ent1-s/ent1-l responses, independently of fixed test responses. Later commits that change tests or plan records do not change these numerical outputs.
 
-Original pilot approval: granted by the user on 30 November 2026. The expanded web-analysis artifacts require the separate validation in checklist item 2 before remaining-scenarios starts.
+Original pilot approval: granted by the user on 30 November 2026. The expanded web-analysis artifacts retain the separate post-run validation in checklist item 2.
 
 ## Watch in normal use
 
@@ -30,7 +30,7 @@ None recorded.
 
 ## Parked
 
-No lot parked. Remaining-scenarios, reference-pages, and publish-documentation are outside this run.
+No lot parked.
 
 ## Leads for the global review
 
@@ -44,11 +44,17 @@ Check catalogue paths and passive reading when the catalogue lands. Regenerate d
 
 The full comprehension check's existing publication-narrative cause gap is recorded in [the backlog](../../backlog/publication-narrative-cause/README.md).
 
+### web-analysis
+
+Independent STANDARD review found no issues. Check Sankey sizing and resource URLs in the final website layout, preserve plot-free numerical/export completeness in IoT, and regenerate derived artifacts after archive strips workflow markers. No shared visualization helpers were added.
+
 ## End-of-run gate
 
 generation-tools: full suite after review fixes passed (1,846 passed, 29 skipped). Four planned tooling tests pass. Independent FULL review findings resolved in 51627e04 and f58664cf.
 
 web-pilot: full suite after the independent FULL review's test-isolation fix a8678ebe passed (1,848 passed, 26 skipped). No remaining review findings. Conversion freshness and final approved-plan check pass; both authorized lots read as delivered. Strict MkDocs build is deferred to publish-documentation because this run does not change the website content or build. The remaining delivery's global review is not started.
+
+web-analysis: full suite passed (1,848 passed, 27 skipped, 134 subtests); narrow publication/baseline/export checks and approved-plan check pass. Full comprehension check passes after the missing publication opening event was corrected. Independent review found no issues.
 
 ## Spend
 

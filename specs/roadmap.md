@@ -18,7 +18,7 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Executable modeling documentation — analysis plan approved, web-analysis next
+### Executable modeling documentation — implementation from web-analysis through publication integration
 
 [`features/executable-modeling-documentation/`](features/executable-modeling-documentation/spec.md):
 one Jupytext Python source per scenario produces its notebook, documentation, packaged model and
@@ -31,8 +31,9 @@ generation-tools and web-pilot are implemented and reviewed. The user approved t
 [generated e-commerce pilot](features/executable-modeling-documentation/pilot/README.md) and delivery
 changes on 30 November 2026. The approved web-analysis lot before remaining-scenarios restores
 interpreted attribution, relationship and timeline views; the pending IoT tutorial applies those
-lessons independently. The user approved this amendment on 30 November 2026; no added analysis
-is implemented yet. User validation of the expanded web artifacts precedes remaining-scenarios.
+lessons independently. On 30 November 2026 the user requested delivery from web-analysis through
+the final lot. Expanded pilot visual validation remains on the post-run gates checklist; actual
+publication and the interface starter handoff remain separate operations.
 
 ### Agent guidance — on hold for executable modeling documentation
 
