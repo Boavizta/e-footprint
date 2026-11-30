@@ -1,6 +1,6 @@
 # bug-fixes-2026-11
 
-**Status:** planned on 2026-11-30, awaiting approval.
+**Status:** plan approved on 2026-11-30, lot built and reviewed; global review pending.
 
 The library's part of a batch that `e-footprint-interface` drives: the diagnostics and the decisions are in that
 repository's `specs/features/bug-fixes-2026-11/`. This folder holds the plan of the one piece that changes the
