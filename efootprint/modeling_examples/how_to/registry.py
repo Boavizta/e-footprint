@@ -29,7 +29,7 @@ class HowToExample:
 
 
 HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
-    # @planned executable-modeling-documentation#streaming-guide Register video_streaming with its canonical source, generated reading and packaged baseline JSON.
+    # @planned executable-modeling-documentation#streaming-guide Register video_streaming with its packaged baseline JSON using the existing how-to metadata.
 
     HowToExample(
         id="machine_learning_workflow",

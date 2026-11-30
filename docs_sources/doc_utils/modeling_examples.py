@@ -18,7 +18,7 @@ def select_example_cells(notebook, *, without_plots: bool = False, baseline_only
 
 
 def write_example_presentations(example, *, output_dir: Path, check: bool = False):
-    planned("executable-modeling-documentation#presentation-tools:convert", "Use `read_example_notebook` and `select_example_cells` without requiring baseline-end for readings; write cleared notebooks and output-free Markdown/Python; --check compares artifacts without execution.")
+    planned("executable-modeling-documentation#presentation-tools:convert", "Use `read_example_notebook` and `select_example_cells` to write cleared notebooks and output-free Markdown/Python; convert --check compares committed artifacts without execution.")
     narrate.planned("example-publication:convert", "Conversion derives cleared notebooks and complete readings from the same source without running the scenario or contacting external services.", changes=("executable-modeling-documentation#presentation-tools:convert",))
     raise NotImplementedError("planned: executable-modeling-documentation#presentation-tools")
 

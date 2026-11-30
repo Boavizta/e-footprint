@@ -19,8 +19,6 @@ Keep conversion independent of execution. Preserve notebook-exported outputs and
 
 Changed: **Build conversion and execution before switching the website.** The approved plan grouped notebook conversion, documentation execution and website integration in one piece. Separate the generation functions so they can produce the e-commerce pilot's notebook, reading and executed documentation for review first. Keep website integration for the final publication lot, after the other scenarios have been converted. → split-from #presentations; statement "Convert selected cells"; reason "Keep conversion independent"; affects #presentation-tools:execute-docs; affects #presentations:docs-build
 
-Changed: **Allow reading conversion before a source becomes sequential.** The approved conversion annotation did not say whether a construction boundary was required. The delivery needs ML's reading while ML still defines build_system(), so make that requirement explicit in the conversion function: generating a reading must work without a baseline-end marker. Construction-only model regeneration continues to require that marker. → affects #presentation-tools:convert
-
 ## #catalogue
 
 Extend the existing example and guide registries with source and reading paths, tutorial destinations and explicit guide sections.
@@ -59,6 +57,8 @@ Introduce `EdgeDeviceGroup` as a sensor-site template in the independent Industr
 
 Fifteen sites of fifty sensors preserve the existing 750-sensor rollout: one month of starts, six-year device usage, three-year dashboard demand. Keep these periods and constant recurrent demand explicit. The interface must consume the library entry and retire its local IoT source, JSON and regeneration entry through a companion plan authored there; picker presentation stays.
 
+Changed: **Register IoT using existing metadata first.** Defer source, Markdown and tutorial paths to #catalogue so this scenario can land before the catalogue-wide expansion. → affects #edge-tutorial "Register iot_industrial"
+
 ## #ml-guide
 
 Convert machine learning into a complete executable how-to with editable demand and consistent retraining labels.
@@ -73,7 +73,9 @@ Extract the streaming service-builder lesson into a focused executable scenario.
 
 Retain service installation, derived job resources and an editable demand projection. Explain replacement of the old synthetic daily and seasonal arrays with the hourly-volume builder's smooth projection. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive.
 
-Changed: **Keep the old notebook until the final publication lot.** The approved streaming piece also retired the introductory notebook. Extract the focused streaming scenario first, while retaining that notebook for its existing execution test. Move retirement into the publication piece, where the replacement test will execute all published sequences. Deleting the notebook earlier would leave the old test pointing at a missing file. → affects #streaming-guide:scenario; affects #presentations "efootprint_tutorial_to_md"; affects #presentations "published-sequence execution case below"
+Changed: **Keep the old notebook until the final publication lot.** The approved streaming piece also retired the introductory notebook. Extract the focused streaming scenario first, while retaining that notebook for its existing execution test. Move retirement into the publication piece, where the replacement test will execute all published sequences. Deleting the notebook earlier would leave the old test pointing at a missing file. → statement "Extract the streaming service-builder"; affects #streaming-guide:scenario; affects #presentations "efootprint_tutorial_to_md"; affects #presentations "published-sequence execution case below"
+
+Changed: **Register streaming using existing metadata first.** Defer source and Markdown paths to #catalogue so this scenario can land before the catalogue-wide expansion. → affects #streaming-guide "Register video_streaming"
 
 ## #interface-exports
 
@@ -99,7 +101,7 @@ Retire the old tutorial notebook and content-specific rewriting with the replace
 
 Changed: **Retire the old notebook together with its execution test.** The approved publication piece replaced the single-notebook test with execution checks for every published sequence, but left notebook retirement in the earlier streaming piece. Move retirement here so the old file and its test disappear in the same commit. Until that replacement is ready, the existing test continues to exercise the old notebook. → reason "Retire the old tutorial"; affects #presentations "efootprint_tutorial_to_md"; affects #presentations "published-sequence execution case below"; affects #presentations "Published notebook and Python sequences"
 
-Changed: **Keep the remaining piece focused on publication.** The approved piece covered generation and website integration. After extracting the conversion and execution functions into #presentation-tools, retain the documentation build hook, navigation, notebook downloads and retirement of the old pipeline here. This makes the two scopes explicit without changing the planned generated outputs. → statement "Publish the generated"; reason "Commit generated notebooks"; reason "Commit cleared notebooks"; code "write_example_presentations"
+Changed: **Keep the remaining piece focused on publication.** The approved piece covered generation and website integration. After extracting the conversion and execution functions into #presentation-tools, retain the documentation build hook, navigation, notebook downloads and retirement of the old pipeline here. This makes the two scopes explicit without changing the planned generated outputs. → statement "Publish the generated"; reason "Commit generated notebooks"; reason "Commit cleared notebooks"
 
 ## #publication-command
 
@@ -141,16 +143,16 @@ Keep methodology conceptual and link to executable result inspection; constructi
 
 Changed: **Update each example's test when its source is converted.** The approved plan grouped both constructor-test replacements together. Existing tests call build_system() and compare the resulting model with packaged JSON. Converting e-commerce removes that function, so replace its test at the same time by executing its construction cells and comparing the result with the JSON. Add ML to that same test when ML is converted, then add IoT and streaming as they arrive. → affects #baseline-generation "both authoring round-trip cases;"; affects #ml-guide "both authoring round-trip cases using source construction"; affects #baseline-generation "Packaged inputs match construction"
 
-## Pilot artifacts and catalogue readings
+## E-commerce pilot and catalogue rollout
 
-#catalogue supplies every required field at every existing registry entry. #presentation-tools converts both existing sources into packaged readings; the unchanged ML constructor remains executable until #ml-guide replaces it. #generation-narrative generates the e-commerce pilot for review without switching website navigation.
+#generation-narrative passes e-commerce paths directly to #presentation-tools and #baseline-tools for pilot review. New scenarios initially register existing JSON metadata; #catalogue adds source, reading and destination paths after all migrations, including tutorial_edge.md for IoT. #focused-guides follows the catalogue update.
 
-Changed: **Provide a readable file for every catalogue entry during the web pilot.** The approved plan required packaged readings but did not explain how to supply ML's reading before its later conversion. Generate a reading from its existing constructor source when adding catalogue paths; reading conversion only processes text. Regenerate that file when ML becomes sequential. This keeps every advertised reading path usable throughout delivery without running ML during catalogue discovery. → affects #presentation-tools:convert; affects #catalogue "Add source_path and reading_path"; affects #catalogue "Installed catalogue listing"
+Changed: **Keep catalogue-wide paths after scenario migration.** Review e-commerce alone before migrating the remaining examples. Add catalogue source and reading paths once every source is sequential and its Markdown exists. New IoT and streaming entries initially use existing JSON metadata; catalogue integration supplies their remaining paths together. The pilot needs no conversion of ML's constructor source. → affects #edge-tutorial "Register iot_industrial"; affects #streaming-guide "Register video_streaming"; affects #catalogue "Publish the e-commerce tutorial"
 
 ## Delivery
 
 - **generation-tools** #source-format #presentation-tools #baseline-tools — Build and test selection, conversion and isolated execution using small source fixtures. Existing scenarios, constructor tests and the website stay green; no registry-backed authoring command is exposed yet.
-- **web-pilot** #catalogue #ecommerce-tutorial #baseline-generation #focused-guides #interface-exports #generation-narrative — Catalogue construction changes together. E-commerce conversion and its equality-test replacement share one commit naming both pieces. User review of the generated notebook, readings and executed pilot blocks later scenario migration.
-- **remaining-scenarios** #ml-guide #edge-tutorial #edge-exports #streaming-guide — After pilot approval, convert ML with how-to writer cleanup, then add IoT and streaming with regenerated baselines and readings. Extend the shared equality case per scenario. The interface companion plan gates the shared-starter handoff, not independent library delivery.
+- **web-pilot** #ecommerce-tutorial #baseline-generation #interface-exports #generation-narrative — Generate only e-commerce using explicit paths. Its conversion and equality-test replacement share one commit naming both pieces. User review of its notebook, Markdown and executed documentation blocks later scenario migration.
+- **remaining-scenarios** #ml-guide #edge-tutorial #edge-exports #streaming-guide #catalogue — After pilot approval, migrate ML, IoT and streaming, extending baseline equality per scenario. Add catalogue-wide paths after their baselines and Markdown exist. The interface companion plan gates the shared-starter handoff, not independent library delivery.
 - **reference-pages** #reference-examples #reference-context — Consolidate class examples after all packaged scenarios exist, then add their context links. Preserve existing class coverage and keep supplementary objects without an origin; each commit maintains the reference generator's callers.
-- **publish-documentation** #publication-command #presentations #shared-guidance — Switch the documentation build and navigation after every source is ready. Retire the old notebook with its execution-test replacement in one commit. Run the complete sequence matrix, conversion freshness check and strict documentation build before delivery closes.
+- **publish-documentation** #focused-guides #publication-command #presentations #shared-guidance — Integrate focused guides after catalogue metadata exists, then switch the documentation build and navigation. Retire the old notebook with its replacement test. Run the complete sequence matrix, conversion freshness check and strict documentation build.
