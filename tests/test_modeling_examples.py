@@ -197,13 +197,12 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 # The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
 
 
-# @planned executable-modeling-documentation#streaming-guide Extend the shared baseline equality case to the registered streaming source and its packaged model.
 
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
     examples = [_ecommerce_presentation(), _scenario_presentation("machine_learning_workflow"),
-                _scenario_presentation("iot_industrial")]
+                _scenario_presentation("iot_industrial"), _scenario_presentation("video_streaming")]
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject

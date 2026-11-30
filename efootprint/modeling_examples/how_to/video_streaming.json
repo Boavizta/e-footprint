@@ -1,0 +1,449 @@
+{
+    "efootprint_version": "27.1.0",
+    "Sources": {
+        "Base-ADEME_V19": {
+            "id": "Base-ADEME_V19",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+        },
+        "DATA2eAI---STATE-OF-MOBILE": {
+            "id": "DATA2eAI---STATE-OF-MOBILE",
+            "name": "DATA.AI - STATE OF MOBILE",
+            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        },
+        "Dirty-secret-of-SSDs3a-embodied-carbon": {
+            "id": "Dirty-secret-of-SSDs3a-embodied-carbon",
+            "name": "Dirty secret of SSDs: embodied carbon",
+            "link": "https://arxiv.org/pdf/2207.10793.pdf"
+        },
+        "Our-world-in-data-28202429": {
+            "id": "Our-world-in-data-28202429",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "Traficom-study": {
+            "id": "Traficom-study",
+            "name": "Traficom study",
+            "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        },
+        "user_data": {
+            "id": "user_data",
+            "name": "user data",
+            "link": null
+        }
+    },
+    "System": {
+        "Video-streaming-service-system": {
+            "name": "Video streaming service system",
+            "id": "Video-streaming-service-system",
+            "usage_patterns": [
+                "Streaming-viewers-in-France"
+            ],
+            "edge_usage_patterns": []
+        }
+    },
+    "UsagePattern": {
+        "Streaming-viewers-in-France": {
+            "name": "Streaming viewers in France",
+            "id": "Streaming-viewers-in-France",
+            "hourly_occurrences": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 3,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 43800000,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 170,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of pattern occurrences",
+                "source": "hypothesis"
+            },
+            "usage_journeys": {
+                "Streaming-and-upload-journey": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Journeys per pattern occurrence",
+                    "source": "hypothesis"
+                }
+            },
+            "devices": [
+                "Default-laptop"
+            ],
+            "network": "Streaming-Wi-Fi",
+            "country": "France"
+        }
+    },
+    "Device": {
+        "Default-laptop": {
+            "name": "Default laptop",
+            "id": "Default-laptop",
+            "carbon_footprint_manufacturing": {
+                "value": 156.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "Base-ADEME_V19"
+            },
+            "power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 7.0,
+                "unit": "hour / day",
+                "label": "Fraction of usage time",
+                "source": "DATA2eAI---STATE-OF-MOBILE"
+            }
+        }
+    },
+    "Network": {
+        "Streaming-Wi-Fi": {
+            "name": "Streaming Wi-Fi",
+            "id": "Streaming-Wi-Fi",
+            "bandwidth_energy_intensity": {
+                "value": 0.05,
+                "unit": "kilowatt_hour / gigabyte",
+                "label": "bandwith energy intensity",
+                "source": "Traficom-study"
+            }
+        }
+    },
+    "Country": {
+        "France": {
+            "name": "France",
+            "id": "France",
+            "short_name": "FRA",
+            "average_carbon_intensity": {
+                "value": 44.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "Our-world-in-data-28202429",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "Europe/Paris",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        }
+    },
+    "UsageJourney": {
+        "Streaming-and-upload-journey": {
+            "name": "Streaming and upload journey",
+            "id": "Streaming-and-upload-journey",
+            "uj_steps": {
+                "20-min-streaming": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "Capture-then-upload": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "UsageJourneyStep": {
+        "20-min-streaming": {
+            "name": "20 min streaming",
+            "id": "20-min-streaming",
+            "user_time_spent": {
+                "value": 20.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "user_data"
+            },
+            "jobs": {
+                "Watch-20-minutes": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Capture-then-upload": {
+            "name": "Capture then upload",
+            "id": "Capture-then-upload",
+            "user_time_spent": {
+                "value": 70.0,
+                "unit": "second",
+                "label": "Time spent by user",
+                "source": "user_data"
+            },
+            "jobs": {
+                "Upload-captured-video": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "VideoStreamingJob": {
+        "Watch-20-minutes": {
+            "name": "Watch 20 minutes",
+            "id": "Watch-20-minutes",
+            "data_stored": {
+                "value": 0.0,
+                "unit": "megabyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "service": "Video-streaming-service",
+            "video_duration": {
+                "value": 20.0,
+                "unit": "minute",
+                "label": "Video duration",
+                "source": "hypothesis"
+            },
+            "resolution": {
+                "value": "1080p (1920 x 1080)",
+                "label": "Resolution",
+                "source": "hypothesis"
+            },
+            "refresh_rate": {
+                "value": 30.0,
+                "unit": "1 / second",
+                "label": "Frames per second",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "VideoStreaming": {
+        "Video-streaming-service": {
+            "name": "Video streaming service",
+            "id": "Video-streaming-service",
+            "server": "Streaming-server",
+            "base_ram_consumption": {
+                "value": 2.0,
+                "unit": "gigabyte_ram",
+                "label": "OS and streaming software base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": null,
+                "label": "no value"
+            },
+            "bits_per_pixel": {
+                "value": 0.1,
+                "unit": "bit",
+                "label": "Bits per pixel",
+                "source": "hypothesis"
+            },
+            "static_delivery_cpu_cost": {
+                "value": 4.0,
+                "unit": "cpu_core * second / gigabyte",
+                "label": "CPU cost per static stream",
+                "source": "hypothesis"
+            },
+            "ram_buffer_per_user": {
+                "value": 50.0,
+                "unit": "megabyte_ram",
+                "label": "RAM buffer size per user",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "Server": {
+        "Streaming-server": {
+            "name": "Streaming server",
+            "id": "Streaming-server",
+            "carbon_footprint_manufacturing": {
+                "value": 600.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "Base-ADEME_V19"
+            },
+            "power": {
+                "value": 300.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "autoscaling",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "ram": {
+                "value": 128.0,
+                "unit": "gigabyte_ram",
+                "label": "RAM",
+                "source": "hypothesis"
+            },
+            "compute": {
+                "value": 24.0,
+                "unit": "cpu_core",
+                "label": "Nb cpu cores",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 100.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 300.0,
+                "unit": "megabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 2.0,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "Default-HDD-storage"
+        }
+    },
+    "Storage": {
+        "Default-HDD-storage": {
+            "name": "Default HDD storage",
+            "id": "Default-HDD-storage",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 4.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 20.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "Dirty-secret-of-SSDs3a-embodied-carbon"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "Dirty-secret-of-SSDs3a-embodied-carbon"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 43830.0,
+                "unit": "hour",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 0.0,
+                "unit": "terabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        }
+    },
+    "Job": {
+        "Upload-captured-video": {
+            "name": "Upload captured video",
+            "id": "Upload-captured-video",
+            "data_transferred": {
+                "value": 20.0,
+                "unit": "megabyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "user_data"
+            },
+            "data_stored": {
+                "value": 20.0,
+                "unit": "megabyte_stored",
+                "label": "Data stored by request",
+                "source": "user_data"
+            },
+            "request_duration": {
+                "value": 2.0,
+                "unit": "second",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 50.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 1.0,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Streaming server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Streaming-server"
+        }
+    }
+}

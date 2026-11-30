@@ -29,7 +29,6 @@ class HowToExample:
 
 
 HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
-    # @planned executable-modeling-documentation#streaming-guide Register video_streaming with its packaged baseline JSON using the existing how-to metadata.
 
     HowToExample(
         id="machine_learning_workflow",
@@ -37,6 +36,9 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         description="Training on a {class:GPUServer} plus recurrent inference jobs.",
         json_path=HERE / "machine_learning_workflow.json",
     ),
+    HowToExample(id="video_streaming", name="Video streaming service",
+                 description="A streaming service derives resource needs for its video jobs.",
+                 json_path=HERE / "video_streaming.json"),
 )
 
 
@@ -52,7 +54,6 @@ class HowToGuide:
 HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     # @planned executable-modeling-documentation#focused-guides Select the shared e-commerce imports and prerequisite sections explicitly for the database and server-to-server guides.
 
-    # @planned executable-modeling-documentation#streaming-guide Add the streaming service-builder guide at video_streaming.md, backed by video_streaming.
 
     HowToGuide(
         id="machine_learning_workflow",
@@ -72,4 +73,6 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
         doc_path="server_to_server_interaction.md",
         example_id="ecommerce",
     ),
+    HowToGuide(id="video_streaming", name="How to model a streaming service",
+               doc_path="video_streaming.md", example_id="video_streaming"),
 )
