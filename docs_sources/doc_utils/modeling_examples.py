@@ -132,9 +132,23 @@ def build_example_documentation(example, *, output_dir: Path):
 
 
 def regenerate_example(example, *, output_path: Path):
-    planned("executable-modeling-documentation#baseline-tools:regenerate", "Use `read_example_notebook` and `select_example_cells` to execute construction with deterministic ids in a fresh kernel and save inputs-only JSON.")
+    built("executable-modeling-documentation#baseline-tools:regenerate")
     narrate.planned("example-publication:baseline", "Explicit regeneration saves the initial model with stable ids in an isolated session, leaving later experiments and visualizations outside the packaged example.", changes=("executable-modeling-documentation#baseline-tools:regenerate",))
-    raise NotImplementedError("planned: executable-modeling-documentation#baseline-tools")
+    notebook = select_example_cells(read_example_notebook(example.source_path), baseline_only=True, without_plots=True)
+    target = Path(output_path).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    setup = (
+        "from efootprint.abstract_modeling_classes.modeling_object import ModelingObject\n"
+        "from efootprint.abstract_modeling_classes.explainable_object_base_class import Source\n"
+        "ModelingObject._use_name_as_id = True\n"
+        "Source._use_name_as_id = True"
+    )
+    notebook.cells.append(nbformat.v4.new_code_cell(
+        "from efootprint.api_utils.system_to_json import system_to_json\n"
+        f"system_to_json(system, output_filepath={str(target)!r}, save_computed_state=False)"))
+    with tempfile.TemporaryDirectory(prefix=f"efootprint-{example.id}-baseline-") as temporary:
+        _execute_notebook(notebook, work_dir=Path(temporary), setup=setup)
+    return target
 
 
 def main():

@@ -1,4 +1,5 @@
 """Planned checks of generated example artifacts."""
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,7 +9,7 @@ import pytest
 from comprehension_harness.python.declare import planned_test, titled
 from docs_sources.doc_utils import modeling_examples
 from docs_sources.doc_utils.modeling_examples import (
-    build_example_documentation, read_example_notebook, select_example_cells, write_example_presentations,
+    build_example_documentation, read_example_notebook, regenerate_example, select_example_cells, write_example_presentations,
 )
 
 
@@ -142,6 +143,47 @@ Path("graphs/shape.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"></s
     assert not (tmp_path / "failed").exists()
 
 
-@planned_test("executable-modeling-documentation#baseline-tools: Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells")
-def test_construction_regeneration_is_deterministic_and_isolated():
-    pass
+@titled("executable-modeling-documentation#baseline-tools: Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells")
+def test_construction_regeneration_is_deterministic_and_isolated(tmp_path):
+    from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
+    from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
+    from efootprint.api_utils.json_to_system import load_system
+    from efootprint.api_utils.system_to_json import system_to_json
+
+    source = tmp_path / "source.py"
+    source.write_text('''# %% {"tags": ["notebook-setup"]}
+raise AssertionError("baseline ran notebook setup")
+# %%
+from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
+from efootprint.abstract_modeling_classes.source_objects import SourceValue
+from efootprint.builders.time_builders import create_source_hourly_values_from_list
+from efootprint.constants.countries import Countries
+from efootprint.constants.units import u
+from efootprint.core.hardware.network import Network
+from efootprint.core.system import System
+from efootprint.core.usage.usage_journey import UsageJourney
+from efootprint.core.usage.usage_pattern import UsagePattern
+source = Source("measured network energy")
+network = Network("network", SourceValue(0.05 * u.kWh / u.GB, source))
+journey = UsageJourney("visit", [])
+pattern = UsagePattern("visits", [journey], [], network, Countries.FRANCE(), create_source_hourly_values_from_list([1, 2]))
+# %% {"tags": ["baseline-end"]}
+system = System("tiny system", [pattern], [])
+# %%
+raise AssertionError("baseline ran later experiments")
+# %% {"tags": ["plot"]}
+raise AssertionError("baseline ran plots")
+''')
+    flags = ModelingObject._use_name_as_id, Source._use_name_as_id
+    example = SimpleNamespace(id="lesson", source_path=source)
+    first = regenerate_example(example, output_path=tmp_path / "first.json")
+    second = regenerate_example(example, output_path=tmp_path / "second.json")
+    assert first.read_bytes() == second.read_bytes()
+    assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags
+    document = json.loads(first.read_text())
+    loaded = load_system(document)
+    assert loaded.id == "tiny-system"
+    assert loaded.usage_patterns[0].network.id == "network"
+    assert loaded.usage_patterns[0].network.bandwidth_energy_intensity.source.id == "measured-network-energy"
+    assert document == system_to_json(loaded, save_computed_state=False)
+    assert not (tmp_path / "lesson.md").exists()
