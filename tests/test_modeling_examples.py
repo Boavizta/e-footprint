@@ -166,8 +166,12 @@ def test_guide_doc_path_exists(guide: HowToGuide):
 def test_how_to_page_references_its_example(guide: HowToGuide):
     """The How-to page must deep-link to the picker example it walks through."""
     example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
-    # Focused selections switch to generated source sections in the final publication lot.
-    text = ((MKDOCS_SOURCEFILES / guide.doc_path) if guide.section_ids else example.reading_path).read_text()
+    pytest.importorskip("nbconvert")
+    pytest.importorskip("jupytext")
+    from nbconvert import MarkdownExporter
+    from docs_sources.doc_utils.modeling_examples import read_example_notebook, select_example_cells
+    selected = select_example_cells(read_example_notebook(example.source_path), section_ids=guide.section_ids, without_plots=True)
+    text, _ = MarkdownExporter().from_notebook_node(selected)
     assert "interface_base_url" in text and f"/example/{guide.example_id}/" in text, (
         f"How-to page {guide.doc_path} does not link to example {guide.example_id} via "
         f"the interface_base_url /example/<id>/ deep link.")

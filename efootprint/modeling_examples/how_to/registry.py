@@ -57,8 +57,6 @@ class HowToGuide:
 
 
 HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
-    # @planned executable-modeling-documentation#focused-guides Select the shared e-commerce imports and prerequisite sections explicitly for the database and server-to-server guides.
-
 
     HowToGuide(
         id="machine_learning_workflow",
