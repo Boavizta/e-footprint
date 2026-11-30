@@ -84,6 +84,8 @@ publish-documentation: six-view fresh notebook/Python matrix with and without pl
 
 Final continuation gate after all review fixes: **1,866 passed, 18 skipped** in 102.19 seconds. Strict MkDocs build passed (1.36 seconds), conversion freshness passed, and the full comprehension check passed, including narratives/causes, plan, commits and tests. No open review findings or parked delivery lots remain. Expanded web and enlarged IoT visual checks remain user validations above.
 
+Follow-up fixes: acc3da67 keeps website tutorial links local, resolves standalone links to public documentation and confines continuation text to focused guides. In 6c8ee4f1 the database guide regains its framing, assumptions and pitfalls around the shared executable example; both tutorials print the reader-selected export directory without resolving the documentation kernel's temporary path. All six views and the live pilot were regenerated. Final follow-up gates passed: 44 focused tests; full suite 1,866 passed and 18 skipped; strict MkDocs, conversion freshness and full comprehension. All 16 database reference links were verified against built target IDs.
+
 ## Spend
 
 Continuation run (`remaining`), collected before the final handoff commit:

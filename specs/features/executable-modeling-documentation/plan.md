@@ -45,11 +45,13 @@ Teach infrastructure, jobs, journeys, geographic demand, numerical results, attr
 
 Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce.
 
-Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model.
+Select prerequisite sections in source order, without dependency inference. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model. Keep database-specific explanations and pitfalls in a guide wrapper around the shared example.
 
 Changed: **Refresh the packaged e-commerce reading with its focused source sections.** The approved guide piece did not separately mark the generated introductory/ecommerce.md. Commit that conversion with the source tags and cleared notebook selections so installed reading and prerequisite-complete guides stay consistent. → code "efootprint/modeling_examples/introductory/ecommerce.md"; commit 35286bce
 
 Changed: **Take back the redundant registry place because catalogue already supplied its selections.** The approved #focused-guides place proposed adding explicit prerequisite section selections, but #catalogue committed those tuples first. This piece supplies their source tags and removes the redundant marker; writing the same registry selection again adds nothing. → unbuilt "Select the shared e-commerce imports"; commit f5e9fd36; commit 35286bce
+
+Changed: **Keep database-specific teaching around the shared executable example.** The approved extraction omitted the former guide's explanations and pitfalls. The requested restoration keeps them in a dedicated Markdown wrapper while selecting executable cells from e-commerce; focused setup imports and portable reference links make the guide self-contained without duplicating constructors. → reason "Keep database-specific explanations"; affects #focused-guides:shared-sections; commit 6c8ee4f1
 
 ## #web-analysis
 
