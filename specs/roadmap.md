@@ -18,22 +18,19 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Executable modeling documentation — implementation from web-analysis through publication integration
+### Executable modeling documentation — implemented and reviewed, visual validation pending
 
 [`features/executable-modeling-documentation/`](features/executable-modeling-documentation/spec.md):
 one Jupytext Python source per scenario produces its notebook, documentation, packaged model and
-reusable content for agents. E-commerce and Industrial IoT become independent web and edge
-tutorials; focused guides reuse those sources. Absorbs the former edge-example feature, including
-the IoT device group and interface starter handoff. Changes both repositories; the spec and library
-plan are here. The interface companion plan must be authored in its own checkout before the
-shared-starter handoff is delivered.
-generation-tools and web-pilot are implemented and reviewed. The user approved the
-[generated e-commerce pilot](features/executable-modeling-documentation/pilot/README.md) and delivery
-changes on 30 November 2026. The approved web-analysis lot before remaining-scenarios restores
-interpreted attribution, relationship and timeline views; the pending IoT tutorial applies those
-lessons independently. On 30 November 2026 the user requested delivery from web-analysis through
-the final lot. Expanded pilot visual validation remains on the post-run gates checklist; actual
-publication and the interface starter handoff remain separate operations.
+reusable content for agents. All six library lots are implemented and independently reviewed;
+the whole delivery has received a global review. The final full suite, strict documentation build,
+conversion freshness and comprehension checks pass. E-commerce and Industrial IoT are independent
+web and edge tutorials, and focused guides reuse canonical sources. Reference pages preserve
+all 45 previously documented concrete classes and link scenario examples to their context.
+The [gates](features/executable-modeling-documentation/gates.md) hold expanded pilot and final
+IoT visual validation. Actual publication and feature archive remain separate operations.
+The interface companion plan must still be authored and approved in its own checkout before
+replacing its local IoT starter with the packaged baseline; no interface change was made here.
 
 ### Agent guidance — on hold for executable modeling documentation
 
