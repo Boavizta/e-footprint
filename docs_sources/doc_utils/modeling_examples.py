@@ -46,6 +46,27 @@ def select_example_cells(notebook, *, without_plots: bool = False, baseline_only
     return selected
 
 
+def _presentation_notebook(example, *, website_links: bool = False):
+    """Add focused-guide navigation and resolve tutorial links for the presentation."""
+    notebook = select_example_cells(read_example_notebook(example.source_path),
+                                    section_ids=getattr(example, "section_ids", ()))
+    if getattr(example, "section_ids", ()):
+        notebook.cells.append(nbformat.v4.new_markdown_cell(
+            f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "
+            "to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.",
+            id="guide-continuation"))
+    if not website_links:
+        # Canonical prose uses MkDocs destinations; downloaded readings have no website base URL.
+        from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
+
+        for cell in notebook.cells:
+            if cell.cell_type == "markdown":
+                for tutorial in INTRODUCTORY_EXAMPLES:
+                    cell.source = cell.source.replace(
+                        f"]({tutorial.doc_path}#", f"](https://boavizta.github.io/e-footprint/{Path(tutorial.doc_path).stem}/#")
+    return notebook
+
+
 def _cleared_notebook(notebook):
     cleared = deepcopy(notebook)
     for cell in cleared.cells:
@@ -61,10 +82,9 @@ def write_example_presentations(example, *, output_dir: Path, check: bool = Fals
     A check compares bytes without creating directories or changing any existing artifact.
     """
     built("executable-modeling-documentation#presentation-tools:convert")
-    notebook = read_example_notebook(example.source_path)
-    sections = getattr(example, "section_ids", ())
-    complete = _cleared_notebook(select_example_cells(notebook, section_ids=sections))
-    without_plots = _cleared_notebook(select_example_cells(notebook, section_ids=sections, without_plots=True))
+    notebook = _presentation_notebook(example)
+    complete = _cleared_notebook(notebook)
+    without_plots = _cleared_notebook(select_example_cells(notebook, without_plots=True))
     narrate("Conversion derives cleared notebooks and complete readings from the same source without running the scenario or contacting external services.", step="example-publication:convert")
     markdown, _ = MarkdownExporter().from_notebook_node(without_plots)
     contents = {
@@ -96,14 +116,14 @@ def _execute_notebook(notebook, *, work_dir: Path, setup: str):
     return executed
 
 
-def build_example_documentation(example, *, output_dir: Path):
+def build_example_documentation(example, *, output_dir: Path, website_links: bool = False):
     """Execute a fresh reading and export outputs plus local chart/graph resources.
 
     The notebook runs in a temporary directory; only its presentation files reach output_dir.
     Sources explicitly display local files; copying a resource creates no additional display.
     """
     built("executable-modeling-documentation#presentation-tools:execute-docs")
-    notebook = select_example_cells(read_example_notebook(example.source_path), section_ids=getattr(example, "section_ids", ()))
+    notebook = _presentation_notebook(example, website_links=website_links)
     narrate("Documentation execution publishes numerical outputs, charts and their resources from a fresh session; its results never overwrite the packaged model.", step="example-publication:publish")
     destination = Path(output_dir) / getattr(example, "doc_path", f"{example.id}.md")
     resource_name = f"{destination.stem}_files"
@@ -152,7 +172,7 @@ def build_example_documentation(example, *, output_dir: Path):
 
 def build_website_example_documentation(example, *, output_dir: Path):
     """Publish one executed view with MkDocs URLs and cleared presentation downloads."""
-    paths = build_example_documentation(example, output_dir=output_dir)
+    paths = build_example_documentation(example, output_dir=output_dir, website_links=True)
     content = paths["reading"].read_text()
     # Raw HTML iframe URLs are not rewritten by MkDocs when it creates page directories.
     resource_name = paths["resources"].name
@@ -204,6 +224,7 @@ def registered_presentations():
     return (*INTRODUCTORY_EXAMPLES, *(
         SimpleNamespace(id=guide.id, name=guide.name, source_path=examples[guide.example_id].source_path,
                         doc_path=guide.doc_path, section_ids=guide.section_ids,
+                        tutorial_doc_path=getattr(examples[guide.example_id], "doc_path", None),
                         reading_path=(sourcefiles / guide.doc_path if guide.section_ids
                                       else examples[guide.example_id].reading_path))
         for guide in HOW_TO_GUIDES

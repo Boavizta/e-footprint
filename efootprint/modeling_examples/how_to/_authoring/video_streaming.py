@@ -9,7 +9,7 @@
 #
 # [Load this scenario](https://e-footprint.boavizta.org/example/video_streaming/)
 # in the interface. For result attribution, relationships, timelines and comparison
-# lessons, continue with the [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results).
+# lessons, continue with the [web tutorial](tutorial.md#inspect-numerical-results).
 
 # %%
 from pathlib import Path
@@ -97,7 +97,7 @@ system = System("Video streaming service system", [usage_pattern], edge_usage_pa
 # These per-session values come from the service's compression, refresh rate and
 # delivery coefficients. The period total also includes uploads, devices, network
 # and storage. Inspect those assumptions before interpreting the total. See the
-# [export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) for calculated snapshots
+# [export lesson](tutorial.md#export-to-the-interface) for calculated snapshots
 # and reference-first comparison files.
 
 # %%

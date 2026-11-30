@@ -175,7 +175,6 @@ def test_how_to_page_references_its_example(guide: HowToGuide):
     assert f"https://e-footprint.boavizta.org/example/{guide.example_id}/" in text, (
         f"How-to page {guide.doc_path} does not link directly to example {guide.example_id}.")
     assert "{{ config.extra.interface_base_url }}" not in text
-    assert "](tutorial.md" not in text
 
 
 @_introductory_example_params

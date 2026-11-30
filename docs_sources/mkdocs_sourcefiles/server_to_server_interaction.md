@@ -47,8 +47,6 @@ accounts for its own hardware and energy, so do not add those again to the serve
 These are illustrative values to replace with measurements.
 
 [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
-The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
-inspects results, compares a duplicate and exports models for the interface.
 
 
 ```
@@ -140,8 +138,6 @@ Each step includes the calling web job and its database query. This counts
 server-to-server work without inventing a separate user journey. The database
 remains provisioned; only the web server scales with demand in this example.
 
-Continue with the [full tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable
-geographic demand, inspect totals, compare a duplicate and export the model.
 [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
@@ -154,3 +150,5 @@ checkout_step = UsageJourneyStep.from_defaults(
     "Check out", jobs=[submit_order, write_order])
 journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, checkout_step])
 ```
+
+Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.

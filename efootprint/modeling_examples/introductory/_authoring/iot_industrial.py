@@ -341,7 +341,7 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 # contains the original fleet. The comparison holds that reference first and the
 # fewer-upload variant second. Both export paths work without plotting.
 #
-# The [web export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) explains inputs-only
+# The [web export lesson](tutorial.md#export-to-the-interface) explains inputs-only
 # imports and calculated snapshots. Set include_calculated_values to True to
 # materialize all serializable results before exporting both models. These files
 # are independent of explicit packaged-starter regeneration.

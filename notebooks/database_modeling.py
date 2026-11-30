@@ -43,8 +43,6 @@ include_calculated_values = False
 # These are illustrative values to replace with measurements.
 #
 # [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
-# The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
-# inspects results, compares a duplicate and exports models for the interface.
 
 # %% {"tags": ["section:database"]}
 db_storage = Storage.from_defaults(
@@ -81,3 +79,6 @@ write_order = Job(
     ram_needed=SourceValue(80 * u.MB_ram),
     data_transferred=SourceValue(8 * u.kB),
     data_stored=SourceValue(10 * u.kB_stored))
+
+# %% [markdown]
+# Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.

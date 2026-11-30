@@ -1,28 +1,28 @@
 {
     "efootprint_version": "27.1.0",
     "Sources": {
-        "09dc5b25-b2f": {
-            "id": "09dc5b25-b2f",
+        "39501126-800": {
+            "id": "39501126-800",
             "name": "DATA.AI - STATE OF MOBILE",
             "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
         },
-        "12723f81-9eb": {
-            "id": "12723f81-9eb",
+        "72caa772-701": {
+            "id": "72caa772-701",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "f3fc0e0a-f9c": {
+            "id": "f3fc0e0a-f9c",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "f5191d68-0ce": {
+            "id": "f5191d68-0ce",
             "name": "Base ADEME_V19",
             "link": "https://data.ademe.fr/datasets/base-carbone(r)"
         },
-        "18a6fce2-b42": {
-            "id": "18a6fce2-b42",
-            "name": "Our world in data (2024)",
-            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
-        },
-        "34d0cd6b-b9e": {
-            "id": "34d0cd6b-b9e",
-            "name": "Our world in data (2024)",
-            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
-        },
-        "74d972aa-779": {
-            "id": "74d972aa-779",
+        "fbb1a71b-9e6": {
+            "id": "fbb1a71b-9e6",
             "name": "Traficom study",
             "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
         },
@@ -38,20 +38,20 @@
         }
     },
     "System": {
-        "ac202eb2-3f0": {
+        "a60e36d4-b13": {
             "name": "E-commerce web and database system",
-            "id": "ac202eb2-3f0",
+            "id": "a60e36d4-b13",
             "usage_patterns": [
-                "6ee7841d-5bb",
-                "f4ad93e6-cfc"
+                "c9484789-ad9",
+                "5219d5e4-5d4"
             ],
             "edge_usage_patterns": []
         }
     },
     "UsagePattern": {
-        "6ee7841d-5bb": {
+        "c9484789-ad9": {
             "name": "Daily shoppers in France",
-            "id": "6ee7841d-5bb",
+            "id": "c9484789-ad9",
             "hourly_occurrences": {
                 "form_inputs": {
                     "start_date": "2025-01-01",
@@ -66,7 +66,7 @@
                 "source": "user_data"
             },
             "usage_journeys": {
-                "6066d52a-d59": {
+                "e1e43ce2-35f": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Journeys per pattern occurrence",
@@ -74,14 +74,14 @@
                 }
             },
             "devices": [
-                "5e82ef9c-b58"
+                "4c726745-6d9"
             ],
-            "network": "9d2eace1-336",
-            "country": "b87e80e7-2a9"
+            "network": "3bf5789b-428",
+            "country": "f869cccc-ccf"
         },
-        "f4ad93e6-cfc": {
+        "5219d5e4-5d4": {
             "name": "Daily shoppers in the US",
-            "id": "f4ad93e6-cfc",
+            "id": "5219d5e4-5d4",
             "hourly_occurrences": {
                 "form_inputs": {
                     "start_date": "2025-01-01",
@@ -96,7 +96,7 @@
                 "source": "user_data"
             },
             "usage_journeys": {
-                "6066d52a-d59": {
+                "e1e43ce2-35f": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Journeys per pattern occurrence",
@@ -104,21 +104,21 @@
                 }
             },
             "devices": [
-                "5e82ef9c-b58"
+                "4c726745-6d9"
             ],
-            "network": "9d2eace1-336",
-            "country": "bff05301-0dc"
+            "network": "3bf5789b-428",
+            "country": "f556a94f-38a"
         }
     },
     "Device": {
-        "5e82ef9c-b58": {
+        "4c726745-6d9": {
             "name": "Default laptop",
-            "id": "5e82ef9c-b58",
+            "id": "4c726745-6d9",
             "carbon_footprint_manufacturing": {
                 "value": 156.0,
                 "unit": "kilogram",
                 "label": "Carbon footprint manufacturing",
-                "source": "12723f81-9eb"
+                "source": "f5191d68-0ce"
             },
             "power": {
                 "value": 50.0,
@@ -136,32 +136,32 @@
                 "value": 7.0,
                 "unit": "hour / day",
                 "label": "Fraction of usage time",
-                "source": "09dc5b25-b2f"
+                "source": "39501126-800"
             }
         }
     },
     "Network": {
-        "9d2eace1-336": {
+        "3bf5789b-428": {
             "name": "Default wifi network",
-            "id": "9d2eace1-336",
+            "id": "3bf5789b-428",
             "bandwidth_energy_intensity": {
                 "value": 0.05,
                 "unit": "kilowatt_hour / gigabyte",
                 "label": "bandwith energy intensity",
-                "source": "74d972aa-779"
+                "source": "fbb1a71b-9e6"
             }
         }
     },
     "Country": {
-        "b87e80e7-2a9": {
+        "f869cccc-ccf": {
             "name": "France",
-            "id": "b87e80e7-2a9",
+            "id": "f869cccc-ccf",
             "short_name": "FRA",
             "average_carbon_intensity": {
                 "value": 44.0,
                 "unit": "gram / kilowatt_hour",
                 "label": "Average carbon intensity",
-                "source": "18a6fce2-b42",
+                "source": "72caa772-701",
                 "confidence": "high"
             },
             "timezone": {
@@ -170,15 +170,15 @@
                 "source": "user_data"
             }
         },
-        "bff05301-0dc": {
+        "f556a94f-38a": {
             "name": "United States",
-            "id": "bff05301-0dc",
+            "id": "f556a94f-38a",
             "short_name": "USA",
             "average_carbon_intensity": {
                 "value": 383.0,
                 "unit": "gram / kilowatt_hour",
                 "label": "Average carbon intensity",
-                "source": "34d0cd6b-b9e",
+                "source": "f3fc0e0a-f9c",
                 "confidence": "high"
             },
             "timezone": {
@@ -189,23 +189,23 @@
         }
     },
     "UsageJourney": {
-        "6066d52a-d59": {
+        "e1e43ce2-35f": {
             "name": "Shopping journey",
-            "id": "6066d52a-d59",
+            "id": "e1e43ce2-35f",
             "uj_steps": {
-                "3b932bb4-66d": {
+                "f719de2d-b18": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
                     "source": "hypothesis"
                 },
-                "3a38cbbb-a9a": {
+                "039b29af-4c6": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
                     "source": "hypothesis"
                 },
-                "6e95377b-882": {
+                "aa03eda6-086": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
@@ -215,9 +215,9 @@
         }
     },
     "UsageJourneyStep": {
-        "3b932bb4-66d": {
+        "f719de2d-b18": {
             "name": "Browse the catalog",
-            "id": "3b932bb4-66d",
+            "id": "f719de2d-b18",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -225,13 +225,13 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "eeec4b25-028": {
+                "eecdfeec-ea1": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
                     "source": "hypothesis"
                 },
-                "539d7e73-2c5": {
+                "016329c6-123": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
@@ -239,9 +239,9 @@
                 }
             }
         },
-        "3a38cbbb-a9a": {
+        "039b29af-4c6": {
             "name": "Add an item to the cart",
-            "id": "3a38cbbb-a9a",
+            "id": "039b29af-4c6",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -249,13 +249,13 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "55119ef4-067": {
+                "b39c1693-c14": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
                     "source": "hypothesis"
                 },
-                "935ca5c3-bb3": {
+                "df1708f6-150": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
@@ -263,9 +263,9 @@
                 }
             }
         },
-        "6e95377b-882": {
+        "aa03eda6-086": {
             "name": "Check out",
-            "id": "6e95377b-882",
+            "id": "aa03eda6-086",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -273,13 +273,13 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "a7dfee2a-26b": {
+                "dcad4cdb-60d": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
                     "source": "hypothesis"
                 },
-                "f5332d86-e87": {
+                "e4edb2bb-0a5": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
@@ -289,9 +289,9 @@
         }
     },
     "Job": {
-        "eeec4b25-028": {
+        "eecdfeec-ea1": {
             "name": "Serve catalog page",
-            "id": "eeec4b25-028",
+            "id": "eecdfeec-ea1",
             "data_transferred": {
                 "value": 1.5,
                 "unit": "megabyte",
@@ -322,11 +322,11 @@
                 "label": "cpu cores needed on server Web application server during job processing",
                 "source": "hypothesis"
             },
-            "server": "12559810-a80"
+            "server": "2cef052d-dd9"
         },
-        "539d7e73-2c5": {
+        "016329c6-123": {
             "name": "Read product catalog",
-            "id": "539d7e73-2c5",
+            "id": "016329c6-123",
             "data_transferred": {
                 "value": 5.0,
                 "unit": "kilobyte",
@@ -357,11 +357,11 @@
                 "label": "cpu cores needed on server Product database server during job processing",
                 "source": "hypothesis"
             },
-            "server": "e82f0360-0ef"
+            "server": "04a5e399-b13"
         },
-        "55119ef4-067": {
+        "b39c1693-c14": {
             "name": "Update cart",
-            "id": "55119ef4-067",
+            "id": "b39c1693-c14",
             "data_transferred": {
                 "value": 30.0,
                 "unit": "kilobyte",
@@ -392,11 +392,11 @@
                 "label": "cpu cores needed on server Web application server during job processing",
                 "source": "hypothesis"
             },
-            "server": "12559810-a80"
+            "server": "2cef052d-dd9"
         },
-        "935ca5c3-bb3": {
+        "df1708f6-150": {
             "name": "Write cart row",
-            "id": "935ca5c3-bb3",
+            "id": "df1708f6-150",
             "data_transferred": {
                 "value": 2.0,
                 "unit": "kilobyte",
@@ -427,11 +427,11 @@
                 "label": "cpu cores needed on server Product database server during job processing",
                 "source": "hypothesis"
             },
-            "server": "e82f0360-0ef"
+            "server": "04a5e399-b13"
         },
-        "a7dfee2a-26b": {
+        "dcad4cdb-60d": {
             "name": "Submit order",
-            "id": "a7dfee2a-26b",
+            "id": "dcad4cdb-60d",
             "data_transferred": {
                 "value": 80.0,
                 "unit": "kilobyte",
@@ -462,11 +462,11 @@
                 "label": "cpu cores needed on server Web application server during job processing",
                 "source": "hypothesis"
             },
-            "server": "12559810-a80"
+            "server": "2cef052d-dd9"
         },
-        "f5332d86-e87": {
+        "e4edb2bb-0a5": {
             "name": "Write order row",
-            "id": "f5332d86-e87",
+            "id": "e4edb2bb-0a5",
             "data_transferred": {
                 "value": 8.0,
                 "unit": "kilobyte",
@@ -497,13 +497,13 @@
                 "label": "cpu cores needed on server Product database server during job processing",
                 "source": "hypothesis"
             },
-            "server": "e82f0360-0ef"
+            "server": "04a5e399-b13"
         }
     },
     "BoaviztaCloudServer": {
-        "12559810-a80": {
+        "2cef052d-dd9": {
             "name": "Web application server",
-            "id": "12559810-a80",
+            "id": "2cef052d-dd9",
             "lifespan": {
                 "value": 6.0,
                 "unit": "year",
@@ -561,7 +561,7 @@
                 "value": null,
                 "label": "User defined number of instances"
             },
-            "storage": "e30d0954-2ab",
+            "storage": "f95e7a82-32d",
             "provider": {
                 "value": "scaleway",
                 "label": "Cloud provider",
@@ -574,9 +574,9 @@
             },
             "impact_url": "https://api.boavizta.org/v1/cloud/instance"
         },
-        "e82f0360-0ef": {
+        "04a5e399-b13": {
             "name": "Product database server",
-            "id": "e82f0360-0ef",
+            "id": "04a5e399-b13",
             "lifespan": {
                 "value": 6.0,
                 "unit": "year",
@@ -634,7 +634,7 @@
                 "value": null,
                 "label": "User defined number of instances"
             },
-            "storage": "5d8b35d8-d12",
+            "storage": "021b146d-a54",
             "provider": {
                 "value": "scaleway",
                 "label": "Cloud provider",
@@ -649,9 +649,9 @@
         }
     },
     "Storage": {
-        "e30d0954-2ab": {
+        "f95e7a82-32d": {
             "name": "Web app local storage",
-            "id": "e30d0954-2ab",
+            "id": "f95e7a82-32d",
             "power": {
                 "value": 0.0,
                 "unit": "watt",
@@ -705,9 +705,9 @@
                 "label": "User defined number of instances"
             }
         },
-        "5d8b35d8-d12": {
+        "021b146d-a54": {
             "name": "Product database storage",
-            "id": "5d8b35d8-d12",
+            "id": "021b146d-a54",
             "power": {
                 "value": 0.0,
                 "unit": "watt",

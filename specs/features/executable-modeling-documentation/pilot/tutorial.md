@@ -50,7 +50,7 @@ output_dir = Path("ecommerce_outputs")
 include_calculated_values = False
 ```
 
-    2026-11-30 17:10:27,573 - INFO - Imported BoaviztaCloudServer in 0.03238 seconds.
+    2026-11-30 18:24:54,713 - INFO - Imported BoaviztaCloudServer in 0.03410 seconds.
 
 
 ## Model the database
@@ -68,8 +68,6 @@ accounts for its own hardware and energy, so do not add those again to the serve
 These are illustrative values to replace with measurements.
 
 [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
-The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
-inspects results, compares a duplicate and exports models for the interface.
 
 
 ```python
@@ -161,8 +159,6 @@ Each step includes the calling web job and its database query. This counts
 server-to-server work without inventing a separate user journey. The database
 remains provisioned; only the web server scales with demand in this example.
 
-Continue with the [full tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable
-geographic demand, inspect totals, compare a duplicate and export the model.
 [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
@@ -211,10 +207,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 17:10:27,773 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 80 ms.
+    2026-11-30 18:24:54,907 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
 
 
-    2026-11-30 17:10:27,845 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
+    2026-11-30 18:24:54,986 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 78 ms.
 
 
 ## Inspect numerical results
@@ -291,10 +287,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 17:10:28,035 - INFO - Function build took 12.3 ms to execute.
+    2026-11-30 18:24:55,153 - INFO - Function build took 12.1 ms to execute.
 
 
-    2026-11-30 17:10:28,070 - INFO - Function figure took 47.8 ms to execute.
+    2026-11-30 18:24:55,186 - INFO - Function figure took 45.1 ms to execute.
 
 
 
@@ -454,10 +450,12 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 17:10:28,542 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+    2026-11-30 18:24:55,657 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
+
+
     Smaller pages: 12.6 metric_ton
     Difference: -93.6 kilogram
 
@@ -500,5 +498,5 @@ systems_to_json(
 print("Exported model and reference-first comparison to", output_dir.resolve())
 ```
 
-    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-3nycnom_/ecommerce_outputs
+    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-kehxo_1m/ecommerce_outputs
 

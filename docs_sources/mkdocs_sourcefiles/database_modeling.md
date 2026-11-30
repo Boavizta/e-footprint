@@ -47,8 +47,6 @@ accounts for its own hardware and energy, so do not add those again to the serve
 These are illustrative values to replace with measurements.
 
 [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
-The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
-inspects results, compares a duplicate and exports models for the interface.
 
 
 ```
@@ -87,3 +85,5 @@ write_order = Job(
     data_transferred=SourceValue(8 * u.kB),
     data_stored=SourceValue(10 * u.kB_stored))
 ```
+
+Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.

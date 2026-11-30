@@ -32,7 +32,8 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
     modeling_examples.main()
     calls = []
 
-    def rendered_documentation(example, *, output_dir):
+    def rendered_documentation(example, *, output_dir, website_links):
+        assert website_links is True
         calls.append((example.id, {"output_dir": output_dir}))
         output_dir.mkdir(parents=True, exist_ok=True)
         reading = output_dir / example.doc_path
@@ -78,8 +79,20 @@ def test_generated_example_presentations_are_current(monkeypatch):
     modeling_examples.main()
     notebooks = Path(__file__).resolve().parents[1] / "notebooks"
     for presentation in modeling_examples.registered_presentations():
+        website = modeling_examples._presentation_notebook(presentation, website_links=True)
+        website_prose = "\n".join(cell.source for cell in website.cells if cell.cell_type == "markdown")
+        assert "https://boavizta.github.io/e-footprint/tutorial/" not in website_prose
+        if getattr(presentation, "section_ids", ()):
+            assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
+        elif presentation.id != "ecommerce":
+            assert "](tutorial.md#" in website_prose
         for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
             contents = (notebooks / f"{presentation.id}{suffix}").read_text()
+            if getattr(presentation, "section_ids", ()):
+                assert contents.count("[complete tutorial]") == 1
+                assert "https://boavizta.github.io/e-footprint/tutorial/#geographic-demand" in contents
+            elif presentation.id == "ecommerce":
+                assert "[complete tutorial]" not in contents and "[full tutorial]" not in contents
             for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
@@ -180,6 +193,7 @@ def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
     source = tmp_path / "source.py"
     source.write_text('''# %% [markdown]
 # Executed results
+# See the [export lesson](tutorial.md#export-to-the-interface).
 # %%
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -201,7 +215,10 @@ display(IFrame("graphs/graph with spaces.html", width=700, height=400))
 ''')
     example = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
     first = build_example_documentation(example, output_dir=tmp_path / "first")
-    second = build_example_documentation(example, output_dir=tmp_path / "second")
+    second = build_example_documentation(example, output_dir=tmp_path / "second", website_links=True)
+    assert "](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface)" in first["reading"].read_text()
+    assert "](tutorial.md#export-to-the-interface)" in second["reading"].read_text()
+    assert "](tutorial.md#export-to-the-interface)" in nbformat.read(second["notebook"], as_version=4).cells[0].source
     for artifacts in (first, second):
         markdown = artifacts["reading"].read_text()
         assert "fresh session: 1" in markdown
