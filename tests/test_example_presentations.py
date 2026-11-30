@@ -3,14 +3,19 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-import nbformat
 import pytest
+
+nbformat = pytest.importorskip("nbformat")
+pytest.importorskip("jupytext")
+pytest.importorskip("nbclient")
+pytest.importorskip("nbconvert")
 
 from comprehension_harness.python.declare import planned_test, titled
 from docs_sources.doc_utils import modeling_examples
 from docs_sources.doc_utils.modeling_examples import (
     build_example_documentation, read_example_notebook, regenerate_example, select_example_cells, write_example_presentations,
 )
+from tests.optional_dependencies import needs_viz
 
 
 @planned_test("executable-modeling-documentation#publication-command: `main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
@@ -104,6 +109,7 @@ plot()
 
 
 @titled("executable-modeling-documentation#presentation-tools: Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
+@needs_viz
 def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
     source = tmp_path / "source.py"
     source.write_text('''# %% [markdown]
