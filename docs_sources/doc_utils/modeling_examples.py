@@ -149,6 +149,31 @@ def build_example_documentation(example, *, output_dir: Path):
     return {"reading": destination, "notebook": notebook_path, "resources": resource_dir}
 
 
+
+def build_website_example_documentation(example, *, output_dir: Path):
+    """Publish one executed view with MkDocs URLs and cleared presentation downloads."""
+    paths = build_example_documentation(example, output_dir=output_dir)
+    content = paths["reading"].read_text()
+    # Raw HTML iframe URLs are not rewritten by MkDocs when it creates page directories.
+    resource_name = paths["resources"].name
+    content = content.replace(f'src="{resource_name}/', f'src="../{resource_name}/')
+    content = content.replace(f"src='{resource_name}/", f"src='../{resource_name}/")
+    content = re.sub(r'(<iframe[^>]*src="([^"]+)")',
+                     r'<p><a href="\2" target="_blank">Open visualization in a full window</a></p>\n\1', content)
+    download_dir = Path(output_dir) / "downloads"
+    download_dir.mkdir(exist_ok=True)
+    notebooks = Path(__file__).resolve().parents[2] / "notebooks"
+    for suffix in (".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
+        filename = f"{example.id}{suffix}"
+        shutil.copyfile(notebooks / filename, download_dir / filename)
+    downloads = (f"[Notebook](downloads/{example.id}.ipynb) · "
+                 f"[Notebook without plots](downloads/{example.id}_without_plots.ipynb) · "
+                 f"[Python](downloads/{example.id}.py) · "
+                 f"[Python without plots](downloads/{example.id}_without_plots.py)\n\n")
+    paths["reading"].write_text(downloads + content)
+    return paths
+
+
 def regenerate_example(example, *, output_path: Path):
     built("executable-modeling-documentation#baseline-tools:regenerate")
     notebook = select_example_cells(read_example_notebook(example.source_path), baseline_only=True, without_plots=True)
@@ -212,7 +237,7 @@ def main():
             target = (arguments.output_dir / f"{entry.id}.json" if arguments.output_dir else entry.json_path)
             regenerate_example(entry, output_path=target)
         elif arguments.operation == "build-docs":
-            build_example_documentation(entry, output_dir=(arguments.output_dir or
+            build_website_example_documentation(entry, output_dir=(arguments.output_dir or
                                         repository / "docs_sources" / "generated_mkdocs_sourcefiles"))
         else:
             paths = write_example_presentations(entry, output_dir=arguments.output_dir or repository / "notebooks",

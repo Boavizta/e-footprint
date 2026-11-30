@@ -23,23 +23,44 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
     import sys
     source = tmp_path / "source.py"
     source.write_text("# %%\nsystem = 1\n")
-    entry = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
+    entry = SimpleNamespace(id="ecommerce", source_path=source, doc_path="tutorial.md")
     monkeypatch.setattr(modeling_examples, "registered_presentations", lambda: (entry,))
-    monkeypatch.setattr(sys, "argv", ["modeling_examples", "convert", "lesson", "--output-dir", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "convert", "ecommerce", "--output-dir", str(tmp_path)])
     modeling_examples.main()
-    assert (tmp_path / "lesson.ipynb").is_file()
+    assert (tmp_path / "ecommerce.ipynb").is_file()
     monkeypatch.setattr(sys, "argv", [*sys.argv, "--check"])
     modeling_examples.main()
     calls = []
-    monkeypatch.setattr(modeling_examples, "build_example_documentation",
-                        lambda example, **kwargs: calls.append((example.id, kwargs)))
-    monkeypatch.setattr(sys, "argv", ["modeling_examples", "build-docs", "lesson", "--output-dir", str(tmp_path)])
+
+    def rendered_documentation(example, *, output_dir):
+        calls.append((example.id, {"output_dir": output_dir}))
+        output_dir.mkdir(parents=True, exist_ok=True)
+        reading = output_dir / example.doc_path
+        reading.write_text('<iframe src="tutorial_files/chart.html"></iframe>')
+        return {"reading": reading, "resources": output_dir / "tutorial_files"}
+
+    monkeypatch.setattr(modeling_examples, "build_example_documentation", rendered_documentation)
+    command_output = tmp_path / "command"
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "build-docs", "ecommerce", "--output-dir", str(command_output)])
     modeling_examples.main()
+    website_output = tmp_path / "website"
+    paths = modeling_examples.build_website_example_documentation(entry, output_dir=website_output)
+    command_reading = (command_output / entry.doc_path).read_text()
+    assert command_reading == paths["reading"].read_text()
+    assert '<iframe src="../tutorial_files/chart.html">' in command_reading
+    assert '<a href="../tutorial_files/chart.html" target="_blank">Open visualization in a full window</a>' in command_reading
+    notebooks = Path(__file__).resolve().parents[1] / "notebooks"
+    for suffix in (".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
+        filename = f"ecommerce{suffix}"
+        assert f"downloads/{filename}" in command_reading
+        assert (command_output / "downloads" / filename).read_bytes() == (notebooks / filename).read_bytes()
+        assert (website_output / "downloads" / filename).read_bytes() == (notebooks / filename).read_bytes()
     monkeypatch.setattr(modeling_examples, "regenerate_example",
                         lambda example, **kwargs: calls.append((example.id, kwargs)))
     monkeypatch.setattr(sys, "argv", ["modeling_examples", "regenerate", "ecommerce", "--output-dir", str(tmp_path)])
     modeling_examples.main()
-    assert calls == [("lesson", {"output_dir": tmp_path}),
+    assert calls == [("ecommerce", {"output_dir": command_output}),
+                     ("ecommerce", {"output_dir": website_output}),
                      ("ecommerce", {"output_path": tmp_path / "ecommerce.json"})]
     for arguments in (("convert", "missing"), ("build-docs", "--check")):
         monkeypatch.setattr(sys, "argv", ["modeling_examples", *arguments])

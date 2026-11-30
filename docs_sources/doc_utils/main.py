@@ -1,5 +1,4 @@
 import os
-import re
 import shutil
 from pathlib import Path
 
@@ -11,7 +10,7 @@ from docs_sources.doc_utils.generate_object_reference import (
     build_doc_placeholder_handlers, generate_object_reference)
 from efootprint.logger import logger
 from efootprint.utils.placeholder_resolver import resolve_placeholders
-from docs_sources.doc_utils.modeling_examples import build_example_documentation, registered_presentations
+from docs_sources.doc_utils.modeling_examples import build_website_example_documentation, registered_presentations
 
 file_path = os.path.dirname(os.path.abspath(__file__))
 mkdocs_sourcefiles = os.path.join(file_path, "..", "mkdocs_sourcefiles")
@@ -68,22 +67,4 @@ for root, _, files in os.walk(mkdocs_sourcefiles):
 built("executable-modeling-documentation#presentations:docs-build")
 for presentation in registered_presentations():
     logger.info(f"Executing {presentation.id} documentation")
-    paths = build_example_documentation(presentation, output_dir=Path(generated_mkdocs_sourcefiles))
-    content = paths["reading"].read_text()
-    # MkDocs serves each Markdown page in its own directory; raw HTML iframe URLs
-    # are not rewritten like Markdown image/link URLs.
-    resource_name = paths["resources"].name
-    content = content.replace(f'src="{resource_name}/', f'src="../{resource_name}/')
-    content = content.replace(f"src='{resource_name}/", f"src='../{resource_name}/")
-    content = re.sub(r'(<iframe[^>]*src="([^"]+)")',
-                     r'<p><a href="\2" target="_blank">Open visualization in a full window</a></p>\n\1', content)
-    download_dir = Path(generated_mkdocs_sourcefiles) / "downloads"
-    download_dir.mkdir(exist_ok=True)
-    for suffix in (".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
-        filename = f"{presentation.id}{suffix}"
-        shutil.copyfile(Path(file_path).parents[1] / "notebooks" / filename, download_dir / filename)
-    downloads = (f"[Notebook](downloads/{presentation.id}.ipynb) · "
-                 f"[Notebook without plots](downloads/{presentation.id}_without_plots.ipynb) · "
-                 f"[Python](downloads/{presentation.id}.py) · "
-                 f"[Python without plots](downloads/{presentation.id}_without_plots.py)\n\n")
-    paths["reading"].write_text(downloads + content)
+    build_website_example_documentation(presentation, output_dir=Path(generated_mkdocs_sourcefiles))
