@@ -196,14 +196,14 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 # Retitles the introductory equality case for e-commerce first; later migrations extend the same case.
 # The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
 
-# @planned executable-modeling-documentation#edge-tutorial Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots.
 
 # @planned executable-modeling-documentation#streaming-guide Extend the shared baseline equality case to the registered streaming source and its packaged model.
 
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
-    examples = [_ecommerce_presentation(), _scenario_presentation("machine_learning_workflow")]
+    examples = [_ecommerce_presentation(), _scenario_presentation("machine_learning_workflow"),
+                _scenario_presentation("iot_industrial")]
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
@@ -237,6 +237,7 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 @planned_test("executable-modeling-documentation#catalogue: Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling [generation-is-explicit]")
 def test_installed_example_reading_is_passive():
     pass
+
 
 
 # @planned executable-modeling-documentation#edge-exports Extend the shared export case to IoT, checking its source actually writes comparable files without plotting.
@@ -274,14 +275,63 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
 
 
 
-@planned_test("executable-modeling-documentation#edge-tutorial: Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
-def test_iot_site_grouping_preserves_deployment_assumptions():
-    pass
+@titled("executable-modeling-documentation#edge-tutorial: Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
+@needs_viz
+def test_iot_site_grouping_preserves_deployment_assumptions(tmp_path):
+    _run_example_sequence(_scenario_presentation("iot_industrial"), tmp_path, without_plots=True, after="""
+import numpy as np
+assert len(site.edge_device_counts) == 1 and not site.sub_group_counts
+assert site.edge_device_counts[factory_sensor].value.magnitude == 50
+assert factory_sensor.total_nb_of_units.value.magnitude == 50
+starts = edge_usage_pattern.hourly_deployment_starts
+assert starts.form_inputs["modeling_duration_value"] == 1
+assert starts.form_inputs["modeling_duration_unit"] == "month"
+assert len(starts.value) == 30 * 24 and np.isclose(starts.value.magnitude.sum(), 15)
+assert np.isclose(starts.value.magnitude.sum() * factory_sensor.total_nb_of_units.value.magnitude, 750)
+assert edge_usage_pattern.usage_span.to(u.year).value.magnitude == 6
+assert analyst_usage_pattern.hourly_occurrences.form_inputs["modeling_duration_value"] == 3
+assert analyst_usage_pattern.hourly_occurrences.form_inputs["modeling_duration_unit"] == "year"
+for process in (measure_machine_data, keep_recent_readings):
+    for attr in ("recurrent_compute_needed", "recurrent_ram_needed", "recurrent_storage_needed"):
+        assert isinstance(getattr(process, attr), ExplainableRecurrentQuantitiesFromConstant)
+assert upload_sensor_data.recurrent_volume_per_edge_device.form_inputs == {"constant_value": 1, "constant_unit": "occurrence"}
+""")
 
 
-@planned_test("executable-modeling-documentation#edge-tutorial: IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
-def test_iot_analysis_publications():
-    pass
+@titled("executable-modeling-documentation#edge-tutorial: IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
+@needs_viz
+def test_iot_analysis_publications(tmp_path, monkeypatch):
+    from docs_sources.doc_utils import modeling_examples
+    execute = modeling_examples._execute_notebook
+
+    def execute_fixed(notebook, *, work_dir, setup):
+        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
+
+    monkeypatch.setattr(modeling_examples, "_execute_notebook", execute_fixed)
+    example = _scenario_presentation("iot_industrial")
+    docs = modeling_examples.build_example_documentation(example, output_dir=tmp_path / "docs")
+    reading = docs["reading"].read_text()
+    for filename in ("iot_sankey.html", "iot_relationships.html", "iot_hourly_use.png", "iot_cumulative_use.png"):
+        assert (docs["resources"] / filename).is_file()
+    graph_html = (docs["resources"] / "iot_relationships.html").read_text()
+    import re
+    nodes = json.loads(re.search(r"nodes = new vis.DataSet\((\[.*?\])\);", graph_html)[1])
+    labels = {node["label"].replace("\n", " ") for node in nodes}
+    for name in ("Factory site", "Factory sensor", "Upload sensor readings", "Sensor data server"):
+        assert name in labels
+    assert reading.count("<iframe") == 2
+    assert "Follow fleet and cloud attribution" in reading and "Period total:" in reading
+    assert "Read hourly and cumulative fleet footprints" in reading
+    assert reading.count("![png](iot_industrial_files/") == 2
+    converted = modeling_examples.write_example_presentations(example, output_dir=tmp_path / "converted")
+    plot_free = converted["python_without_plots"].read_text()
+    for absent in ("IPython", "ImpactRepartitionSankey", "build_object_relationships_graph", ".plot(",
+                   "Follow fleet and cloud attribution", "Read hourly and cumulative fleet footprints"):
+        assert absent not in plot_free
+    assert "Period total:" in plot_free and "Fewer uploads:" in plot_free
+    work = tmp_path / "plot-free"
+    work.mkdir()
+    _run_example_sequence(example, work, without_plots=True)
 
 
 @titled("executable-modeling-documentation#ml-guide: Training retains twelve annual runs with uniform hourly demand and editable inference growth")

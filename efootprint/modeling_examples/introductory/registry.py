@@ -16,7 +16,6 @@ class IntroductoryExample:
 
 
 INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
-    # @planned executable-modeling-documentation#edge-tutorial Register iot_industrial with its packaged baseline JSON using the existing introductory metadata.
 
     # @planned executable-modeling-documentation#catalogue Publish the e-commerce tutorial as tutorial.md, retaining the existing scenario id and packaged model lookup.
 
@@ -24,4 +23,5 @@ INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
         id="ecommerce",
         json_path=HERE / "ecommerce.json",
     ),
+    IntroductoryExample(id="iot_industrial", json_path=HERE / "iot_industrial.json"),
 )

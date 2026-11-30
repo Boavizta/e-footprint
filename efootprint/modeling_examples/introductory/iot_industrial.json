@@ -1,0 +1,896 @@
+{
+    "efootprint_version": "27.1.0",
+    "Sources": {
+        "Base-ADEME_V19": {
+            "id": "Base-ADEME_V19",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+        },
+        "DATA2eAI---STATE-OF-MOBILE": {
+            "id": "DATA2eAI---STATE-OF-MOBILE",
+            "name": "DATA.AI - STATE OF MOBILE",
+            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        },
+        "Our-world-in-data-28202429": {
+            "id": "Our-world-in-data-28202429",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "Traficom-study": {
+            "id": "Traficom-study",
+            "name": "Traficom study",
+            "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        },
+        "user_data": {
+            "id": "user_data",
+            "name": "user data",
+            "link": null
+        }
+    },
+    "System": {
+        "Factory-sensors-and-analysis-system": {
+            "name": "Factory sensors and analysis system",
+            "id": "Factory-sensors-and-analysis-system",
+            "usage_patterns": [
+                "Daily-analyst-sessions"
+            ],
+            "edge_usage_patterns": [
+                "Factory-sites-starting-up"
+            ]
+        }
+    },
+    "UsagePattern": {
+        "Daily-analyst-sessions": {
+            "name": "Daily analyst sessions",
+            "id": "Daily-analyst-sessions",
+            "hourly_occurrences": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 3,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 14400,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 5,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of pattern occurrences",
+                "source": "user_data"
+            },
+            "usage_journeys": {
+                "Analyst-reviews-sensor-data": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            },
+            "devices": [
+                "Default-laptop"
+            ],
+            "network": "Default-wifi-network",
+            "country": "France"
+        }
+    },
+    "Device": {
+        "Default-laptop": {
+            "name": "Default laptop",
+            "id": "Default-laptop",
+            "carbon_footprint_manufacturing": {
+                "value": 156.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "Base-ADEME_V19"
+            },
+            "power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 7.0,
+                "unit": "hour / day",
+                "label": "Fraction of usage time",
+                "source": "DATA2eAI---STATE-OF-MOBILE"
+            }
+        }
+    },
+    "Network": {
+        "Default-wifi-network": {
+            "name": "Default wifi network",
+            "id": "Default-wifi-network",
+            "bandwidth_energy_intensity": {
+                "value": 0.05,
+                "unit": "kilowatt_hour / gigabyte",
+                "label": "bandwith energy intensity",
+                "source": "Traficom-study"
+            }
+        }
+    },
+    "Country": {
+        "France": {
+            "name": "France",
+            "id": "France",
+            "short_name": "FRA",
+            "average_carbon_intensity": {
+                "value": 44.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "Our-world-in-data-28202429",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "Europe/Paris",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        }
+    },
+    "EdgeUsagePattern": {
+        "Factory-sites-starting-up": {
+            "name": "Factory sites starting up",
+            "id": "Factory-sites-starting-up",
+            "hourly_deployment_starts": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 1,
+                    "modeling_duration_unit": "month",
+                    "initial_volume": 15,
+                    "initial_volume_timespan": "month",
+                    "net_growth_rate_in_percentage": 0,
+                    "net_growth_rate_timespan": "month"
+                },
+                "label": "Hourly nb of deployment starts",
+                "source": "user_data"
+            },
+            "edge_usage_journeys": [
+                "Sensor-working-week"
+            ],
+            "usage_span": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Usage span",
+                "source": "hypothesis"
+            },
+            "network": "Default-wifi-network",
+            "country": "France"
+        }
+    },
+    "EdgeUsageJourney": {
+        "Sensor-working-week": {
+            "name": "Sensor working week",
+            "id": "Sensor-working-week",
+            "edge_functions": [
+                "Sensor-records-and-uploads-readings"
+            ]
+        }
+    },
+    "EdgeFunction": {
+        "Sensor-records-and-uploads-readings": {
+            "name": "Sensor records and uploads readings",
+            "id": "Sensor-records-and-uploads-readings",
+            "recurrent_edge_device_needs": [
+                "Measure-temperature-and-vibration",
+                "Keep-recent-readings-on-the-sensor"
+            ],
+            "recurrent_server_needs": [
+                "Upload-sensor-readings"
+            ]
+        }
+    },
+    "RecurrentEdgeProcess": {
+        "Measure-temperature-and-vibration": {
+            "name": "Measure temperature and vibration",
+            "id": "Measure-temperature-and-vibration",
+            "edge_device": "Factory-sensor",
+            "recurrent_edge_component_needs": [
+                "Measure-temperature-and-vibration-RAM-need",
+                "Measure-temperature-and-vibration-CPU-need",
+                "Measure-temperature-and-vibration-storage-need"
+            ],
+            "recurrent_compute_needed": {
+                "form_inputs": {
+                    "constant_value": 1,
+                    "constant_unit": "cpu_core"
+                },
+                "label": "Recurrent compute needed",
+                "source": "hypothesis"
+            },
+            "recurrent_ram_needed": {
+                "form_inputs": {
+                    "constant_value": 1,
+                    "constant_unit": "GB_ram"
+                },
+                "label": "Recurrent RAM needed",
+                "source": "hypothesis"
+            },
+            "recurrent_storage_needed": {
+                "form_inputs": {
+                    "constant_value": 0,
+                    "constant_unit": "GB_stored"
+                },
+                "label": "Recurrent storage needed",
+                "source": "hypothesis"
+            }
+        },
+        "Keep-recent-readings-on-the-sensor": {
+            "name": "Keep recent readings on the sensor",
+            "id": "Keep-recent-readings-on-the-sensor",
+            "edge_device": "Factory-sensor",
+            "recurrent_edge_component_needs": [
+                "Keep-recent-readings-on-the-sensor-RAM-need",
+                "Keep-recent-readings-on-the-sensor-CPU-need",
+                "Keep-recent-readings-on-the-sensor-storage-need"
+            ],
+            "recurrent_compute_needed": {
+                "form_inputs": {
+                    "constant_value": 1,
+                    "constant_unit": "cpu_core"
+                },
+                "label": "Recurrent compute needed",
+                "source": "hypothesis"
+            },
+            "recurrent_ram_needed": {
+                "form_inputs": {
+                    "constant_value": 1,
+                    "constant_unit": "GB_ram"
+                },
+                "label": "Recurrent RAM needed",
+                "source": "hypothesis"
+            },
+            "recurrent_storage_needed": {
+                "form_inputs": {
+                    "constant_value": 0,
+                    "constant_unit": "GB_stored"
+                },
+                "label": "Recurrent storage needed",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeComputer": {
+        "Factory-sensor": {
+            "name": "Factory sensor",
+            "id": "Factory-sensor",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "components": [
+                "Factory-sensor-CPU",
+                "Factory-sensor-RAM",
+                "Sensor-local-storage"
+            ],
+            "storage": "Sensor-local-storage",
+            "carbon_footprint_manufacturing": {
+                "value": 60.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "hypothesis"
+            },
+            "power": {
+                "value": 30.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 5.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "ram": {
+                "value": 8.0,
+                "unit": "gigabyte_ram",
+                "label": "RAM",
+                "source": "hypothesis"
+            },
+            "compute": {
+                "value": 4.0,
+                "unit": "cpu_core",
+                "label": "Compute",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 1.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.02,
+                "unit": "cpu_core",
+                "label": "Base compute consumption",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeComputerCPUComponent": {
+        "Factory-sensor-CPU": {
+            "name": "Factory sensor CPU",
+            "id": "Factory-sensor-CPU",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeComputerRAMComponent": {
+        "Factory-sensor-RAM": {
+            "name": "Factory sensor RAM",
+            "id": "Factory-sensor-RAM",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeStorage": {
+        "Sensor-local-storage": {
+            "name": "Sensor local storage",
+            "id": "Sensor-local-storage",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per unit per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity_per_unit": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity per unit",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 2.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "RecurrentEdgeProcessRAMNeed": {
+        "Measure-temperature-and-vibration-RAM-need": {
+            "name": "Measure temperature and vibration RAM need",
+            "id": "Measure-temperature-and-vibration-RAM-need",
+            "edge_component": "Factory-sensor-RAM"
+        },
+        "Keep-recent-readings-on-the-sensor-RAM-need": {
+            "name": "Keep recent readings on the sensor RAM need",
+            "id": "Keep-recent-readings-on-the-sensor-RAM-need",
+            "edge_component": "Factory-sensor-RAM"
+        }
+    },
+    "RecurrentEdgeProcessCPUNeed": {
+        "Measure-temperature-and-vibration-CPU-need": {
+            "name": "Measure temperature and vibration CPU need",
+            "id": "Measure-temperature-and-vibration-CPU-need",
+            "edge_component": "Factory-sensor-CPU"
+        },
+        "Keep-recent-readings-on-the-sensor-CPU-need": {
+            "name": "Keep recent readings on the sensor CPU need",
+            "id": "Keep-recent-readings-on-the-sensor-CPU-need",
+            "edge_component": "Factory-sensor-CPU"
+        }
+    },
+    "RecurrentEdgeProcessStorageNeed": {
+        "Measure-temperature-and-vibration-storage-need": {
+            "name": "Measure temperature and vibration storage need",
+            "id": "Measure-temperature-and-vibration-storage-need",
+            "edge_component": "Sensor-local-storage"
+        },
+        "Keep-recent-readings-on-the-sensor-storage-need": {
+            "name": "Keep recent readings on the sensor storage need",
+            "id": "Keep-recent-readings-on-the-sensor-storage-need",
+            "edge_component": "Sensor-local-storage"
+        }
+    },
+    "RecurrentServerNeed": {
+        "Upload-sensor-readings": {
+            "name": "Upload sensor readings",
+            "id": "Upload-sensor-readings",
+            "edge_device": "Factory-sensor",
+            "recurrent_volume_per_edge_device": {
+                "form_inputs": {
+                    "constant_value": 1,
+                    "constant_unit": "occurrence"
+                },
+                "label": "no label",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Receive-sensor-upload": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per occurrence",
+                    "source": "hypothesis"
+                },
+                "Store-sensor-reading": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per occurrence",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "UsageJourney": {
+        "Analyst-reviews-sensor-data": {
+            "name": "Analyst reviews sensor data",
+            "id": "Analyst-reviews-sensor-data",
+            "uj_steps": {
+                "Open-the-dashboard": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "Review-recent-readings": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "Create-a-daily-report": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "EdgeDeviceGroup": {
+        "Factory-site": {
+            "name": "Factory site",
+            "id": "Factory-site",
+            "sub_group_counts": {},
+            "edge_device_counts": {
+                "Factory-sensor": {
+                    "value": 50.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "Job": {
+        "Receive-sensor-upload": {
+            "name": "Receive sensor upload",
+            "id": "Receive-sensor-upload",
+            "data_transferred": {
+                "value": 30.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 200.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 80.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.05,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Sensor data server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Sensor-data-server"
+        },
+        "Store-sensor-reading": {
+            "name": "Store sensor reading",
+            "id": "Store-sensor-reading",
+            "data_transferred": {
+                "value": 8.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 25.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 250.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 100.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.08,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Sensor data server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Sensor-data-server"
+        },
+        "Open-analysis-dashboard": {
+            "name": "Open analysis dashboard",
+            "id": "Open-analysis-dashboard",
+            "data_transferred": {
+                "value": 800.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 150.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 120.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.08,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Sensor data server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Sensor-data-server"
+        },
+        "Load-recent-sensor-readings": {
+            "name": "Load recent sensor readings",
+            "id": "Load-recent-sensor-readings",
+            "data_transferred": {
+                "value": 2.0,
+                "unit": "megabyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 600.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 300.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.25,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Sensor data server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Sensor-data-server"
+        },
+        "Prepare-daily-analysis-report": {
+            "name": "Prepare daily analysis report",
+            "id": "Prepare-daily-analysis-report",
+            "data_transferred": {
+                "value": 1.0,
+                "unit": "megabyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 200.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 2.0,
+                "unit": "second",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 512.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.5,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Sensor data server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Sensor-data-server"
+        }
+    },
+    "BoaviztaCloudServer": {
+        "Sensor-data-server": {
+            "name": "Sensor data server",
+            "id": "Sensor-data-server",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "on-premise",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 100.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 4.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.25,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "Sensor-readings-storage",
+            "provider": {
+                "value": "scaleway",
+                "label": "Cloud provider",
+                "source": "hypothesis"
+            },
+            "instance_type": {
+                "value": "ent1-l",
+                "label": "Instance type",
+                "source": "hypothesis"
+            },
+            "impact_url": "https://api.boavizta.org/v1/cloud/instance"
+        }
+    },
+    "Storage": {
+        "Sensor-readings-storage": {
+            "name": "Sensor readings storage",
+            "id": "Sensor-readings-storage",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "hypothesis"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 43830.0,
+                "unit": "hour",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 500.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        }
+    },
+    "UsageJourneyStep": {
+        "Open-the-dashboard": {
+            "name": "Open the dashboard",
+            "id": "Open-the-dashboard",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Open-analysis-dashboard": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Review-recent-readings": {
+            "name": "Review recent readings",
+            "id": "Review-recent-readings",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Load-recent-sensor-readings": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Create-a-daily-report": {
+            "name": "Create a daily report",
+            "id": "Create-a-daily-report",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Prepare-daily-analysis-report": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    }
+}
