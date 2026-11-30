@@ -176,6 +176,8 @@ describe('written updates beside Changed explanations', () => {
       expect(update).not.toContain('class="dl');
       expect(update).not.toContain('class="sign"');
       expect(update).not.toContain('Other plan changes');
+      expect(update).not.toContain('Previously approved');
+      expect(update).not.toContain('Proposed split');
       if (kind === 'added') {
         expect(update).toContain('<p>Start with &lt;primary&gt; &amp; preserve relationships.</p>');
         expect(update).not.toContain('Approved wording');
@@ -212,6 +214,46 @@ describe('written updates beside Changed explanations', () => {
       expect(html).toContain('Read the new input');
       expect(html).toContain('Read the updated amount.');
       expect(html).not.toContain('class="plan-update"');
+    }
+  });
+});
+
+describe('explicit piece splits on review pages', () => {
+  it('shows the approved source and both complete proposed scopes directly after the split explanation', () => {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites);
+    const generation = { ...sites[0], slug: 'website', place: 'convert', sentence: 'Generate the artifacts.' };
+    const integration = { ...sites[1], slug: 'website', place: 'hook', sentence: 'Publish the artifacts.' };
+    const beforeText = '# Examples\n\n## #website\n\nConstruct artifacts & publish them.\n\nKeep the <original> publication rule.\n';
+    const build = (sites: PlanSite[], md: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites, statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const approved = build([generation, integration], beforeText);
+    const md = '# Examples\n\n## #website\n\nPublish the generated artifacts.\n\nConnect them to the website build.\n\nChanged: **Keep publication here.** Generation is extracted.\n\n## #tools\n\nGenerate the artifacts independently.\n\nUse a fresh runtime for the pilot.\n\nChanged: **Separate generation from publication.** Review the pilot first. → split-from #website; affects #tools:convert; affects #website:hook\n\n## Delivery\n\n- **tools** #tools — first\n- **publication** #website — last\n';
+    const current = build([{ ...generation, slug: 'tools' }, integration], md, approved);
+    for (const html of [renderPlanPage(current, [], [], index), renderDeliveryPage(current, [], index)]) {
+      expect(html).toMatch(/Separate generation from publication\.<\/b>[\s\S]*?<\/p><div class="plan-update split-update">/);
+      const start = html.indexOf('<div class="plan-update split-update">');
+      const split = html.slice(start, html.indexOf('<div class="affected-work">', start));
+      expect(split).toContain('Previously approved');
+      expect(split).toContain('Construct artifacts &amp; publish them.');
+      expect(split).toContain('Keep the &lt;original&gt; publication rule.');
+      expect(split).toContain('Proposed split');
+      expect(split).toContain('Extracted into');
+      expect(split).toContain('Generate the artifacts independently.');
+      expect(split).toContain('Use a fresh runtime for the pilot.');
+      expect(split).toContain('Remaining in');
+      expect(split).toContain('Publish the generated artifacts.');
+      expect(split).toContain('Connect them to the website build.');
+      expect(split.indexOf('Previously approved')).toBeLessThan(split.indexOf('Extracted into'));
+      expect(split.indexOf('Extracted into')).toBeLessThan(split.indexOf('Remaining in'));
+      expect(split).toContain('href="#piece-website"');
+      expect(split).toContain('href="#piece-tools"');
+      expect(split).not.toContain('class="dl');
+      expect(split).not.toContain('<original>');
     }
   });
 });

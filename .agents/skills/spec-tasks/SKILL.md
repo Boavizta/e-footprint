@@ -117,6 +117,10 @@ paragraph or the check fails.
   supplies approved/proposed descriptions, pieces and lots, including work moved between pieces.
   Update the annotation when behavior changes; keep its reason and non-obvious consequences here.
   With several edits, use ordinary claims for statement and reason changes too.
+- **An extracted piece names its approved source.** Add `split-from #source` to the receiving
+  piece's Changed paragraph after the arrow. The source stays in the plan; narrow its scope where
+  needed. The page compares the approved source with both resulting scopes. Do not copy the
+  approved wording into the new piece or describe the extraction as wholly new work.
 - **Written for a reader who has not read the code.** Use only words the plan has defined, or
   name the function. Say what happens to the user or to the code, in the order it happens, then
   what it costs. The method's own words (ripple, site, facet, claim) stay out of it.

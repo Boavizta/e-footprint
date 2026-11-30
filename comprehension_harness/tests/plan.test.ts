@@ -949,7 +949,7 @@ describe('the approved plan', () => {
   it('reads what moved off the bold opening, and fails a reason that says no what', () => {
     const reworded = { sites: [{ ...crossedSite, sentence: 'reworded.' }] };
     expect(now(reworded, says(MD, 'No site named it.', '**The clause names `latestPriors`.** ')).doc!.sections[0].changed).toEqual([
-      { what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], affects: [], line: 9 },
+      { what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], affects: [], splitFrom: null, line: 9 },
     ]);
     expect(findings(now(reworded, says(MD, 'no site named it.', ''))).failures).toEqual([
       'planned: specs/features/demo/plan.md:9 #cut gives a reason and does not say what moved — "Changed: **what moved.** why", one edit a paragraph, so the reviewer knows which change the reason speaks of',
@@ -1065,6 +1065,73 @@ describe('the approved plan', () => {
     expect(key({ ...save, line: 30 })).toBe(key(save));
     expect(key({ ...save, sentence: 'Save every output.' })).not.toBe(key(save));
     expect(key(save, md.replace('- **early** #cut', '- **early** #cut #save').replace('- **late** #save — later', ''))).not.toBe(key(save));
+  });
+
+  const extractedText = `${MD}\n## #tools\n\nGenerate the artifacts.\n\nUse an isolated runtime.\n\nChanged: **Generate before integration.** Review the artifacts first. → split-from #cut; affects #tools:at-151\n`;
+  const extraction = (text = extractedText) => now({ sites: [{ ...crossedSite, slug: 'tools' }] }, text);
+
+  it('records split provenance alongside ordinary claims and affected work without spending prose words', () => {
+    const plan = extraction();
+    const edit = plan.delta!.find((d) => d.name === '#tools')!.edits[0];
+    expect(edit.change.splitFrom).toBe('#cut');
+    expect(edit.change.text).not.toContain('split-from');
+    expect(edit.split).toEqual({
+      approved: { piece: '#cut', statement: 'The reader cuts.', reason: ['On stamps, before the read.'] },
+      extracted: { piece: '#tools', statement: 'Generate the artifacts.', reason: ['Use an isolated runtime.'] },
+      remaining: { piece: '#cut', statement: 'The reader cuts.', reason: ['On stamps, before the read.'] },
+    });
+    expect(edit.affected[0].status).toBe('moved');
+    expect(findings(plan).failures).toEqual([]);
+  });
+
+  it('requires one well-formed split source and keeps split-from out of questions', () => {
+    for (const bad of ['split-from cut', 'split-from #Cut', 'split-from #cut:at-151', 'split-from #cut #other']) {
+      expect(() => extraction(extractedText.replace('split-from #cut', bad))).toThrow(/is no claim/);
+    }
+    expect(() => extraction(extractedText.replace('split-from #cut', 'split-from #cut; split-from #cut'))).toThrow(/one split-from source/);
+    expect(() => now({}, MD.replace('## The snapshot', 'To confirm: **Extract generation?** → split-from #cut\n\n## The snapshot'))).toThrow(/split-from belongs to Changed/);
+  });
+
+  it('rejects a missing approved source and self-references', () => {
+    expect(findings(extraction(extractedText.replace('split-from #cut', 'split-from #missing'))).failures).toContainEqual(expect.stringContaining('names no approved piece'));
+    expect(findings(extraction(extractedText.replace('split-from #cut', 'split-from #tools'))).failures).toContainEqual(expect.stringContaining('cannot name the receiving piece itself'));
+    const text = `${extractedText}\n## #fresh\n\nA current source with no approval.\n`;
+    expect(findings(extraction(text.replace('split-from #cut', 'split-from #fresh'))).failures).toContainEqual(expect.stringContaining('names no approved piece'));
+  });
+
+  it('requires a remaining source scope and a receiving piece, rather than a cross-piece decision', () => {
+    const withoutSource = '# P\n\n' + extractedText.slice(extractedText.indexOf('## #tools'));
+    const gone = now({ sites: [{ ...crossedSite, slug: 'tools' }], todos: [] }, withoutSource);
+    expect(findings(gone).failures).toContainEqual(expect.stringContaining('must retain a current source piece'));
+    const decision = now({}, `${MD}\n## Extraction\n\nGenerate the artifacts.\n\nChanged: **Generate first.** Review before integration. → split-from #cut\n`);
+    expect(findings(decision).failures).toContainEqual(expect.stringContaining("belongs to a piece's Changed paragraph"));
+  });
+
+  it('invalidates split approval when either proposed scope changes but not when a source line moves', () => {
+    const key = (text: string, line = 151) => reviewItems(now({ sites: [{ ...crossedSite, slug: 'tools', line }] }, text)).find((i) => i.unit === '#tools')!.key;
+    const narrowed = extractedText.replace('The reader cuts.', 'Connect the output.\n\nChanged: **Keep only integration.** Generation is extracted.');
+    expect(key(narrowed)).not.toBe(key(extractedText));
+    const reasonChanged = extractedText.replace('On stamps, before the read.', 'On stamps, before the read.\n\nOnly integrate the generated output.\n\nChanged: **Narrow the remaining work.** Generation is extracted.');
+    expect(key(reasonChanged)).not.toBe(key(extractedText));
+    expect(key(extractedText.replace('Use an isolated runtime.', 'Use a fresh isolated runtime.'))).not.toBe(key(extractedText));
+    expect(key(extractedText, 300)).toBe(key(extractedText));
+  });
+
+  it('rejects an existing receiving piece rather than hiding its own approved scope', () => {
+    const beforeText = `${MD}\n## #tools\n\nGenerate the artifacts.\n`;
+    const baseline = approvedAs({ ...base, sites: [crossedSite, site('tools', 'src/tools.ts', 4)] }, beforeText);
+    const current = says(beforeText.replace('The reader cuts.', 'Connect the output.'), 'Generation is separate.', '**Keep only integration.** ')
+      .replace('Generate the artifacts.\n', 'Generate the artifacts.\n\nChanged: **Extract generation.** The source retains integration. → split-from #cut\n');
+    const plan = now({ sites: [crossedSite, site('tools', 'src/tools.ts', 4)] }, current, baseline);
+    const edit = plan.delta!.find((d) => d.name === '#tools')!.edits[0];
+    expect(edit.split).toBeNull();
+    expect(findings(plan).failures).toContainEqual(expect.stringContaining('requires a new receiving piece'));
+  });
+
+  it('never infers a split from similar prose when no relationship was declared', () => {
+    const plan = extraction(extractedText.replace('split-from #cut; ', ''));
+    expect(plan.delta!.find((d) => d.name === '#tools')!.edits[0].split).toBeNull();
+    expect(findings(plan).failures).toEqual([]);
   });
 
   // A piece with two edits: a reworded clause and one more test, each a `Changed:`; `claims` are the second's.

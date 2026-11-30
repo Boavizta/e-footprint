@@ -222,6 +222,9 @@
   .plan-update { margin: .5rem 0 .7rem .9rem; padding: .1rem .65rem; border-left: 2px solid var(--line); }
   .plan-update h4, .plan-update p { margin: .3rem 0; } .plan-update-label { color: var(--muted); font-size: .82rem; font-weight: 600; }
   .plan-update .plan-approved { color: var(--muted); }
+  .split-update h5 { margin: .65rem 0 .2rem; font-size: .9rem; }
+  .split-scope { border-top: 1px solid var(--line); margin: .3rem 0; padding-top: .25rem; }
+  .split-scope:first-of-type { border-top: 0; }
   .unchanged-context { margin: .5rem 0 .5rem .9rem; } .unchanged-context > summary { color: var(--muted); cursor: pointer; }
   .piece.moved { border-left: 3px solid #f59e0b; } .piece .chg { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
   h2 small { font-weight: 400; font-size: .8rem; color: var(--muted); margin-left: .4rem; }

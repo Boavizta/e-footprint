@@ -231,6 +231,21 @@ when it has a space. `Changed: **Its narrative case leaves for #wrap-row.** It r
 other piece adds → test "a wrapped order"`. A classification change can use `→ kind "refactoring"`.
 A section with one such paragraph needs no claim.
 
+**Identify an extraction from an approved piece with `split-from #source`.** Put the relation
+after the arrow in the receiving piece's Changed paragraph, alongside ordinary claims and
+`affects` references. One paragraph names one source. The source must exist in the approval and
+remain in the proposed plan; the receiving piece must be new, different and have its own statement.
+A cross-piece decision or a question cannot declare this relation.
+An existing recipient has its own approved scope, so it uses ordinary before/after updates rather
+than a split view that would omit that history.
+
+The Plan update then shows the source's complete approved statement and reason, the proposed
+scope extracted into the receiving piece, and the proposed scope remaining in the source.
+Narrow the source's statement and reason when its responsibilities change. The renderer reads
+all three scopes from the approval and current plan: do not copy the old wording or infer an
+origin from similar prose. Changes to either proposed scope invalidate the split's review
+answer. Ordinary additions without this relation continue to show their new wording alone.
+
 **Link a change to its concrete planned work with `affects`.** After the same arrow, write
 `affects #piece:place` for an existing planned-call id. For a test, removal or comment without an id,
 write `affects #piece "unique fragment"`, choosing a fragment of its annotation, function, test title

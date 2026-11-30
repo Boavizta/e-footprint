@@ -388,6 +388,8 @@ export interface PlanChange {
   claims: Array<{ kind: string; fragment: string }>;
   /** Explicit planned-work references shown under the explanation, including work in other pieces. */
   affects: string[];
+  /** Approved piece whose responsibilities this piece extracts; valid only on a piece's Changed paragraph. */
+  splitFrom: string | null;
   /** The commits it names, each by the start of its hash, as written (`commitsNamed`). */
   commits: string[];
   line: number;
@@ -813,6 +815,20 @@ export interface UnitEdit {
   unmatched: string[];
   affected: AffectedWork[];
   invalidAffects: string[];
+  split: PlanSplit | null;
+  invalidSplit: string | null;
+}
+
+export interface SplitScope {
+  piece: string;
+  statement: string;
+  reason: string[];
+}
+
+export interface PlanSplit {
+  approved: SplitScope;
+  extracted: SplitScope;
+  remaining: SplitScope;
 }
 
 /** An affected annotation as approved or proposed. Source positions are current and never approval identity. */
@@ -869,6 +885,8 @@ export const editItems = (d: UnitDelta): ReviewItem[] => d.edits.map((e) => ({
   key: hash([d.name, e.change.text, ...e.lines.map((l) => `${l.sign} ${l.facet} ${l.text}`),
     ...e.affected.map((a) => JSON.stringify([a.reference, ...[a.before, a.after].map((v) => v && [v.piece, v.facet, v.text, v.lot])])),
     ...e.invalidAffects,
+    ...(e.split ? [JSON.stringify(e.split)] : []),
+    ...(e.invalidSplit ? [e.invalidSplit] : []),
   ].join('\n')),
   unit: d.name, kind: 'edit', what: e.change.what ?? e.change.why, why: e.change.what ? e.change.why : '',
 }));
@@ -1246,7 +1264,8 @@ const RESERVED_SECTIONS = [WAIVERS_SECTION, DELIVERY_SECTION, ELSEWHERE_SECTION]
 const LINE_CLAIM = new RegExp(`^(${CLAIM_KINDS.join('|')})\\s+(?:"([^"]+)"|(\\S+))$`);
 const COMMIT_CLAIM = new RegExp(`^${COMMIT}\\s+([0-9a-f]{7,40})$`);
 const AFFECTS_CLAIM = new RegExp(`^affects\\s+(#${KEBAB}(?::${KEBAB}|\\s+"[^"]+"))$`);
-const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT, 'affects'].join('|')})\\s`);
+const SPLIT_FROM_CLAIM = new RegExp(`^split-from\\s+(#${KEBAB})$`);
+const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT, 'affects', 'split-from'].join('|')})\\s`);
 
 /**
  * A paragraph's words, and what it names after its last ` → `: the lines of the difference, a kind and a
@@ -1254,18 +1273,25 @@ const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT, 'affects'].join('
  * (`linesToo` false), and its own words may hold an arrow: what follows one is read as claims when it opens as
  * a claim does.
  */
-function claimsOf(whole: string, file: string, line: number, linesToo = true): { text: string; claims: PlanChange['claims']; commits: string[]; affects: string[] } {
+function claimsOf(whole: string, file: string, line: number, linesToo = true): { text: string; claims: PlanChange['claims']; commits: string[]; affects: string[]; splitFrom: string | null } {
   const arrow = whole.lastIndexOf(' → ');
   const tail = arrow < 0 ? '' : whole.slice(arrow + 3);
-  if (arrow < 0 || (!linesToo && !OPENS_A_CLAIM.test(tail))) return { text: whole, claims: [], commits: [], affects: [] };
+  if (arrow < 0 || (!linesToo && !OPENS_A_CLAIM.test(tail))) return { text: whole, claims: [], commits: [], affects: [], splitFrom: null };
   const claims: PlanChange['claims'] = [];
   const commits: string[] = [];
   const affects: string[] = [];
+  let splitFrom: string | null = null;
   for (const c of tail.split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim()).filter(Boolean)) {
     const commit = COMMIT_CLAIM.exec(c);
     const named = commit ? null : LINE_CLAIM.exec(c);
     const affected = AFFECTS_CLAIM.exec(c);
+    const split = SPLIT_FROM_CLAIM.exec(c);
     if (commit) commits.push(commit[1]);
+    else if (split && linesToo) {
+      if (splitFrom !== null) throw new Error(`comprehension-plan: ${file}:${line} — a Changed paragraph names one split-from source`);
+      splitFrom = split[1];
+    }
+    else if (split) throw new Error(`comprehension-plan: ${file}:${line} — split-from belongs to Changed:, not To confirm:`);
     else if (affected && linesToo) {
       if (affects.includes(affected[1])) throw new Error(`comprehension-plan: ${file}:${line} — affects ${affected[1]} is named twice`);
       affects.push(affected[1]);
@@ -1273,9 +1299,9 @@ function claimsOf(whole: string, file: string, line: number, linesToo = true): {
     else if (affected) throw new Error(`comprehension-plan: ${file}:${line} — affects belongs to Changed:, not To confirm:`);
     else if (named && linesToo) claims.push({ kind: named[1], fragment: named[2] ?? named[3] });
     else if (named) throw new Error(`comprehension-plan: ${file}:${line} — "${c}" names a line of a difference, and a "To confirm:" has none: after " → " it names commits, "${COMMIT} <hash>", parted by ";"`);
-    else throw new Error(`comprehension-plan: ${file}:${line} — "${c}" is no claim: after " → ", a kind (${CLAIM_KINDS.join(', ')}) and a fragment of the line, affects #piece:place or affects #piece "fragment", or "${COMMIT}" and seven digits of its hash or more, claims parted by ";"`);
+    else throw new Error(`comprehension-plan: ${file}:${line} — "${c}" is no claim: after " → ", a kind (${CLAIM_KINDS.join(', ')}) and a fragment of the line, affects #piece:place or affects #piece "fragment", split-from #piece, or "${COMMIT}" and seven digits of its hash or more, claims parted by ";"`);
   }
-  return { text: whole.slice(0, arrow), claims, commits, affects };
+  return { text: whole.slice(0, arrow), claims, commits, affects, splitFrom };
 }
 
 export function planDocOf(intent: Intent, file: string): PlanDoc {
@@ -1299,9 +1325,9 @@ export function planDocOf(intent: Intent, file: string): PlanDoc {
     if (piece === null && s.title.startsWith('#')) throw new Error(`comprehension-plan: ${file}:${s.line} — "## ${s.title}": a piece's section is titled with its tag alone, "## #the-slug"`);
     const changed = s.blocks.flatMap((b) => {
       if (b.kind !== 'p' || !CHANGED.test(b.text)) return [];
-      const { text, claims, commits, affects } = claimsOf(b.text.replace(CHANGED, ''), file, b.line);
+      const { text, claims, commits, affects, splitFrom } = claimsOf(b.text.replace(CHANGED, ''), file, b.line);
       const bold = /^\*\*(.+?)\*\*\s*/.exec(text);
-      return [{ what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, affects, line: b.line }];
+      return [{ what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, affects, splitFrom, line: b.line }];
     });
     return { ...s, title, anchor, piece, bug: bug !== null, under: piece === null ? null : under, slugs: slugRefs(texts.join('\n')), changed };
   });
@@ -1774,6 +1800,8 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
     unmatched: changes.length === 1 ? [] : change.claims.filter((claim) => !claimable.some((l) => claims(claim, l, piece))).map((claim) => `${claim.kind} "${claim.fragment}"`),
     affected: effects[i]?.affected ?? [],
     invalidAffects: effects[i]?.invalidAffects ?? [],
+    split: null,
+    invalidSplit: null,
   }));
   delta.unclaimed = lines.filter((l) => !owner.has(l));
 }
@@ -1845,6 +1873,28 @@ function affectedChanges(changes: PlanChange[], before: AffectedWorkVersion[], a
     }
     return { affected, invalidAffects };
   });
+}
+
+/** Explicit prose provenance for a split: the old scope is never inferred from similar wording. */
+function splitOf(change: PlanChange, kind: UnitKind, name: string, approved: PlanSnapshot | null, current: PlanSnapshot): Pick<UnitEdit, 'split' | 'invalidSplit'> {
+  const source = change.splitFrom;
+  if (source === null) return { split: null, invalidSplit: null };
+  const fail = (why: string) => ({ split: null, invalidSplit: `split-from ${source} ${why}` });
+  if (kind !== 'piece') return fail('belongs to a piece\'s Changed paragraph, not a decision across pieces');
+  if (source === name) return fail('cannot name the receiving piece itself');
+  if (approved?.units.some((u) => u.kind === 'piece' && u.name === name)) return fail('requires a new receiving piece; an existing piece has its own approved scope to compare');
+  const scope = (snapshot: PlanSnapshot | null, piece: string): SplitScope | null => {
+    const unit = snapshot?.units.find((u) => u.kind === 'piece' && u.name === piece);
+    const statement = unit?.facets.statement?.[0];
+    return statement ? { piece, statement, reason: unit!.facets.reason ?? [] } : null;
+  };
+  const before = scope(approved, source);
+  const remaining = scope(current, source);
+  const extracted = scope(current, name);
+  if (!before) return fail('names no approved piece with a statement');
+  if (!remaining) return fail('must retain a current source piece with its remaining scope');
+  if (!extracted) return fail('requires a current statement for the receiving piece');
+  return { split: { approved: before, extracted, remaining }, invalidSplit: null };
 }
 
 /** The sites whose clause names a shell's function: where the new code will be called from. */
@@ -2094,13 +2144,15 @@ export function assemblePlans(input: PlanInput): Plan[] {
       const name = unitNameOf(section);
       if (!result.delta || result.delta.some((d) => d.kind === kind && d.name === name)) continue;
       const effects = affectedChanges(section.changed, before, after);
-      if (effects.some((e) => e.invalidAffects.length || e.affected.some((a) => a.status !== 'unchanged'))) {
+      const splits = section.changed.map((c) => splitOf(c, kind, name, approved?.baseline ?? null, snapshot));
+      if (effects.some((e) => e.invalidAffects.length || e.affected.some((a) => a.status !== 'unchanged')) || splits.some((s) => s.invalidSplit)) {
         result.delta.push({ kind, name, state: 'changed', facets: [], reason: 'given', edits: [], unclaimed: [] });
       }
     }
     for (const d of result.delta ?? []) {
       const changes = sectionOf(d.kind, d.name)?.changed ?? [];
       groupEdits(d, changes, d.kind === 'piece' ? bySlug.get(d.name.slice(1)) : undefined, affectedChanges(changes, before, after));
+      for (const edit of d.edits) Object.assign(edit, splitOf(edit.change, d.kind, d.name, approved?.baseline ?? null, snapshot));
     }
     return result;
   });
@@ -2223,6 +2275,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
   for (const d of plan.delta ?? []) {
     const where = d.kind === 'piece' ? d.name : `"${d.name}"`;
     for (const e of d.edits) for (const problem of e.invalidAffects) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} ${problem}`);
+    for (const e of d.edits) if (e.invalidSplit) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} ${e.invalidSplit}`);
     for (const e of d.edits) for (const claim of e.unmatched) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} claims ${claim}, and no line of its delta is of that kind and holds that fragment`);
     const loose = d.edits.length > 1 ? d.unclaimed.filter((l) => !asksNoEdit(l.facet)) : [];
     if (loose.length) failures.push(`planned: ${where} holds ${d.edits.length} "Changed:" and ${loose.length} line${loose.length === 1 ? '' : 's'} of its delta that none of them names — an edit ends ' → kind "fragment"; …' naming its lines:${loose.map((l) => `\n      ${l.sign} ${kindOfLine(l)}: ${l.text}`).join('')}`);

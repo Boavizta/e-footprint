@@ -551,6 +551,9 @@ function unitLines(p, d) {
   const line = (l, pad) => `${pad}${l.sign} ${l.facet}: ${l.text}${l.facet === 'comments' && l.sign === '+' ? standsOn(p, d.name, l.text) : ''}`;
   return [
     ...d.edits.flatMap((e) => [`    edit: ${e.change.what ? `${e.change.what} — ` : ''}${e.change.why}${e.change.commits.length ? `  · git show ${e.change.commits.join(', ')}` : ''}`,
+      ...(e.split ? [`      split from ${e.split.approved.piece}`, ...[['previously approved', e.split.approved], ['extracted into', e.split.extracted], ['remaining in', e.split.remaining]].flatMap(([label, scope]) =>
+        [`        ${label} ${scope.piece}: ${scope.statement}`, ...scope.reason.map((text) => `          ${text}`)])] : []),
+      ...(e.invalidSplit ? [`      INVALID: ${e.invalidSplit}`] : []),
       ...(e.affected ?? []).flatMap((a) => [`      affects ${a.reference} — ${a.status}`, ...[['approved', a.before], ['proposed', a.after]].map(([label, v]) =>
         `        ${label}: ${v ? `${v.piece} · ${v.lot ? `lot ${v.lot}` : 'no delivery recorded'} · ${v.text}${v.line ? ` (${v.file}:${v.line})` : ''}` : 'not planned'}`)]),
       ...(e.invalidAffects ?? []).map((problem) => `      INVALID: ${problem}`),

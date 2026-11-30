@@ -106,7 +106,7 @@ import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
-import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, type BuiltLanding, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, reproductionKeyOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite } from './plan';
+import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, type BuiltLanding, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, reproductionKeyOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite } from './plan';
 import { commitsOfLines, hunkReader, readPieceCommits, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -2314,21 +2314,31 @@ const askHtml = (item: ReviewItem, text: string, id: string, commits = '') => `<
 
 const PLAN_WORDING = new Set(['statement', 'reason', 'text']);
 
+/** Plan prose uses the same paragraph/list rendering for ordinary revisions and complete split scopes. */
+function planProseHtml(texts: string[], inline: (text: string) => string): string {
+  let html = '';
+  let items: string[] = [];
+  const flush = () => { if (items.length) { html += `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`; items = []; } };
+  for (const text of texts) {
+    if (text.startsWith('- ')) items.push(inline(text.slice(2)));
+    else { flush(); html += `<p>${inline(text)}</p>`; }
+  }
+  flush();
+  return html;
+}
+
 /** Written plan updates are prose beside their explanation, separate from annotation-level differences. */
-function planUpdateHtml(lines: DeltaLine[], plan: Plan, index: SourceIndex, files: ReturnType<typeof filesOf>): string {
+function planUpdateHtml(lines: DeltaLine[], plan: Plan, index: SourceIndex, files: ReturnType<typeof filesOf>, split: PlanSplit | null): string {
+  if (split) {
+    const scope = (s: PlanSplit['approved'], label: string, approved = false) => {
+      const places = filesOf(plan.pieces.find((p) => `#${p.slug}` === s.piece));
+      return `<div class="split-scope${approved ? ' plan-approved' : ''}"><p class="plan-update-label">${label} — <a class="slug" href="#piece-${esc(s.piece.slice(1))}">${esc(s.piece)}</a></p>${planProseHtml([s.statement, ...s.reason], (text) => codeInline(text, plan, places, index))}</div>`;
+    };
+    return `<div class="plan-update split-update"><h4>Plan update</h4>${scope(split.approved, 'Previously approved', true)}<h5>Proposed split</h5>${scope(split.extracted, 'Extracted into')}${scope(split.remaining, 'Remaining in')}</div>`;
+  }
   const wording = lines.filter((l) => PLAN_WORDING.has(l.facet));
   if (!wording.length) return '';
-  const prose = (sign: DeltaLine['sign']) => {
-    let html = '';
-    let items: string[] = [];
-    const flush = () => { if (items.length) { html += `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`; items = []; } };
-    for (const l of wording.filter((l) => l.sign === sign)) {
-      if (l.text.startsWith('- ')) items.push(codeInline(l.text.slice(2), plan, files, index));
-      else { flush(); html += `<p>${codeInline(l.text, plan, files, index)}</p>`; }
-    }
-    flush();
-    return html;
-  };
+  const prose = (sign: DeltaLine['sign']) => planProseHtml(wording.filter((l) => l.sign === sign).map((l) => l.text), (text) => codeInline(text, plan, files, index));
   const before = prose('−');
   const after = prose('+');
   return `<div class="plan-update"><h4>Plan update</h4>${before ? `<div class="plan-approved"><p class="plan-update-label">${after ? 'Approved wording' : 'Removed wording'}</p>${before}</div>` : ''}${after ? `${before ? '<p class="plan-update-label">Proposed wording</p>' : ''}${after}` : ''}</div>`;
@@ -2375,7 +2385,7 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
     const unchanged = context.length ? `<details class="unchanged-context"><summary>Unchanged context (${context.length})</summary>${context.map(renderAffected).join('')}</details>` : '';
     const lines = e.lines.filter((l) => !PLAN_WORDING.has(l.facet) && !e.affected.some((a) => [a.before, a.after].some((v) => v && v.piece === d.name && v.facet === l.facet && v.text === l.text)));
     const other = lines.length ? `<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
-    return `<div class="edit">${said(e.change)}${planUpdateHtml(e.lines, plan, index, files)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
+    return `<div class="edit">${said(e.change)}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(e.lines, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
   }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
   const lines = d.unclaimed.filter((l) => !isOwnNotice(l.facet));

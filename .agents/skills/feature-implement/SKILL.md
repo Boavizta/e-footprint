@@ -162,6 +162,9 @@ The plan is the only record of a decision. No callout, no list in a report.
   following `workflow-formats.md` § "`plan.md`". Use `affects #piece:place` or
   `affects #piece "unique fragment"` to show the concrete annotations alongside the explanation,
   including work in another piece. Update the annotation itself when its behavior changes.
+  If a piece extracts responsibilities from an approved piece that remains, declare
+  `split-from #source` in the receiving piece's Changed paragraph and update both proposed scopes;
+  the page supplies the approved source scope (`workflow-formats.md`).
   **A fix that undoes a built place takes it back**, by an
   `unbuilt` claim on its line, and takes its `built` call off: the check fails one left standing. The check asks for it when the fix left nothing at the place; a
   fix that leaves code there which no longer does what the clause says is seen by no tool, and

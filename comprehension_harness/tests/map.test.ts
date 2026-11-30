@@ -95,7 +95,7 @@ describe('map spec and optional screen journeys', () => {
 
 
 describe('map affected work', () => {
-  it('prints explicit effects with their approved and proposed behavior and delivery', () => {
+  it('prints affected annotations and complete split scopes with their approved and proposed behavior', () => {
     const { root, put } = repository();
     mkdirSync(join(root, 'cache/stories'), { recursive: true });
     const version = { piece: '#old', facet: 'sites', text: 'changed src/read.ts in read — Skip plots.', file: 'src/read.ts', fn: 'read', places: ['select'], lot: null };
@@ -104,12 +104,22 @@ describe('map affected work', () => {
       doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], lots: [], sections: [] }, pieces: [], groups: [], rules: [], moves: [], failures: [],
       delta: [{ kind: 'piece', name: '#new', state: 'changed', reason: 'given', facets: [], unclaimed: [], edits: [{
         change: { what: 'Skip setup', why: 'Scripts do not need it.', commits: [] }, lines: [], invalidAffects: [],
+        split: {
+          approved: { piece: '#old', statement: 'Generate and publish.', reason: ['Keep the approved assumptions.'] },
+          extracted: { piece: '#new', statement: 'Generate independently.', reason: ['Review before publication.'] },
+          remaining: { piece: '#old', statement: 'Publish generated artifacts.', reason: ['Keep the existing website build.'] },
+        },
         affected: [{ reference: '#new:select', status: 'changed', before: version,
           after: { ...version, piece: '#new', lot: '1 · tools', text: 'changed src/read.ts in read — Skip plots and setup.', line: 10 } }],
       }] }],
     }] }));
     const asked = spawnSync(process.execPath, ['map.mjs', 'plan', 'example'], { cwd: root, encoding: 'utf8' });
     expect(asked.status, asked.stderr).toBe(0);
+    expect(asked.stdout).toContain('split from #old');
+    expect(asked.stdout).toContain('previously approved #old: Generate and publish.');
+    expect(asked.stdout).toContain('Keep the approved assumptions.');
+    expect(asked.stdout).toContain('extracted into #new: Generate independently.');
+    expect(asked.stdout).toContain('remaining in #old: Publish generated artifacts.');
     expect(asked.stdout).toContain('affects #new:select — changed');
     expect(asked.stdout).toContain('approved: #old · no delivery recorded · changed src/read.ts in read — Skip plots.');
     expect(asked.stdout).toContain('proposed: #new · lot 1 · tools · changed src/read.ts in read — Skip plots and setup. (src/read.ts:10)');
