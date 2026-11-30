@@ -32,12 +32,14 @@ IoT visual validation. Actual publication and feature archive remain separate op
 The interface companion plan must still be authored and approved in its own checkout before
 replacing its local IoT starter with the packaged baseline; no interface change was made here.
 
-### Zero request duration (`bug-fixes-2026-11`) — lot built and reviewed, global review pending
+### Zero request duration (`bug-fixes-2026-11`) — implemented and reviewed, answers pending
 
 [`features/bug-fixes-2026-11/`](features/bug-fixes-2026-11/README.md): the library's piece of a bug batch that
-`e-footprint-interface` drives. A job's request duration of 0 is accepted today and fails later on a bare division
-by zero; the piece refuses it at input, naming it, and a streaming job's video duration of 0 too. Its one lot is built and reviewed. Next: the
-global review, the full suite, and the reviewer's answers on the delivery page.
+`e-footprint-interface` drives. A job's request duration of 0, or a streaming job's video duration of 0, was
+accepted and failed later on a bare division by zero; it is now refused at input, naming the input. The one lot and
+the whole delivery are reviewed, and the full suite and the strict documentation build pass. Next: the reviewer's
+answers on the delivery page, the interface's snapshot (the
+[gates](features/bug-fixes-2026-11/gates.md) hold the steps), then `feature-archive`.
 
 ### Agent guidance — on hold for executable modeling documentation
 
