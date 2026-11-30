@@ -429,7 +429,7 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
                 f"{expected_unit} ({expected_unit.dimensionality})")
         built("bug-fixes-2026-11#zero-duration-refused:refuse-zero")
         if np.any(input_value.magnitude == 0) and name in self.strictly_positive_inputs():
-            raise ValueError(f"Value {input_value} for attribute {name} should be strictly positive but is zero")
+            raise ValueError(f"Attribute {name} should be strictly positive but is zero")
         if np.any(input_value.magnitude < 0) and name not in self.attributes_that_can_have_negative_values():
             raise ValueError(f"Value {input_value} for attribute {name} should be positive but is negative")
 
