@@ -1,4 +1,5 @@
 """Conversion and explicit execution of canonical modeling examples."""
+import argparse
 from copy import deepcopy
 import os
 import re
@@ -6,13 +7,14 @@ import shutil
 import tempfile
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from pathlib import Path
+from types import SimpleNamespace
 
 import jupytext
 import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import built, narrate, planned
+from efootprint.narrate import built, narrate
 
 
 def read_example_notebook(source_path: Path):
@@ -167,7 +169,65 @@ def regenerate_example(example, *, output_path: Path):
     return target
 
 
-def main():
-    planned("executable-modeling-documentation#publication-command:command", "Expose python -m docs_sources.doc_utils.modeling_examples with convert, build-docs and regenerate, dispatching to `write_example_presentations`, `build_example_documentation` and `regenerate_example`.")
-    raise NotImplementedError("planned: executable-modeling-documentation#publication-command")
+def registered_presentations():
+    """Return the tutorials and prerequisite-complete guides the website publishes."""
+    from efootprint.modeling_examples.how_to.registry import HOW_TO_EXAMPLES, HOW_TO_GUIDES
+    from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
 
+    examples = {example.id: example for example in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES)}
+    sourcefiles = Path(__file__).resolve().parents[1] / "mkdocs_sourcefiles"
+    return (*INTRODUCTORY_EXAMPLES, *(
+        SimpleNamespace(id=guide.id, name=guide.name, source_path=examples[guide.example_id].source_path,
+                        doc_path=guide.doc_path, section_ids=guide.section_ids,
+                        reading_path=(sourcefiles / guide.doc_path if guide.section_ids
+                                      else examples[guide.example_id].reading_path))
+        for guide in HOW_TO_GUIDES
+    ))
+
+
+def main():
+    built("executable-modeling-documentation#publication-command:command")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("convert", "build-docs", "regenerate"))
+    parser.add_argument("ids", nargs="*", help="Scenario or presentation ids; omitted means all")
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--check", action="store_true", help="Compare conversions without executing or writing")
+    arguments = parser.parse_args()
+    if arguments.check and arguments.operation != "convert":
+        parser.error("--check is only available for convert")
+    repository = Path(__file__).resolve().parents[2]
+    if arguments.operation == "regenerate":
+        from efootprint.modeling_examples.how_to.registry import HOW_TO_EXAMPLES
+        from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
+        entries = (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES)
+    else:
+        entries = registered_presentations()
+    unknown = set(arguments.ids) - {entry.id for entry in entries}
+    if unknown:
+        parser.error("Unknown ids: " + ", ".join(sorted(unknown)))
+    for entry in entries:
+        if arguments.ids and entry.id not in arguments.ids:
+            continue
+        if arguments.operation == "regenerate":
+            target = (arguments.output_dir / f"{entry.id}.json" if arguments.output_dir else entry.json_path)
+            regenerate_example(entry, output_path=target)
+        elif arguments.operation == "build-docs":
+            build_example_documentation(entry, output_dir=(arguments.output_dir or
+                                        repository / "docs_sources" / "generated_mkdocs_sourcefiles"))
+        else:
+            paths = write_example_presentations(entry, output_dir=arguments.output_dir or repository / "notebooks",
+                                                check=arguments.check)
+            if arguments.output_dir is None:
+                # Preserve annotations owned by the suspended agent-guidance plan on generated guide readings.
+                markers = "\n\n".join(line for line in entry.reading_path.read_text().splitlines()
+                                       if "@planned agent-guidance#" in line) if entry.reading_path.exists() else ""
+                content = (markers + "\n\n" if markers else "") + paths["reading"].read_text()
+                if arguments.check:
+                    if entry.reading_path.read_text() != content:
+                        raise ValueError(f"Generated example reading is stale: {entry.reading_path}")
+                else:
+                    entry.reading_path.write_text(content)
+
+
+if __name__ == "__main__":
+    main()

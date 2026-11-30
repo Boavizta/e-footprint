@@ -18,9 +18,35 @@ from docs_sources.doc_utils.modeling_examples import (
 from tests.optional_dependencies import needs_viz
 
 
-@planned_test("executable-modeling-documentation#publication-command: `main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
-def test_example_authoring_command_operations():
-    pass
+@titled("executable-modeling-documentation#publication-command: `main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
+def test_example_authoring_command_operations(tmp_path, monkeypatch):
+    import sys
+    source = tmp_path / "source.py"
+    source.write_text("# %%\nsystem = 1\n")
+    entry = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
+    monkeypatch.setattr(modeling_examples, "registered_presentations", lambda: (entry,))
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "convert", "lesson", "--output-dir", str(tmp_path)])
+    modeling_examples.main()
+    assert (tmp_path / "lesson.ipynb").is_file()
+    monkeypatch.setattr(sys, "argv", [*sys.argv, "--check"])
+    modeling_examples.main()
+    calls = []
+    monkeypatch.setattr(modeling_examples, "build_example_documentation",
+                        lambda example, **kwargs: calls.append((example.id, kwargs)))
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "build-docs", "lesson", "--output-dir", str(tmp_path)])
+    modeling_examples.main()
+    from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
+    monkeypatch.setattr(modeling_examples, "regenerate_example",
+                        lambda example, **kwargs: calls.append((example.id, kwargs)))
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "regenerate", "ecommerce", "--output-dir", str(tmp_path)])
+    modeling_examples.main()
+    assert calls == [("lesson", {"output_dir": tmp_path}),
+                     ("ecommerce", {"output_path": tmp_path / "ecommerce.json"})]
+    for arguments in (("convert", "missing"), ("build-docs", "--check")):
+        monkeypatch.setattr(sys, "argv", ["modeling_examples", *arguments])
+        with pytest.raises(SystemExit) as error:
+            modeling_examples.main()
+        assert error.value.code == 2
 
 
 @planned_test("executable-modeling-documentation#presentations: Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
