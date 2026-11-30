@@ -81,9 +81,11 @@ Changed: **Commit the generated ML baseline and readings with its migrated sourc
 
 Extract the streaming service-builder lesson into a focused executable scenario.
 
-Retain service installation, derived job resources and an editable demand projection. Explain replacement of the old synthetic daily and seasonal arrays with the hourly-volume builder's smooth projection. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive.
+Retain service installation, derived job resources and an editable demand projection. Explain how smoothed demand limits peak-capacity estimates. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive.
 
-Changed: **Commit the generated streaming baseline and readings with its migrated source.** The approved streaming extraction registers a packaged scenario without separate places on the generated files. Commit how_to/video_streaming.json and how_to/video_streaming.md plus its cleared notebook conversions with the source, so baseline equality and installed reading work as soon as the scenario is registered. → commit 6e2b3cee
+Changed: **Commit the generated streaming baseline and readings with its migrated source.** The approved streaming extraction registers a packaged scenario without separate places on the generated files. Commit how_to/video_streaming.json and how_to/video_streaming.md plus its cleared notebook conversions with the source, so baseline equality and installed reading work as soon as the scenario is registered. → code "efootprint/modeling_examples/how_to/video_streaming.json"; code "efootprint/modeling_examples/how_to/video_streaming.md"; commit 6e2b3cee
+
+Changed: **Explain the current demand approximation without implementation history.** The approved plan asked the streaming guide to describe its replacement of synthetic arrays. The requested prose cleanup removes that historical comparison and parameter recital, keeping the consequences of smooth demand for peak sizing. Modeling code and inputs remain unchanged. → reason "Explain how smoothed demand"; commit 9b29e1c8
 
 ## #interface-exports
 

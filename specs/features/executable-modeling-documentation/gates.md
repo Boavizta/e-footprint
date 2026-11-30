@@ -86,6 +86,8 @@ Final continuation gate after all review fixes: **1,866 passed, 18 skipped** in 
 
 Follow-up fixes: acc3da67 keeps website tutorial links local, resolves standalone links to public documentation and confines continuation text to focused guides. In 6c8ee4f1 the database guide regains its framing, assumptions and pitfalls around the shared executable example; both tutorials print the reader-selected export directory without resolving the documentation kernel's temporary path. All six views and the live pilot were regenerated. Final follow-up gates passed: 44 focused tests; full suite 1,866 passed and 18 skipped; strict MkDocs, conversion freshness and full comprehension. All 16 database reference links were verified against built target IDs.
 
+Prose cleanup (9b29e1c8): both tutorials and all six how-to pages remove obsolete implementation comparisons, generation details and value-by-value narration while retaining modeling choices, limitations, result interpretation and pitfalls. Executable scenario ASTs, code blocks and packaged JSON are unchanged. All derived presentations and the live review preview are refreshed. Checks passed: full suite 1,866 passed and 18 skipped; strict MkDocs (1.84 seconds); conversion freshness; full comprehension. The preview uses the same fresh live e-commerce execution as the website build.
+
 ## Spend
 
 Continuation run (`remaining`), collected before the final handoff commit:
