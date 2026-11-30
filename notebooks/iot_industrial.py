@@ -2,15 +2,33 @@
 # # Model an Industrial IoT fleet
 #
 # Factory sensors collect machine data and upload readings to a shared server.
-# Analysts use a dashboard to inspect them. Build a site template, deploy a fleet,
-# then compare the footprint of sending fewer uploads.
+# Analysts use a dashboard to inspect those readings. We will build a model of
+# this system, inspect its footprint, then try sending fewer uploads.
 #
-# The assumptions are illustrative. Install `efootprint` to run the example;
-# `efootprint[boaviztapi]` adds an offline fallback for Boavizta hardware sizing.
+# For this kind of service, the fleet is the starting business input. We describe
+# what one sensor does, how sensors form a site, and when sites are deployed.
+# e-footprint scales that activity over the fleet's lifetime. Analyst visits form
+# a separate demand pattern that uses the same server.
+#
+# We will first define the server and its jobs, then the sensor template and its
+# recurrent activity. Finally, we will add deployment and analyst demand and bring
+# them together in a `System`. The assumptions are illustrative.
+#
+# Install `efootprint` to run the example; `efootprint[boaviztapi]` adds an offline
+# fallback for Boavizta hardware sizing.
 # [Load this scenario in the interface](https://e-footprint.boavizta.org/example/iot_industrial/).
 
 # %% [markdown] {"tags": ["notebook-setup"]}
 # Optional charts and graphs need `efootprint[viz]` and Jupyter/IPython.
+
+# %% [markdown]
+# ## Read the modeling inputs
+#
+# Each object will have a name, inputs and links to other objects. `SourceValue`
+# wraps a quantity with its unit and provenance: `u.GB_stored` describes persistent
+# data, while `u.GB_ram` describes memory. `SourceObject` wraps non-quantity inputs
+# such as a hardware profile key. Keeping these as sourced inputs lets us trace
+# results back to their assumptions.
 
 # %%
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
@@ -53,11 +71,18 @@ include_calculated_values = False
 # %% [markdown]
 # ## Cloud work and dashboard journeys
 #
-# Uploads and dashboard requests share one server and its storage. Keep their jobs
-# separate to distinguish incoming data, retained readings and analyst activity.
+# Let's begin with the server that will receive sensor data and answer dashboard
+# requests. `Storage` describes the persistent data; passing it to the server's
+# `storage` input connects the two objects.
 #
-# The server stays provisioned. Its Boavizta profile is a hardware proxy, and its
-# idle-power assumption is zero; use measured values for an assessment.
+# `.from_defaults()` fills unspecified inputs with defaults so we can concentrate
+# on the assumptions we want to set. The Boavizta builder obtains a reference
+# hardware profile from the provider and instance type. Here that profile is a
+# sizing proxy for a server that stays provisioned throughout the period.
+#
+# Background RAM and CPU describe the server's standing work. The jobs below add
+# per-operation needs. Idle power is zero in this example; a measured idle-power
+# input is needed to account for idle electricity.
 
 # %%
 server_storage = Storage.from_defaults(
@@ -71,6 +96,18 @@ data_server = BoaviztaCloudServer.from_defaults(
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=server_storage)
 
+# %% [markdown]
+# ### Describe an upload on the server
+#
+# A `Job` describes one execution of an operation. It links to `data_server` and
+# specifies the duration, CPU, RAM and data involved in that execution. Transfers
+# and retained data are separate: receiving a payload need not itself write a new
+# record, while storing a reading adds data to the attached storage.
+#
+# One sensor upload will use both jobs below. We will give uploads a frequency
+# when we describe the sensor's activity.
+
+# %%
 receive_sensor_data = Job(
     "Receive sensor upload", server=data_server,
     request_duration=SourceValue(200 * u.ms),
@@ -86,6 +123,14 @@ store_sensor_data = Job(
     data_transferred=SourceValue(8 * u.kB),
     data_stored=SourceValue(25 * u.kB_stored))
 
+# %% [markdown]
+# ### Describe the analyst's requests
+#
+# The dashboard uses different jobs on the same server. Keeping those operations
+# separate lets the model attribute shared infrastructure to sensor uploads and
+# analyst activity without creating duplicate servers.
+
+# %%
 open_dashboard = Job(
     "Open analysis dashboard", server=data_server,
     request_duration=SourceValue(150 * u.ms),
@@ -108,6 +153,14 @@ run_daily_report = Job(
     data_transferred=SourceValue(1 * u.MB),
     data_stored=SourceValue(200 * u.kB_stored))
 
+# %% [markdown]
+# ### Group requests into a journey
+#
+# Put each user action's jobs in a `UsageJourneyStep`, then collect the steps in a
+# `UsageJourney`. This describes one analyst session. A usage pattern later will
+# supply the number of sessions, their location, and the analyst's device.
+
+# %%
 dashboard_steps = [
     UsageJourneyStep.from_defaults("Open the dashboard", jobs=[open_dashboard]),
     UsageJourneyStep.from_defaults("Review recent readings", jobs=[load_recent_readings]),
@@ -118,12 +171,19 @@ analyst_journey = UsageJourney("Analyst reviews sensor data", uj_steps=dashboard
 # %% [markdown]
 # ## One site contains fifty sensors
 #
-# An `EdgeDeviceGroup` describes one site's composition. Deploying this template
-# across fifteen sites gives a fleet of 750 sensors. Group multiplicity scales both
-# local resource needs and uploads; multiplying them again would double-count work.
+# Now we can describe the hardware at a factory. `EdgeComputer` represents one
+# sensor design with CPU, RAM and storage components. `EdgeStorage` holds its
+# persistent local data. Activities will be separate objects that refer to this
+# sensor, letting us reuse the same hardware across its different tasks.
 #
-# The local processes run continuously. Replace their illustrative resource needs
-# with measurements from your sensors.
+# `EdgeDeviceGroup` describes a site's composition: its dictionary maps the sensor
+# template to a count. This group membership gives the sensor a per-site
+# multiplicity, even though later activities refer directly to `factory_sensor`.
+# One deployment will therefore mean one site containing fifty sensors.
+#
+# We create this template once and later deploy it at fifteen sites, giving 750
+# sensors in total. The group count scales local work and uploads automatically;
+# multiplying those inputs by the fleet size ourselves would count that work again.
 
 # %%
 edge_storage = EdgeStorage.from_defaults(
@@ -138,9 +198,15 @@ site = EdgeDeviceGroup(
 # %% [markdown]
 # ## Recurrent sensing and uploads
 #
-# A constant recurrent quantity describes the same per-device demand in every hour.
-# The upload frequency therefore applies to each sensor throughout its lifetime,
-# rather than once per site or once per week. Cloud jobs receive and store the data.
+# The hardware says what a sensor is; a `RecurrentEdgeProcess` says what it does.
+# Each process links to `factory_sensor` and supplies CPU, RAM and storage profiles
+# over a typical week. These profiles describe one sensor's activity, before
+# multiplication by site composition or deployments.
+#
+# `ExplainableRecurrentQuantitiesFromConstant` creates a profile with the same value
+# in every hour. That suits the continuously running processes in this example.
+# CPU and RAM describe occupied resources; storage describes net writes or deletes.
+# Zero net writes can coexist with the persistent data already held in local storage.
 
 # %%
 measure_machine_data = RecurrentEdgeProcess.from_defaults(
@@ -161,12 +227,34 @@ keep_recent_readings = RecurrentEdgeProcess.from_defaults(
         {"constant_value": 1, "constant_unit": "GB_ram"}, source=Sources.HYPOTHESIS),
     recurrent_storage_needed=ExplainableRecurrentQuantitiesFromConstant(
         {"constant_value": 0, "constant_unit": "GB_stored"}, source=Sources.HYPOTHESIS))
+# %% [markdown]
+# ### Connect the sensor to cloud work
+#
+# `RecurrentServerNeed` is the bridge from a device to jobs on a server. It names
+# the sensor producing the work, the jobs triggered by an upload, and the upload
+# frequency for one sensor. Its constant profile expresses occurrences per hour.
+#
+# The group count and active deployments will scale that frequency. Keep the
+# input per device rather than multiplying it by the fleet size here.
+
+# %%
 upload_sensor_data = RecurrentServerNeed.from_defaults(
     "Upload sensor readings", edge_device=factory_sensor,
     recurrent_volume_per_edge_device=ExplainableRecurrentQuantitiesFromConstant(
         {"constant_value": 1, "constant_unit": "occurrence"}, source=Sources.HYPOTHESIS),
     jobs=[receive_sensor_data, store_sensor_data])
 
+# %% [markdown]
+# ### Assemble the device activity
+#
+# An `EdgeFunction` groups the local processes and server requests belonging to a
+# piece of device functionality. `EdgeUsageJourney` collects that functionality
+# into a reusable description of the sensor's working week.
+#
+# These objects describe what an active sensor does. We still need to say when
+# sites enter service and how long they keep operating.
+
+# %%
 edge_function = EdgeFunction(
     "Sensor records and uploads readings",
     recurrent_edge_device_needs=[measure_machine_data, keep_recent_readings],
@@ -177,19 +265,29 @@ edge_usage_journey = EdgeUsageJourney.from_defaults(
 # %% [markdown]
 # ## Deployment and analyst demand
 #
-# Deployment inputs count new sites. Stopping deployment does not stop the devices:
-# each cohort keeps running for its usage lifetime. Analyst demand has its own
-# horizon and a smooth profile without working-hour peaks.
+# We have described the work, but not how many people or sites produce it. There
+# are two inputs to add: analyst sessions and site deployments. They use different
+# pattern types because a visit happens once, whereas a newly deployed site keeps
+# operating for its usage lifetime.
 #
-# Sensor electricity uses the selected country's mix; the server uses an explicit
-# electricity factor. Custom hourly demand can be edited in Python and re-exported,
-# but cannot be manually edited in the interface.
+# The analyst's laptop and network come from predefined archetypes. The country
+# provides environmental context, including the sensor and laptop electricity mix.
+# The server has its own explicit electricity factor.
 
-# %% {"tags": ["baseline-end"]}
+# %%
 laptop = Device.laptop()
 network = Network.wifi_network()
 france = Countries.FRANCE()
 
+# %% [markdown]
+# ### Repeat the analyst journey
+#
+# `UsagePattern` connects the dashboard journey to the laptop, network, country
+# and hourly session volume. The dictionary weight means one dashboard journey
+# per session. The demand builder converts the editable projection into hourly
+# occurrences; it smooths out working-hour peaks.
+
+# %%
 analyst_usage_pattern = UsagePattern(
     "Daily analyst sessions", {analyst_journey: SourceValue(1 * u.dimensionless)}, [laptop],
     network, france,
@@ -203,6 +301,20 @@ analyst_usage_pattern = UsagePattern(
         "net_growth_rate_timespan": "year",
     }, source=Sources.USER_DATA))
 
+# %% [markdown]
+# ### Turn deployment starts into an active fleet
+#
+# `EdgeUsagePattern` connects device activity to deployments. Its
+# `hourly_deployment_starts` input counts new sites entering service, rather than
+# the sites already running. `usage_span` says how long each deployment operates
+# after its own start.
+#
+# The starts projection stops after the rollout, but those sites keep running for
+# their lifetime. Activities refer to `factory_sensor`; its group membership supplies
+# the sensors-per-site count. Together these links scale one sensor's needs into
+# the fleet's resource use and uploads.
+
+# %%
 edge_usage_pattern = EdgeUsagePattern(
     "Factory sites starting up",
     edge_usage_journeys=[edge_usage_journey],
@@ -219,6 +331,15 @@ edge_usage_pattern = EdgeUsagePattern(
         "net_growth_rate_timespan": "month",
     }, source=Sources.USER_DATA))
 
+# %% [markdown]
+# ### Combine the fleet and its analysts
+#
+# Give `System` the analyst pattern and the edge pattern in their respective lists.
+# Following their links brings together the site hardware, local processes, uploads
+# and dashboard work. Both paths reach the same data server and storage, so these
+# remain shared resources in the combined model.
+
+# %% {"tags": ["baseline-end"]}
 system = System(
     "Factory sensors and analysis system",
     [analyst_usage_pattern],
@@ -228,9 +349,19 @@ system = System(
 # %% [markdown]
 # ## Inspect numerical results
 #
-# The total combines six years of fleet activity with three years of analyst demand.
-# It therefore covers a longer period than the dashboard projection. Compare each
-# pattern's attributed contribution before refining its assumptions.
+# The linked model now has enough information to calculate a footprint. Read
+# `system.total_footprint` for hourly emissions and use `.sum()` for the period
+# total. `.display_quantity` formats the result with a suitable unit.
+#
+# The two counts printed below are different: `total_nb_of_units` is the number
+# of sensors in one site, while the sum of deployment starts counts sites deployed.
+# Their product gives the deployed sensor count; the active fleet at any hour also
+# depends on when those sites started and on their usage lifetime.
+#
+# Each site runs for six years after its start, while analyst demand covers three
+# years. The total therefore extends beyond the dashboard projection. Use
+# `attributed_footprint` to distinguish fleet-driven work from analyst activity,
+# including each pattern's share of the common server.
 
 # %%
 print("Period total:", system.total_footprint.sum().display_quantity)
@@ -243,14 +374,17 @@ for pattern in (edge_usage_pattern, analyst_usage_pattern):
 # %% [markdown] {"tags": ["plot"]}
 # ## Follow fleet and cloud attribution
 #
-# Follow physical devices and shared infrastructure toward sensing and analyst
-# activities. Successive columns allocate the same period footprint; adding their
-# totals would count it repeatedly. Hover over flows to find the largest contributors.
+# The Sankey connects the physical footprint to the activities it supports. Follow
+# sensor hardware toward local processes, or shared server work toward uploads
+# and analyst visits. This helps identify which assumptions drive the result.
 #
-# The columns show the system total, lifecycle phase, country, usage pattern,
-# journey, step or edge function, recurrent need, job or component need, object
-# category, edge device, and physical hardware or components. Hover over nodes for
-# full names, amounts and percentages; use the full-window link for a wider view.
+# Successive columns redistribute the same period footprint; adding their totals
+# would count it repeatedly. They show the system total, lifecycle phase, country,
+# usage pattern, journey, step or edge function, recurrent need, job or component
+# need, object category, edge device, and physical hardware or components.
+#
+# Hover over flows and nodes for amounts, percentages and full names. Use the
+# full-window link when the whole allocation chain is difficult to read inline.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#edge-tutorial:impact-analysis")
@@ -264,10 +398,13 @@ display(IFrame("iot_sankey.html", width="100%", height=950))
 # %% [markdown] {"tags": ["plot"]}
 # ## Inspect site relationships
 #
-# Follow the site's sensors through their local processes and upload connection
-# to the data server. Lines show relationships, not emissions. Country, network,
-# dashboard patterns and internal components are hidden for readability; they
-# still contribute to the footprint.
+# A relationship graph helps check whether we connected the model as intended.
+# Start from the edge usage pattern to follow its journey, processes and upload
+# jobs. The second graph call adds the site's composition to the same graph through
+# `input_graph=site_graph`, so we can also see how the sensor belongs to the site.
+#
+# Lines describe object relationships rather than emissions. The ignored classes
+# are only hidden from this view; they still contribute to the footprint.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#edge-tutorial:site-relationships")
@@ -284,12 +421,15 @@ display(IFrame("iot_relationships.html", width="100%", height=650))
 # %% [markdown] {"tags": ["plot"]}
 # ## Read hourly and cumulative fleet footprints
 #
-# These curves include sensor electricity, uploads and cloud work attributed to
-# the fleet. They exclude analyst activity and manufacturing. The hourly curve
-# shows emissions for each hour; the cumulative curve sums them since the start.
+# To isolate use-phase emissions driven by the fleet, ask `attributed_footprint`
+# for the edge pattern and `LifeCyclePhases.USE`. This includes sensor electricity,
+# uploads and the allocated cloud work, while leaving analyst activity and
+# manufacturing outside these curves.
 #
-# Deployment raises the active fleet, then each cohort runs for its usage lifetime.
-# A rising cumulative curve alone does not mean hourly emissions are increasing.
+# `.plot()` shows the CO2-eq mass emitted in each hour. With `cumsum=True`, it shows
+# the mass accumulated since the start. Deployment raises the active fleet, then
+# each cohort runs for its usage lifetime. A rising cumulative curve alone does
+# not mean hourly emissions are increasing.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#edge-tutorial:fleet-timeline")
@@ -300,9 +440,18 @@ fleet_use.plot(filepath="iot_cumulative_use.png", cumsum=True, plt_show=True)
 # %% [markdown]
 # ## Compare fewer uploads
 #
-# Duplicate the model and halve the upload frequency. This isolates the effect on
-# cloud work and transfers while keeping the fleet and its local processes unchanged.
-# The comparison remains conditional on the example's assumptions.
+# Let's change the upload frequency while preserving the original fleet model.
+# `duplicate_system` gives us a copy whose corresponding objects retain their IDs.
+# Find the copied upload need by its ID; changing that object leaves the reference
+# model available for comparison.
+#
+# The upload input is a recurrent profile, so assign a new constant-profile builder
+# to `recurrent_volume_per_edge_device`. That rate still applies to one sensor;
+# the existing group and deployment links scale it over the fleet.
+#
+# The sensor count, lifetime and local process profiles stay the same. Read the
+# totals again to see how the changed upload frequency affects transfers, cloud
+# work and stored readings. Interpret the difference within those assumptions.
 
 # %%
 fewer_uploads = duplicate_system(system)
@@ -317,13 +466,16 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 # %% [markdown]
 # ## Export to the interface
 #
-# Set `output_dir` near the start. The single-model file contains the original
-# fleet; the comparison lists that reference first and the fewer-upload variant
-# second.
+# Set `output_dir` near the start to choose where to write the files.
+# `system_to_json` saves the original fleet. `systems_to_json` saves a comparison
+# whose first system is the reference and whose second is the fewer-upload variant.
+# Their matching object IDs let the interface pair corresponding parts of the models.
 #
-# Set `include_calculated_values = True` for complete calculated snapshots.
-# The [web export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) explains the file
-# options and comparison workflow.
+# The single-model file contains inputs only by default. Set
+# `include_calculated_values = True` to save complete calculated snapshots as well.
+# Open the resulting files in the interface to inspect one model or compare the two.
+# The [web export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) describes the file
+# options in more detail.
 
 # %%
 built("executable-modeling-documentation#edge-exports:edge-files")

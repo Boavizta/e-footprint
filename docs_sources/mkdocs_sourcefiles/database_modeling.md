@@ -58,13 +58,21 @@ built("executable-modeling-documentation#focused-guides:shared-sections")
 
 ## Model the database
 
-The database stays provisioned throughout the modeled period. The Boavizta
-profile is a hardware sizing proxy; it does not identify the database's host.
-Idle power defaults to zero here, so supply a measured value for an assessment.
+Let's start with the hardware that holds the product data. `Storage` describes
+the persistent data, while the server describes the machine running the engine.
+Passing `storage=db_storage` connects these objects: it is the storage attached
+to this server, rather than a second independent copy.
 
-Separate background engine needs from per-query work and data growth. Storage
-accounts for its own hardware and energy; do not count those volumes again on
-the server.
+`Storage.from_defaults` fills unspecified inputs with defaults and lets us
+override the starting amount of data. `BoaviztaCloudServer.from_defaults` also
+uses a provider and instance type to obtain a reference hardware profile. Here
+that profile is a sizing proxy for an on-premise database. `on_premise()` keeps
+its provisioned capacity available throughout the modeled period.
+
+The engine's background RAM and CPU needs are separate from the work of queries.
+Idle power defaults to zero in this example; replace that assumption with a
+measurement when accounting for idle electricity. Storage accounts for its own
+hardware and energy, so those volumes should not be counted again on the server.
 
 
 ```
@@ -78,7 +86,20 @@ db_server = BoaviztaCloudServer.from_defaults(
     base_compute_consumption=SourceValue(0.1 * u.cpu_core),
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=db_storage)
+```
 
+### Describe query work
+
+A `Job` describes one execution of an operation and links it to the server doing
+the work. Duration says how long its CPU and RAM are occupied. Data transferred
+is the network payload; data stored is the net addition to persistent data.
+
+Keep reads, cart writes and order writes as separate jobs so their different
+resource needs and data growth remain visible. At this stage we describe the
+cost of one operation. The journey and demand will tell us how often it happens.
+
+
+```
 read_catalog = Job(
     "Read product catalog", server=db_server,
     request_duration=SourceValue(20 * u.ms),

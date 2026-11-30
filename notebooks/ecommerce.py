@@ -1,20 +1,38 @@
 # %% [markdown]
 # # Model an e-commerce service
 #
-# A shopper browses a catalogue, adds an item to a cart and checks out. Model the
-# web application and its database, inspect their footprint, then compare a
-# smaller page payload.
+# A shopper browses a catalogue, adds an item to a cart and checks out. Each action
+# makes the web application do some work and query a database. We will describe
+# that work, give it a volume of shoppers, and see how e-footprint turns the two
+# into infrastructure needs and a carbon footprint.
 #
-# The assumptions are illustrative. Both countries use the same laptop, network
-# and shopping journey; their electricity mixes differ. Replace these inputs with
-# measurements for your service.
+# We will build the model in layers: hardware, work per request, a shopping
+# journey, then demand. After inspecting the result, we will try a smaller page
+# payload and compare it with the original model.
+#
+# The values are illustrative. Both countries use the same laptop, network and
+# shopping journey; their electricity mixes differ. Use measurements for your
+# service when turning this example into an assessment.
 
 # %% [markdown] {"tags": ["notebook-setup"]}
 # ## Before running
 #
-# Install `efootprint`. Optional charts and graphs also need `efootprint[viz]`
+# Install `efootprint`. The optional charts and graphs also need `efootprint[viz]`
 # and Jupyter/IPython. Server sizing uses the Boavizta API;
 # `efootprint[boaviztapi]` adds an offline fallback.
+
+# %% [markdown]
+# ## Read the modeling inputs
+#
+# An e-footprint object has a name, inputs and links to other objects. Names help
+# us recognize it later in tables and graphs. We will connect the objects as we
+# describe the service rather than maintain a separate hardware inventory.
+#
+# `SourceValue` wraps a numeric input with its unit and provenance. Multiplying by
+# `u.GB_stored`, for example, makes a quantity of stored data; `u.GB_ram` describes
+# memory. Keeping units on inputs lets calculations convert compatible quantities
+# and catches incompatible ones. `SourceObject` wraps inputs such as a provider key
+# that are not numeric quantities.
 
 # %% {"tags": ["section:imports"]}
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
@@ -49,13 +67,21 @@ include_calculated_values = False
 # %% [markdown] {"tags": ["section:database"]}
 # ## Model the database
 #
-# The database stays provisioned throughout the modeled period. The Boavizta
-# profile is a hardware sizing proxy; it does not identify the database's host.
-# Idle power defaults to zero here, so supply a measured value for an assessment.
+# Let's start with the hardware that holds the product data. `Storage` describes
+# the persistent data, while the server describes the machine running the engine.
+# Passing `storage=db_storage` connects these objects: it is the storage attached
+# to this server, rather than a second independent copy.
 #
-# Separate background engine needs from per-query work and data growth. Storage
-# accounts for its own hardware and energy; do not count those volumes again on
-# the server.
+# `Storage.from_defaults` fills unspecified inputs with defaults and lets us
+# override the starting amount of data. `BoaviztaCloudServer.from_defaults` also
+# uses a provider and instance type to obtain a reference hardware profile. Here
+# that profile is a sizing proxy for an on-premise database. `on_premise()` keeps
+# its provisioned capacity available throughout the modeled period.
+#
+# The engine's background RAM and CPU needs are separate from the work of queries.
+# Idle power defaults to zero in this example; replace that assumption with a
+# measurement when accounting for idle electricity. Storage accounts for its own
+# hardware and energy, so those volumes should not be counted again on the server.
 
 # %% {"tags": ["section:database"]}
 db_storage = Storage.from_defaults(
@@ -69,6 +95,18 @@ db_server = BoaviztaCloudServer.from_defaults(
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=db_storage)
 
+# %% [markdown] {"tags": ["section:database"]}
+# ### Describe query work
+#
+# A `Job` describes one execution of an operation and links it to the server doing
+# the work. Duration says how long its CPU and RAM are occupied. Data transferred
+# is the network payload; data stored is the net addition to persistent data.
+#
+# Keep reads, cart writes and order writes as separate jobs so their different
+# resource needs and data growth remain visible. At this stage we describe the
+# cost of one operation. The journey and demand will tell us how often it happens.
+
+# %% {"tags": ["section:database"]}
 read_catalog = Job(
     "Read product catalog", server=db_server,
     request_duration=SourceValue(20 * u.ms),
@@ -96,8 +134,13 @@ write_order = Job(
 # %% [markdown] {"tags": ["section:web"]}
 # ## Model the web application
 #
-# The web tier scales with demand, while the database stays provisioned. Its
-# background resource needs are separate from the work of serving each request.
+# Now we can describe the application tier with the same building blocks: storage,
+# a server, and jobs. The important change is `ServerTypes.autoscaling()`. Its
+# instance count follows demand in whole instances, whereas our database remains
+# provisioned for the period.
+#
+# We are still describing what the service needs, without giving it any traffic.
+# The usage patterns later in the tutorial will provide the demand used for sizing.
 
 # %% {"tags": ["section:web"]}
 web_storage = Storage.from_defaults(
@@ -111,6 +154,15 @@ web_server = BoaviztaCloudServer.from_defaults(
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=web_storage)
 
+# %% [markdown] {"tags": ["section:web"]}
+# ### Describe web requests
+#
+# Use the same `Job` structure for application requests. Each job below describes
+# the web server's part of an action; its database query remains a separate job.
+# For example, the catalogue response payload is an application input we can later
+# change to explore a design alternative.
+
+# %% {"tags": ["section:web"]}
 serve_catalog = Job(
     "Serve catalog page", server=web_server,
     request_duration=SourceValue(120 * u.ms),
@@ -138,9 +190,13 @@ submit_order = Job(
 # %% [markdown] {"tags": ["section:journey"]}
 # ## Connect web and database jobs
 #
-# Put each web request and its database query in the same journey step. This
-# captures their combined work without inventing a separate database journey.
-# The example gives each shopper one browse, cart update and checkout.
+# We have described individual operations. To represent what happens when someone
+# uses the service, put the relevant jobs into a `UsageJourneyStep`.
+#
+# Browsing the catalogue triggers both `serve_catalog` and `read_catalog`, so they
+# belong to the same step. The other steps pair a web request with its database
+# write in the same way. Passing the existing job objects connects their work;
+# there is no need to recreate the database server or a separate database journey.
 #
 # [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -151,18 +207,35 @@ cart_step = UsageJourneyStep.from_defaults(
     "Add an item to the cart", jobs=[update_cart, write_cart])
 checkout_step = UsageJourneyStep.from_defaults(
     "Check out", jobs=[submit_order, write_order])
+# %% [markdown] {"tags": ["section:journey"]}
+# ### Assemble the shopping journey
+#
+# A `UsageJourney` groups these steps into one visit. With this list, each step
+# occurs once per journey. We can reuse that journey for different populations
+# without recreating its jobs or hardware.
+
+# %% {"tags": ["section:journey"]}
 journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, checkout_step])
 
 # %% [markdown]
 # ## Geographic demand
 #
-# Demand is specified per country. The generated profile smooths out shopping-hour,
-# weekend and seasonal peaks, which limits what it tells us about peak capacity.
+# A journey describes one visit. A `UsagePattern` adds who makes that visit, which
+# device and network they use, where they are, and how often the visit happens.
+# This is the link between a business input such as visits per year and the
+# technical work we have just described.
 #
-# Custom hourly timeseries can represent those variations. Edit them in Python
-# and re-export; the interface cannot manually edit their values.
+# First, define a demand projection. `ExplainableHourlyQuantitiesFromFormInputs`
+# turns its starting volume and growth assumptions into hourly occurrences. The
+# volume counts complete shopping journeys, rather than individual steps or queries.
+# We will use this projection separately for each country.
+#
+# This generated profile smooths out shopping-hour, weekend and seasonal peaks,
+# which limits what it tells us about peak capacity. Custom hourly timeseries can
+# represent those variations; edit them in Python and re-export, since the
+# interface cannot manually edit their values.
 
-# %% {"tags": ["baseline-end"]}
+# %%
 shopper_volume = {
     "start_date": "2025-01-01",
     "modeling_duration_value": 3,
@@ -172,6 +245,18 @@ shopper_volume = {
     "net_growth_rate_in_percentage": 8,
     "net_growth_rate_timespan": "year",
 }
+# %% [markdown]
+# ### Give the journey a population
+#
+# `Device.laptop()` and `Network.wifi_network()` choose predefined archetypes for
+# the shopper's device and connection. We then create a `UsagePattern` for each
+# country, linking the same journey and hardware to a location and demand profile.
+#
+# Demand is per pattern: reusing `shopper_volume` for two countries gives each of
+# them that volume. Their server jobs still point to the same shared infrastructure.
+# The `source` argument records where the projection came from; here it is user input.
+
+# %%
 laptop = Device.laptop()
 wifi = Network.wifi_network()
 france_shoppers = UsagePattern(
@@ -183,13 +268,32 @@ us_shoppers = UsagePattern(
     Countries.UNITED_STATES(),
     ExplainableHourlyQuantitiesFromFormInputs(shopper_volume, source=Sources.USER_DATA))
 
+# %% [markdown]
+# ### Connect the model with System
+#
+# Pass the usage patterns to `System`. Their links lead to the journey, jobs,
+# servers and storage, so the system can discover the infrastructure they use.
+# Our model now connects how people use the service to the work and hardware
+# needed to support them.
+
+# %% {"tags": ["baseline-end"]}
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 
 # %% [markdown]
 # ## Inspect numerical results
 #
-# These totals cover the full modeled period and both manufacturing and use.
-# Compare the country contributions, then inspect the infrastructure behind them.
+# We can now read calculated attributes from `system`. These are derived from the
+# linked inputs: there is no separate calculation to write for every server, job
+# or usage pattern. Reading a result computes what it needs; changing an input
+# updates the dependent results when they are read again.
+#
+# `total_footprint` contains hourly emissions. Its `.sum()` gives a total over the
+# modeled period, and `.display_quantity` presents the result with a suitable unit.
+# The manufacturing and use totals separate the two lifecycle phases.
+#
+# The loop then asks `attributed_footprint` for each country's share. It adds both
+# phases before summing over time. That lets us compare the two usage patterns
+# while still sharing the same application and database infrastructure.
 
 # %%
 print("Period total:", system.total_footprint.sum().display_quantity)
@@ -204,7 +308,12 @@ for shoppers in (france_shoppers, us_shoppers):
 # %% [markdown] {"tags": ["plot"]}
 # ## Optional footprint chart
 #
-# Use this breakdown by physical source to identify the largest contributors.
+# The numerical total tells us the size of the footprint. A breakdown by physical
+# source helps us decide what to inspect next: devices, network, servers or storage.
+# Look for the largest contributions before refining small assumptions.
+#
+# The plotting method writes an interactive HTML file; `IFrame` displays that file
+# inside the notebook.
 
 # %% {"tags": ["plot"]}
 from IPython.display import IFrame, display
@@ -215,12 +324,14 @@ display(IFrame("ecommerce_footprints.html", width="100%", height=470))
 # %% [markdown] {"tags": ["plot"]}
 # ## Follow footprint allocation
 #
-# The Sankey connects physical sources to the jobs, journey steps and shoppers
-# they support. Both country patterns share the web server and database jobs.
+# The same model can be read from a physical or a functional perspective. The
+# Sankey connects hardware and electricity to the jobs, journey steps and shoppers
+# they support. Follow a shared server's flow to see how its impact is allocated
+# between the country patterns.
 #
-# Successive columns allocate the same period total. Adding their totals would
-# count the footprint repeatedly. Hover over flows for amounts; small
-# contributions may be grouped.
+# Each successive column redistributes the same period footprint. Adding column
+# totals would count that footprint repeatedly. Hover over flows for amounts and
+# percentages; small contributions may be grouped.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#web-analysis:sankey")
@@ -232,12 +343,13 @@ display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 # %% [markdown] {"tags": ["plot"]}
 # ## Inspect the shopping relationships
 #
-# This view follows the French shopping pattern through its journey, jobs and
-# shared infrastructure. Lines show modeled relationships, not emission quantities.
-# The US pattern shares the journey but is outside this view.
+# To check the model's structure, start from the French shopping pattern and follow
+# its links through the journey, steps, jobs and hardware. This graph shows which
+# objects are connected; its lines are relationships rather than emission amounts.
 #
-# Country, devices, network and storage are hidden to focus on service calls.
-# They still contribute to the footprint.
+# The US pattern uses the same journey but is outside this view. Country, devices,
+# network and storage are hidden to keep the service calls readable. Hiding them
+# in the graph does not remove their contributions from the model.
 
 # %% {"tags": ["plot"]}
 built("executable-modeling-documentation#web-analysis:relationships")
@@ -250,14 +362,19 @@ display(IFrame("ecommerce_relationships.html", width="100%", height=600))
 # %% [markdown]
 # ## Follow a calculation
 #
-# Trace the server's power estimate to its inputs and sources. Here it comes from
-# a Boavizta hardware profile; changing that profile changes the estimate.
+# A result can be traced back to the inputs that produced it. Call `.explain()` on
+# `web_server.power` to inspect its calculation and sources. Here the power estimate
+# comes from the Boavizta hardware profile, so that profile is an assumption to
+# check if server electricity is important in the result.
 
 # %%
 print(web_server.power.explain())
 
 # %% [markdown] {"tags": ["plot"]}
-# The graph expands the same calculation. Its depth is limited for readability.
+# The calculus graph expands this explanation into formulas and dependencies.
+# Unlike the object-relationship graph, it follows a calculated quantity back
+# through the calculations that produced it. Hover over nodes to inspect them;
+# `max_depth` limits how much of that calculation is displayed.
 
 # %% {"tags": ["plot"]}
 web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3, width="100%", height="450px")
@@ -266,9 +383,13 @@ display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
 # %% [markdown] {"tags": ["plot"]}
 # ## Read hourly and cumulative server footprints
 #
-# The hourly curve shows electricity-related emissions for each hour. The cumulative
-# curve sums them since the start; a rising cumulative curve alone does not mean
-# hourly emissions are increasing. Both use CO2-eq mass units and exclude manufacturing.
+# An aggregate total can hide how emissions change with demand. Calling `.plot()`
+# on the server's use footprint shows the amount emitted in each hourly bin.
+# Adding `cumsum=True` instead accumulates those amounts from the start.
+#
+# Each hourly point is a mass of CO2-eq for that hour. A cumulative point is the
+# mass emitted since the model began, so a rising cumulative curve alone does not
+# mean hourly emissions are increasing. Neither curve includes manufacturing.
 #
 # These are the shared web server's emissions across both countries. Steps can
 # appear when demand requires another server instance.
@@ -281,10 +402,17 @@ web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=Tr
 # %% [markdown]
 # ## Compare a smaller catalogue page
 #
-# Try a smaller page payload while holding demand and the rest of the service
-# constant. Duplicate the model first: corresponding objects retain their IDs so
-# the interface can pair them in a comparison. Interpret the difference as a
-# scenario estimate under these assumptions.
+# Let's test a change while keeping the original model available for comparison.
+# `duplicate_system` copies the model and preserves the IDs of corresponding
+# objects. The copied system gets its own ID, allowing the interface to match
+# objects across the two scenarios.
+#
+# Find the catalogue job inside the copy by its retained ID, then change that
+# job's payload. Editing `serve_catalog` itself would change the original model.
+# The next reads of the two totals use their respective inputs automatically.
+#
+# This comparison holds demand and the rest of the service constant. Interpret
+# the difference as the effect of this intervention under the model's assumptions.
 
 # %%
 smaller_pages = duplicate_system(system)
@@ -300,14 +428,19 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 # %% [markdown]
 # ## Export to the interface
 #
-# Set `output_dir` near the start, then load the JSON files in the
-# [e-footprint interface](https://e-footprint.boavizta.org/). The comparison lists
-# the original first and the smaller-page variant second.
+# You can continue exploring the model in the
+# [e-footprint interface](https://e-footprint.boavizta.org/). Set `output_dir` near
+# the start, then use `system_to_json` to write the original model. `systems_to_json`
+# writes the comparison: the first system is the reference and the second is the
+# smaller-page variant.
 #
-# The single-model export contains inputs only by default. Set
-# `include_calculated_values = True` for complete calculated snapshots of both
-# models. Otherwise, comparisons include only the calculated results already
-# available on each model.
+# The single-model file contains inputs only by default. These are enough to load
+# the model and calculate results. Set `include_calculated_values = True` to also
+# save complete calculated snapshots of both models. Otherwise, comparison files
+# include the calculated results already available on each model.
+#
+# Open the single-model file to inspect or edit one scenario, or the comparison
+# file to examine the change side by side.
 
 # %%
 built("executable-modeling-documentation#interface-exports:web-files")

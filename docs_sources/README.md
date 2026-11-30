@@ -17,3 +17,13 @@ composition, with local reference links; standalone downloads use public URLs.
 # Deploying on github pages
 
     mkdocs gh-deploy
+
+# Writing tutorials
+
+Guide the reader through one model: introduce an object's role before creating
+it, explain the links as they are added, and interpret the computed results.
+Explain units, sourced inputs and defaults on first use. Distinguish work per
+operation from usage volume, and per-device activity from deployment. Keep
+parameter values in the code and consequential assumptions in the prose;
+implementation history and documentation-generation mechanics belong here,
+rather than in the modeling lesson.

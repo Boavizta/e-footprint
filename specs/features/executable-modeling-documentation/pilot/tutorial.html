@@ -7802,12 +7802,16 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Model-an-e-commerce-service">Model an e-commerce service<a class="anchor-link" href="#Model-an-e-commerce-service">¶</a></h1><p>A shopper browses a catalogue, adds an item to a cart and checks out. Model the
-web application and its database, inspect their footprint, then compare a
-smaller page payload.</p>
-<p>The assumptions are illustrative. Both countries use the same laptop, network
-and shopping journey; their electricity mixes differ. Replace these inputs with
-measurements for your service.</p>
+<h1 id="Model-an-e-commerce-service">Model an e-commerce service<a class="anchor-link" href="#Model-an-e-commerce-service">¶</a></h1><p>A shopper browses a catalogue, adds an item to a cart and checks out. Each action
+makes the web application do some work and query a database. We will describe
+that work, give it a volume of shoppers, and see how e-footprint turns the two
+into infrastructure needs and a carbon footprint.</p>
+<p>We will build the model in layers: hardware, work per request, a shopping
+journey, then demand. After inspecting the result, we will try a smaller page
+payload and compare it with the original model.</p>
+<p>The values are illustrative. Both countries use the same laptop, network and
+shopping journey; their electricity mixes differ. Use measurements for your
+service when turning this example into an assessment.</p>
 </div>
 </div>
 </div>
@@ -7818,13 +7822,31 @@ measurements for your service.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_notebook-setup" data-mime-type="text/markdown">
-<h2 id="Before-running">Before running<a class="anchor-link" href="#Before-running">¶</a></h2><p>Install <code>efootprint</code>. Optional charts and graphs also need <code>efootprint[viz]</code>
+<h2 id="Before-running">Before running<a class="anchor-link" href="#Before-running">¶</a></h2><p>Install <code>efootprint</code>. The optional charts and graphs also need <code>efootprint[viz]</code>
 and Jupyter/IPython. Server sizing uses the Boavizta API;
 <code>efootprint[boaviztapi]</code> adds an offline fallback.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_section:imports" id="cell-id=cell-002">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Read-the-modeling-inputs">Read the modeling inputs<a class="anchor-link" href="#Read-the-modeling-inputs">¶</a></h2><p>An e-footprint object has a name, inputs and links to other objects. Names help
+us recognize it later in tables and graphs. We will connect the objects as we
+describe the service rather than maintain a separate hardware inventory.</p>
+<p><code>SourceValue</code> wraps a numeric input with its unit and provenance. Multiplying by
+<code>u.GB_stored</code>, for example, makes a quantity of stored data; <code>u.GB_ram</code> describes
+memory. Keeping units on inputs lets calculations convert compatible quantities
+and catches incompatible ones. <code>SourceObject</code> wraps inputs such as a provider key
+that are not numeric quantities.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_section:imports" id="cell-id=cell-003">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7853,13 +7875,13 @@ and Jupyter/IPython. Server sizing uses the Boavizta API;
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:18,023 - INFO - Imported BoaviztaCloudServer in 0.04851 seconds.
+<pre>2026-11-30 19:34:21,765 - INFO - Imported BoaviztaCloudServer in 0.03400 seconds.
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-003">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-004">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7890,22 +7912,29 @@ and Jupyter/IPython. Server sizing uses the Boavizta API;
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-004">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-005">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:database" data-mime-type="text/markdown">
-<h2 id="Model-the-database">Model the database<a class="anchor-link" href="#Model-the-database">¶</a></h2><p>The database stays provisioned throughout the modeled period. The Boavizta
-profile is a hardware sizing proxy; it does not identify the database's host.
-Idle power defaults to zero here, so supply a measured value for an assessment.</p>
-<p>Separate background engine needs from per-query work and data growth. Storage
-accounts for its own hardware and energy; do not count those volumes again on
-the server.</p>
+<h2 id="Model-the-database">Model the database<a class="anchor-link" href="#Model-the-database">¶</a></h2><p>Let's start with the hardware that holds the product data. <code>Storage</code> describes
+the persistent data, while the server describes the machine running the engine.
+Passing <code>storage=db_storage</code> connects these objects: it is the storage attached
+to this server, rather than a second independent copy.</p>
+<p><code>Storage.from_defaults</code> fills unspecified inputs with defaults and lets us
+override the starting amount of data. <code>BoaviztaCloudServer.from_defaults</code> also
+uses a provider and instance type to obtain a reference hardware profile. Here
+that profile is a sizing proxy for an on-premise database. <code>on_premise()</code> keeps
+its provisioned capacity available throughout the modeled period.</p>
+<p>The engine's background RAM and CPU needs are separate from the work of queries.
+Idle power defaults to zero in this example; replace that assumption with a
+measurement when accounting for idle electricity. Storage accounts for its own
+hardware and energy, so those volumes should not be counted again on the server.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-005">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7923,8 +7952,36 @@ the server.</p>
     <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
     <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
     <span class="n">storage</span><span class="o">=</span><span class="n">db_storage</span><span class="p">)</span>
-
-<span class="n">read_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:database" data-mime-type="text/markdown">
+<h3 id="Describe-query-work">Describe query work<a class="anchor-link" href="#Describe-query-work">¶</a></h3><p>A <code>Job</code> describes one execution of an operation and links it to the server doing
+the work. Duration says how long its CPU and RAM are occupied. Data transferred
+is the network payload; data stored is the net addition to persistent data.</p>
+<p>Keep reads, cart writes and order writes as separate jobs so their different
+resource needs and data growth remain visible. At this stage we describe the
+cost of one operation. The journey and demand will tell us how often it happens.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">read_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
     <span class="s2">"Read product catalog"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
     <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
     <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
@@ -7953,23 +8010,27 @@ the server.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-006">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-009">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:web" data-mime-type="text/markdown">
-<h2 id="Model-the-web-application">Model the web application<a class="anchor-link" href="#Model-the-web-application">¶</a></h2><p>The web tier scales with demand, while the database stays provisioned. Its
-background resource needs are separate from the work of serving each request.</p>
+<h2 id="Model-the-web-application">Model the web application<a class="anchor-link" href="#Model-the-web-application">¶</a></h2><p>Now we can describe the application tier with the same building blocks: storage,
+a server, and jobs. The important change is <code>ServerTypes.autoscaling()</code>. Its
+instance count follows demand in whole instances, whereas our database remains
+provisioned for the period.</p>
+<p>We are still describing what the service needs, without giving it any traffic.
+The usage patterns later in the tutorial will provide the demand used for sizing.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-007">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-010">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">web_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
@@ -7982,8 +8043,34 @@ background resource needs are separate from the work of serving each request.</p
     <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
     <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
     <span class="n">storage</span><span class="o">=</span><span class="n">web_storage</span><span class="p">)</span>
-
-<span class="n">serve_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:web" data-mime-type="text/markdown">
+<h3 id="Describe-web-requests">Describe web requests<a class="anchor-link" href="#Describe-web-requests">¶</a></h3><p>Use the same <code>Job</code> structure for application requests. Each job below describes
+the web server's part of an action; its database query remains a separate job.
+For example, the catalogue response payload is an application input we can later
+change to explore a design alternative.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-012">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">serve_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
     <span class="s2">"Serve catalog page"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">web_server</span><span class="p">,</span>
     <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">120</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
     <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
@@ -8012,25 +8099,28 @@ background resource needs are separate from the work of serving each request.</p
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-008">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-013">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:journey" data-mime-type="text/markdown">
-<h2 id="Connect-web-and-database-jobs">Connect web and database jobs<a class="anchor-link" href="#Connect-web-and-database-jobs">¶</a></h2><p>Put each web request and its database query in the same journey step. This
-captures their combined work without inventing a separate database journey.
-The example gives each shopper one browse, cart update and checkout.</p>
+<h2 id="Connect-web-and-database-jobs">Connect web and database jobs<a class="anchor-link" href="#Connect-web-and-database-jobs">¶</a></h2><p>We have described individual operations. To represent what happens when someone
+uses the service, put the relevant jobs into a <code>UsageJourneyStep</code>.</p>
+<p>Browsing the catalogue triggers both <code>serve_catalog</code> and <code>read_catalog</code>, so they
+belong to the same step. The other steps pair a web request with its database
+write in the same way. Passing the existing job objects connects their work;
+there is no need to recreate the database server or a separate database journey.</p>
 <p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load this scenario in the interface</a>.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-009">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-014">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">browse_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
@@ -8039,32 +8129,66 @@ The example gives each shopper one browse, cart update and checkout.</p>
     <span class="s2">"Add an item to the cart"</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">update_cart</span><span class="p">,</span> <span class="n">write_cart</span><span class="p">])</span>
 <span class="n">checkout_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
     <span class="s2">"Check out"</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">submit_order</span><span class="p">,</span> <span class="n">write_order</span><span class="p">])</span>
-<span class="n">journey</span> <span class="o">=</span> <span class="n">UsageJourney</span><span class="p">(</span><span class="s2">"Shopping journey"</span><span class="p">,</span> <span class="n">uj_steps</span><span class="o">=</span><span class="p">[</span><span class="n">browse_step</span><span class="p">,</span> <span class="n">cart_step</span><span class="p">,</span> <span class="n">checkout_step</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-010">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:journey" data-mime-type="text/markdown">
+<h3 id="Assemble-the-shopping-journey">Assemble the shopping journey<a class="anchor-link" href="#Assemble-the-shopping-journey">¶</a></h3><p>A <code>UsageJourney</code> groups these steps into one visit. With this list, each step
+occurs once per journey. We can reuse that journey for different populations
+without recreating its jobs or hardware.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">journey</span> <span class="o">=</span> <span class="n">UsageJourney</span><span class="p">(</span><span class="s2">"Shopping journey"</span><span class="p">,</span> <span class="n">uj_steps</span><span class="o">=</span><span class="p">[</span><span class="n">browse_step</span><span class="p">,</span> <span class="n">cart_step</span><span class="p">,</span> <span class="n">checkout_step</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-017">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Geographic-demand">Geographic demand<a class="anchor-link" href="#Geographic-demand">¶</a></h2><p>Demand is specified per country. The generated profile smooths out shopping-hour,
-weekend and seasonal peaks, which limits what it tells us about peak capacity.</p>
-<p>Custom hourly timeseries can represent those variations. Edit them in Python
-and re-export; the interface cannot manually edit their values.</p>
+<h2 id="Geographic-demand">Geographic demand<a class="anchor-link" href="#Geographic-demand">¶</a></h2><p>A journey describes one visit. A <code>UsagePattern</code> adds who makes that visit, which
+device and network they use, where they are, and how often the visit happens.
+This is the link between a business input such as visits per year and the
+technical work we have just described.</p>
+<p>First, define a demand projection. <code>ExplainableHourlyQuantitiesFromFormInputs</code>
+turns its starting volume and growth assumptions into hourly occurrences. The
+volume counts complete shopping journeys, rather than individual steps or queries.
+We will use this projection separately for each country.</p>
+<p>This generated profile smooths out shopping-hour, weekend and seasonal peaks,
+which limits what it tells us about peak capacity. Custom hourly timeseries can
+represent those variations; edit them in Python and re-export, since the
+interface cannot manually edit their values.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-011">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-018">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">shopper_volume</span> <span class="o">=</span> <span class="p">{</span>
@@ -8076,7 +8200,36 @@ and re-export; the interface cannot manually edit their values.</p>
     <span class="s2">"net_growth_rate_in_percentage"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>
     <span class="s2">"net_growth_rate_timespan"</span><span class="p">:</span> <span class="s2">"year"</span><span class="p">,</span>
 <span class="p">}</span>
-<span class="n">laptop</span> <span class="o">=</span> <span class="n">Device</span><span class="o">.</span><span class="n">laptop</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Give-the-journey-a-population">Give the journey a population<a class="anchor-link" href="#Give-the-journey-a-population">¶</a></h3><p><code>Device.laptop()</code> and <code>Network.wifi_network()</code> choose predefined archetypes for
+the shopper's device and connection. We then create a <code>UsagePattern</code> for each
+country, linking the same journey and hardware to a location and demand profile.</p>
+<p>Demand is per pattern: reusing <code>shopper_volume</code> for two countries gives each of
+them that volume. Their server jobs still point to the same shared infrastructure.
+The <code>source</code> argument records where the projection came from; here it is user input.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">laptop</span> <span class="o">=</span> <span class="n">Device</span><span class="o">.</span><span class="n">laptop</span><span class="p">()</span>
 <span class="n">wifi</span> <span class="o">=</span> <span class="n">Network</span><span class="o">.</span><span class="n">wifi_network</span><span class="p">()</span>
 <span class="n">france_shoppers</span> <span class="o">=</span> <span class="n">UsagePattern</span><span class="p">(</span>
     <span class="s2">"Daily shoppers in France"</span><span class="p">,</span> <span class="p">[</span><span class="n">journey</span><span class="p">],</span> <span class="p">[</span><span class="n">laptop</span><span class="p">],</span> <span class="n">wifi</span><span class="p">,</span>
@@ -8086,8 +8239,34 @@ and re-export; the interface cannot manually edit their values.</p>
     <span class="s2">"Daily shoppers in the US"</span><span class="p">,</span> <span class="p">[</span><span class="n">journey</span><span class="p">],</span> <span class="p">[</span><span class="n">laptop</span><span class="p">],</span> <span class="n">wifi</span><span class="p">,</span>
     <span class="n">Countries</span><span class="o">.</span><span class="n">UNITED_STATES</span><span class="p">(),</span>
     <span class="n">ExplainableHourlyQuantitiesFromFormInputs</span><span class="p">(</span><span class="n">shopper_volume</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">Sources</span><span class="o">.</span><span class="n">USER_DATA</span><span class="p">))</span>
-
-<span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="s2">"E-commerce web and database system"</span><span class="p">,</span> <span class="p">[</span><span class="n">france_shoppers</span><span class="p">,</span> <span class="n">us_shoppers</span><span class="p">],</span> <span class="n">edge_usage_patterns</span><span class="o">=</span><span class="p">[])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Connect-the-model-with-System">Connect the model with System<a class="anchor-link" href="#Connect-the-model-with-System">¶</a></h3><p>Pass the usage patterns to <code>System</code>. Their links lead to the journey, jobs,
+servers and storage, so the system can discover the infrastructure they use.
+Our model now connects how people use the service to the work and hardware
+needed to support them.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-022">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="s2">"E-commerce web and database system"</span><span class="p">,</span> <span class="p">[</span><span class="n">france_shoppers</span><span class="p">,</span> <span class="n">us_shoppers</span><span class="p">],</span> <span class="n">edge_usage_patterns</span><span class="o">=</span><span class="p">[])</span>
 </pre></div>
 </div>
 </div>
@@ -8100,37 +8279,45 @@ and re-export; the interface cannot manually edit their values.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:18,273 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 85 ms.
+<pre>2026-11-30 19:34:21,981 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 85 ms.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:18,346 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 71 ms.
+<pre>2026-11-30 19:34:22,056 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-012">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-023">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Inspect-numerical-results">Inspect numerical results<a class="anchor-link" href="#Inspect-numerical-results">¶</a></h2><p>These totals cover the full modeled period and both manufacturing and use.
-Compare the country contributions, then inspect the infrastructure behind them.</p>
+<h2 id="Inspect-numerical-results">Inspect numerical results<a class="anchor-link" href="#Inspect-numerical-results">¶</a></h2><p>We can now read calculated attributes from <code>system</code>. These are derived from the
+linked inputs: there is no separate calculation to write for every server, job
+or usage pattern. Reading a result computes what it needs; changing an input
+updates the dependent results when they are read again.</p>
+<p><code>total_footprint</code> contains hourly emissions. Its <code>.sum()</code> gives a total over the
+modeled period, and <code>.display_quantity</code> presents the result with a suitable unit.
+The manufacturing and use totals separate the two lifecycle phases.</p>
+<p>The loop then asks <code>attributed_footprint</code> for each country's share. It adds both
+phases before summing over time. That lets us compare the two usage patterns
+while still sharing the same application and database infrastructure.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-013">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-024">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
@@ -8164,22 +8351,26 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-014">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-025">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Optional-footprint-chart">Optional footprint chart<a class="anchor-link" href="#Optional-footprint-chart">¶</a></h2><p>Use this breakdown by physical source to identify the largest contributors.</p>
+<h2 id="Optional-footprint-chart">Optional footprint chart<a class="anchor-link" href="#Optional-footprint-chart">¶</a></h2><p>The numerical total tells us the size of the footprint. A breakdown by physical
+source helps us decide what to inspect next: devices, network, servers or storage.
+Look for the largest contributions before refining small assumptions.</p>
+<p>The plotting method writes an interactive HTML file; <code>IFrame</code> displays that file
+inside the notebook.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-015">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-026">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">IFrame</span><span class="p">,</span> <span class="n">display</span>
@@ -8204,26 +8395,28 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-016">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-027">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Follow-footprint-allocation">Follow footprint allocation<a class="anchor-link" href="#Follow-footprint-allocation">¶</a></h2><p>The Sankey connects physical sources to the jobs, journey steps and shoppers
-they support. Both country patterns share the web server and database jobs.</p>
-<p>Successive columns allocate the same period total. Adding their totals would
-count the footprint repeatedly. Hover over flows for amounts; small
-contributions may be grouped.</p>
+<h2 id="Follow-footprint-allocation">Follow footprint allocation<a class="anchor-link" href="#Follow-footprint-allocation">¶</a></h2><p>The same model can be read from a physical or a functional perspective. The
+Sankey connects hardware and electricity to the jobs, journey steps and shoppers
+they support. Follow a shared server's flow to see how its impact is allocated
+between the country patterns.</p>
+<p>Each successive column redistributes the same period footprint. Adding column
+totals would count that footprint repeatedly. Hover over flows for amounts and
+percentages; small contributions may be grouped.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-017">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-028">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:sankey"</span><span class="p">)</span>
@@ -8243,14 +8436,14 @@ contributions may be grouped.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:18,586 - INFO - Function build took 17.1 ms to execute.
+<pre>2026-11-30 19:34:22,224 - INFO - Function build took 11.8 ms to execute.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:18,634 - INFO - Function figure took 65.2 ms to execute.
+<pre>2026-11-30 19:34:22,258 - INFO - Function figure took 45.5 ms to execute.
 </pre>
 </div>
 </div>
@@ -8263,26 +8456,27 @@ contributions may be grouped.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-018">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-029">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>This view follows the French shopping pattern through its journey, jobs and
-shared infrastructure. Lines show modeled relationships, not emission quantities.
-The US pattern shares the journey but is outside this view.</p>
-<p>Country, devices, network and storage are hidden to focus on service calls.
-They still contribute to the footprint.</p>
+<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>To check the model's structure, start from the French shopping pattern and follow
+its links through the journey, steps, jobs and hardware. This graph shows which
+objects are connected; its lines are relationships rather than emission amounts.</p>
+<p>The US pattern uses the same journey but is outside this view. Country, devices,
+network and storage are hidden to keep the service calls readable. Hiding them
+in the graph does not remove their contributions from the model.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-019">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-030">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:relationships"</span><span class="p">)</span>
@@ -8316,23 +8510,25 @@ They still contribute to the footprint.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-020">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-031">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Follow-a-calculation">Follow a calculation<a class="anchor-link" href="#Follow-a-calculation">¶</a></h2><p>Trace the server's power estimate to its inputs and sources. Here it comes from
-a Boavizta hardware profile; changing that profile changes the estimate.</p>
+<h2 id="Follow-a-calculation">Follow a calculation<a class="anchor-link" href="#Follow-a-calculation">¶</a></h2><p>A result can be traced back to the inputs that produced it. Call <code>.explain()</code> on
+<code>web_server.power</code> to inspect its calculation and sources. Here the power estimate
+comes from the Boavizta hardware profile, so that profile is an assumption to
+check if server electricity is important in the result.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-021">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-032">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
@@ -8361,22 +8557,25 @@ data extraction from ({'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'To
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-022">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-033">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<p>The graph expands the same calculation. Its depth is limited for readability.</p>
+<p>The calculus graph expands this explanation into formulas and dependencies.
+Unlike the object-relationship graph, it follows a calculated quantity back
+through the calculations that produced it. Hover over nodes to inspect them;
+<code>max_depth</code> limits how much of that calculation is displayed.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-023">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-034">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">calculus_graph_to_file</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="s2">"ecommerce_power_graph.html"</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="s2">"450px"</span><span class="p">)</span>
@@ -8406,26 +8605,29 @@ data extraction from ({'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'To
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-024">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-035">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Read-hourly-and-cumulative-server-footprints">Read hourly and cumulative server footprints<a class="anchor-link" href="#Read-hourly-and-cumulative-server-footprints">¶</a></h2><p>The hourly curve shows electricity-related emissions for each hour. The cumulative
-curve sums them since the start; a rising cumulative curve alone does not mean
-hourly emissions are increasing. Both use CO2-eq mass units and exclude manufacturing.</p>
+<h2 id="Read-hourly-and-cumulative-server-footprints">Read hourly and cumulative server footprints<a class="anchor-link" href="#Read-hourly-and-cumulative-server-footprints">¶</a></h2><p>An aggregate total can hide how emissions change with demand. Calling <code>.plot()</code>
+on the server's use footprint shows the amount emitted in each hourly bin.
+Adding <code>cumsum=True</code> instead accumulates those amounts from the start.</p>
+<p>Each hourly point is a mass of CO2-eq for that hour. A cumulative point is the
+mass emitted since the model began, so a rising cumulative curve alone does not
+mean hourly emissions are increasing. Neither curve includes manufacturing.</p>
 <p>These are the shared web server's emissions across both countries. Steps can
 appear when demand requires another server instance.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-025">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-036">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:footprint-timeline"</span><span class="p">)</span>
@@ -8453,7 +8655,7 @@ appear when demand requires another server instance.</p>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>(&lt;Figure size 1000x400 with 1 Axes&gt;,
  &lt;Axes: title={'center': 'Cumulative hourly use footprint'}, ylabel='g'&gt;)</pre>
@@ -8462,25 +8664,30 @@ appear when demand requires another server instance.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-026">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-037">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Compare-a-smaller-catalogue-page">Compare a smaller catalogue page<a class="anchor-link" href="#Compare-a-smaller-catalogue-page">¶</a></h2><p>Try a smaller page payload while holding demand and the rest of the service
-constant. Duplicate the model first: corresponding objects retain their IDs so
-the interface can pair them in a comparison. Interpret the difference as a
-scenario estimate under these assumptions.</p>
+<h2 id="Compare-a-smaller-catalogue-page">Compare a smaller catalogue page<a class="anchor-link" href="#Compare-a-smaller-catalogue-page">¶</a></h2><p>Let's test a change while keeping the original model available for comparison.
+<code>duplicate_system</code> copies the model and preserves the IDs of corresponding
+objects. The copied system gets its own ID, allowing the interface to match
+objects across the two scenarios.</p>
+<p>Find the catalogue job inside the copy by its retained ID, then change that
+job's payload. Editing <code>serve_catalog</code> itself would change the original model.
+The next reads of the two totals use their respective inputs automatically.</p>
+<p>This comparison holds demand and the rest of the service constant. Interpret
+the difference as the effect of this intervention under the model's assumptions.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-027">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-038">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">smaller_pages</span> <span class="o">=</span> <span class="n">duplicate_system</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
@@ -8504,7 +8711,7 @@ scenario estimate under these assumptions.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 19:14:19,282 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+<pre>2026-11-30 19:34:22,709 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 </pre>
 </div>
 </div>
@@ -8520,28 +8727,32 @@ Difference: -93.6 kilogram
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-028">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-039">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Export-to-the-interface">Export to the interface<a class="anchor-link" href="#Export-to-the-interface">¶</a></h2><p>Set <code>output_dir</code> near the start, then load the JSON files in the
-<a href="https://e-footprint.boavizta.org/">e-footprint interface</a>. The comparison lists
-the original first and the smaller-page variant second.</p>
-<p>The single-model export contains inputs only by default. Set
-<code>include_calculated_values = True</code> for complete calculated snapshots of both
-models. Otherwise, comparisons include only the calculated results already
-available on each model.</p>
+<h2 id="Export-to-the-interface">Export to the interface<a class="anchor-link" href="#Export-to-the-interface">¶</a></h2><p>You can continue exploring the model in the
+<a href="https://e-footprint.boavizta.org/">e-footprint interface</a>. Set <code>output_dir</code> near
+the start, then use <code>system_to_json</code> to write the original model. <code>systems_to_json</code>
+writes the comparison: the first system is the reference and the second is the
+smaller-page variant.</p>
+<p>The single-model file contains inputs only by default. These are enough to load
+the model and calculate results. Set <code>include_calculated_values = True</code> to also
+save complete calculated snapshots of both models. Otherwise, comparison files
+include the calculated results already available on each model.</p>
+<p>Open the single-model file to inspect or edit one scenario, or the comparison
+file to examine the change side by side.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-029">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-040">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#interface-exports:web-files"</span><span class="p">)</span>
