@@ -56,6 +56,10 @@ Independent FULL review found no issues. Inspect IoT visual layout in the final 
 
 Independent STANDARD review found no issues. Verify context links in the regenerated website and examine repeated scenario loading between reference generation and placeholder discovery. All 45 previously documented concrete classes remain represented once. Suspended agent-guidance retains ownership of old chat-kit pointers and its reference-system annotations.
 
+### publish-documentation
+
+FULL review found and resolved command/site formatting divergence, generated-download indexing and IoT Sankey crowding (d978f756, 3ab9ca2f, 6af743b2). The shared website wrapper is the publication boundary for both command and full build; the generic renderer remains standalone. Recheck enlarged IoT layout after the final build. All 42 node labels and 51 links, their amounts and hover text match the prior chart. Technical column headers are replaced by adjacent ordered prose; aggregation and packaged inputs are unchanged. Final site links/downloads and reference context destinations were checked.
+
 ## End-of-run gate
 
 generation-tools: full suite after review fixes passed (1,846 passed, 29 skipped). Four planned tooling tests pass. Independent FULL review findings resolved in 51627e04 and f58664cf.
@@ -67,6 +71,8 @@ web-analysis: full suite passed (1,848 passed, 27 skipped, 134 subtests); narrow
 remaining-scenarios: full suite passed (1,862 passed, 23 skipped, 134 subtests); final narrow suite passed all 36 tests. Strict MkDocs passed against the pre-integration generated site. Independent FULL review found no issues and independently verified conversion freshness for all four scenarios. Plan check passes with generated-artifact decisions recorded in plan.md.
 
 reference-pages: full suite passed (1,864 passed, 21 skipped); both planned narrow tests pass. Explicit isolated generation produced all 45 reference pages and their calculation graphs using live Boavizta data. Strict pre-integration MkDocs and the approved-plan check pass. Independent review found no issues.
+
+publish-documentation: six-view fresh notebook/Python matrix with and without plots passes. Review fixes passed six tooling and 38 scenario/publication checks; all conversion freshness checks pass. Live full generation produced 45 references and six executed views, with zero missing local targets, 24 downloads and 28 origin links. Strict MkDocs passed before the final review fixes; the full end-of-run gate follows global review.
 
 ## Spend
 

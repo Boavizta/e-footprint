@@ -23,8 +23,6 @@ Extend the existing example and guide registries with source and reading paths, 
 
 Keep introductory examples and how-to scenarios as their existing owners, with several guides allowed per scenario. Output-free Markdown beside each packaged JSON gives installed consumers complete explanations without Jupytext, execution or notebook outputs. Listing metadata and reading paths remain passive.
 
-Note: **Focused-guide checks are staged until their source tags land.** While focused-guide section tags await #focused-guides, guide-link checks with nonempty section selections read their existing pages. #focused-guides removes that temporary branch and verifies every guide from its generated source selection.
-
 ## #baseline-tools
 
 Execute the selected construction in a fresh kernel with deterministic object and source ids, then save inputs-only JSON to the explicit destination.
@@ -48,6 +46,10 @@ Teach infrastructure, jobs, journeys, geographic demand, numerical results, attr
 Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce.
 
 Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model.
+
+Changed: **Refresh the packaged e-commerce reading with its focused source sections.** The approved guide piece did not separately mark the generated introductory/ecommerce.md. Commit that conversion with the source tags and cleared notebook selections so installed reading and prerequisite-complete guides stay consistent. → code "efootprint/modeling_examples/introductory/ecommerce.md"; commit 35286bce
+
+Changed: **Take back the redundant registry place because catalogue already supplied its selections.** The approved #focused-guides place proposed adding explicit prerequisite section selections, but #catalogue committed those tuples first. This piece supplies their source tags and removes the redundant marker; writing the same registry selection again adds nothing. → unbuilt "Select the shared e-commerce imports"; commit f5e9fd36; commit 35286bce
 
 ## #web-analysis
 
