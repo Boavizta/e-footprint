@@ -22,6 +22,7 @@ from efootprint.api_utils.system_to_json import system_to_json
 from efootprint.builders.timeseries import (
     ExplainableHourlyQuantitiesFromFormInputs,
     ExplainableRecurrentQuantitiesFromConstant,
+    ExplainableRecurrentQuantitiesFromWeeklyPattern,
 )
 from efootprint.modeling_examples import load_introductory_example_system, load_example_system
 from efootprint.modeling_examples.how_to.registry import (
@@ -30,7 +31,8 @@ from efootprint.modeling_examples.introductory.registry import (
     INTRODUCTORY_EXAMPLES,
     IntroductoryExample,
 )
-from comprehension_harness.python.declare import planned_test
+from comprehension_harness.python.declare import planned_test, titled
+from tests.optional_dependencies import needs_viz
 
 MKDOCS_SOURCEFILES = (
     Path(__file__).resolve().parent.parent / "docs_sources" / "mkdocs_sourcefiles")
@@ -56,8 +58,6 @@ def _modeling_object_ids(system_data: dict) -> list[str]:
     ]
 
 
-# @planned executable-modeling-documentation#baseline-generation Accept constant and weekly-profile recurrent builders and preserve authored form inputs without imposing a three-year horizon on every hourly input.
-
 def _assert_input_timeseries_are_editable_builders(system, example_id: str) -> None:
     checked = []
     for obj in [system, *system.all_linked_objects]:
@@ -71,11 +71,12 @@ def _assert_input_timeseries_are_editable_builders(system, example_id: str) -> N
                 assert isinstance(value, ExplainableHourlyQuantitiesFromFormInputs), (
                     f"{example_id}: {type(obj).__name__}.{attr_name} on {obj.name!r} must use "
                     "ExplainableHourlyQuantitiesFromFormInputs so it is editable in the interface.")
-                assert value.form_inputs["modeling_duration_value"] == 3
-                assert value.form_inputs["modeling_duration_unit"] == "year"
+                assert value.form_inputs["modeling_duration_value"] > 0
+                assert value.form_inputs["modeling_duration_unit"]
                 checked.append((obj, attr_name))
             elif isinstance(value, ExplainableRecurrentQuantities):
-                assert isinstance(value, ExplainableRecurrentQuantitiesFromConstant), (
+                assert isinstance(value, (ExplainableRecurrentQuantitiesFromConstant,
+                                          ExplainableRecurrentQuantitiesFromWeeklyPattern)), (
                     f"{example_id}: {type(obj).__name__}.{attr_name} on {obj.name!r} must use "
                     "ExplainableRecurrentQuantitiesFromConstant so it is editable in the interface.")
                 checked.append((obj, attr_name))
@@ -207,22 +208,6 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
     _assert_input_timeseries_are_editable_builders(load_introductory_example_system(example.id), example.id)
 
 
-@_introductory_example_params
-# @planned.remove executable-modeling-documentation#baseline-generation The planned baseline equality case below consolidates both authoring round-trip cases; no duplicate case is added.
-
-def test_introductory_authoring_script_round_trips_to_committed_json(example: IntroductoryExample):
-    authoring = importlib.import_module(
-        f"efootprint.modeling_examples.introductory._authoring.{example.id}")
-    freshly_built = system_to_json(
-        authoring.build_system(), save_computed_state=False)
-    with open(example.json_path) as f:
-        committed = json.load(f)
-    assert freshly_built == committed, (
-        f"Introductory example {example.id} JSON does not match the output of build_system(); "
-        f"re-run `python -m efootprint.modeling_examples.introductory._authoring.{example.id}` "
-        f"and commit the regenerated JSON.")
-
-
 # Retitles the introductory equality case for e-commerce first; later migrations extend the same case.
 # The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
 # @planned executable-modeling-documentation#ml-guide Extend the shared baseline equality case to converted ML, replacing its constructor round-trip check.
@@ -231,9 +216,28 @@ def test_introductory_authoring_script_round_trips_to_committed_json(example: In
 
 # @planned executable-modeling-documentation#streaming-guide Extend the shared baseline equality case to the registered streaming source and its packaged model.
 
-@planned_test("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
-def test_packaged_models_match_unmodified_tutorial_baselines():
-    pass
+@needs_viz
+@titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
+def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path):
+    from docs_sources.doc_utils import modeling_examples
+    from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
+    from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
+
+    example = _ecommerce_presentation()
+    flags_before = ModelingObject._use_name_as_id, Source._use_name_as_id
+    generated = modeling_examples.regenerate_example(example, output_path=tmp_path / "baseline.json")
+    committed = json.loads(INTRODUCTORY_EXAMPLES[0].json_path.read_text())
+    assert json.loads(generated.read_text()) == committed
+    assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags_before
+    for without_plots in (False, True):
+        work = tmp_path / ("without-plots" if without_plots else "complete")
+        work.mkdir()
+        _run_ecommerce_sequence(work, without_plots=without_plots, after=(
+            "system_to_json(system, save_computed_state=False, output_filepath='retained-original.json')"
+        ))
+        retained = json.loads((work / "retained-original.json").read_text())
+        assert _normalize_generated_ids(retained) == _normalize_generated_ids(committed)
+
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
@@ -257,3 +261,76 @@ def test_iot_site_grouping_preserves_deployment_assumptions():
 @planned_test("executable-modeling-documentation#ml-guide: Training retains twelve annual runs with uniform hourly demand and editable inference growth")
 def test_ml_example_retains_annual_training_volume():
     pass
+
+
+def _ecommerce_presentation():
+    pytest.importorskip("jupytext")
+    pytest.importorskip("nbclient")
+    pytest.importorskip("nbconvert")
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        id="ecommerce",
+        source_path=Path(__file__).resolve().parents[1] /
+        "efootprint/modeling_examples/introductory/_authoring/ecommerce.py",
+        doc_path="tutorial.md",
+    )
+
+
+_ECOMMERCE_API_SETUP = """
+import efootprint.builders.hardware.boavizta_cloud_server as cloud
+
+def fixed_cloud_response(url, params):
+    assert url == "https://api.boavizta.org/v1/cloud/instance"
+    assert params["provider"] == "scaleway"
+    assert params["instance_type"] in ("ent1-s", "ent1-l")
+    large = params["instance_type"] == "ent1-l"
+    return {
+        "impacts": {"gwp": {"embedded": {"value": 400 if large else 100}}},
+        "verbose": {
+            "avg_power": {"unit": "W", "value": 80 if large else 20},
+            "use_time_ratio": {"value": 1},
+            "memory": {"unit": "GB", "value": 64 if large else 16},
+            "vcpu": {"value": 32 if large else 8},
+        },
+    }
+
+cloud.call_boaviztapi = fixed_cloud_response
+"""
+
+
+def _run_ecommerce_sequence(work_dir, *, without_plots, after="", output_dir=None):
+    import nbformat
+    from docs_sources.doc_utils import modeling_examples
+
+    example = _ecommerce_presentation()
+    notebook = modeling_examples.select_example_cells(
+        modeling_examples.read_example_notebook(example.source_path), without_plots=without_plots)
+    if output_dir is not None:
+        for cell in notebook.cells:
+            cell.source = cell.source.replace('output_dir = Path("ecommerce_outputs")',
+                                              f"output_dir = Path({str(output_dir)!r})")
+    notebook.cells.append(nbformat.v4.new_code_cell(
+        "from efootprint.api_utils.system_to_json import system_to_json\n" + after))
+    return modeling_examples._execute_notebook(
+        notebook, work_dir=work_dir,
+        setup=("%matplotlib inline\n" if not without_plots else "") + _ECOMMERCE_API_SETUP)
+
+
+def _normalize_generated_ids(document):
+    identifiers = {
+        key: (f"Source:{value['name']}:{value['link']}" if group == "Sources"
+              else f"{group}:{value['name']}")
+        for group, values in document.items() if isinstance(values, dict)
+        for key, value in values.items()
+    }
+
+    def normalize(value):
+        if isinstance(value, dict):
+            return {identifiers.get(key, key): (item if key in ("name", "label") else normalize(item))
+                    for key, item in value.items()}
+        if isinstance(value, list):
+            return [normalize(item) for item in value]
+        return identifiers.get(value, value) if isinstance(value, str) else value
+
+    return normalize(document)
