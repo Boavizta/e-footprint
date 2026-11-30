@@ -52,6 +52,10 @@ Independent STANDARD review found no issues. Check Sankey sizing and resource UR
 
 Independent FULL review found no issues. Inspect IoT visual layout in the final website, verify published resource/download URLs, and remove the temporary focused-guide assertion branch when source sections land. Catalogue paths and all four packaged baselines are ready for reference consolidation. The interface starter handoff remains pending its companion plan.
 
+### reference-pages
+
+Independent STANDARD review found no issues. Verify context links in the regenerated website and examine repeated scenario loading between reference generation and placeholder discovery. All 45 previously documented concrete classes remain represented once. Suspended agent-guidance retains ownership of old chat-kit pointers and its reference-system annotations.
+
 ## End-of-run gate
 
 generation-tools: full suite after review fixes passed (1,846 passed, 29 skipped). Four planned tooling tests pass. Independent FULL review findings resolved in 51627e04 and f58664cf.
@@ -61,6 +65,8 @@ web-pilot: full suite after the independent FULL review's test-isolation fix a86
 web-analysis: full suite passed (1,848 passed, 27 skipped, 134 subtests); narrow publication/baseline/export checks and approved-plan check pass. Full comprehension check passes after the missing publication opening event was corrected. Independent review found no issues.
 
 remaining-scenarios: full suite passed (1,862 passed, 23 skipped, 134 subtests); final narrow suite passed all 36 tests. Strict MkDocs passed against the pre-integration generated site. Independent FULL review found no issues and independently verified conversion freshness for all four scenarios. Plan check passes with generated-artifact decisions recorded in plan.md.
+
+reference-pages: full suite passed (1,864 passed, 21 skipped); both planned narrow tests pass. Explicit isolated generation produced all 45 reference pages and their calculation graphs using live Boavizta data. Strict pre-integration MkDocs and the approved-plan check pass. Independent review found no issues.
 
 ## Spend
 
