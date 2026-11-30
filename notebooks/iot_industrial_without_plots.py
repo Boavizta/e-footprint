@@ -44,7 +44,7 @@ from efootprint.core.hardware.edge.edge_device_group import EdgeDeviceGroup
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built, planned
+from efootprint.narrate import built
 from pathlib import Path
 
 built("executable-modeling-documentation#edge-tutorial:scenario")
@@ -269,5 +269,30 @@ print("Original:", system.total_footprint.sum().display_quantity)
 print("Fewer uploads:", fewer_uploads.total_footprint.sum().display_quantity)
 print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).sum().display_quantity)
 
+# %% [markdown]
+# ## Export to the interface
+#
+# Set output_dir near the start to choose where files are written. The single model
+# contains the original fleet. The comparison holds that reference first and the
+# fewer-upload variant second. Both export paths work without plotting.
+#
+# The [web export lesson](tutorial.md#export-to-the-interface) explains inputs-only
+# imports and calculated snapshots. Set include_calculated_values to True to
+# materialize all serializable results before exporting both models. These files
+# are independent of explicit packaged-starter regeneration.
+
 # %%
-planned("executable-modeling-documentation#edge-exports:edge-files", "Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting.")
+built("executable-modeling-documentation#edge-exports:edge-files")
+from efootprint.api_utils.system_to_json import (
+    materialize_serialized_state, system_to_json, systems_to_json,
+)
+
+output_dir.mkdir(parents=True, exist_ok=True)
+if include_calculated_values:
+    materialize_serialized_state(system)
+    materialize_serialized_state(fewer_uploads)
+system_to_json(system, save_computed_state=include_calculated_values,
+               output_filepath=str(output_dir / "iot_industrial.json"))
+systems_to_json([system, fewer_uploads],
+                output_filepath=str(output_dir / "iot_industrial_comparison.json"))
+print("Exported model and reference-first comparison to", output_dir.resolve())
