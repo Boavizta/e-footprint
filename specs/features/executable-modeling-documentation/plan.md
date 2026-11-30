@@ -13,11 +13,13 @@ Keep the source valid Python. Plot-tagged cells include plotting imports and cha
 
 ## #presentation-tools
 
-Convert selected cells into cleared notebooks and output-free readings, and execute documentation in fresh kernels with isolated output directories.
+Convert selected cells into cleared notebooks and plot-free, output-free readings, and execute documentation in fresh kernels with isolated output directories.
 
 Keep conversion independent of execution. Preserve explicit notebook displays at their source cells, rewrite local resource URLs, and copy dependencies without appending displays. Execution failures propagate. These functions accept scenario metadata before the website switches to them.
 
 Changed: **Display generated resources explicitly at their source cells.** The approved plan required embedded resources without choosing how file outputs appear. Automatically appending generated files duplicates displayed charts and moves visuals past their explanatory prose. Preserve explicit notebook displays, rewrite their local resource URLs, and copy dependencies without appending additional displays. File-only plotting calls must explicitly display files intended for documentation → reason "Preserve explicit notebook displays"; affects #presentation-tools:execute-docs; commit f58664cf
+
+Changed: **Generate the Markdown reading from the selection without plots.** The approved conversion clause did not specify the Markdown selection. Using the complete notebook includes plotting instructions and setup, contrary to the spec's complete reading requirement. Select without-plots cells for Markdown; retain full notebooks, full Python, and executed documentation for plotting guidance → statement "plot-free, output-free readings"; affects #presentation-tools:convert; commit 0a96ff2e
 
 ## #catalogue
 
@@ -43,11 +45,15 @@ Turn the existing e-commerce scenario into the main web tutorial, retaining its 
 
 Teach infrastructure, jobs, journeys, geographic demand, numerical results, attribution and explainability with explicit assumptions. Keep Boavizta-backed servers and editable volumes. Review this pilot's generated outputs before migrating IoT, ML and streaming.
 
+Changed: **Replace the introductory constructor test in the joint conversion commit.** The approved removal belongs to #baseline-generation; converting its constructor and replacing the test land together, as the delivery requires. The checker also attributes the deletion to #ecommerce-tutorial because both pieces share that commit. The new baseline case compares every input and relationship and preserves the original through complete runs → test "test_introductory_authoring_script_round_trips_to_committed_json"; affects #baseline-generation "The planned baseline equality case below"; commit d8ac3ddc
+
 ## #focused-guides
 
 Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce.
 
 Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model.
+
+Changed: **Keep guide section tagging pending in the sequential source.** The approved marker stood inside the constructor removed by the web pilot. Relocate the pending declaration to the module with a new place id; the original constructor place is taken back. Guide selection remains work for publish-documentation → unbuilt "build_system"; affects #focused-guides:shared-sections; affects #focused-guides:sequential-sections; commit d8ac3ddc; commit fdbe94b9
 
 ## #edge-tutorial
 
@@ -114,6 +120,8 @@ Builds on #reference-examples. Keep origin as documentation-only metadata paired
 Tell how e-commerce becomes the notebook, reading, packaged model and published documentation as a doc-scoped narrative of the recurring generation pattern.
 
 The source and recorded generation steps give authors the example to follow when adding another scenario. Deliberate selection and execution boundaries are explained where they apply. Architecture retains source ownership and the runtime/development boundary, linking to the narrative. No separate contributor instructions are maintained.
+
+Changed: **Retain generated e-commerce reading and JSON for pilot validation.** The approved narrative used explicit paths without naming these generated package files as source places. Save the reading beside the packaged JSON and retain live-regenerated inputs for user review. Regenerated JSON preserves every baseline input and relationship; its ordering changes with traversal. No catalogue rollout or website switch is included → code "ecommerce.json"; code "ecommerce.md"; commit bfe6db23
 
 ## #shared-guidance
 
