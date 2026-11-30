@@ -15,7 +15,9 @@ Keep the source valid Python. Plot-tagged cells include plotting imports and cha
 
 Convert selected cells into cleared notebooks and output-free readings, and execute documentation in fresh kernels with isolated output directories.
 
-Keep conversion independent of execution. Preserve notebook-exported outputs and explicitly embed generated chart and graph resources; execution failures propagate. These functions accept scenario metadata before the website switches to them.
+Keep conversion independent of execution. Preserve explicit notebook displays at their source cells, rewrite local resource URLs, and copy dependencies without appending displays. Execution failures propagate. These functions accept scenario metadata before the website switches to them.
+
+Changed: **Display generated resources explicitly at their source cells.** The approved plan required embedded resources without choosing how file outputs appear. Automatically appending generated files duplicates displayed charts and moves visuals past their explanatory prose. Preserve explicit notebook displays, rewrite their local resource URLs, and copy dependencies without appending additional displays. File-only plotting calls must explicitly display files intended for documentation → reason "Preserve explicit notebook displays"; affects #presentation-tools:execute-docs; commit f58664cf
 
 ## #catalogue
 
