@@ -1,0 +1,463 @@
+{
+  "feature": "bug-fixes-2026-11",
+  "base": "3a25be6ec1877712d8e5e129b0be9e6a78e76966",
+  "approvedOn": "2026-11-30",
+  "units": [
+    {
+      "kind": "piece",
+      "name": "#zero-duration-refused",
+      "facets": {
+        "statement": [
+          "An input its class lists as strictly positive is refused at 0, at construction and on a live edit, with a message naming the input. Jobs list their request duration."
+        ],
+        "reason": [
+          "Today only a negative is refused: the 0 is accepted, then divides the job's data once its system pulls its capacity guards. Refused: computing with a 0 duration, which silently drops the job's data from the footprint; a minimum on the interface's form, a guard on the reader's side. No saved file holds one: its system never computed."
+        ],
+        "sites": [
+          "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject — Add a classmethod listing the inputs a class refuses at 0, none by default.",
+          "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject._check_input_value_positivity_and_unit — Refuse a 0 too, naming the input, when the class lists it as strictly positive.",
+          "changed efootprint/core/usage/job.py in JobBase — List request_duration among the inputs a job refuses at 0."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/usage/test_job_zero_request_duration.py — a zero request duration is refused at construction and on a live edit, naming the input"
+        ],
+        "reproductions": [
+          "tests/usage/test_job_zero_request_duration.py — a zero request duration is refused at construction and on a live edit, naming the input ⇒ 8a257330b17a"
+        ],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "decision",
+      "name": "Bug: A job with a request duration of 0 fails with a bare \"division by zero\"",
+      "facets": {
+        "text": [
+          "A modeler gives a job a request duration of 0. The job is accepted. The system that holds it then fails to build on a `ZeroDivisionError` naming neither the job nor the input, and the interface's job form shows \"division by zero\". Diagnosed in the interface's `diagnostics/zero-request-duration.md`."
+        ]
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "refuse-zero-duration (easy) #zero-duration-refused — One piece, its cause known. The agent-guidance feature, on hold, plans changes to the same input checks: the second to land rebases. The interface's builder piece does not wait on this one."
+        ]
+      }
+    },
+    {
+      "kind": "story",
+      "name": "A model is constructed from inputs and linked into a system",
+      "facets": {
+        "steps": [
+          "AfterInitMeta.__call__#2 — The constructor attaches inputs through type, unit and choice checks and wraps their relationship links; its subclass hook finishes the object. **This phase is passive**, so attaching inputs starts no update transaction.",
+          "AfterInitMeta.__call__#3 — The completed instance becomes live: **later input assignments use update transactions**, so construction's passive boundary cannot bypass validation of an edit.",
+          "JobBase.__init__ — Job inputs receive labels and the RAM quantity is converted to its canonical unit: **these operations expect explainable quantities before ordinary input attachment validates them**.",
+          "System.check_no_object_to_link_is_already_linked_to_another_system#1 — The system checks ownership throughout its linked model: **every modeling object belongs to at most one system**, including objects reached through shared components.",
+          "System.after_init — The system pulls guards across the linked model before construction completes: **invalid capacity fails here**, while ordinary outputs are computed only when read."
+        ]
+      }
+    }
+  ],
+  "chains": {
+    "zero-duration-refused": [
+      {
+        "file": "tests/usage/test_job_zero_request_duration.py",
+        "title": "a zero request duration is refused at construction and on a live edit, naming the input",
+        "failure": {
+          "message": "AssertionError: assert {'Job built w...ion': '0.0 s'} == {'Job built w...ion': '1.0 s'}\n  \n  Differing items:\n  \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mlive Job edited to 0 s\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[33m'\u001b[39;49;00m\u001b[33maccepted\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m}\u001b[90m\u001b[39;49;00m != \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mlive Job edited to 0 s\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[33m'\u001b[39;49;00m\u001b[33mrefused, naming request_duration\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m}\u001b[90m\u001b[39;49;00m\n  \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mlive Job keeps its duration\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[33m'\u001b[39;49;00m\u001b[33m0.0 s\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m}\u001b[90m\u001b[39;49;00m != \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mlive Job keeps its duration\u001b[39;49;00...\n  \n  ...Full output truncated (4 lines hidden), use '-vv' to show",
+          "file": "tests/usage/test_job_zero_request_duration.py",
+          "line": 37
+        },
+        "crossed": [
+          {
+            "change": "changed",
+            "file": "efootprint/abstract_modeling_classes/modeling_object.py",
+            "fn": "ModelingObject._check_input_value_positivity_and_unit",
+            "sentence": "Refuse a 0 too, naming the input, when the class lists it as strictly positive.",
+            "expect": null,
+            "distinct": [],
+            "crossings": [
+              {
+                "watch": {
+                  "input": "lifespan",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "carbon_footprint_manufacturing_per_storage_capacity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "storage_capacity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_replication_factor",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_storage_duration",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_storage_need",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "carbon_footprint_manufacturing",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "power",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "lifespan",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "idle_power",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "ram",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "compute",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "power_usage_effectiveness",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "average_carbon_intensity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "utilization_rate",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_ram_consumption",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_compute_consumption",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "lifespan",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "carbon_footprint_manufacturing_per_storage_capacity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "storage_capacity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_replication_factor",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_storage_duration",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_storage_need",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "lifespan",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "compute",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "power_usage_effectiveness",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "average_carbon_intensity",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "utilization_rate",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_ram_consumption",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "base_compute_consumption",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "gpu_power",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "gpu_idle_power",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "ram_per_gpu",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "carbon_footprint_manufacturing_without_gpu",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "carbon_footprint_manufacturing_per_gpu",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_transferred",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_stored",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "request_duration",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "ram_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "compute_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_transferred",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_stored",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "request_duration",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "ram_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "compute_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_transferred",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "data_stored",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "request_duration",
+                  "holds a 0": true
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "ram_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              },
+              {
+                "watch": {
+                  "input": "compute_needed",
+                  "holds a 0": false
+                },
+                "expect": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "landings": {
+    "zero-duration-refused": [
+      {
+        "line": "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject._check_input_value_positivity_and_unit — Refuse a 0 too, naming the input, when the class lists it as strictly positive.",
+        "crossedBy": [
+          {
+            "narrative": "A model is constructed from inputs and linked into a system",
+            "step": {
+              "label": "AfterInitMeta.__call__#2",
+              "sentence": "The constructor attaches inputs through type, unit and choice checks and wraps their relationship links; its subclass hook finishes the object. **This phase is passive**, so attaching inputs starts no update transaction.",
+              "how": "after"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "zero-duration-refused": {
+      "strictly-positive-inputs": "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject — Add a classmethod listing the inputs a class refuses at 0, none by default.",
+      "refuse-zero": "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject._check_input_value_positivity_and_unit — Refuse a 0 too, naming the input, when the class lists it as strictly positive.",
+      "job-duration": "changed efootprint/core/usage/job.py in JobBase — List request_duration among the inputs a job refuses at 0."
+    }
+  }
+}
