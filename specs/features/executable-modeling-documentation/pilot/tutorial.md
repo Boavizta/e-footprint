@@ -50,7 +50,7 @@ output_dir = Path("ecommerce_outputs")
 include_calculated_values = False
 ```
 
-    2026-11-30 12:10:07,642 - INFO - Imported BoaviztaCloudServer in 0.03644 seconds.
+    2026-11-30 16:12:27,403 - INFO - Imported BoaviztaCloudServer in 0.03476 seconds.
 
 
 ## Infrastructure assumptions
@@ -190,10 +190,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 12:10:07,835 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
+    2026-11-30 16:12:27,635 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 110 ms.
 
 
-    2026-11-30 12:10:07,923 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 86 ms.
+    2026-11-30 16:12:27,706 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
 
 
 ## Inspect numerical results
@@ -250,6 +250,83 @@ display(IFrame("ecommerce_footprints.html", width="100%", height=470))
 
 
 
+## Follow footprint allocation
+
+Read the Sankey from physical sources toward the activities they support: hardware
+and electricity are allocated to jobs, journey steps and shoppers. The two country
+patterns share the same servers and database jobs. Their flows explain allocation,
+rather than additional emissions created at each step.
+
+Each successive column redistributes the same period total. Do not add columns:
+that would count the footprint repeatedly. Hover over a flow to inspect its amount;
+small contributions may be grouped to keep the diagram readable.
+
+
+```python
+built("executable-modeling-documentation#web-analysis:sankey")
+from efootprint.utils.impact_repartition import ImpactRepartitionSankey
+
+ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=650, width=1100)
+display(IFrame("ecommerce_sankey.html", width="100%", height=700))
+```
+
+    2026-11-30 16:12:27,868 - INFO - Function build took 11.3 ms to execute.
+
+
+    2026-11-30 16:12:27,900 - INFO - Function figure took 44.1 ms to execute.
+
+
+
+
+<iframe
+    width="100%"
+    height="700"
+    src="tutorial_files/ecommerce_sankey.html"
+    frameborder="0"
+    allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin"
+
+></iframe>
+
+
+
+## Inspect the shopping relationships
+
+This view starts at the French shopping pattern, following its journey, three
+steps, jobs and shared web/database infrastructure. A line is a modeled
+relationship, not a quantity of emissions. The US pattern uses the same journey;
+it is outside this view because we started from one pattern.
+
+Countries, end-user devices, network and storage are hidden here to focus on the
+service call structure. They remain in the model and in its footprint.
+
+
+```python
+built("executable-modeling-documentation#web-analysis:relationships")
+france_shoppers.object_relationship_graph_to_file(
+    filename="ecommerce_relationships.html", notebook=True, width="100%", height="550px",
+    classes_to_ignore=["System", "Country", "Device", "Network", "Storage"],
+)
+display(IFrame("ecommerce_relationships.html", width="100%", height=600))
+```
+
+    ecommerce_relationships.html
+
+
+
+
+<iframe
+    width="100%"
+    height="600"
+    src="tutorial_files/ecommerce_relationships.html"
+    frameborder="0"
+    allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin"
+
+></iframe>
+
+
+
 ## Follow a calculation
 
 Explainability connects quantities to their inputs and sources. Inspect a short
@@ -296,6 +373,45 @@ display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
 
 
 
+## Read hourly and cumulative server footprints
+
+The first curve shows the web server's electricity footprint in each hourly bin;
+the second sums those bins from the start. The axes use a suitable mass unit of
+CO2-eq: an hourly point is the amount for that hour, while a cumulative point is
+the amount since the model began. Neither curve includes manufacturing.
+
+The smooth demand builder produces smooth growth rather than daily shopping
+peaks. Capacity changes may still create steps as another server is provisioned.
+This is the shared web server across both countries, not one shopper's allocated
+share. A rising cumulative curve does not by itself mean hourly impact is rising.
+
+
+```python
+built("executable-modeling-documentation#web-analysis:footprint-timeline")
+web_server.use_footprint.plot(filepath="ecommerce_hourly_use.png", plt_show=True)
+web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=True, plt_show=True)
+```
+
+
+    
+![png](tutorial_files/tutorial_22_0.png)
+    
+
+
+
+    
+![png](tutorial_files/tutorial_22_1.png)
+    
+
+
+
+
+
+    (<Figure size 1000x400 with 1 Axes>,
+     <Axes: title={'center': 'Cumulative hourly use footprint'}, ylabel='g'>)
+
+
+
 ## Compare a smaller catalogue page
 
 Duplicate the original before changing an assumption. Corresponding objects retain
@@ -317,7 +433,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 12:10:08,198 - INFO - 1 changes affected 8 reactive slots in 0.2 ms.
+    2026-11-30 16:12:28,361 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
@@ -363,5 +479,5 @@ systems_to_json(
 print("Exported model and reference-first comparison to", output_dir.resolve())
 ```
 
-    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-u5vwwhn8/ecommerce_outputs
+    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-jy3h7phs/ecommerce_outputs
 

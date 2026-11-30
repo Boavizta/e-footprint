@@ -1,5 +1,9 @@
 # Publication narrative has no opening cause
 
+Resolved in executable-modeling-documentation's web-analysis lot: the canonical publication
+case declares its authoring action before generation begins. The recorded publication steps
+and outcome assertions remain in place; the expanded case also checks the new analysis outputs.
+
 Observed on 30 November 2026 while checking the analysis plan amendment.
 
 `npx tsx comprehension_harness/render.ts --check` reports:

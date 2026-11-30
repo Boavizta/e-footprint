@@ -1,7 +1,8 @@
 # E-commerce pilot for validation
 
 Open [the executed tutorial](tutorial.html) for the complete teaching sequence, numerical
-outputs, interactive footprint chart, and explainability graph. The [executed notebook](tutorial.ipynb)
+outputs, interactive footprint chart and Sankey, shopping relationships, explainability graph,
+and hourly/cumulative web-server footprints. The [executed notebook](tutorial.ipynb)
 and [executed Markdown](tutorial.md) contain the same run. Keep `tutorial_files/` beside these files.
 
 The cleared [full notebook](../../../../notebooks/ecommerce.ipynb),
@@ -16,12 +17,14 @@ contains the initial construction only. The executed run also produced a
 
 ## Provenance
 
-Generated on 30 November 2026 through the normal, unmocked execution path. The Boavizta
+Regenerated with the expanded analysis on 30 November 2026 through the normal, unmocked execution path. The Boavizta
 web API returned the Scaleway `ent1-s` and `ent1-l` reference profiles; the executed
 Markdown records both successful GET requests. No fixed test responses supplied these
 numerical artifacts. The tests use fixed external responses separately for reproducibility.
 
 These are illustrative modeling assumptions, not service measurements. Validate the
 assumptions, teaching sequence, result interpretation, smaller-page comparison and interface
-exports before approving migration of the other scenarios. The website and catalogue have
+exports. In the expanded analysis, check conserved totals between Sankey columns, readable
+shopping relationships, and the distinction between hourly and cumulative use-phase footprints.
+The plot-free reading retains the numerical totals, comparison and exports. The website and catalogue have
 not switched to this tutorial yet.

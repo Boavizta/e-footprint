@@ -215,8 +215,43 @@ from IPython.display import IFrame, display
 system.plot_footprints_by_category_and_object(filename="ecommerce_footprints.html", notebook=False)
 display(IFrame("ecommerce_footprints.html", width="100%", height=470))
 
-planned("executable-modeling-documentation#web-analysis:sankey", "Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.")
-planned("executable-modeling-documentation#web-analysis:relationships", "Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.")
+# %% [markdown] {"tags": ["plot"]}
+# ## Follow footprint allocation
+#
+# Read the Sankey from physical sources toward the activities they support: hardware
+# and electricity are allocated to jobs, journey steps and shoppers. The two country
+# patterns share the same servers and database jobs. Their flows explain allocation,
+# rather than additional emissions created at each step.
+#
+# Each successive column redistributes the same period total. Do not add columns:
+# that would count the footprint repeatedly. Hover over a flow to inspect its amount;
+# small contributions may be grouped to keep the diagram readable.
+
+# %% {"tags": ["plot"]}
+built("executable-modeling-documentation#web-analysis:sankey")
+from efootprint.utils.impact_repartition import ImpactRepartitionSankey
+
+ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=650, width=1100)
+display(IFrame("ecommerce_sankey.html", width="100%", height=700))
+
+# %% [markdown] {"tags": ["plot"]}
+# ## Inspect the shopping relationships
+#
+# This view starts at the French shopping pattern, following its journey, three
+# steps, jobs and shared web/database infrastructure. A line is a modeled
+# relationship, not a quantity of emissions. The US pattern uses the same journey;
+# it is outside this view because we started from one pattern.
+#
+# Countries, end-user devices, network and storage are hidden here to focus on the
+# service call structure. They remain in the model and in its footprint.
+
+# %% {"tags": ["plot"]}
+built("executable-modeling-documentation#web-analysis:relationships")
+france_shoppers.object_relationship_graph_to_file(
+    filename="ecommerce_relationships.html", notebook=True, width="100%", height="550px",
+    classes_to_ignore=["System", "Country", "Device", "Network", "Storage"],
+)
+display(IFrame("ecommerce_relationships.html", width="100%", height=600))
 
 # %% [markdown]
 # ## Follow a calculation
@@ -236,7 +271,23 @@ print(web_server.power.explain())
 web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3, width="100%", height="450px")
 display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
 
-planned("executable-modeling-documentation#web-analysis:footprint-timeline", "Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells.")
+# %% [markdown] {"tags": ["plot"]}
+# ## Read hourly and cumulative server footprints
+#
+# The first curve shows the web server's electricity footprint in each hourly bin;
+# the second sums those bins from the start. The axes use a suitable mass unit of
+# CO2-eq: an hourly point is the amount for that hour, while a cumulative point is
+# the amount since the model began. Neither curve includes manufacturing.
+#
+# The smooth demand builder produces smooth growth rather than daily shopping
+# peaks. Capacity changes may still create steps as another server is provisioned.
+# This is the shared web server across both countries, not one shopper's allocated
+# share. A rising cumulative curve does not by itself mean hourly impact is rising.
+
+# %% {"tags": ["plot"]}
+built("executable-modeling-documentation#web-analysis:footprint-timeline")
+web_server.use_footprint.plot(filepath="ecommerce_hourly_use.png", plt_show=True)
+web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=True, plt_show=True)
 
 # %% [markdown]
 # ## Compare a smaller catalogue page
