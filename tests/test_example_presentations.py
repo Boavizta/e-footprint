@@ -105,6 +105,15 @@ def test_generated_example_presentations_are_current(monkeypatch):
             assert "](server_to_server_interaction.md)" in website_prose
             code = "\n".join(cell.source for cell in website.cells if cell.cell_type == "code")
             assert "UsagePattern" not in code and "duplicate_system" not in code and "output_dir" not in code
+        if presentation.id == "server_to_server_interaction":
+            assert website.cells[0].source.startswith("# How to model server-to-server interaction")
+            assert "## Pitfalls" in website.cells[-2].source
+            assert "](UsageJourneyStep.md)" in website_prose and "](methodology.md)" in website_prose
+            code = "\n".join(cell.source for cell in website.cells if cell.cell_type == "code")
+            assert "output_dir" not in code and "include_calculated_values" not in code
+        if presentation.id == "machine_learning_workflow":
+            assert "## Pitfalls" in website.cells[-1].source
+            assert "](GPUServer.md)" in website_prose and "](EcoLogitsGenAIExternalAPI.md)" in website_prose
         for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
             contents = (notebooks / f"{presentation.id}{suffix}").read_text()
             if scenario_label:
@@ -121,6 +130,14 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert "https://boavizta.github.io/e-footprint/Server/#base_ram_consumption" in contents
                 assert "https://boavizta.github.io/e-footprint/server_to_server_interaction/" in contents
                 assert "{param:" not in contents and "{class:" not in contents
+            if presentation.id == "server_to_server_interaction":
+                assert "## Pitfalls" in contents
+                assert "https://boavizta.github.io/e-footprint/UsageJourneyStep/" in contents
+                assert "](UsageJourneyStep.md)" not in contents and "](methodology.md)" not in contents
+            if presentation.id == "machine_learning_workflow":
+                assert "## Pitfalls" in contents
+                assert "https://boavizta.github.io/e-footprint/GPUServer/" in contents
+                assert "](GPUServer.md)" not in contents and "](EcoLogitsGenAIExternalAPI.md)" not in contents
             for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 

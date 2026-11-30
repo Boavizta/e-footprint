@@ -50,17 +50,13 @@ def _presentation_notebook(example, *, website_links: bool = False):
     """Add focused-guide navigation and resolve tutorial links for the presentation."""
     notebook = select_example_cells(read_example_notebook(example.source_path),
                                     section_ids=getattr(example, "section_ids", ()))
-    if example.id == "database_modeling":
-        introduction, pitfalls = Path(__file__).with_name("database_modeling.md").read_text().split("<!-- worked-example -->")
-        notebook.cells = [nbformat.v4.new_markdown_cell(introduction.strip(), id="database-introduction"),
+    guide_wrappers = {"database_modeling": "database", "server_to_server_interaction": "interaction"}
+    if example.id in guide_wrappers:
+        introduction, pitfalls = Path(__file__).with_name(f"{example.id}.md").read_text().split("<!-- worked-example -->")
+        prefix = guide_wrappers[example.id]
+        notebook.cells = [nbformat.v4.new_markdown_cell(introduction.strip(), id=f"{prefix}-introduction"),
                           *notebook.cells,
-                          nbformat.v4.new_markdown_cell(pitfalls.strip(), id="database-pitfalls")]
-    elif example.id == "server_to_server_interaction":
-        notebook.cells.insert(0, nbformat.v4.new_markdown_cell(
-            f"# {example.name}\n\n"
-            "Connect an application's jobs and its database queries in one usage journey.\n\n"
-            "[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).",
-            id="interaction-introduction"))
+                          nbformat.v4.new_markdown_cell(pitfalls.strip(), id=f"{prefix}-pitfalls")]
     if getattr(example, "section_ids", ()):
         notebook.cells.append(nbformat.v4.new_markdown_cell(
             f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "
@@ -72,10 +68,11 @@ def _presentation_notebook(example, *, website_links: bool = False):
 
         for cell in notebook.cells:
             if cell.cell_type == "markdown":
-                if example.id == "database_modeling":
-                    for page in ("Server", "Storage", "Job", "server_to_server_interaction"):
-                        cell.source = cell.source.replace(
-                            f"]({page}.md", f"](https://boavizta.github.io/e-footprint/{page}/")
+                for page in ("Server", "Storage", "Job", "GPUServer", "GPUJob", "UsageJourneyStep",
+                             "EcoLogitsGenAIExternalAPI", "EcoLogitsGenAIExternalAPIJob",
+                             "server_to_server_interaction", "database_modeling", "methodology"):
+                    cell.source = cell.source.replace(
+                        f"]({page}.md", f"](https://boavizta.github.io/e-footprint/{page}/")
                 for tutorial in INTRODUCTORY_EXAMPLES:
                     cell.source = cell.source.replace(
                         f"]({tutorial.doc_path}#", f"](https://boavizta.github.io/e-footprint/{Path(tutorial.doc_path).stem}/#")

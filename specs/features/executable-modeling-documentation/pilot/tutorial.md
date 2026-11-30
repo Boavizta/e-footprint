@@ -46,7 +46,7 @@ built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
 built("executable-modeling-documentation#focused-guides:shared-sections")
 ```
 
-    2026-11-30 19:46:40,523 - INFO - Imported BoaviztaCloudServer in 0.03321 seconds.
+    2026-11-30 20:26:50,046 - INFO - Imported BoaviztaCloudServer in 0.03257 seconds.
 
 
 
@@ -57,8 +57,16 @@ from efootprint.constants.sources import Sources
 from efootprint.core.hardware.device import Device
 from efootprint.core.hardware.network import Network
 from efootprint.core.system import System
+```
+
+
+```python
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+```
+
+
+```python
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
@@ -294,10 +302,10 @@ needed to support them.
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 19:46:40,747 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 96 ms.
+    2026-11-30 20:26:50,246 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 71 ms.
 
 
-    2026-11-30 19:46:40,822 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
+    2026-11-30 20:26:50,317 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
 
 
 ## Inspect numerical results
@@ -385,10 +393,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 19:46:40,984 - INFO - Function build took 12.3 ms to execute.
+    2026-11-30 20:26:50,468 - INFO - Function build took 10.7 ms to execute.
 
 
-    2026-11-30 19:46:41,015 - INFO - Function figure took 44.1 ms to execute.
+    2026-11-30 20:26:50,498 - INFO - Function figure took 41.0 ms to execute.
 
 
 
@@ -513,13 +521,13 @@ web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=Tr
 
 
     
-![png](tutorial_files/tutorial_36_0.png)
+![png](tutorial_files/tutorial_38_0.png)
     
 
 
 
     
-![png](tutorial_files/tutorial_36_1.png)
+![png](tutorial_files/tutorial_38_1.png)
     
 
 
@@ -558,7 +566,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 19:46:41,449 - INFO - 1 changes affected 10 reactive slots in 0.1 ms.
+    2026-11-30 20:26:50,930 - INFO - 1 changes affected 10 reactive slots in 0.1 ms.
 
 
     Original: 12.7 metric_ton

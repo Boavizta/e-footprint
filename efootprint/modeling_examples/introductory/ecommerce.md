@@ -48,8 +48,16 @@ from efootprint.constants.sources import Sources
 from efootprint.core.hardware.device import Device
 from efootprint.core.hardware.network import Network
 from efootprint.core.system import System
+```
+
+
+```
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+```
+
+
+```
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution

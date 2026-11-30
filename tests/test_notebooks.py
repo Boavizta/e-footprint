@@ -33,6 +33,10 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                        for output in cell.get("outputs", ()))
             if presentation.id in {"machine_learning_workflow", "video_streaming"}:
                 assert not (notebook_work / f"{presentation.id}_outputs").exists()
+            if presentation.id == "machine_learning_workflow":
+                printed = "\n".join(output.text for cell in executed.cells
+                                    for output in cell.get("outputs", ()) if output.output_type == "stream")
+                assert "Training footprint:" in printed and "Inference footprint:" in printed
             python_work = tmp_path / f"{stem}-python"
             python_work.mkdir()
             script = repository / "notebooks" / f"{stem}.py"
