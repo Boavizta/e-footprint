@@ -1,20 +1,39 @@
 """Planned conversion and explicit execution of canonical modeling examples."""
+from copy import deepcopy
 from pathlib import Path
 
-from efootprint.narrate import narrate, planned
+import jupytext
+
+from efootprint.narrate import built, narrate, planned
 
 
 def read_example_notebook(source_path: Path):
-    planned("executable-modeling-documentation#source-format:read-percent", "Read py:percent cells and JSON-form metadata with development-only Jupytext without importing the scenario.")
+    built("executable-modeling-documentation#source-format:read-percent")
     narrate.planned("example-publication:read", "The scenario source supplies prose, code cells and presentation tags without importing or executing its modeling code.", changes=("executable-modeling-documentation#source-format:read-percent",))
-    raise NotImplementedError("planned: executable-modeling-documentation#source-format")
+    notebook = jupytext.read(source_path, fmt="py:percent")
+    for index, cell in enumerate(notebook.cells):
+        cell["id"] = f"cell-{index:03d}"
+    return notebook
 
 
 def select_example_cells(notebook, *, without_plots: bool = False, baseline_only: bool = False,
                          section_ids: tuple[str, ...] = ()):
-    planned("executable-modeling-documentation#source-format:ordered-selection", "Select source-order cells using plot, notebook-setup, baseline-end and section:<name> tags; baseline-end marks the cell binding system.")
+    built("executable-modeling-documentation#source-format:ordered-selection")
     narrate.planned("example-publication:select", "Selection preserves source order: plot-dependent prose follows its plot cells, and packaged-model generation stops at the initial construction boundary.", changes=("executable-modeling-documentation#source-format:ordered-selection",))
-    raise NotImplementedError("planned: executable-modeling-documentation#source-format")
+    selected = deepcopy(notebook)
+    cells = notebook.cells
+    if baseline_only:
+        boundaries = [index for index, cell in enumerate(cells) if "baseline-end" in cell.metadata.get("tags", ())]
+        if len(boundaries) != 1:
+            raise ValueError("Construction selection requires exactly one baseline-end cell binding system")
+        cells = cells[:boundaries[0] + 1]
+    section_tags = {f"section:{section_id}" for section_id in section_ids}
+    selected.cells = [
+        deepcopy(cell) for cell in cells
+        if (not without_plots or not {"plot", "notebook-setup"}.intersection(cell.metadata.get("tags", ())))
+        and (not section_tags or section_tags.intersection(cell.metadata.get("tags", ())))
+    ]
+    return selected
 
 
 def write_example_presentations(example, *, output_dir: Path, check: bool = False):

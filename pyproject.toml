@@ -81,7 +81,6 @@ exclude = '''
 '''
 
 [tool.poetry.group.dev.dependencies]
-# @planned executable-modeling-documentation#source-format Add Jupytext as development-only tooling and update the lockfile.
 
 pytest = '*'
 pytest-cov = '*'
@@ -97,6 +96,7 @@ pretty-jupyter = "*"
 setuptools = "^75.1.0"
 line-profiler = "4.2.0"
 memory-profiler = "^0.61"
+jupytext = "^1"
 
 [build-system]
 requires = ["poetry-core"]
