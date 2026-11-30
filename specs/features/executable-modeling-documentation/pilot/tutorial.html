@@ -7829,7 +7829,7 @@ fallback. No model is regenerated merely by reading this file.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-002">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_section:imports" id="cell-id=cell-002">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7855,11 +7855,11 @@ fallback. No model is regenerated merely by reading this file.</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.comparison.duplication</span><span class="w"> </span><span class="kn">import</span> <span class="n">duplicate_system</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">attribution</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.lifecycle_phases</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifeCyclePhases</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.narrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">built</span><span class="p">,</span> <span class="n">planned</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.narrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">built</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#ecommerce-tutorial:sequential-source"</span><span class="p">)</span>
-<span class="n">planned</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#focused-guides:shared-sections"</span><span class="p">,</span> <span class="s2">"Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."</span><span class="p">)</span>
+<span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#focused-guides:shared-sections"</span><span class="p">)</span>
 
 <span class="c1"># Choose the destination for files you export in the final section.</span>
 <span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"ecommerce_outputs"</span><span class="p">)</span>
@@ -7876,7 +7876,7 @@ fallback. No model is regenerated merely by reading this file.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:27,403 - INFO - Imported BoaviztaCloudServer in 0.03476 seconds.
+<pre>2026-11-30 17:10:27,573 - INFO - Imported BoaviztaCloudServer in 0.03238 seconds.
 </pre>
 </div>
 </div>
@@ -7888,20 +7888,24 @@ fallback. No model is regenerated merely by reading this file.</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Infrastructure-assumptions">Infrastructure assumptions<a class="anchor-link" href="#Infrastructure-assumptions">¶</a></h2><p>The database is modeled as an on-premise server: its provisioned capacity remains
-available across the modeled period. Its hardware profile is represented by a
-Scaleway <code>ent1-l</code> Boavizta reference; that is a sizing proxy, not a claim that the
-physical database is hosted by Scaleway. The autoscaling web tier uses <code>ent1-s</code>.
-Both server tiers use an explicit 100 g CO2-eq/kWh electricity assumption, independent
-of shopper location. Their idle-power assumption remains the builder's default
-of zero; replace it when you have measured idle consumption.</p>
-<p>The database starts with 200 GB stored; the web app has 1 GB of local data. Baseline
-RAM and CPU consumption represent background work in addition to the jobs below.</p>
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:database" data-mime-type="text/markdown">
+<h2 id="Model-the-database">Model the database<a class="anchor-link" href="#Model-the-database">¶</a></h2><p>A database is a server, storage and query jobs. The product database uses an
+on-premise server: its provisioned capacity stays available across the modeled
+period. A Scaleway <code>ent1-l</code> Boavizta hardware profile is a sizing proxy, not a
+claim that the physical database is hosted by Scaleway. Its electricity assumption
+is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
+a measured value when available.</p>
+<p>Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
+each query job adds its per-occurrence resource needs and data growth. Storage
+accounts for its own hardware and energy, so do not add those again to the server.
+These are illustrative values to replace with measurements.</p>
+<p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load the full e-commerce scenario</a>.
+The <a href="https://boavizta.github.io/e-footprint/tutorial/#geographic-demand">complete tutorial</a> connects queries to demand,
+inspects results, compares a duplicate and exports models for the interface.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-004">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-004">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7920,16 +7924,29 @@ RAM and CPU consumption represent background work in addition to the jobs below.
     <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
     <span class="n">storage</span><span class="o">=</span><span class="n">db_storage</span><span class="p">)</span>
 
-<span class="n">web_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
-    <span class="s2">"Web app local storage"</span><span class="p">,</span> <span class="n">base_storage_need</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_stored</span><span class="p">))</span>
-<span class="n">web_server</span> <span class="o">=</span> <span class="n">BoaviztaCloudServer</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
-    <span class="s2">"Web application server"</span><span class="p">,</span> <span class="n">server_type</span><span class="o">=</span><span class="n">ServerTypes</span><span class="o">.</span><span class="n">autoscaling</span><span class="p">(),</span>
-    <span class="n">provider</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"scaleway"</span><span class="p">),</span>
-    <span class="n">instance_type</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"ent1-s"</span><span class="p">),</span>
-    <span class="n">base_ram_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_ram</span><span class="p">),</span>
-    <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-    <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
-    <span class="n">storage</span><span class="o">=</span><span class="n">web_storage</span><span class="p">)</span>
+<span class="n">read_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+    <span class="s2">"Read product catalog"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
+
+<span class="n">write_cart</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+    <span class="s2">"Write cart row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">40</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">50</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
+
+<span class="n">write_order</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+    <span class="s2">"Write order row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7941,16 +7958,15 @@ RAM and CPU consumption represent background work in addition to the jobs below.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Jobs-and-shopping-journey">Jobs and shopping journey<a class="anchor-link" href="#Jobs-and-shopping-journey">¶</a></h2><p>For each page, cart update and order submission, describe a web job and a database
-job. Durations, concurrent resource needs and transferred/stored quantities are
-illustrative per-occurrence values. A journey includes each of these three steps
-once. The database jobs belong to the same steps as their calling web jobs: the
-model counts the server-to-server work without inventing another user journey.</p>
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:web" data-mime-type="text/markdown">
+<h2 id="Model-the-web-application">Model the web application<a class="anchor-link" href="#Model-the-web-application">¶</a></h2><p>The autoscaling web tier uses a Scaleway <code>ent1-s</code> hardware reference, 1 GB local
+data and the same explicit electricity assumption as the database. Background
+RAM/CPU needs are separate from the web jobs below. Their durations, concurrent
+resource needs and transferred/stored quantities are illustrative per request.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-006">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7958,19 +7974,23 @@ model counts the server-to-server work without inventing another user journey.</
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">serve_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">web_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
+    <span class="s2">"Web app local storage"</span><span class="p">,</span> <span class="n">base_storage_need</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_stored</span><span class="p">))</span>
+<span class="n">web_server</span> <span class="o">=</span> <span class="n">BoaviztaCloudServer</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
+    <span class="s2">"Web application server"</span><span class="p">,</span> <span class="n">server_type</span><span class="o">=</span><span class="n">ServerTypes</span><span class="o">.</span><span class="n">autoscaling</span><span class="p">(),</span>
+    <span class="n">provider</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"scaleway"</span><span class="p">),</span>
+    <span class="n">instance_type</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"ent1-s"</span><span class="p">),</span>
+    <span class="n">base_ram_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_ram</span><span class="p">),</span>
+    <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+    <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
+    <span class="n">storage</span><span class="o">=</span><span class="n">web_storage</span><span class="p">)</span>
+
+<span class="n">serve_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
     <span class="s2">"Serve catalog page"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">web_server</span><span class="p">,</span>
     <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">120</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
     <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
     <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
     <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB</span><span class="p">),</span>
-    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
-<span class="n">read_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
-    <span class="s2">"Read product catalog"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
-    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
-    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
-    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
     <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
 
 <span class="n">update_cart</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
@@ -7980,13 +8000,6 @@ model counts the server-to-server work without inventing another user journey.</
     <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">40</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
     <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">30</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
     <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
-<span class="n">write_cart</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
-    <span class="s2">"Write cart row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
-    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">40</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
-    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">50</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
-    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
 
 <span class="n">submit_order</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
     <span class="s2">"Submit order"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">web_server</span><span class="p">,</span>
@@ -7995,15 +8008,37 @@ model counts the server-to-server work without inventing another user journey.</
     <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">120</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
     <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
     <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
-<span class="n">write_order</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
-    <span class="s2">"Write order row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
-    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
-    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
-    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
-
-<span class="n">browse_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:journey" data-mime-type="text/markdown">
+<h2 id="Connect-web-and-database-jobs">Connect web and database jobs<a class="anchor-link" href="#Connect-web-and-database-jobs">¶</a></h2><p>A shopper browses a catalogue, updates a cart and submits an order, once each.
+Each step includes the calling web job and its database query. This counts
+server-to-server work without inventing a separate user journey. The database
+remains provisioned; only the web server scales with demand in this example.</p>
+<p>Continue with the <a href="https://boavizta.github.io/e-footprint/tutorial/#geographic-demand">full tutorial</a> to attach editable
+geographic demand, inspect totals, compare a duplicate and export the model.
+<a href="https://e-footprint.boavizta.org/example/ecommerce/">Load this scenario in the interface</a>.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">browse_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
     <span class="s2">"Browse the catalog"</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">serve_catalog</span><span class="p">,</span> <span class="n">read_catalog</span><span class="p">])</span>
 <span class="n">cart_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
     <span class="s2">"Add an item to the cart"</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">update_cart</span><span class="p">,</span> <span class="n">write_cart</span><span class="p">])</span>
@@ -8016,7 +8051,7 @@ model counts the server-to-server work without inventing another user journey.</
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-007">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-009">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8031,12 +8066,12 @@ in the interface: change them in Python and re-export the model instead.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-008">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-010">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">shopper_volume</span> <span class="o">=</span> <span class="p">{</span>
@@ -8072,21 +8107,21 @@ in the interface: change them in Python and re-export the model instead.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:27,635 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 110 ms.
+<pre>2026-11-30 17:10:27,773 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 80 ms.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:27,706 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
+<pre>2026-11-30 17:10:27,845 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-009">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-011">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8099,12 +8134,12 @@ electricity. Start with totals, then ask which usage and infrastructure contribu
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-010">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-012">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
@@ -8138,7 +8173,7 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-011">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-013">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8150,12 +8185,12 @@ explicitly here so documentation keeps the chart beside this explanation.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-012">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-014">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">IFrame</span><span class="p">,</span> <span class="n">display</span>
@@ -8180,7 +8215,7 @@ explicitly here so documentation keeps the chart beside this explanation.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-013">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-015">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8196,12 +8231,12 @@ small contributions may be grouped to keep the diagram readable.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-014">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-016">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:sankey"</span><span class="p">)</span>
@@ -8221,14 +8256,14 @@ small contributions may be grouped to keep the diagram readable.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:27,868 - INFO - Function build took 11.3 ms to execute.
+<pre>2026-11-30 17:10:28,035 - INFO - Function build took 12.3 ms to execute.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:27,900 - INFO - Function figure took 44.1 ms to execute.
+<pre>2026-11-30 17:10:28,070 - INFO - Function figure took 47.8 ms to execute.
 </pre>
 </div>
 </div>
@@ -8241,7 +8276,7 @@ small contributions may be grouped to keep the diagram readable.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-015">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-017">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8256,12 +8291,12 @@ service call structure. They remain in the model and in its footprint.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-016">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-018">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:relationships"</span><span class="p">)</span>
@@ -8295,7 +8330,7 @@ service call structure. They remain in the model and in its footprint.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-017">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-019">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8307,12 +8342,12 @@ changing the provider or instance type changes this input to the footprint.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-018">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-020">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
@@ -8341,7 +8376,7 @@ data extraction from ({'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'To
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-019">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-021">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8352,12 +8387,12 @@ readable; numerical calculation and text explanations need no plotting packages.
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-020">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-022">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">calculus_graph_to_file</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="s2">"ecommerce_power_graph.html"</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="s2">"450px"</span><span class="p">)</span>
@@ -8387,7 +8422,7 @@ readable; numerical calculation and text explanations need no plotting packages.
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-021">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-023">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8404,12 +8439,12 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-022">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-024">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:footprint-timeline"</span><span class="p">)</span>
@@ -8437,7 +8472,7 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[12]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>(&lt;Figure size 1000x400 with 1 Axes&gt;,
  &lt;Axes: title={'center': 'Cumulative hourly use footprint'}, ylabel='g'&gt;)</pre>
@@ -8446,7 +8481,7 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-023">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-025">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8460,12 +8495,12 @@ conditional on these assumptions; it is not a measured saving.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-024">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-026">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">smaller_pages</span> <span class="o">=</span> <span class="n">duplicate_system</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
@@ -8489,7 +8524,7 @@ conditional on these assumptions; it is not a measured saving.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 16:12:28,361 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+<pre>2026-11-30 17:10:28,542 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 </pre>
 </div>
 </div>
@@ -8505,7 +8540,7 @@ Difference: -93.6 kilogram
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-025">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-027">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8526,12 +8561,12 @@ starter, which saves only the initial construction with deterministic IDs.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-026">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-028">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#interface-exports:web-files"</span><span class="p">)</span>
@@ -8563,7 +8598,7 @@ starter, which saves only the initial construction with deterministic IDs.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-jy3h7phs/ecommerce_outputs
+<pre>Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-3nycnom_/ecommerce_outputs
 </pre>
 </div>
 </div>

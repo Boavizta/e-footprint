@@ -56,8 +56,8 @@ include_calculated_values = False
 # accounts for its own hardware and energy, so do not add those again to the server.
 # These are illustrative values to replace with measurements.
 #
-# [Load the full e-commerce scenario]({{ config.extra.interface_base_url }}/example/ecommerce/).
-# The [complete tutorial](tutorial.md#geographic-demand) connects queries to demand,
+# [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+# The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
 # inspects results, compares a duplicate and exports models for the interface.
 
 # %% {"tags": ["section:database"]}
@@ -148,9 +148,9 @@ submit_order = Job(
 # server-to-server work without inventing a separate user journey. The database
 # remains provisioned; only the web server scales with demand in this example.
 #
-# Continue with the [full tutorial](tutorial.md#geographic-demand) to attach editable
+# Continue with the [full tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable
 # geographic demand, inspect totals, compare a duplicate and export the model.
-# [Load this scenario in the interface]({{ config.extra.interface_base_url }}/example/ecommerce/).
+# [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
 # %% {"tags": ["section:journey"]}
 browse_step = UsageJourneyStep.from_defaults(

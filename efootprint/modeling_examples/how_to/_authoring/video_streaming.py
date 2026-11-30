@@ -7,9 +7,9 @@
 # A second job captures an upload in the same journey. All sizes are illustrative.
 # Install `efootprint` to run this source as ordinary Python.
 #
-# [Load this scenario]({{ config.extra.interface_base_url }}/example/video_streaming/)
+# [Load this scenario](https://e-footprint.boavizta.org/example/video_streaming/)
 # in the interface. For result attribution, relationships, timelines and comparison
-# lessons, continue with the [web tutorial](tutorial.md#inspect-numerical-results).
+# lessons, continue with the [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results).
 
 # %%
 from pathlib import Path
@@ -97,7 +97,7 @@ system = System("Video streaming service system", [usage_pattern], edge_usage_pa
 # These per-session values come from the service's compression, refresh rate and
 # delivery coefficients. The period total also includes uploads, devices, network
 # and storage. Inspect those assumptions before interpreting the total. See the
-# [export lesson](tutorial.md#export-to-the-interface) for calculated snapshots
+# [export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) for calculated snapshots
 # and reference-first comparison files.
 
 # %%

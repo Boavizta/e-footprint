@@ -17,7 +17,7 @@ contains the initial construction only. The executed run also produced a
 
 ## Provenance
 
-Regenerated with the expanded analysis on 30 November 2026 through the normal, unmocked execution path. The Boavizta
+Regenerated from the current canonical source on 30 November 2026 after the final guide and portable-link changes, through the normal, unmocked execution path. The Boavizta
 web API returned the Scaleway `ent1-s` and `ent1-l` reference profiles; the executed
 Markdown records both successful GET requests. No fixed test responses supplied these
 numerical artifacts. The tests use fixed external responses separately for reproducibility.
@@ -26,5 +26,4 @@ These are illustrative modeling assumptions, not service measurements. Validate 
 assumptions, teaching sequence, result interpretation, smaller-page comparison and interface
 exports. In the expanded analysis, check conserved totals between Sankey columns, readable
 shopping relationships, and the distinction between hourly and cumulative use-phase footprints.
-The plot-free reading retains the numerical totals, comparison and exports. The website and catalogue have
-not switched to this tutorial yet.
+The plot-free reading retains the numerical totals, comparison and exports. The local website build and catalogue now use this canonical source. Publishing the website remains a separate operation.

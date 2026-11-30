@@ -9,7 +9,7 @@ are illustrative assumptions, not a measured assessment.
 Install `efootprint` to run the plot-free source as ordinary Python. Boavizta
 server sizing normally queries its API; `efootprint[boaviztapi]` adds its
 offline fallback.
-[Open the interface]({{ config.extra.interface_base_url }}/example/iot_industrial/)
+[Open the interface](https://e-footprint.boavizta.org/example/iot_industrial/)
 after exporting your model.
 
 
@@ -281,7 +281,7 @@ Set output_dir near the start to choose where files are written. The single mode
 contains the original fleet. The comparison holds that reference first and the
 fewer-upload variant second. Both export paths work without plotting.
 
-The [web export lesson](tutorial.md#export-to-the-interface) explains inputs-only
+The [web export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) explains inputs-only
 imports and calculated snapshots. Set include_calculated_values to True to
 materialize all serializable results before exporting both models. These files
 are independent of explicit packaged-starter regeneration.

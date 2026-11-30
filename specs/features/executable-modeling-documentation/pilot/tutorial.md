@@ -39,32 +39,37 @@ from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built, planned
+from efootprint.narrate import built
 from pathlib import Path
 
 built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-planned("executable-modeling-documentation#focused-guides:shared-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
+built("executable-modeling-documentation#focused-guides:shared-sections")
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")
 include_calculated_values = False
 ```
 
-    2026-11-30 16:12:27,403 - INFO - Imported BoaviztaCloudServer in 0.03476 seconds.
+    2026-11-30 17:10:27,573 - INFO - Imported BoaviztaCloudServer in 0.03238 seconds.
 
 
-## Infrastructure assumptions
+## Model the database
 
-The database is modeled as an on-premise server: its provisioned capacity remains
-available across the modeled period. Its hardware profile is represented by a
-Scaleway `ent1-l` Boavizta reference; that is a sizing proxy, not a claim that the
-physical database is hosted by Scaleway. The autoscaling web tier uses `ent1-s`.
-Both server tiers use an explicit 100 g CO2-eq/kWh electricity assumption, independent
-of shopper location. Their idle-power assumption remains the builder's default
-of zero; replace it when you have measured idle consumption.
+A database is a server, storage and query jobs. The product database uses an
+on-premise server: its provisioned capacity stays available across the modeled
+period. A Scaleway `ent1-l` Boavizta hardware profile is a sizing proxy, not a
+claim that the physical database is hosted by Scaleway. Its electricity assumption
+is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
+a measured value when available.
 
-The database starts with 200 GB stored; the web app has 1 GB of local data. Baseline
-RAM and CPU consumption represent background work in addition to the jobs below.
+Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
+each query job adds its per-occurrence resource needs and data growth. Storage
+accounts for its own hardware and energy, so do not add those again to the server.
+These are illustrative values to replace with measurements.
+
+[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
+inspects results, compares a duplicate and exports models for the interface.
 
 
 ```python
@@ -79,6 +84,40 @@ db_server = BoaviztaCloudServer.from_defaults(
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=db_storage)
 
+read_catalog = Job(
+    "Read product catalog", server=db_server,
+    request_duration=SourceValue(20 * u.ms),
+    compute_needed=SourceValue(0.1 * u.cpu_core),
+    ram_needed=SourceValue(20 * u.MB_ram),
+    data_transferred=SourceValue(5 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+write_cart = Job(
+    "Write cart row", server=db_server,
+    request_duration=SourceValue(40 * u.ms),
+    compute_needed=SourceValue(0.2 * u.cpu_core),
+    ram_needed=SourceValue(50 * u.MB_ram),
+    data_transferred=SourceValue(2 * u.kB),
+    data_stored=SourceValue(2 * u.kB_stored))
+
+write_order = Job(
+    "Write order row", server=db_server,
+    request_duration=SourceValue(80 * u.ms),
+    compute_needed=SourceValue(0.25 * u.cpu_core),
+    ram_needed=SourceValue(80 * u.MB_ram),
+    data_transferred=SourceValue(8 * u.kB),
+    data_stored=SourceValue(10 * u.kB_stored))
+```
+
+## Model the web application
+
+The autoscaling web tier uses a Scaleway `ent1-s` hardware reference, 1 GB local
+data and the same explicit electricity assumption as the database. Background
+RAM/CPU needs are separate from the web jobs below. Their durations, concurrent
+resource needs and transferred/stored quantities are illustrative per request.
+
+
+```python
 web_storage = Storage.from_defaults(
     "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored))
 web_server = BoaviztaCloudServer.from_defaults(
@@ -89,31 +128,13 @@ web_server = BoaviztaCloudServer.from_defaults(
     base_compute_consumption=SourceValue(0.2 * u.cpu_core),
     average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
     storage=web_storage)
-```
 
-## Jobs and shopping journey
-
-For each page, cart update and order submission, describe a web job and a database
-job. Durations, concurrent resource needs and transferred/stored quantities are
-illustrative per-occurrence values. A journey includes each of these three steps
-once. The database jobs belong to the same steps as their calling web jobs: the
-model counts the server-to-server work without inventing another user journey.
-
-
-```python
 serve_catalog = Job(
     "Serve catalog page", server=web_server,
     request_duration=SourceValue(120 * u.ms),
     compute_needed=SourceValue(0.1 * u.cpu_core),
     ram_needed=SourceValue(80 * u.MB_ram),
     data_transferred=SourceValue(1.5 * u.MB),
-    data_stored=SourceValue(0 * u.kB_stored))
-read_catalog = Job(
-    "Read product catalog", server=db_server,
-    request_duration=SourceValue(20 * u.ms),
-    compute_needed=SourceValue(0.1 * u.cpu_core),
-    ram_needed=SourceValue(20 * u.MB_ram),
-    data_transferred=SourceValue(5 * u.kB),
     data_stored=SourceValue(0 * u.kB_stored))
 
 update_cart = Job(
@@ -123,13 +144,6 @@ update_cart = Job(
     ram_needed=SourceValue(40 * u.MB_ram),
     data_transferred=SourceValue(30 * u.kB),
     data_stored=SourceValue(0 * u.kB_stored))
-write_cart = Job(
-    "Write cart row", server=db_server,
-    request_duration=SourceValue(40 * u.ms),
-    compute_needed=SourceValue(0.2 * u.cpu_core),
-    ram_needed=SourceValue(50 * u.MB_ram),
-    data_transferred=SourceValue(2 * u.kB),
-    data_stored=SourceValue(2 * u.kB_stored))
 
 submit_order = Job(
     "Submit order", server=web_server,
@@ -138,14 +152,21 @@ submit_order = Job(
     ram_needed=SourceValue(120 * u.MB_ram),
     data_transferred=SourceValue(80 * u.kB),
     data_stored=SourceValue(0 * u.kB_stored))
-write_order = Job(
-    "Write order row", server=db_server,
-    request_duration=SourceValue(80 * u.ms),
-    compute_needed=SourceValue(0.25 * u.cpu_core),
-    ram_needed=SourceValue(80 * u.MB_ram),
-    data_transferred=SourceValue(8 * u.kB),
-    data_stored=SourceValue(10 * u.kB_stored))
+```
 
+## Connect web and database jobs
+
+A shopper browses a catalogue, updates a cart and submits an order, once each.
+Each step includes the calling web job and its database query. This counts
+server-to-server work without inventing a separate user journey. The database
+remains provisioned; only the web server scales with demand in this example.
+
+Continue with the [full tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable
+geographic demand, inspect totals, compare a duplicate and export the model.
+[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
+
+
+```python
 browse_step = UsageJourneyStep.from_defaults(
     "Browse the catalog", jobs=[serve_catalog, read_catalog])
 cart_step = UsageJourneyStep.from_defaults(
@@ -190,10 +211,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 16:12:27,635 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 110 ms.
+    2026-11-30 17:10:27,773 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 80 ms.
 
 
-    2026-11-30 16:12:27,706 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
+    2026-11-30 17:10:27,845 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 70 ms.
 
 
 ## Inspect numerical results
@@ -270,10 +291,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 16:12:27,868 - INFO - Function build took 11.3 ms to execute.
+    2026-11-30 17:10:28,035 - INFO - Function build took 12.3 ms to execute.
 
 
-    2026-11-30 16:12:27,900 - INFO - Function figure took 44.1 ms to execute.
+    2026-11-30 17:10:28,070 - INFO - Function figure took 47.8 ms to execute.
 
 
 
@@ -394,13 +415,13 @@ web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=Tr
 
 
     
-![png](tutorial_files/tutorial_22_0.png)
+![png](tutorial_files/tutorial_24_0.png)
     
 
 
 
     
-![png](tutorial_files/tutorial_22_1.png)
+![png](tutorial_files/tutorial_24_1.png)
     
 
 
@@ -433,7 +454,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 16:12:28,361 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+    2026-11-30 17:10:28,542 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
@@ -479,5 +500,5 @@ systems_to_json(
 print("Exported model and reference-first comparison to", output_dir.resolve())
 ```
 
-    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-jy3h7phs/ecommerce_outputs
+    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-3nycnom_/ecommerce_outputs
 

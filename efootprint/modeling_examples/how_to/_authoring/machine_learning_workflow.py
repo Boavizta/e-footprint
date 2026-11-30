@@ -4,10 +4,10 @@
 # Model training and inference as separate patterns sharing France and Wi-Fi.
 # This focused example supplies illustrative GPU resource assumptions, numerical
 # inspection and an editable demand projection. It does not estimate an external
-# model provider's training. See the [web tutorial](tutorial.md#inspect-numerical-results)
+# model provider's training. See the [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results)
 # for broader attribution and visualization lessons.
 #
-# [Load this scenario]({{ config.extra.interface_base_url }}/example/machine_learning_workflow/)
+# [Load this scenario](https://e-footprint.boavizta.org/example/machine_learning_workflow/)
 # in the interface. Install `efootprint` to run the source as ordinary Python.
 
 # %% [markdown]
@@ -124,7 +124,7 @@ system = System(
 #
 # Inspect the total and the two patterns before refining their assumptions.
 # These quantities cover the full modeled period, not a single training run.
-# The [e-commerce export lesson](tutorial.md#export-to-the-interface) explains
+# The [e-commerce export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) explains
 # inputs-only models, calculated snapshots and ordered comparisons.
 
 # %%

@@ -76,6 +76,12 @@ def test_generated_example_presentations_are_current(monkeypatch):
                         lambda *args, **kwargs: pytest.fail("freshness checking executed a scenario"))
     monkeypatch.setattr(sys, "argv", ["modeling_examples", "convert", "--check"])
     modeling_examples.main()
+    notebooks = Path(__file__).resolve().parents[1] / "notebooks"
+    for presentation in modeling_examples.registered_presentations():
+        for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
+            contents = (notebooks / f"{presentation.id}{suffix}").read_text()
+            for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
+                assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
 
 @titled("executable-modeling-documentation#source-format: Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")

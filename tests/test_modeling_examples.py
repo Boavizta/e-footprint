@@ -172,9 +172,10 @@ def test_how_to_page_references_its_example(guide: HowToGuide):
     from docs_sources.doc_utils.modeling_examples import read_example_notebook, select_example_cells
     selected = select_example_cells(read_example_notebook(example.source_path), section_ids=guide.section_ids, without_plots=True)
     text, _ = MarkdownExporter().from_notebook_node(selected)
-    assert "interface_base_url" in text and f"/example/{guide.example_id}/" in text, (
-        f"How-to page {guide.doc_path} does not link to example {guide.example_id} via "
-        f"the interface_base_url /example/<id>/ deep link.")
+    assert f"https://e-footprint.boavizta.org/example/{guide.example_id}/" in text, (
+        f"How-to page {guide.doc_path} does not link directly to example {guide.example_id}.")
+    assert "{{ config.extra.interface_base_url }}" not in text
+    assert "](tutorial.md" not in text
 
 
 @_introductory_example_params

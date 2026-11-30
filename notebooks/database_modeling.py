@@ -42,8 +42,8 @@ include_calculated_values = False
 # accounts for its own hardware and energy, so do not add those again to the server.
 # These are illustrative values to replace with measurements.
 #
-# [Load the full e-commerce scenario]({{ config.extra.interface_base_url }}/example/ecommerce/).
-# The [complete tutorial](tutorial.md#geographic-demand) connects queries to demand,
+# [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+# The [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) connects queries to demand,
 # inspects results, compares a duplicate and exports models for the interface.
 
 # %% {"tags": ["section:database"]}
