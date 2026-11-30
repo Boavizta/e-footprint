@@ -378,13 +378,16 @@ export interface PlanSection extends MdSection {
 /** One `Changed:` paragraph: `Changed: **what moved.** why → code "fragment"; test "fragment"; commit 1a2b3c4d`.
  *  The claims after the arrow name the lines of the delta the edit comes to, a kind and a fragment the line
  *  holds; a section with one paragraph needs none, every line is its. A `commit` claim names no line: it names
- *  a commit that made the edit, whose changes the pages list under the paragraph. */
+ *  a commit that made the edit, whose changes the pages list under the paragraph. `affects` references concrete
+ *  annotations across pieces and shows their approved/proposed behavior and delivery with the explanation. */
 export interface PlanChange {
   what: string | null;
   why: string;
   /** What and why, the claims left out: what the budget counts. */
   text: string;
   claims: Array<{ kind: string; fragment: string }>;
+  /** Explicit planned-work references shown under the explanation, including work in other pieces. */
+  affects: string[];
   /** The commits it names, each by the start of its hash, as written (`commitsNamed`). */
   commits: string[];
   line: number;
@@ -808,7 +811,35 @@ export interface UnitEdit {
   lines: DeltaLine[];
   /** Its claims that name no line of the delta. */
   unmatched: string[];
+  affected: AffectedWork[];
+  invalidAffects: string[];
 }
+
+/** An affected annotation as approved or proposed. Source positions are current and never approval identity. */
+export interface AffectedWorkVersion {
+  piece: string;
+  facet: 'sites' | 'comments' | 'tests';
+  text: string;
+  file: string;
+  fn: string | null;
+  places: string[];
+  lot: string | null;
+  line?: number;
+  column?: number;
+  on?: string | null;
+}
+
+export interface AffectedWork {
+  reference: string;
+  before: AffectedWorkVersion | null;
+  after: AffectedWorkVersion | null;
+  status: 'added' | 'removed' | 'changed' | 'moved' | 'unchanged';
+}
+
+/** Compare the promised behavior independently of the annotation's file, function and piece. */
+export const affectedBehavior = (v: AffectedWorkVersion): string => `${/^(?:removed|removes) /.test(v.text) ? 'Remove: ' : ''}${v.text
+  .replace(/^(?:changed|added|removed|evidence) \S+ in \S+ — /, '')
+  .replace(/^(?:changes|removes|unit|server|narrative) \S+ — /, '')}`;
 
 /** One thing the reviewer answers on the pages: an edit of a unit, or a question that stands in `plan.md` — a
  *  piece's `To confirm:`, or a waiver that opens with it. `key` is its unit, its words and its lines hashed: an
@@ -835,7 +866,10 @@ function hash(text: string): string {
 /** The edits of one unit that is not as approved, in the order its section says them. A unit that says no
  *  `Changed:` holds nothing to answer yet — `--check` fails on it. */
 export const editItems = (d: UnitDelta): ReviewItem[] => d.edits.map((e) => ({
-  key: hash([d.name, e.change.text, ...e.lines.map((l) => `${l.sign} ${l.facet} ${l.text}`)].join('\n')),
+  key: hash([d.name, e.change.text, ...e.lines.map((l) => `${l.sign} ${l.facet} ${l.text}`),
+    ...e.affected.map((a) => JSON.stringify([a.reference, ...[a.before, a.after].map((v) => v && [v.piece, v.facet, v.text, v.lot])])),
+    ...e.invalidAffects,
+  ].join('\n')),
   unit: d.name, kind: 'edit', what: e.change.what ?? e.change.why, why: e.change.what ? e.change.why : '',
 }));
 
@@ -1211,7 +1245,8 @@ const RESERVED_SECTIONS = [WAIVERS_SECTION, DELIVERY_SECTION, ELSEWHERE_SECTION]
 
 const LINE_CLAIM = new RegExp(`^(${CLAIM_KINDS.join('|')})\\s+(?:"([^"]+)"|(\\S+))$`);
 const COMMIT_CLAIM = new RegExp(`^${COMMIT}\\s+([0-9a-f]{7,40})$`);
-const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT].join('|')})\\s`);
+const AFFECTS_CLAIM = new RegExp(`^affects\\s+(#${KEBAB}(?::${KEBAB}|\\s+"[^"]+"))$`);
+const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT, 'affects'].join('|')})\\s`);
 
 /**
  * A paragraph's words, and what it names after its last ` → `: the lines of the difference, a kind and a
@@ -1219,21 +1254,28 @@ const OPENS_A_CLAIM = new RegExp(`^(${[...CLAIM_KINDS, COMMIT].join('|')})\\s`);
  * (`linesToo` false), and its own words may hold an arrow: what follows one is read as claims when it opens as
  * a claim does.
  */
-function claimsOf(whole: string, file: string, line: number, linesToo = true): { text: string; claims: PlanChange['claims']; commits: string[] } {
+function claimsOf(whole: string, file: string, line: number, linesToo = true): { text: string; claims: PlanChange['claims']; commits: string[]; affects: string[] } {
   const arrow = whole.lastIndexOf(' → ');
   const tail = arrow < 0 ? '' : whole.slice(arrow + 3);
-  if (arrow < 0 || (!linesToo && !OPENS_A_CLAIM.test(tail))) return { text: whole, claims: [], commits: [] };
+  if (arrow < 0 || (!linesToo && !OPENS_A_CLAIM.test(tail))) return { text: whole, claims: [], commits: [], affects: [] };
   const claims: PlanChange['claims'] = [];
   const commits: string[] = [];
-  for (const c of tail.split(';').map((x) => x.trim()).filter(Boolean)) {
+  const affects: string[] = [];
+  for (const c of tail.split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim()).filter(Boolean)) {
     const commit = COMMIT_CLAIM.exec(c);
     const named = commit ? null : LINE_CLAIM.exec(c);
+    const affected = AFFECTS_CLAIM.exec(c);
     if (commit) commits.push(commit[1]);
+    else if (affected && linesToo) {
+      if (affects.includes(affected[1])) throw new Error(`comprehension-plan: ${file}:${line} — affects ${affected[1]} is named twice`);
+      affects.push(affected[1]);
+    }
+    else if (affected) throw new Error(`comprehension-plan: ${file}:${line} — affects belongs to Changed:, not To confirm:`);
     else if (named && linesToo) claims.push({ kind: named[1], fragment: named[2] ?? named[3] });
     else if (named) throw new Error(`comprehension-plan: ${file}:${line} — "${c}" names a line of a difference, and a "To confirm:" has none: after " → " it names commits, "${COMMIT} <hash>", parted by ";"`);
-    else throw new Error(`comprehension-plan: ${file}:${line} — "${c}" is no claim: after " → ", a kind (${CLAIM_KINDS.join(', ')}) and a fragment of the line, in double quotes when it holds a space, or "${COMMIT}" and seven digits of its hash or more, claims parted by ";"`);
+    else throw new Error(`comprehension-plan: ${file}:${line} — "${c}" is no claim: after " → ", a kind (${CLAIM_KINDS.join(', ')}) and a fragment of the line, affects #piece:place or affects #piece "fragment", or "${COMMIT}" and seven digits of its hash or more, claims parted by ";"`);
   }
-  return { text: whole.slice(0, arrow), claims, commits };
+  return { text: whole.slice(0, arrow), claims, commits, affects };
 }
 
 export function planDocOf(intent: Intent, file: string): PlanDoc {
@@ -1257,9 +1299,9 @@ export function planDocOf(intent: Intent, file: string): PlanDoc {
     if (piece === null && s.title.startsWith('#')) throw new Error(`comprehension-plan: ${file}:${s.line} — "## ${s.title}": a piece's section is titled with its tag alone, "## #the-slug"`);
     const changed = s.blocks.flatMap((b) => {
       if (b.kind !== 'p' || !CHANGED.test(b.text)) return [];
-      const { text, claims, commits } = claimsOf(b.text.replace(CHANGED, ''), file, b.line);
+      const { text, claims, commits, affects } = claimsOf(b.text.replace(CHANGED, ''), file, b.line);
       const bold = /^\*\*(.+?)\*\*\s*/.exec(text);
-      return [{ what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, line: b.line }];
+      return [{ what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, affects, line: b.line }];
     });
     return { ...s, title, anchor, piece, bug: bug !== null, under: piece === null ? null : under, slugs: slugRefs(texts.join('\n')), changed };
   });
@@ -1707,7 +1749,7 @@ export function takeBack(piece: PlanPiece, changes: PlanChange[]): void {
  * of which has its kind and a fragment it holds — its text, or the title of the test a comment stands on — and
  * the other half of a rewording follows it. A raised question is no edit's.
  */
-export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanPiece | undefined): void {
+export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanPiece | undefined, effects: Array<Pick<UnitEdit, 'affected' | 'invalidAffects'>> = []): void {
   const lines = delta.facets.flatMap(linesOf);
   const claimable = lines.filter((l) => !isOwnNotice(l.facet));
   const owner = new Map<DeltaLine, PlanChange>();
@@ -1715,7 +1757,8 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
   if (changes.length === 1) for (const l of claimable) { if (l.facet !== BESIDE || changes[0].claims.some((claim) => claims(claim, l, piece))) owner.set(l, changes[0]); }
   else {
     for (const l of claimable) {
-      const by = changes.find((c) => c.claims.some((claim) => claims(claim, l, piece)));
+      const by = changes.find((c, i) => c.claims.some((claim) => claims(claim, l, piece)) || (effects[i]?.affected ?? []).some((a) =>
+        [a.before, a.after].some((v) => v && v.piece === delta.name && v.facet === l.facet && v.text === l.text)));
       if (by) owner.set(l, by);
     }
     for (const l of claimable) {
@@ -1725,12 +1768,77 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
       if (here.length === 2 && other && other.sign !== l.sign && owner.has(other)) owner.set(l, owner.get(other)!);
     }
   }
-  delta.edits = changes.map((change) => ({
+  delta.edits = changes.map((change, i) => ({
     change,
     lines: lines.filter((l) => owner.get(l) === change),
     unmatched: changes.length === 1 ? [] : change.claims.filter((claim) => !claimable.some((l) => claims(claim, l, piece))).map((claim) => `${claim.kind} "${claim.fragment}"`),
+    affected: effects[i]?.affected ?? [],
+    invalidAffects: effects[i]?.invalidAffects ?? [],
   }));
   delta.unclaimed = lines.filter((l) => !owner.has(l));
+}
+
+/** The annotations a decision can name. The approval's ids distinguish several planned calls in one function. */
+function affectedVersions(snapshot: PlanSnapshot, ids: NonNullable<PlanBaseline['ids']>, pieces: PlanPiece[] = []): AffectedWorkVersion[] {
+  const lots = snapshot.units.find((u) => u.kind === 'delivery')?.facets.lots ?? [];
+  return snapshot.units.filter((u) => u.kind === 'piece').flatMap((u) => {
+    const slug = u.name.slice(1);
+    const piece = pieces.find((p) => p.slug === slug);
+    const lotIndex = lots.findIndex((l) => slugRefs(l).includes(slug));
+    const lot = lotIndex < 0 ? null : `${lotIndex + 1} · ${lots[lotIndex].split(' ')[0]}`;
+    return (['sites', 'comments', 'tests'] as const).flatMap((facet) => (u.facets[facet] ?? []).flatMap((text): AffectedWorkVersion[] => {
+      const site = /^(?:changed|added|removed|evidence) (\S+) in (\S+) — /.exec(facet === 'sites' ? text : '');
+      const filed = /^(?:changes|removes|unit|server|narrative) (\S+) — /.exec(facet !== 'sites' ? text : '');
+      const file = site?.[1] ?? filed?.[1];
+      if (!file) return [];
+      const at = facet === 'sites' ? piece?.sites.find((s) => siteLineOf(s) === text) ?? piece?.marks.find((s) => s.place && piece.ids[s.place] === text)
+        : facet === 'comments' ? piece?.statics.find((s) => commentLineOf(s) === text) : piece?.todos.find((t) => testLineOf(t) === text);
+      const places = facet === 'sites' ? [...new Set([
+        ...Object.entries(ids[slug] ?? {}).filter(([, line]) => line === text).map(([id]) => id),
+        ...(at && 'place' in at && at.place ? [at.place] : []),
+      ])] : [];
+      return [{ piece: u.name, facet, text, file, fn: site?.[2] ?? null, places, lot,
+        ...(at ? { line: at.line, column: at.column, ...('on' in at ? { on: at.on } : {}) } : {}),
+      }];
+    }));
+  });
+}
+
+/** Resolve exact ids or a unique quoted fragment on either side; never guess between same-function annotations. */
+function affectedChanges(changes: PlanChange[], before: AffectedWorkVersion[], after: AffectedWorkVersion[]): Array<Pick<UnitEdit, 'affected' | 'invalidAffects'>> {
+  const counterpart = (v: AffectedWorkVersion, others: AffectedWorkVersion[]) => {
+    const samePieceId = others.filter((o) => o.piece === v.piece && v.places.some((id) => o.places.includes(id)));
+    if (samePieceId.length) return samePieceId;
+    const sameId = others.filter((o) => o.file === v.file && o.fn === v.fn && v.places.some((id) => o.places.includes(id)));
+    if (sameId.length) return sameId;
+    const exact = others.filter((o) => o.facet === v.facet && o.text === v.text);
+    if (exact.length) return exact;
+    // An older approval may not have saved an id. A unique function is still a concrete match.
+    return v.facet === 'sites' ? others.filter((o) => o.facet === v.facet && o.file === v.file && o.fn === v.fn) : [];
+  };
+  return changes.map((change) => {
+    const affected: AffectedWork[] = [];
+    const invalidAffects: string[] = [];
+    for (const reference of change.affects) {
+      const ref = new RegExp(`^#(${KEBAB})(?::(${KEBAB})|\\s+"([^"]+)")$`).exec(reference)!;
+      const matches = (v: AffectedWorkVersion) => v.piece === `#${ref[1]}` && (ref[2] ? v.places.includes(ref[2]) : `${v.text} ${v.on ?? ''}`.includes(ref[3]));
+      let was = before.filter(matches);
+      let now = after.filter(matches);
+      if (was.length === 1 && now.length === 0) now = counterpart(was[0], after);
+      if (now.length === 1 && was.length === 0) was = counterpart(now[0], before);
+      if (was.length > 1 || now.length > 1) {
+        invalidAffects.push(`affects ${reference} is ambiguous (${was.length} approved, ${now.length} proposed annotations); use a site id or a more specific fragment`);
+      } else if (was.length + now.length === 0) {
+        invalidAffects.push(`affects ${reference} names no approved or proposed annotation`);
+      } else {
+        const b = was[0] ?? null;
+        const a = now[0] ?? null;
+        affected.push({ reference, before: b, after: a, status: !b ? 'added' : !a ? 'removed' : affectedBehavior(b) !== affectedBehavior(a) ? 'changed'
+          : b.piece !== a.piece || b.file !== a.file || b.fn !== a.fn || (b.lot !== null && a.lot !== null && b.lot !== a.lot) ? 'moved' : 'unchanged' });
+      }
+    }
+    return { affected, invalidAffects };
+  });
 }
 
 /** The sites whose clause names a shell's function: where the new code will be called from. */
@@ -1945,7 +2053,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
         d.facets.push({ facet: BESIDE, added: lines, removed: [] });
       }
     }
-    return {
+    const result: Plan = {
       feature,
       folderExists: docs.folderExists,
       doc,
@@ -1953,10 +2061,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
       pieces,
       snapshot,
       approved: approved ? { file: approved.file, base: approved.baseline.base, approvedOn: approved.baseline.approvedOn } : null,
-      delta: diffed ? diffed.delta.map((d) => {
-        groupEdits(d, sectionOf(d.kind, d.name)?.changed ?? [], d.kind === 'piece' ? bySlug.get(d.name.slice(1)) : undefined);
-        return d;
-      }) : null,
+      delta: diffed?.delta ?? null,
       moves: diffed?.moves ?? [],
       feedback: docs.feedback ?? {},
       unknownLotPieces: doc ? doc.lots.flatMap((l) => l.pieces.filter((slug) => !known(slug)).map((slug) => ({ slug, lot: l.slug, line: l.line }))) : [],
@@ -1974,6 +2079,24 @@ export function assemblePlans(input: PlanInput): Plan[] {
       baseKnown: docs.commits?.baseKnown ?? true,
       unknownRefs: doc ? doc.sections.flatMap((s) => [...new Set([...(s.piece === null ? [] : [s.piece]), ...s.slugs])].filter((slug) => !named(slug)).map((slug) => ({ slug, section: s.title, line: s.line }))) : [],
     };
+    const before = approved ? affectedVersions(approved.baseline, approved.baseline.ids ?? {}) : [];
+    const after = affectedVersions(snapshot, {}, pieces);
+    // Unchanged clauses moved between existing pieces leave the ordinary delta. An explicit explanation
+    // may still review that movement; unchanged context alone must not manufacture a plan change.
+    for (const section of doc?.sections ?? []) {
+      const kind = section.piece === null ? 'decision' : 'piece';
+      const name = unitNameOf(section);
+      if (!result.delta || result.delta.some((d) => d.kind === kind && d.name === name)) continue;
+      const effects = affectedChanges(section.changed, before, after);
+      if (effects.some((e) => e.invalidAffects.length || e.affected.some((a) => a.status !== 'unchanged'))) {
+        result.delta.push({ kind, name, state: 'changed', facets: [], reason: 'given', edits: [], unclaimed: [] });
+      }
+    }
+    for (const d of result.delta ?? []) {
+      const changes = sectionOf(d.kind, d.name)?.changed ?? [];
+      groupEdits(d, changes, d.kind === 'piece' ? bySlug.get(d.name.slice(1)) : undefined, affectedChanges(changes, before, after));
+    }
+    return result;
   });
 }
 
@@ -2093,6 +2216,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
   }
   for (const d of plan.delta ?? []) {
     const where = d.kind === 'piece' ? d.name : `"${d.name}"`;
+    for (const e of d.edits) for (const problem of e.invalidAffects) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} ${problem}`);
     for (const e of d.edits) for (const claim of e.unmatched) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} claims ${claim}, and no line of its delta is of that kind and holds that fragment`);
     const loose = d.edits.length > 1 ? d.unclaimed.filter((l) => !asksNoEdit(l.facet)) : [];
     if (loose.length) failures.push(`planned: ${where} holds ${d.edits.length} "Changed:" and ${loose.length} line${loose.length === 1 ? '' : 's'} of its delta that none of them names — an edit ends ' → kind "fragment"; …' naming its lines:${loose.map((l) => `\n      ${l.sign} ${kindOfLine(l)}: ${l.text}`).join('')}`);

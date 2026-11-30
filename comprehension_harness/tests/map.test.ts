@@ -92,3 +92,26 @@ describe('map spec and optional screen journeys', () => {
     expect(stale.stderr).toContain('changed since its captures were taken — run-journeys');
   });
 });
+
+
+describe('map affected work', () => {
+  it('prints explicit effects with their approved and proposed behavior and delivery', () => {
+    const { root, put } = repository();
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    const version = { piece: '#old', facet: 'sites', text: 'changed src/read.ts in read — Skip plots.', file: 'src/read.ts', fn: 'read', places: ['select'], lot: null };
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [], plans: [{
+      feature: 'example', approved: { approvedOn: '2026-01-01', base: 'abc12345', file: 'docs/features/example/plan.approved.json' },
+      doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], lots: [], sections: [] }, pieces: [], groups: [], rules: [], moves: [], failures: [],
+      delta: [{ kind: 'piece', name: '#new', state: 'changed', reason: 'given', facets: [], unclaimed: [], edits: [{
+        change: { what: 'Skip setup', why: 'Scripts do not need it.', commits: [] }, lines: [], invalidAffects: [],
+        affected: [{ reference: '#new:select', status: 'changed', before: version,
+          after: { ...version, piece: '#new', lot: '1 · tools', text: 'changed src/read.ts in read — Skip plots and setup.', line: 10 } }],
+      }] }],
+    }] }));
+    const asked = spawnSync(process.execPath, ['map.mjs', 'plan', 'example'], { cwd: root, encoding: 'utf8' });
+    expect(asked.status, asked.stderr).toBe(0);
+    expect(asked.stdout).toContain('affects #new:select — changed');
+    expect(asked.stdout).toContain('approved: #old · no delivery recorded · changed src/read.ts in read — Skip plots.');
+    expect(asked.stdout).toContain('proposed: #new · lot 1 · tools · changed src/read.ts in read — Skip plots and setup. (src/read.ts:10)');
+  });
+});

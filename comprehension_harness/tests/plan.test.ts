@@ -949,11 +949,110 @@ describe('the approved plan', () => {
   it('reads what moved off the bold opening, and fails a reason that says no what', () => {
     const reworded = { sites: [{ ...crossedSite, sentence: 'reworded.' }] };
     expect(now(reworded, says(MD, 'No site named it.', '**The clause names `latestPriors`.** ')).doc!.sections[0].changed).toEqual([
-      { what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], line: 9 },
+      { what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], affects: [], line: 9 },
     ]);
     expect(findings(now(reworded, says(MD, 'no site named it.', ''))).failures).toEqual([
       'planned: specs/features/demo/plan.md:9 #cut gives a reason and does not say what moved — "Changed: **what moved.** why", one edit a paragraph, so the reviewer knows which change the reason speaks of',
     ]);
+  });
+
+  it('reads affected site ids and quoted annotation fragments separately from claims, commits and the word budget', () => {
+    const changed = now({}, says(MD.replace('The reader cuts.', 'The reader trims.'), 'The caller needs it. → affects #cut:at-151; affects #cut "is tested"; statement "The reader trims."'));
+    const edit = changed.delta![0].edits[0];
+    expect(edit.change.affects).toEqual(['#cut:at-151', '#cut "is tested"']);
+    expect(edit.change.text).not.toContain('affects');
+    expect(edit.affected.map((a) => [a.status, a.after?.file])).toEqual([['unchanged', 'src/reader.ts'], ['unchanged', 'tests/x.test.ts']]);
+    expect(findings(changed).failures).toEqual([]);
+    for (const bad of ['affects #cut', 'affects #cut:', 'affects src/reader.ts']) {
+      expect(() => now({}, says(MD, `Why. → ${bad}`))).toThrow(/is no claim/);
+    }
+    expect(() => now({}, says(MD, 'Why. → affects #cut:at-151; affects #cut:at-151'))).toThrow(/named twice/);
+    expect(() => now({}, MD.replace('## The snapshot', 'To confirm: **More work?** → affects #cut:at-151\n\n## The snapshot'))).toThrow(/affects belongs to Changed/);
+  });
+
+  it('shows moved work under its explanation with its old piece and proposed delivery, including a retained integration site', () => {
+    const integration = { ...site('cut', 'src/build.ts', 12), fn: 'build', sentence: 'Connect the generator.' };
+    const md = `${MD}\n## #tools\n\nGenerate artifacts.\n\nChanged: **Generate first.** Review before connecting. → affects #tools:at-151; affects #cut:at-12\n\n## Delivery\n\n- **early** #tools — first\n- **late** #cut — later\n`;
+    const changed = now({ sites: [{ ...crossedSite, slug: 'tools' }, integration] }, md, approvedAs({ ...base, sites: [crossedSite, integration] }, MD));
+    const effects = changed.delta!.find((d) => d.name === '#tools')!.edits[0].affected;
+    expect(effects.map((a) => [a.status, a.before?.piece, a.after?.piece, a.before?.lot, a.after?.lot])).toEqual([
+      ['moved', '#cut', '#tools', null, '1 · early'], ['unchanged', '#cut', '#cut', null, '2 · late'],
+    ]);
+    expect(effects[0].after?.line).toBe(151);
+    expect(effects[0].before?.text).toBe(effects[0].after?.text);
+    expect(findings(changed).failures).toEqual([]);
+  });
+
+  it('pairs approved and proposed behavior by id, even when two annotations share a function and the work moves pieces', () => {
+    const sibling = { ...crossedSite, place: 'other', sentence: 'Keep the order.' };
+    const md = `${MD}\n## #tools\n\nGenerate artifacts.\n\nChanged: **Skip setup too.** Scripts need neither. → affects #tools:at-151\n`;
+    const changed = now({ sites: [{ ...crossedSite, slug: 'tools', sentence: 'Skip plots and setup.' }, sibling] }, md,
+      approvedAs({ ...base, sites: [{ ...crossedSite, sentence: 'Skip plots.' }, sibling] }, MD));
+    const effect = changed.delta!.find((d) => d.name === '#tools')!.edits[0].affected[0];
+    expect(effect.status).toBe('changed');
+    expect(effect.before?.text).toContain('Skip plots.');
+    expect(effect.after?.text).toContain('Skip plots and setup.');
+    expect(effect.before?.piece).toBe('#cut');
+    expect(effect.after?.piece).toBe('#tools');
+  });
+
+  it('can reference an approved id after its work moves and retain a Changed box for that movement alone', () => {
+    const md = `${MD}\n## #tools\n\nGenerate artifacts.\n`;
+    const before = approvedAs({ ...base, sites: [crossedSite] }, md);
+    const text = says(md, 'Generate first. → affects #cut:at-151', '**Move the generator.** ');
+    const changed = now({ sites: [{ ...crossedSite, slug: 'tools' }] }, text, before);
+    const effect = changed.delta!.find((d) => d.name === '#cut')!.edits[0].affected[0];
+    expect([effect.status, effect.before?.piece, effect.after?.piece]).toEqual(['moved', '#cut', '#tools']);
+    expect(findings(changed).failures).toEqual([]);
+  });
+
+  it('distinguishes relocating a function from changing its planned behavior', () => {
+    const relocated = { ...crossedSite, file: 'src/elsewhere.ts', fn: 'generate' };
+    const plan = now({ sites: [relocated] }, says(MD, 'Keep generation together. → affects #cut:at-151'));
+    expect(plan.delta![0].edits[0].affected[0]).toMatchObject({ status: 'moved', before: { file: 'src/reader.ts', fn: 'fn' }, after: { file: 'src/elsewhere.ts', fn: 'generate' } });
+    expect(findings(plan).failures).toEqual([]);
+  });
+
+  it('keeps affected ids resolvable after their annotations become built calls', () => {
+    const md = `${MD}\n## Delivery\n\n- **delivery** #cut — together\n`;
+    const baseline = approvedAs({ ...base, sites: [crossedSite] }, md);
+    const built: PlanSite = { ...crossedSite, change: 'built', sentence: '' };
+    const plan = now({ sites: [built] }, says(md.replace('The reader cuts.', 'The reader trims.'), 'Retain the generation hook. → affects #cut:at-151'), baseline);
+    expect(plan.delta![0].edits[0].affected[0]).toMatchObject({ status: 'unchanged', after: { file: 'src/reader.ts', line: 151, places: ['at-151'] } });
+    expect(plan.delta![0].edits[0].invalidAffects).toEqual([]);
+  });
+
+  it('shows added and removed annotations without inventing the missing behavior', () => {
+    const added = { ...site('cut', 'src/other.ts', 5), sentence: 'Prepare the input.' };
+    const text = says(MD, 'Replace the read. → affects #cut:at-151; affects #cut:at-5');
+    const effects = now({ sites: [added] }, text).delta![0].edits[0].affected;
+    expect(effects.map((a) => [a.status, a.before === null, a.after === null])).toEqual([['removed', false, true], ['added', true, false]]);
+  });
+
+  it('resolves unique fragments for changing tests and comments and keeps quoted semicolons intact', () => {
+    const old = { ...comment('cut', 'src/types.ts', 8), text: 'Retain rows; preserve order.' };
+    const proposed = { ...old, text: 'Retain rows; discard empty values.' };
+    const changed = now({ statics: [proposed] }, says(MD, 'Empty rows have no value. → affects #cut "Retain rows;"'), approvedAs({ ...base, sites: [crossedSite], statics: [old] }, MD));
+    expect(changed.delta![0].edits[0].affected[0]).toMatchObject({ status: 'changed', before: { text: 'changes src/types.ts — Retain rows; preserve order.' }, after: { text: 'changes src/types.ts — Retain rows; discard empty values.' } });
+    expect(findings(changed).failures).toEqual([]);
+  });
+
+  it('rejects missing and ambiguous targets and does not treat unchanged context as a plan change', () => {
+    const altered = MD.replace('The reader cuts.', 'The reader trims.');
+    expect(findings(now({}, says(altered, 'Why. → affects #cut:no-such-site'))).failures).toEqual([expect.stringContaining('names no approved or proposed annotation')]);
+    const sibling = { ...crossedSite, place: 'other', sentence: 'A different operation.' };
+    expect(findings(now({ sites: [crossedSite, sibling] }, says(altered, 'Why. → affects #cut "src/reader.ts"'))).failures).toEqual([expect.stringContaining('is ambiguous')]);
+    expect(findings(now({}, says(MD, 'Why. → affects #cut:at-151'))).failures).toEqual([expect.stringContaining('is as approved')]);
+  });
+
+  it('invalidates an answer when affected work changes in another piece or moves delivery lots, but not source lines', () => {
+    const save = site('save', 'src/save.ts', 10);
+    const md = `${says(MD.replace('The reader cuts.', 'The reader trims.'), 'Review the output. → affects #save:at-10')}\n## #save\n\nSave the output.\n\n## Delivery\n\n- **early** #cut — first\n- **late** #save — later\n`;
+    const before = approvedAs({ ...base, sites: [crossedSite, save] }, MD);
+    const key = (siteNow: PlanSite, text = md) => reviewItems(now({ sites: [crossedSite, siteNow] }, text, before)).find((i) => i.unit === '#cut')!.key;
+    expect(key({ ...save, line: 30 })).toBe(key(save));
+    expect(key({ ...save, sentence: 'Save every output.' })).not.toBe(key(save));
+    expect(key(save, md.replace('- **early** #cut', '- **early** #cut #save').replace('- **late** #save — later', ''))).not.toBe(key(save));
   });
 
   // A piece with two edits: a reworded clause and one more test, each a `Changed:`; `claims` are the second's.
@@ -979,6 +1078,14 @@ describe('the approved plan', () => {
     // One edit: every line is its, and it names none.
     expect(now(moved, says(MD, 'two things at once.')).delta![0].edits[0].lines).toHaveLength(3);
     expect(() => now(moved, says(MD, 'why. → the clause'))).toThrow(/"the clause" is no claim/);
+  });
+
+  it('assigns local changes to multiple explanations through affects without replacing legacy claims', () => {
+    const text = two(' → affects #cut "lists the latest two"').replace('code latestPriors', 'affects #cut:at-151');
+    const plan = now(moved, text);
+    expect(plan.delta![0].unclaimed).toEqual([]);
+    expect(plan.delta![0].edits.map((e) => e.lines.length)).toEqual([2, 1]);
+    expect(findings(plan).failures).toEqual([]);
   });
 
   it('is approved with a point answered as proposed in a piece of two edits, the check read before the answer is written in', () => {

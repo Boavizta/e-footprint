@@ -225,6 +225,26 @@ when it has a space. `Changed: **Its narrative case leaves for #wrap-row.** It r
 other piece adds → test "a wrapped order"`. A classification change can use `→ kind "refactoring"`.
 A section with one such paragraph needs no claim.
 
+**Link a change to its concrete planned work with `affects`.** After the same arrow, write
+`affects #piece:place` for an existing planned-call id. For a test, removal or comment without an id,
+write `affects #piece "unique fragment"`, choosing a fragment of its annotation, function, test title
+or file that identifies one annotation. References stay within the feature, can name either the
+approved or current piece, and are separated by semicolons alongside ordinary claims and commits.
+
+The page and map show each referenced annotation as approved and proposed, with its piece,
+delivery lot and source link: moved, changed, added, removed, or unchanged context. An id keeps
+multiple annotations in one function distinct. A quoted fragment that matches both versions can
+compare a reworded test or comment. Missing and ambiguous references fail the check; use a more
+specific fragment or the call's id. Claims and references do not spend the paragraph's word budget.
+
+Update the planned annotation itself when its behavior changes; the approval supplies the old
+wording. Keep the reason and any consequence the descriptions do not explain in the Changed
+paragraph. Do not duplicate the approved description there. `affects` neither changes an annotation
+nor takes back built work: the existing `unbuilt` claim does that. With several Changed paragraphs,
+references assign their corresponding local code or test changes; ordinary claims still identify
+statement and reason edits. A moved annotation can have an explanation even when its clause is
+unchanged. Unchanged context alone does not justify a Changed paragraph.
+
 **A paragraph names the commits that did what it says**: `commit` and seven digits of the hash
 or more, after the same ` → `: `→ test "a wrapped order"; commit 1a2b3c4d`. A `To confirm:`
 names commits the same way, and no line: what was built the proposed way. The pages list under the paragraph what each

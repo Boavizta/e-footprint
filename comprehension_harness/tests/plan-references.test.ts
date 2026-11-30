@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { parseIntent } from '../intent-md';
 import { deriveNarratives, renderDeliveryPage, renderPlanPage } from '../render';
-import { assemblePlans, type PlanSite } from '../plan';
+import { assemblePlans, idsToKeep, type PlanSite } from '../plan';
 import { SourceIndex } from '../source-index';
 import type { SourceIndexDocument, Story } from '../stack';
 import { LAYOUT } from './layout';
@@ -79,6 +79,45 @@ describe('optional behavioral requirements', () => {
     expect(html).toContain('id="rules"');
     expect(html).toContain('[missing-rule]');
     expect(html).toContain('is no rule of spec.md');
+  });
+});
+
+describe('affected work on review pages', () => {
+  it.each([false, true])('renders moved work, retained context and approved/proposed behavior with source links (behavior changed: %s)', (changed) => {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites);
+    const generation = { ...sites[0], slug: 'website', place: 'convert', sentence: 'Convert notebook sources.' };
+    const integration = { ...sites[1], slug: 'website', place: 'hook', sentence: 'Connect the website.' };
+    const beforeText = '# Examples\n\n## #website\n\nPublish examples.\n';
+    const build = (sites: PlanSite[], md: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites, statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const before = build([generation, integration], beforeText);
+    const md = `${beforeText}\n## #tools\n\nGenerate before publication.\n\nChanged: **Generate first.** Review its output first. → affects #tools:convert; affects #website:hook\n\n## Delivery\n\n- **tools** #tools — first\n- **publication** #website — last\n`;
+    const current = build([{ ...generation, slug: 'tools', sentence: changed ? 'Convert sources without <setup> & outputs.' : generation.sentence }, integration], md, before);
+    for (const html of [renderPlanPage(current, [], [], index), renderDeliveryPage(current, [], index)]) {
+      const affected = html.split('class="affected-work"')[1].split('Other plan changes')[0];
+      expect(affected).toContain('Affected work');
+      expect(affected).toContain('>Approved</th>');
+      expect(affected).toContain('>Proposed</th>');
+      expect(affected).toContain('#website');
+      expect(affected).toContain('#tools');
+      expect(affected).toContain('lot 1 · tools');
+      expect(affected).toContain('lot 2 · publication');
+      expect(affected).toContain('vscode://');
+      expect(affected).toContain('Convert notebook sources.');
+      expect(affected).toContain('Planned behavior unchanged.'); // The retained integration is context.
+      const first = affected.split('class="affected-item"')[1];
+      expect(first.includes('Planned behavior unchanged.')).toBe(!changed);
+      expect(first).toContain(`class="badge">${changed ? 'changed' : 'moved'}</span>`);
+      if (changed) {
+        expect(first).toContain('&lt;setup&gt; &amp; outputs.');
+        expect(first).not.toContain('<setup>');
+      }
+    }
   });
 });
 

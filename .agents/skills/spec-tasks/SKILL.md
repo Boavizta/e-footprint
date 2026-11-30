@@ -112,7 +112,11 @@ paragraph or the check fails.
 - **A `Changed:` is one edit**: the proposed change in bold, then what the approved plan said,
   what is proposed instead, and why. For a new decision, explain what was previously unspecified.
   Include the concrete actions and consequences needed to judge it; use up to 80 words, with no
-  minimum (`workflow-formats.md` § "`plan.md`"). Then name the lines it comes to.
+  minimum (`workflow-formats.md` § "`plan.md`"). Link its concrete work with `affects #piece:place`,
+  or `affects #piece "unique fragment"` for an annotation without an id, after the arrow. The page
+  supplies approved/proposed descriptions, pieces and lots, including work moved between pieces.
+  Update the annotation when behavior changes; keep its reason and non-obvious consequences here.
+  With several edits, use ordinary claims for statement and reason changes too.
 - **Written for a reader who has not read the code.** Use only words the plan has defined, or
   name the function. Say what happens to the user or to the code, in the order it happens, then
   what it costs. The method's own words (ripple, site, facet, claim) stay out of it.

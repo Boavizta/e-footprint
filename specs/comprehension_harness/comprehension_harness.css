@@ -213,6 +213,11 @@
   .pbox.review { font-size: .9rem; } #approve-plan { margin-left: .4rem; background: var(--accent-soft); }
   .edit .ask { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
   .edit { margin: .5rem 0 .9rem; } .edit > .chg { margin-bottom: .2rem; } .edit > .plines { border-top: 0; margin: 0 0 0 .9rem; padding-top: 0; }
+  .affected-work { margin: .6rem 0 .6rem .9rem; } .affected-work h4 { margin: .3rem 0; }
+  .affected-item { border: 1px solid var(--line); border-radius: 6px; padding: .45rem .65rem; margin: .4rem 0; overflow-wrap: anywhere; }
+  .affected-item p { margin: .25rem 0; } .affected-item table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .affected-item th, .affected-item td { text-align: left; vertical-align: top; padding: .3rem .45rem; border-top: 1px solid var(--line); }
+  .affected-item th { width: 5.5rem; color: var(--muted); }
   .piece.moved { border-left: 3px solid #f59e0b; } .piece .chg { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
   h2 small { font-weight: 400; font-size: .8rem; color: var(--muted); margin-left: .4rem; }
   .ledger h3 { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: .7rem 0 .2rem; } .ledger h3:first-child { margin-top: 0; }
