@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 - Packaged modeling examples now have sequential executable sources and complete plot-free readings: e-commerce retains its inputs and adds allocation, relationship and timeline lessons; Industrial IoT models 15 sites of 50 sensors with fleet analysis and comparison exports; machine learning makes twelve annual training runs explicit; streaming demonstrates service-derived job resources with editable demand. Passive catalogue metadata exposes their source and reading paths.
 - Renamed `json_to_system` to `load_system_document`: it returns every reconstructed object, including disconnected objects, plus the upgraded document. `load_system` returns only its System.
 
+### Fixed
+- A job whose request duration is 0 is refused at construction and on a live edit, with an error naming `request_duration`, instead of failing later with a bare division by zero.
+
 ## [V27.1.0] - 2026-11-23
 
 ### Changed
