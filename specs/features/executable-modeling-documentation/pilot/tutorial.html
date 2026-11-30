@@ -7839,31 +7839,13 @@ fallback. No model is regenerated merely by reading this file.</p>
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.abstract_modeling_classes.source_objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">SourceObject</span><span class="p">,</span> <span class="n">SourceValue</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.builders.hardware.boavizta_cloud_server</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoaviztaCloudServer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.builders.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExplainableHourlyQuantitiesFromFormInputs</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.countries</span><span class="w"> </span><span class="kn">import</span> <span class="n">Countries</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sources</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">u</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.network</span><span class="w"> </span><span class="kn">import</span> <span class="n">Network</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.server_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ServerTypes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">Storage</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.system</span><span class="w"> </span><span class="kn">import</span> <span class="n">System</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.job</span><span class="w"> </span><span class="kn">import</span> <span class="n">Job</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_journey</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsageJourney</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_journey_step</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsageJourneyStep</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_pattern</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsagePattern</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.comparison.duplication</span><span class="w"> </span><span class="kn">import</span> <span class="n">duplicate_system</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">attribution</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.lifecycle_phases</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifeCyclePhases</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.narrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">built</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-
 <span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#ecommerce-tutorial:sequential-source"</span><span class="p">)</span>
 <span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#focused-guides:shared-sections"</span><span class="p">)</span>
-
-<span class="c1"># Choose the destination for files you export in the final section.</span>
-<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"ecommerce_outputs"</span><span class="p">)</span>
-<span class="n">include_calculated_values</span> <span class="o">=</span> <span class="kc">False</span>
 </pre></div>
 </div>
 </div>
@@ -7876,14 +7858,44 @@ fallback. No model is regenerated merely by reading this file.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:54,713 - INFO - Imported BoaviztaCloudServer in 0.03410 seconds.
+<pre>2026-11-30 18:35:40,292 - INFO - Imported BoaviztaCloudServer in 0.04787 seconds.
 </pre>
 </div>
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-003">
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.builders.timeseries</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExplainableHourlyQuantitiesFromFormInputs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.countries</span><span class="w"> </span><span class="kn">import</span> <span class="n">Countries</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sources</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.network</span><span class="w"> </span><span class="kn">import</span> <span class="n">Network</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.system</span><span class="w"> </span><span class="kn">import</span> <span class="n">System</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_journey</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsageJourney</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_journey_step</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsageJourneyStep</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.usage_pattern</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsagePattern</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.comparison.duplication</span><span class="w"> </span><span class="kn">import</span> <span class="n">duplicate_system</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">attribution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.lifecycle_phases</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifeCyclePhases</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="c1"># Choose the destination for files you export in the final section.</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"ecommerce_outputs"</span><span class="p">)</span>
+<span class="n">include_calculated_values</span> <span class="o">=</span> <span class="kc">False</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-004">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7903,12 +7915,12 @@ These are illustrative values to replace with measurements.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-004">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:database" id="cell-id=cell-005">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">db_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
@@ -7951,7 +7963,7 @@ These are illustrative values to replace with measurements.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-005">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7964,12 +7976,12 @@ resource needs and transferred/stored quantities are illustrative per request.</
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-006">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:web" id="cell-id=cell-007">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">web_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
@@ -8012,7 +8024,7 @@ resource needs and transferred/stored quantities are illustrative per request.</
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-007">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-008">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8026,12 +8038,12 @@ remains provisioned; only the web server scales with demand in this example.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-008">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_section:journey" id="cell-id=cell-009">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">browse_step</span> <span class="o">=</span> <span class="n">UsageJourneyStep</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
@@ -8047,7 +8059,7 @@ remains provisioned; only the web server scales with demand in this example.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-009">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-010">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8062,12 +8074,12 @@ in the interface: change them in Python and re-export the model instead.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-010">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_baseline-end" id="cell-id=cell-011">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">shopper_volume</span> <span class="o">=</span> <span class="p">{</span>
@@ -8103,21 +8115,21 @@ in the interface: change them in Python and re-export the model instead.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:54,907 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
+<pre>2026-11-30 18:35:40,531 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:54,986 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 78 ms.
+<pre>2026-11-30 18:35:40,606 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-011">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-012">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8130,12 +8142,12 @@ electricity. Start with totals, then ask which usage and infrastructure contribu
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-012">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-013">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
@@ -8169,7 +8181,7 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-013">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-014">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8181,12 +8193,12 @@ explicitly here so documentation keeps the chart beside this explanation.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-014">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-015">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">IFrame</span><span class="p">,</span> <span class="n">display</span>
@@ -8211,7 +8223,7 @@ explicitly here so documentation keeps the chart beside this explanation.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-015">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-016">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8227,12 +8239,12 @@ small contributions may be grouped to keep the diagram readable.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-016">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-017">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:sankey"</span><span class="p">)</span>
@@ -8252,14 +8264,14 @@ small contributions may be grouped to keep the diagram readable.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:55,153 - INFO - Function build took 12.1 ms to execute.
+<pre>2026-11-30 18:35:40,836 - INFO - Function build took 17.0 ms to execute.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:55,186 - INFO - Function figure took 45.1 ms to execute.
+<pre>2026-11-30 18:35:40,884 - INFO - Function figure took 64.3 ms to execute.
 </pre>
 </div>
 </div>
@@ -8272,7 +8284,7 @@ small contributions may be grouped to keep the diagram readable.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-017">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-018">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8287,12 +8299,12 @@ service call structure. They remain in the model and in its footprint.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-018">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-019">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:relationships"</span><span class="p">)</span>
@@ -8326,7 +8338,7 @@ service call structure. They remain in the model and in its footprint.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-019">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-020">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8338,12 +8350,12 @@ changing the provider or instance type changes this input to the footprint.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-020">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-021">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
@@ -8372,7 +8384,7 @@ data extraction from ({'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'To
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-021">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-022">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8383,12 +8395,12 @@ readable; numerical calculation and text explanations need no plotting packages.
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-022">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-023">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">web_server</span><span class="o">.</span><span class="n">power</span><span class="o">.</span><span class="n">calculus_graph_to_file</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="s2">"ecommerce_power_graph.html"</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="s2">"450px"</span><span class="p">)</span>
@@ -8418,7 +8430,7 @@ readable; numerical calculation and text explanations need no plotting packages.
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-023">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-024">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8435,12 +8447,12 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-024">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_plot" id="cell-id=cell-025">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:footprint-timeline"</span><span class="p">)</span>
@@ -8468,7 +8480,7 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>(&lt;Figure size 1000x400 with 1 Axes&gt;,
  &lt;Axes: title={'center': 'Cumulative hourly use footprint'}, ylabel='g'&gt;)</pre>
@@ -8477,7 +8489,7 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-025">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-026">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8491,12 +8503,12 @@ conditional on these assumptions; it is not a measured saving.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-026">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-027">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">smaller_pages</span> <span class="o">=</span> <span class="n">duplicate_system</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
@@ -8520,7 +8532,7 @@ conditional on these assumptions; it is not a measured saving.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:24:55,657 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+<pre>2026-11-30 18:35:41,516 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 </pre>
 </div>
 </div>
@@ -8528,13 +8540,7 @@ conditional on these assumptions; it is not a measured saving.</p>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Original: 12.7 metric_ton
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Smaller pages: 12.6 metric_ton
+Smaller pages: 12.6 metric_ton
 Difference: -93.6 kilogram
 </pre>
 </div>
@@ -8542,7 +8548,7 @@ Difference: -93.6 kilogram
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-027">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-028">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8563,12 +8569,12 @@ starter, which saves only the initial construction with deterministic IDs.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-028">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-029">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#interface-exports:web-files"</span><span class="p">)</span>
@@ -8587,7 +8593,7 @@ starter, which saves only the initial construction with deterministic IDs.</p>
 <span class="n">systems_to_json</span><span class="p">(</span>
     <span class="p">[</span><span class="n">system</span><span class="p">,</span> <span class="n">smaller_pages</span><span class="p">],</span> <span class="n">output_filepath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"ecommerce_comparison.json"</span><span class="p">),</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Exported model and reference-first comparison to"</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Exported model and reference-first comparison to"</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8600,7 +8606,7 @@ starter, which saves only the initial construction with deterministic IDs.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-kehxo_1m/ecommerce_outputs
+<pre>Exported model and reference-first comparison to ecommerce_outputs
 </pre>
 </div>
 </div>

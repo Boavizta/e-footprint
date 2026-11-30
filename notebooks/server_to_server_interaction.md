@@ -1,27 +1,30 @@
 ```
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
+from efootprint.constants.units import u
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.usage.job import Job
+from efootprint.narrate import built
+built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
+built("executable-modeling-documentation#focused-guides:shared-sections")
+```
+
+
+```
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
 from efootprint.constants.countries import Countries
 from efootprint.constants.sources import Sources
-from efootprint.constants.units import u
 from efootprint.core.hardware.device import Device
 from efootprint.core.hardware.network import Network
-from efootprint.core.hardware.server_base import ServerTypes
-from efootprint.core.hardware.storage import Storage
 from efootprint.core.system import System
-from efootprint.core.usage.job import Job
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built
 from pathlib import Path
-
-built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-built("executable-modeling-documentation#focused-guides:shared-sections")
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")

@@ -301,5 +301,5 @@ system_to_json(system, save_computed_state=include_calculated_values,
                output_filepath=str(output_dir / "iot_industrial.json"))
 systems_to_json([system, fewer_uploads],
                 output_filepath=str(output_dir / "iot_industrial_comparison.json"))
-print("Exported model and reference-first comparison to", output_dir.resolve())
+print("Exported model and reference-first comparison to", output_dir)
 ```

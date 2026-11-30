@@ -50,6 +50,11 @@ def _presentation_notebook(example, *, website_links: bool = False):
     """Add focused-guide navigation and resolve tutorial links for the presentation."""
     notebook = select_example_cells(read_example_notebook(example.source_path),
                                     section_ids=getattr(example, "section_ids", ()))
+    if example.id == "database_modeling":
+        introduction, pitfalls = Path(__file__).with_name("database_modeling.md").read_text().split("<!-- worked-example -->")
+        notebook.cells = [nbformat.v4.new_markdown_cell(introduction.strip(), id="database-introduction"),
+                          *notebook.cells,
+                          nbformat.v4.new_markdown_cell(pitfalls.strip(), id="database-pitfalls")]
     if getattr(example, "section_ids", ()):
         notebook.cells.append(nbformat.v4.new_markdown_cell(
             f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "
@@ -61,6 +66,10 @@ def _presentation_notebook(example, *, website_links: bool = False):
 
         for cell in notebook.cells:
             if cell.cell_type == "markdown":
+                if example.id == "database_modeling":
+                    for page in ("Server", "Storage", "Job", "server_to_server_interaction"):
+                        cell.source = cell.source.replace(
+                            f"]({page}.md", f"](https://boavizta.github.io/e-footprint/{page}/")
                 for tutorial in INTRODUCTORY_EXAMPLES:
                     cell.source = cell.source.replace(
                         f"]({tutorial.doc_path}#", f"](https://boavizta.github.io/e-footprint/{Path(tutorial.doc_path).stem}/#")

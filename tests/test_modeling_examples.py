@@ -300,10 +300,14 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
     ):
         for materialized in (False, True):
             work_dir = tmp_path / f"{example_id}-{materialized}"
-            destination = tmp_path / f"chosen-{example_id}-{materialized}"
+            chosen = Path(f"chosen-{example_id}") if not materialized else tmp_path / f"chosen-{example_id}"
+            destination = work_dir / chosen
             work_dir.mkdir()
-            _run_example_sequence(_scenario_presentation(example_id), work_dir, without_plots=True, output_dir=destination,
+            executed = _run_example_sequence(_scenario_presentation(example_id), work_dir, without_plots=True, output_dir=chosen,
                                     materialized=materialized)
+            export_message = next(output.text for cell in executed.cells for output in cell.get("outputs", ())
+                                  if output.output_type == "stream" and "Exported model and reference-first comparison" in output.text)
+            assert export_message.strip() == f"Exported model and reference-first comparison to {chosen}"
             assert {path.name for path in destination.iterdir()} == {f"{example_id}.json", f"{example_id}_comparison.json"}
             assert not (work_dir / f"{example_id}_outputs").exists()
             single = json.loads((destination / f"{example_id}.json").read_text())

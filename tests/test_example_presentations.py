@@ -86,6 +86,15 @@ def test_generated_example_presentations_are_current(monkeypatch):
             assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
         elif presentation.id != "ecommerce":
             assert "](tutorial.md#" in website_prose
+        if presentation.id == "database_modeling":
+            assert website.cells[0].source.startswith("# How to model a database")
+            for explanation in ("buffer", "tables and indexes", "data_storage_duration", "data_replication_factor",
+                                "net durable growth", "## Pitfalls", "Averaging different operations", "`Source`"):
+                assert explanation in website_prose
+            assert "](Server.md#base_ram_consumption)" in website_prose
+            assert "](server_to_server_interaction.md)" in website_prose
+            code = "\n".join(cell.source for cell in website.cells if cell.cell_type == "code")
+            assert "UsagePattern" not in code and "duplicate_system" not in code and "output_dir" not in code
         for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
             contents = (notebooks / f"{presentation.id}{suffix}").read_text()
             if getattr(presentation, "section_ids", ()):
@@ -93,6 +102,12 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert "https://boavizta.github.io/e-footprint/tutorial/#geographic-demand" in contents
             elif presentation.id == "ecommerce":
                 assert "[complete tutorial]" not in contents and "[full tutorial]" not in contents
+                assert "## Pitfalls" not in contents and "# How to model a database" not in contents
+            if presentation.id == "database_modeling":
+                assert "How to model a database" in contents and "Pitfalls" in contents
+                assert "https://boavizta.github.io/e-footprint/Server/#base_ram_consumption" in contents
+                assert "https://boavizta.github.io/e-footprint/server_to_server_interaction/" in contents
+                assert "{param:" not in contents and "{class:" not in contents
             for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 

@@ -23,35 +23,38 @@ fallback. No model is regenerated merely by reading this file.
 ```python
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
+from efootprint.constants.units import u
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.usage.job import Job
+from efootprint.narrate import built
+built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
+built("executable-modeling-documentation#focused-guides:shared-sections")
+```
+
+    2026-11-30 18:35:40,292 - INFO - Imported BoaviztaCloudServer in 0.04787 seconds.
+
+
+
+```python
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
 from efootprint.constants.countries import Countries
 from efootprint.constants.sources import Sources
-from efootprint.constants.units import u
 from efootprint.core.hardware.device import Device
 from efootprint.core.hardware.network import Network
-from efootprint.core.hardware.server_base import ServerTypes
-from efootprint.core.hardware.storage import Storage
 from efootprint.core.system import System
-from efootprint.core.usage.job import Job
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built
 from pathlib import Path
-
-built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-built("executable-modeling-documentation#focused-guides:shared-sections")
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")
 include_calculated_values = False
 ```
-
-    2026-11-30 18:24:54,713 - INFO - Imported BoaviztaCloudServer in 0.03410 seconds.
-
 
 ## Model the database
 
@@ -207,10 +210,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 18:24:54,907 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
+    2026-11-30 18:35:40,531 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
 
 
-    2026-11-30 18:24:54,986 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 78 ms.
+    2026-11-30 18:35:40,606 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 
 
 ## Inspect numerical results
@@ -287,10 +290,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 18:24:55,153 - INFO - Function build took 12.1 ms to execute.
+    2026-11-30 18:35:40,836 - INFO - Function build took 17.0 ms to execute.
 
 
-    2026-11-30 18:24:55,186 - INFO - Function figure took 45.1 ms to execute.
+    2026-11-30 18:35:40,884 - INFO - Function figure took 64.3 ms to execute.
 
 
 
@@ -411,13 +414,13 @@ web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=Tr
 
 
     
-![png](tutorial_files/tutorial_24_0.png)
+![png](tutorial_files/tutorial_25_0.png)
     
 
 
 
     
-![png](tutorial_files/tutorial_24_1.png)
+![png](tutorial_files/tutorial_25_1.png)
     
 
 
@@ -450,12 +453,10 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 18:24:55,657 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+    2026-11-30 18:35:41,516 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
-
-
     Smaller pages: 12.6 metric_ton
     Difference: -93.6 kilogram
 
@@ -495,8 +496,8 @@ system_to_json(
 systems_to_json(
     [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 )
-print("Exported model and reference-first comparison to", output_dir.resolve())
+print("Exported model and reference-first comparison to", output_dir)
 ```
 
-    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-kehxo_1m/ecommerce_outputs
+    Exported model and reference-first comparison to ecommerce_outputs
 
