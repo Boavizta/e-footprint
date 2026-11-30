@@ -118,7 +118,7 @@ class JobBase(ModelingObject):
             "Net change in stored data per invocation. Positive values only. "
             "Data deletion is handled by {param:Storage.data_storage_duration}"),
         "request_duration": (
-            "How long the job takes to process from start to finish on the server."),
+            "How long the job takes to process from start to finish on the server. Must be strictly positive."),
         "compute_needed": (
             "Computational resource consumed by one invocation of the job, held for the request duration. "
             "Units depend on the server type."),

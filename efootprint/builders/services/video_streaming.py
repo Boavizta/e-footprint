@@ -62,7 +62,7 @@ class VideoStreamingJob(ServiceJob):
             "Display resolution as a label like \"1080p (1920 x 1080)\". The pixel count is parsed from the "
             "label and used to estimate the dynamic bitrate."),
         "video_duration": (
-            "Duration of one streaming session, used as the request duration."),
+            "Duration of one streaming session, used as the request duration. Must be strictly positive."),
         "refresh_rate": (
             "Frames-per-second rate of the stream. Higher refresh rates increase the bitrate proportionally."),
         "data_stored": (
