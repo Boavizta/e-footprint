@@ -117,15 +117,21 @@ def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
 # %%
 from pathlib import Path
 import matplotlib.pyplot as plt
+from IPython.display import IFrame, display
 seen = globals().get("seen", 0) + 1
 print(f"fresh session: {seen}")
 print(Path.cwd())
 plt.plot([1, 2], [3, 4]);
+# %% [markdown]
+# Before graph
 # %%
 Path("graphs").mkdir()
 Path("graphs/graph with spaces.html").write_text('<html><script src="graph.js"></script>real graph</html>')
 Path("graphs/graph.js").write_text("window.graphLoaded = true;")
 Path("graphs/shape.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+display(IFrame("graphs/graph with spaces.html", width=700, height=400))
+# %% [markdown]
+# After graph
 ''')
     example = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
     first = build_example_documentation(example, output_dir=tmp_path / "first")
@@ -134,8 +140,11 @@ Path("graphs/shape.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"></s
         markdown = artifacts["reading"].read_text()
         assert "fresh session: 1" in markdown
         assert "fresh session: 2" not in markdown
-        assert '<iframe src="lesson_files/graphs/graph%20with%20spaces.html"' in markdown
-        assert "![shape](lesson_files/graphs/shape.svg)" in markdown
+        iframe = 'src="lesson_files/graphs/graph%20with%20spaces.html"'
+        assert markdown.count(iframe) == 1
+        assert markdown.index("Before graph") < markdown.index(iframe) < markdown.index("After graph")
+        assert "![shape]" not in markdown
+        assert (artifacts["resources"] / "graphs/shape.svg").is_file()
         assert (artifacts["resources"] / "graphs/graph.js").read_text() == "window.graphLoaded = true;"
         assert list(artifacts["resources"].glob("*.png"))
         executed = nbformat.read(artifacts["notebook"], as_version=4)

@@ -1,9 +1,10 @@
 """Conversion and explicit execution of canonical modeling examples."""
 from copy import deepcopy
 import os
+import re
 import shutil
 import tempfile
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from pathlib import Path
 
 import jupytext
@@ -97,6 +98,7 @@ def build_example_documentation(example, *, output_dir: Path):
     """Execute a fresh reading and export outputs plus local chart/graph resources.
 
     The notebook runs in a temporary directory; only its presentation files reach output_dir.
+    Sources explicitly display local files; copying a resource creates no additional display.
     """
     built("executable-modeling-documentation#presentation-tools:execute-docs")
     notebook = select_example_cells(read_example_notebook(example.source_path), section_ids=getattr(example, "section_ids", ()))
@@ -105,8 +107,27 @@ def build_example_documentation(example, *, output_dir: Path):
     resource_name = f"{destination.stem}_files"
     resource_dir = destination.parent / resource_name
     with tempfile.TemporaryDirectory(prefix=f"efootprint-{example.id}-") as temporary:
-        work_dir = Path(temporary)
+        work_dir = Path(temporary).resolve()
         executed = _execute_notebook(notebook, work_dir=work_dir, setup="%matplotlib inline")
+
+        def publish_local_url(match):
+            url = urlsplit(match["url"])
+            if url.scheme or url.netloc or not url.path:
+                return match[0]
+            local_path = (work_dir / unquote(url.path)).resolve()
+            if not local_path.is_file() or not local_path.is_relative_to(work_dir):
+                return match[0]
+            resource_path = Path(resource_name) / local_path.relative_to(work_dir)
+            published = urlunsplit(("", "", quote(resource_path.as_posix()), url.query, url.fragment))
+            return f'{match["attribute"]}{match["quote"]}{published}{match["quote"]}'
+
+        for cell in executed.cells:
+            for output in cell.get("outputs", ()):
+                data = output.get("data", {})
+                if "text/html" in data:
+                    data["text/html"] = re.sub(
+                        r'''(?P<attribute>\b(?:src|href)\s*=\s*)(?P<quote>["'])(?P<url>.*?)(?P=quote)''',
+                        publish_local_url, data["text/html"], flags=re.IGNORECASE)
         markdown, resources = MarkdownExporter().from_notebook_node(
             executed, resources={"unique_key": destination.stem, "output_files_dir": resource_name})
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -120,11 +141,6 @@ def build_example_documentation(example, *, output_dir: Path):
                 target = resource_dir / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
-                url = quote((Path(resource_name) / relative).as_posix())
-                if path.suffix.lower() == ".html":
-                    markdown += f'\n<iframe src="{url}" width="100%" height="650" title="{relative.stem}"></iframe>\n'
-                elif path.suffix.lower() in {".svg", ".png", ".jpg", ".jpeg", ".gif"}:
-                    markdown += f"\n![{relative.stem}]({url})\n"
         destination.write_text(markdown, encoding="utf-8")
         notebook_path = destination.with_suffix(".ipynb")
         nbformat.write(executed, notebook_path)
