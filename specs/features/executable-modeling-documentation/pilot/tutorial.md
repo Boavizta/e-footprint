@@ -43,14 +43,14 @@ from efootprint.narrate import built, planned
 from pathlib import Path
 
 built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-planned("executable-modeling-documentation#focused-guides:shared-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
+planned("executable-modeling-documentation#focused-guides:sequential-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
 
 # Choose the destination for files you export in the final section.
 output_dir = Path("ecommerce_outputs")
 include_calculated_values = False
 ```
 
-    2026-11-30 12:06:01,238 - INFO - Imported BoaviztaCloudServer in 0.03577 seconds.
+    2026-11-30 12:10:07,642 - INFO - Imported BoaviztaCloudServer in 0.03644 seconds.
 
 
 ## Infrastructure assumptions
@@ -190,10 +190,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 12:06:01,434 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 76 ms.
+    2026-11-30 12:10:07,835 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
 
 
-    2026-11-30 12:06:01,504 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 68 ms.
+    2026-11-30 12:10:07,923 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 86 ms.
 
 
 ## Inspect numerical results
@@ -317,7 +317,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 12:06:01,791 - INFO - 1 changes affected 8 reactive slots in 0.2 ms.
+    2026-11-30 12:10:08,198 - INFO - 1 changes affected 8 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
@@ -363,5 +363,5 @@ systems_to_json(
 print("Exported model and reference-first comparison to", output_dir.resolve())
 ```
 
-    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-61ltqm9p/ecommerce_outputs
+    Exported model and reference-first comparison to /private/var/folders/3y/nw_bw6rd2x1f6shhhz27fndh0000gp/T/efootprint-ecommerce-u5vwwhn8/ecommerce_outputs
 
