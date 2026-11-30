@@ -2,7 +2,7 @@ import os
 from inspect import cleandoc
 
 from efootprint.agent_guide.reference import render_lookup_links
-from efootprint.narrate import planned
+from efootprint.narrate import planned, built
 
 from jinja2 import Template
 import ruamel.yaml
@@ -17,14 +17,7 @@ from efootprint.abstract_modeling_classes.explainable_recurrent_quantities impor
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
 from docs_sources.doc_utils.doc_topic_registry import DOC_TOPICS
-from docs_sources.doc_utils.docs_case import (
-    build_documentation_examples,
-    system, usage_pattern, usage_journey, network, streaming_step, autoscaling_server, storage,
-    serverless_server, on_premise_gpu_server, video_streaming, genai_model, genai_video_model,
-    video_streaming_job, genai_model_job, genai_video_model_job, manually_written_job, custom_gpu_job, edge_computer,
-    edge_usage_pattern, edge_function, edge_usage_journey, edge_storage, edge_process, edge_appliance, edge_workload,
-    cpu_component, ram_component, edge_device, ram_need, cpu_need, storage_need, edge_device_need,
-    recurrent_server_need, edge_device_group, workload_component)
+from docs_sources.doc_utils.docs_case import build_documentation_examples
 from efootprint.logger import logger
 from efootprint.utils.placeholder_resolver import resolve_placeholders
 from efootprint.utils.tools import get_init_signature_params
@@ -252,22 +245,9 @@ def write_object_reference_file(mod_obj):
 
 def _get_mod_objs_to_document():
     planned("executable-modeling-documentation#reference-context:example-origins", "Retain each selected object's originating catalogue tutorial or guide entry alongside it, with no origin for supplementary examples.")
-    planned("executable-modeling-documentation#reference-examples:reference-inputs", "Use `build_documentation_examples` instead of importing the broad documentation model's named objects.")
+    built("executable-modeling-documentation#reference-examples:reference-inputs")
     planned("agent-guidance#canonical-example:documentation-examples", "Read example objects from the canonical reference model instead of maintaining a parallel model in docs_case.")
-    country = usage_pattern.country
-    device = usage_pattern.devices[0]
-
-    return (
-            system, usage_pattern, usage_journey, country, device, network, streaming_step,
-            manually_written_job, custom_gpu_job, autoscaling_server, serverless_server, on_premise_gpu_server,
-            video_streaming, genai_model, genai_model.server, genai_video_model, genai_video_model.server,
-            video_streaming_job, genai_model_job, genai_video_model_job,
-            storage, edge_usage_pattern, edge_function, edge_usage_journey, edge_computer, edge_storage, edge_process,
-            recurrent_server_need, edge_process.storage_need, edge_process.compute_need, edge_process.ram_need,
-            edge_appliance, edge_workload, edge_workload.workload_need, cpu_component, ram_component, edge_device,
-            edge_device_group, workload_component, ram_need, cpu_need, storage_need,
-            edge_device_need, edge_computer.ram_component, edge_computer.cpu_component,
-            edge_appliance.appliance_component)
+    return build_documentation_examples()
 
 
 def build_doc_placeholder_handlers() -> dict:

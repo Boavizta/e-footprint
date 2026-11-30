@@ -1,11 +1,64 @@
 """Planned coverage of documentation example completeness."""
-from comprehension_harness.python.declare import planned_test
+from comprehension_harness.python.declare import planned_test, titled
 
 
 # Capture the existing concrete-class set before consolidation; the suspended agent guide owns broader registry-completeness work.
-@planned_test("executable-modeling-documentation#reference-examples: Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages")
+@titled("executable-modeling-documentation#reference-examples: Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages")
 def test_scenario_reference_examples_preserve_documented_classes():
-    pass
+    """Test packaged scenarios and minimal supplements preserve the prior reference class set."""
+    from docs_sources.doc_utils.docs_case import build_documentation_examples
+    examples = build_documentation_examples()
+    expected_classes = {
+        'BoaviztaCloudServer',
+        'Country',
+        'Device',
+        'EcoLogitsGenAIExternalAPI',
+        'EcoLogitsGenAIExternalAPIJob',
+        'EcoLogitsGenAIExternalAPIServer',
+        'EcoLogitsVideoGenExternalAPI',
+        'EcoLogitsVideoGenExternalAPIJob',
+        'EcoLogitsVideoGenExternalAPIServer',
+        'EdgeAppliance',
+        'EdgeApplianceComponent',
+        'EdgeCPUComponent',
+        'EdgeComputer',
+        'EdgeComputerCPUComponent',
+        'EdgeComputerRAMComponent',
+        'EdgeDevice',
+        'EdgeDeviceGroup',
+        'EdgeFunction',
+        'EdgeRAMComponent',
+        'EdgeStorage',
+        'EdgeUsageJourney',
+        'EdgeUsagePattern',
+        'EdgeWorkloadComponent',
+        'GPUJob',
+        'GPUServer',
+        'Job',
+        'Network',
+        'RecurrentEdgeComponentNeed',
+        'RecurrentEdgeDeviceNeed',
+        'RecurrentEdgeProcess',
+        'RecurrentEdgeProcessCPUNeed',
+        'RecurrentEdgeProcessRAMNeed',
+        'RecurrentEdgeProcessStorageNeed',
+        'RecurrentEdgeStorageNeed',
+        'RecurrentEdgeWorkload',
+        'RecurrentEdgeWorkloadNeed',
+        'RecurrentServerNeed',
+        'Server',
+        'Storage',
+        'System',
+        'UsageJourney',
+        'UsageJourneyStep',
+        'UsagePattern',
+        'VideoStreaming',
+        'VideoStreamingJob',
+    }
+    actual_classes = [type(obj).__name__ for obj in examples]
+    assert set(actual_classes) == expected_classes
+    assert len(actual_classes) == len(expected_classes)
+
 
 
 @planned_test("executable-modeling-documentation#reference-context: Reference pages name their example and link its tutorial or how-to, omitting the context block for supplements")
