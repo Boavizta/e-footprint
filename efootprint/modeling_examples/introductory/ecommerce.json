@@ -209,6 +209,80 @@
             }
         }
     },
+    "UsageJourneyStep": {
+        "Browse-the-catalog": {
+            "name": "Browse the catalog",
+            "id": "Browse-the-catalog",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Serve-catalog-page": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Read-product-catalog": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Add-an-item-to-the-cart": {
+            "name": "Add an item to the cart",
+            "id": "Add-an-item-to-the-cart",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Update-cart": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Write-cart-row": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Check-out": {
+            "name": "Check out",
+            "id": "Check-out",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Submit-order": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Write-order-row": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
     "Job": {
         "Serve-catalog-page": {
             "name": "Serve catalog page",
@@ -239,76 +313,6 @@
             },
             "compute_needed": {
                 "value": 0.1,
-                "unit": "cpu_core",
-                "label": "cpu cores needed on server Web application server during job processing",
-                "source": "hypothesis"
-            },
-            "server": "Web-application-server"
-        },
-        "Update-cart": {
-            "name": "Update cart",
-            "id": "Update-cart",
-            "data_transferred": {
-                "value": 30.0,
-                "unit": "kilobyte",
-                "label": "Sum of all data uploads and downloads by request",
-                "source": "hypothesis"
-            },
-            "data_stored": {
-                "value": 0.0,
-                "unit": "kilobyte_stored",
-                "label": "Data stored by request",
-                "source": "hypothesis"
-            },
-            "request_duration": {
-                "value": 60.0,
-                "unit": "millisecond",
-                "label": "Request duration",
-                "source": "hypothesis"
-            },
-            "ram_needed": {
-                "value": 40.0,
-                "unit": "megabyte_ram",
-                "label": "RAM needed during job processing",
-                "source": "hypothesis"
-            },
-            "compute_needed": {
-                "value": 0.05,
-                "unit": "cpu_core",
-                "label": "cpu cores needed on server Web application server during job processing",
-                "source": "hypothesis"
-            },
-            "server": "Web-application-server"
-        },
-        "Submit-order": {
-            "name": "Submit order",
-            "id": "Submit-order",
-            "data_transferred": {
-                "value": 80.0,
-                "unit": "kilobyte",
-                "label": "Sum of all data uploads and downloads by request",
-                "source": "hypothesis"
-            },
-            "data_stored": {
-                "value": 0.0,
-                "unit": "kilobyte_stored",
-                "label": "Data stored by request",
-                "source": "hypothesis"
-            },
-            "request_duration": {
-                "value": 200.0,
-                "unit": "millisecond",
-                "label": "Request duration",
-                "source": "hypothesis"
-            },
-            "ram_needed": {
-                "value": 120.0,
-                "unit": "megabyte_ram",
-                "label": "RAM needed during job processing",
-                "source": "hypothesis"
-            },
-            "compute_needed": {
-                "value": 0.15,
                 "unit": "cpu_core",
                 "label": "cpu cores needed on server Web application server during job processing",
                 "source": "hypothesis"
@@ -350,6 +354,41 @@
             },
             "server": "Product-database-server"
         },
+        "Update-cart": {
+            "name": "Update cart",
+            "id": "Update-cart",
+            "data_transferred": {
+                "value": 30.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 60.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 40.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.05,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Web-application-server"
+        },
         "Write-cart-row": {
             "name": "Write cart row",
             "id": "Write-cart-row",
@@ -384,6 +423,41 @@
                 "source": "hypothesis"
             },
             "server": "Product-database-server"
+        },
+        "Submit-order": {
+            "name": "Submit order",
+            "id": "Submit-order",
+            "data_transferred": {
+                "value": 80.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 200.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 120.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.15,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Web-application-server"
         },
         "Write-order-row": {
             "name": "Write order row",
@@ -680,80 +754,6 @@
             "fixed_nb_of_instances": {
                 "value": null,
                 "label": "User defined number of instances"
-            }
-        }
-    },
-    "UsageJourneyStep": {
-        "Browse-the-catalog": {
-            "name": "Browse the catalog",
-            "id": "Browse-the-catalog",
-            "user_time_spent": {
-                "value": 1.0,
-                "unit": "minute",
-                "label": "Time spent by user",
-                "source": "hypothesis"
-            },
-            "jobs": {
-                "Serve-catalog-page": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                },
-                "Read-product-catalog": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                }
-            }
-        },
-        "Add-an-item-to-the-cart": {
-            "name": "Add an item to the cart",
-            "id": "Add-an-item-to-the-cart",
-            "user_time_spent": {
-                "value": 1.0,
-                "unit": "minute",
-                "label": "Time spent by user",
-                "source": "hypothesis"
-            },
-            "jobs": {
-                "Update-cart": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                },
-                "Write-cart-row": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                }
-            }
-        },
-        "Check-out": {
-            "name": "Check out",
-            "id": "Check-out",
-            "user_time_spent": {
-                "value": 1.0,
-                "unit": "minute",
-                "label": "Time spent by user",
-                "source": "hypothesis"
-            },
-            "jobs": {
-                "Submit-order": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                },
-                "Write-order-row": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                }
             }
         }
     }

@@ -219,11 +219,11 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path):
+    example = _ecommerce_presentation()
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 
-    example = _ecommerce_presentation()
     flags_before = ModelingObject._use_name_as_id, Source._use_name_as_id
     generated = modeling_examples.regenerate_example(example, output_path=tmp_path / "baseline.json")
     committed = json.loads(INTRODUCTORY_EXAMPLES[0].json_path.read_text())

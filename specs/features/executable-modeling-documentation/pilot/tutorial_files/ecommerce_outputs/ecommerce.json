@@ -1,0 +1,765 @@
+{
+    "efootprint_version": "27.1.0",
+    "Sources": {
+        "00f4732c-c9e": {
+            "id": "00f4732c-c9e",
+            "name": "Traficom study",
+            "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+        },
+        "091fc2fb-f77": {
+            "id": "091fc2fb-f77",
+            "name": "DATA.AI - STATE OF MOBILE",
+            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        },
+        "b9e31c85-745": {
+            "id": "b9e31c85-745",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "c254adae-e25": {
+            "id": "c254adae-e25",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+        },
+        "ced4c650-f1a": {
+            "id": "ced4c650-f1a",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        },
+        "user_data": {
+            "id": "user_data",
+            "name": "user data",
+            "link": null
+        }
+    },
+    "System": {
+        "90f8895d-2fd": {
+            "name": "E-commerce web and database system",
+            "id": "90f8895d-2fd",
+            "usage_patterns": [
+                "676f606e-1be",
+                "88684768-ffe"
+            ],
+            "edge_usage_patterns": []
+        }
+    },
+    "UsagePattern": {
+        "676f606e-1be": {
+            "name": "Daily shoppers in France",
+            "id": "676f606e-1be",
+            "hourly_occurrences": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 3,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 1800000,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 8,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of pattern occurrences",
+                "source": "user_data"
+            },
+            "usage_journeys": {
+                "8bea1faa-1cc": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Journeys per pattern occurrence",
+                    "source": "hypothesis"
+                }
+            },
+            "devices": [
+                "7a6739d6-d8a"
+            ],
+            "network": "806ccb2a-0de",
+            "country": "f895771c-ff2"
+        },
+        "88684768-ffe": {
+            "name": "Daily shoppers in the US",
+            "id": "88684768-ffe",
+            "hourly_occurrences": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 3,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 1800000,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 8,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of pattern occurrences",
+                "source": "user_data"
+            },
+            "usage_journeys": {
+                "8bea1faa-1cc": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Journeys per pattern occurrence",
+                    "source": "hypothesis"
+                }
+            },
+            "devices": [
+                "7a6739d6-d8a"
+            ],
+            "network": "806ccb2a-0de",
+            "country": "6c46c023-842"
+        }
+    },
+    "Device": {
+        "7a6739d6-d8a": {
+            "name": "Default laptop",
+            "id": "7a6739d6-d8a",
+            "carbon_footprint_manufacturing": {
+                "value": 156.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "c254adae-e25"
+            },
+            "power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 7.0,
+                "unit": "hour / day",
+                "label": "Fraction of usage time",
+                "source": "091fc2fb-f77"
+            }
+        }
+    },
+    "Network": {
+        "806ccb2a-0de": {
+            "name": "Default wifi network",
+            "id": "806ccb2a-0de",
+            "bandwidth_energy_intensity": {
+                "value": 0.05,
+                "unit": "kilowatt_hour / gigabyte",
+                "label": "bandwith energy intensity",
+                "source": "00f4732c-c9e"
+            }
+        }
+    },
+    "Country": {
+        "f895771c-ff2": {
+            "name": "France",
+            "id": "f895771c-ff2",
+            "short_name": "FRA",
+            "average_carbon_intensity": {
+                "value": 44.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "b9e31c85-745",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "Europe/Paris",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        },
+        "6c46c023-842": {
+            "name": "United States",
+            "id": "6c46c023-842",
+            "short_name": "USA",
+            "average_carbon_intensity": {
+                "value": 383.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "ced4c650-f1a",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "America/New_York",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        }
+    },
+    "UsageJourney": {
+        "8bea1faa-1cc": {
+            "name": "Shopping journey",
+            "id": "8bea1faa-1cc",
+            "uj_steps": {
+                "e3fcf586-2ca": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "14ae3f0b-8cd": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "5c627485-c45": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "UsageJourneyStep": {
+        "e3fcf586-2ca": {
+            "name": "Browse the catalog",
+            "id": "e3fcf586-2ca",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "fc06e3ed-546": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "5ce6a8c1-873": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "14ae3f0b-8cd": {
+            "name": "Add an item to the cart",
+            "id": "14ae3f0b-8cd",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "254465b3-ade": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "05577ec9-098": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "5c627485-c45": {
+            "name": "Check out",
+            "id": "5c627485-c45",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "185aed95-5c1": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "a4bd1e9e-f64": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "Job": {
+        "fc06e3ed-546": {
+            "name": "Serve catalog page",
+            "id": "fc06e3ed-546",
+            "data_transferred": {
+                "value": 1.5,
+                "unit": "megabyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 120.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 80.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.1,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "c8f64748-52a"
+        },
+        "5ce6a8c1-873": {
+            "name": "Read product catalog",
+            "id": "5ce6a8c1-873",
+            "data_transferred": {
+                "value": 5.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 20.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 20.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.1,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Product database server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "6898f58c-c0b"
+        },
+        "254465b3-ade": {
+            "name": "Update cart",
+            "id": "254465b3-ade",
+            "data_transferred": {
+                "value": 30.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 60.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 40.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.05,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "c8f64748-52a"
+        },
+        "05577ec9-098": {
+            "name": "Write cart row",
+            "id": "05577ec9-098",
+            "data_transferred": {
+                "value": 2.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 2.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 40.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 50.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.2,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Product database server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "6898f58c-c0b"
+        },
+        "185aed95-5c1": {
+            "name": "Submit order",
+            "id": "185aed95-5c1",
+            "data_transferred": {
+                "value": 80.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 200.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 120.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.15,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "c8f64748-52a"
+        },
+        "a4bd1e9e-f64": {
+            "name": "Write order row",
+            "id": "a4bd1e9e-f64",
+            "data_transferred": {
+                "value": 8.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 10.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 80.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 80.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.25,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Product database server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "6898f58c-c0b"
+        }
+    },
+    "BoaviztaCloudServer": {
+        "c8f64748-52a": {
+            "name": "Web application server",
+            "id": "c8f64748-52a",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "autoscaling",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 100.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 4.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.2,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "38ae9fac-bbd",
+            "provider": {
+                "value": "scaleway",
+                "label": "Cloud provider",
+                "source": "hypothesis"
+            },
+            "instance_type": {
+                "value": "ent1-s",
+                "label": "Instance type",
+                "source": "hypothesis"
+            },
+            "impact_url": "https://api.boavizta.org/v1/cloud/instance"
+        },
+        "6898f58c-c0b": {
+            "name": "Product database server",
+            "id": "6898f58c-c0b",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "on-premise",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 100.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 2.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.1,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "36fc5c39-b46",
+            "provider": {
+                "value": "scaleway",
+                "label": "Cloud provider",
+                "source": "hypothesis"
+            },
+            "instance_type": {
+                "value": "ent1-l",
+                "label": "Instance type",
+                "source": "hypothesis"
+            },
+            "impact_url": "https://api.boavizta.org/v1/cloud/instance"
+        }
+    },
+    "Storage": {
+        "38ae9fac-bbd": {
+            "name": "Web app local storage",
+            "id": "38ae9fac-bbd",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "hypothesis"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 43830.0,
+                "unit": "hour",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 1.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        },
+        "36fc5c39-b46": {
+            "name": "Product database storage",
+            "id": "36fc5c39-b46",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "hypothesis"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 43830.0,
+                "unit": "hour",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 200.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        }
+    }
+}

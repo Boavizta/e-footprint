@@ -1,0 +1,291 @@
+# %% [markdown]
+# # Model an e-commerce service
+#
+# A shopper browses a catalogue, adds one item to a cart and checks out. A web
+# application calls a product database at each step. We will construct that service,
+# inspect its carbon footprint, try a smaller page payload on a duplicate, and export
+# models for the e-footprint interface.
+#
+# This is an illustrative sizing exercise, not a measured assessment. Both countries
+# use the same laptop, Wi-Fi and shopping journey; country affects the user's
+# electricity mix. Each country starts at 1.8 million journeys per year, growing 8%
+# annually over three years from January 2025. The total is twice the per-country
+# volume. Change these assumptions to describe your service.
+
+# %% [markdown] {"tags": ["notebook-setup"]}
+# ## Before running
+#
+# Install `efootprint` in your Python environment. For the optional chart and graph
+# cells install `efootprint[viz]` and run in Jupyter/IPython. The source and the
+# version without plots also run as ordinary Python. Boavizta-backed server sizing
+# normally queries its API; `efootprint[boaviztapi]` supplies the optional offline
+# fallback. No model is regenerated merely by reading this file.
+
+# %%
+from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
+from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
+from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
+from efootprint.constants.countries import Countries
+from efootprint.constants.sources import Sources
+from efootprint.constants.units import u
+from efootprint.core.hardware.device import Device
+from efootprint.core.hardware.network import Network
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.system import System
+from efootprint.core.usage.job import Job
+from efootprint.core.usage.usage_journey import UsageJourney
+from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+from efootprint.core.usage.usage_pattern import UsagePattern
+from efootprint.comparison.duplication import duplicate_system
+from efootprint.core import attribution
+from efootprint.core.lifecycle_phases import LifeCyclePhases
+from efootprint.narrate import built, planned
+from pathlib import Path
+
+built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
+planned("executable-modeling-documentation#focused-guides:shared-sections", "Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides.")
+
+# Choose the destination for files you export in the final section.
+output_dir = Path("ecommerce_outputs")
+include_calculated_values = False
+
+# %% [markdown]
+# ## Infrastructure assumptions
+#
+# The database is modeled as an on-premise server: its provisioned capacity remains
+# available across the modeled period. Its hardware profile is represented by a
+# Scaleway `ent1-l` Boavizta reference; that is a sizing proxy, not a claim that the
+# physical database is hosted by Scaleway. The autoscaling web tier uses `ent1-s`.
+# Both server tiers use an explicit 100 g CO2-eq/kWh electricity assumption, independent
+# of shopper location. Their idle-power assumption remains the builder's default
+# of zero; replace it when you have measured idle consumption.
+#
+# The database starts with 200 GB stored; the web app has 1 GB of local data. Baseline
+# RAM and CPU consumption represent background work in addition to the jobs below.
+
+# %%
+db_storage = Storage.from_defaults(
+    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored))
+db_server = BoaviztaCloudServer.from_defaults(
+    "Product database server", server_type=ServerTypes.on_premise(),
+    provider=SourceObject("scaleway"),
+    instance_type=SourceObject("ent1-l"),
+    base_ram_consumption=SourceValue(2 * u.GB_ram),
+    base_compute_consumption=SourceValue(0.1 * u.cpu_core),
+    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    storage=db_storage)
+
+web_storage = Storage.from_defaults(
+    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored))
+web_server = BoaviztaCloudServer.from_defaults(
+    "Web application server", server_type=ServerTypes.autoscaling(),
+    provider=SourceObject("scaleway"),
+    instance_type=SourceObject("ent1-s"),
+    base_ram_consumption=SourceValue(4 * u.GB_ram),
+    base_compute_consumption=SourceValue(0.2 * u.cpu_core),
+    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    storage=web_storage)
+
+# %% [markdown]
+# ## Jobs and shopping journey
+#
+# For each page, cart update and order submission, describe a web job and a database
+# job. Durations, concurrent resource needs and transferred/stored quantities are
+# illustrative per-occurrence values. A journey includes each of these three steps
+# once. The database jobs belong to the same steps as their calling web jobs: the
+# model counts the server-to-server work without inventing another user journey.
+
+# %%
+serve_catalog = Job(
+    "Serve catalog page", server=web_server,
+    request_duration=SourceValue(120 * u.ms),
+    compute_needed=SourceValue(0.1 * u.cpu_core),
+    ram_needed=SourceValue(80 * u.MB_ram),
+    data_transferred=SourceValue(1.5 * u.MB),
+    data_stored=SourceValue(0 * u.kB_stored))
+read_catalog = Job(
+    "Read product catalog", server=db_server,
+    request_duration=SourceValue(20 * u.ms),
+    compute_needed=SourceValue(0.1 * u.cpu_core),
+    ram_needed=SourceValue(20 * u.MB_ram),
+    data_transferred=SourceValue(5 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+update_cart = Job(
+    "Update cart", server=web_server,
+    request_duration=SourceValue(60 * u.ms),
+    compute_needed=SourceValue(0.05 * u.cpu_core),
+    ram_needed=SourceValue(40 * u.MB_ram),
+    data_transferred=SourceValue(30 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+write_cart = Job(
+    "Write cart row", server=db_server,
+    request_duration=SourceValue(40 * u.ms),
+    compute_needed=SourceValue(0.2 * u.cpu_core),
+    ram_needed=SourceValue(50 * u.MB_ram),
+    data_transferred=SourceValue(2 * u.kB),
+    data_stored=SourceValue(2 * u.kB_stored))
+
+submit_order = Job(
+    "Submit order", server=web_server,
+    request_duration=SourceValue(200 * u.ms),
+    compute_needed=SourceValue(0.15 * u.cpu_core),
+    ram_needed=SourceValue(120 * u.MB_ram),
+    data_transferred=SourceValue(80 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+write_order = Job(
+    "Write order row", server=db_server,
+    request_duration=SourceValue(80 * u.ms),
+    compute_needed=SourceValue(0.25 * u.cpu_core),
+    ram_needed=SourceValue(80 * u.MB_ram),
+    data_transferred=SourceValue(8 * u.kB),
+    data_stored=SourceValue(10 * u.kB_stored))
+
+browse_step = UsageJourneyStep.from_defaults(
+    "Browse the catalog", jobs=[serve_catalog, read_catalog])
+cart_step = UsageJourneyStep.from_defaults(
+    "Add an item to the cart", jobs=[update_cart, write_cart])
+checkout_step = UsageJourneyStep.from_defaults(
+    "Check out", jobs=[submit_order, write_order])
+journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, checkout_step])
+
+# %% [markdown]
+# ## Geographic demand
+#
+# The volume builder spreads the annual starting volume across hours and applies the
+# stated growth. It does not introduce shopping-hour peaks, weekends or seasonal
+# sales. That smooth profile matters when sizing provisioned capacity. All form
+# inputs stay editable in the interface.
+#
+# Custom hourly timeseries are also supported. Their values cannot be manually edited
+# in the interface: change them in Python and re-export the model instead.
+
+# %% {"tags": ["baseline-end"]}
+shopper_volume = {
+    "start_date": "2025-01-01",
+    "modeling_duration_value": 3,
+    "modeling_duration_unit": "year",
+    "initial_volume": 1800000,
+    "initial_volume_timespan": "year",
+    "net_growth_rate_in_percentage": 8,
+    "net_growth_rate_timespan": "year",
+}
+laptop = Device.laptop()
+wifi = Network.wifi_network()
+france_shoppers = UsagePattern(
+    "Daily shoppers in France", [journey], [laptop], wifi,
+    Countries.FRANCE(),
+    ExplainableHourlyQuantitiesFromFormInputs(shopper_volume, source=Sources.USER_DATA))
+us_shoppers = UsagePattern(
+    "Daily shoppers in the US", [journey], [laptop], wifi,
+    Countries.UNITED_STATES(),
+    ExplainableHourlyQuantitiesFromFormInputs(shopper_volume, source=Sources.USER_DATA))
+
+system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
+
+# %% [markdown]
+# ## Inspect numerical results
+#
+# `system` is now the complete original model. Its inputs form the packaged starter;
+# later calculations and experiments do not redefine that baseline. Footprints below
+# cover the modeled period, with manufacturing allocated by the model and use-phase
+# electricity. Start with totals, then ask which usage and infrastructure contribute.
+
+# %%
+print("Period total:", system.total_footprint.sum().display_quantity)
+print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()).display_quantity)
+print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()).display_quantity)
+for shoppers in (france_shoppers, us_shoppers):
+    attributed = sum(
+        (attribution.attributed_footprint(shoppers, phase) for phase in LifeCyclePhases)
+    )
+    print(shoppers.name, attributed.sum().display_quantity)
+
+# %% [markdown] {"tags": ["plot"]}
+# ## Optional footprint chart
+#
+# The chart separates physical impact sources. It complements the numerical totals;
+# it is not needed for computing or exporting a model. Its resource file is displayed
+# explicitly here so documentation keeps the chart beside this explanation.
+
+# %% {"tags": ["plot"]}
+from IPython.display import IFrame, display
+
+system.plot_footprints_by_category_and_object(filename="ecommerce_footprints.html", notebook=False)
+display(IFrame("ecommerce_footprints.html", width="100%", height=470))
+
+# %% [markdown]
+# ## Follow a calculation
+#
+# Explainability connects quantities to their inputs and sources. Inspect a short
+# server-power explanation first. The reference profile comes from Boavizta;
+# changing the provider or instance type changes this input to the footprint.
+
+# %%
+print(web_server.power.explain())
+
+# %% [markdown] {"tags": ["plot"]}
+# The optional graph follows the same quantity. A bounded depth keeps this view
+# readable; numerical calculation and text explanations need no plotting packages.
+
+# %% {"tags": ["plot"]}
+web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3, width="100%", height="450px")
+display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
+
+# %% [markdown]
+# ## Compare a smaller catalogue page
+#
+# Duplicate the original before changing an assumption. Corresponding objects retain
+# their IDs, and the duplicate system gets its own ID, allowing the interface to pair
+# objects in a comparison. Halve the catalogue response from 1.5 MB to 0.75 MB while
+# keeping traffic and the rest of the service unchanged. The resulting difference is
+# conditional on these assumptions; it is not a measured saving.
+
+# %%
+smaller_pages = duplicate_system(system)
+smaller_pages.name = "E-commerce with smaller catalogue pages"
+variant_catalog_job = next(
+    obj for obj in smaller_pages.all_linked_objects if obj.id == serve_catalog.id
+)
+variant_catalog_job.data_transferred = SourceValue(0.75 * u.MB)
+print("Original:", system.total_footprint.sum().display_quantity)
+print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
+print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
+
+# %% [markdown]
+# ## Export to the interface
+#
+# Choose `output_dir` near the start before running this section. Load the single
+# JSON model in the [e-footprint interface](https://e-footprint.boavizta.org/) to
+# inspect or edit it there. The comparison file holds the original first and the
+# smaller-page variant second. Plotting is independent: these exports work in the
+# sequence without plots too.
+#
+# Inputs-only is a valid single-model import and keeps the file small. Set
+# `include_calculated_values = True` to explicitly materialize all serializable
+# calculated values before export. Serialization itself does not compute missing
+# results. Comparison files include the values already cached on each system;
+# materializing first gives a complete snapshot for both models.
+#
+# These are reader-selected output files, separate from regenerating the packaged
+# starter, which saves only the initial construction with deterministic IDs.
+
+# %%
+built("executable-modeling-documentation#interface-exports:web-files")
+from efootprint.api_utils.system_to_json import (
+    materialize_serialized_state, system_to_json, systems_to_json,
+)
+
+output_dir.mkdir(parents=True, exist_ok=True)
+if include_calculated_values:
+    materialize_serialized_state(system)
+    materialize_serialized_state(smaller_pages)
+system_to_json(
+    system, save_computed_state=include_calculated_values,
+    output_filepath=str(output_dir / "ecommerce.json"),
+)
+systems_to_json(
+    [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
+)
+print("Exported model and reference-first comparison to", output_dir.resolve())

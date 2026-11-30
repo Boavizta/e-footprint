@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 - `efootprint.api_utils.json_to_system.load_systems(comparison_dict)` loads the systems of a comparison file back, in the file's order, each as its own `load_system_document` load gives it.
 
 ### Changed
+- The e-commerce example is a sequential executable tutorial with result inspection, a smaller-page experiment on a duplicate, and single-model and reference-first comparison exports. Its packaged starter retains the same modeling inputs.
 - Renamed `json_to_system` to `load_system_document`: it returns every reconstructed object, including disconnected objects, plus the upgraded document. `load_system` returns only its System.
 
 ## [V27.1.0] - 2026-11-23

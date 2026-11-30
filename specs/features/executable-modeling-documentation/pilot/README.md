@@ -1,0 +1,27 @@
+# E-commerce pilot for validation
+
+Open [the executed tutorial](tutorial.html) for the complete teaching sequence, numerical
+outputs, interactive footprint chart, and explainability graph. The [executed notebook](tutorial.ipynb)
+and [executed Markdown](tutorial.md) contain the same run. Keep `tutorial_files/` beside these files.
+
+The cleared [full notebook](../../../../notebooks/ecommerce.ipynb),
+[notebook without plots](../../../../notebooks/ecommerce_without_plots.ipynb),
+[output-free reading](../../../../efootprint/modeling_examples/introductory/ecommerce.md), and
+[Python without plots](../../../../notebooks/ecommerce_without_plots.py) are generated from the
+[canonical source](../../../../efootprint/modeling_examples/introductory/_authoring/ecommerce.py).
+The [packaged baseline](../../../../efootprint/modeling_examples/introductory/ecommerce.json)
+contains the initial construction only. The executed run also produced a
+[single-model export](tutorial_files/ecommerce_outputs/ecommerce.json) and
+[reference-first comparison export](tutorial_files/ecommerce_outputs/ecommerce_comparison.json).
+
+## Provenance
+
+Generated on 30 November 2026 through the normal, unmocked execution path. The Boavizta
+web API returned the Scaleway `ent1-s` and `ent1-l` reference profiles; the executed
+Markdown records both successful GET requests. No fixed test responses supplied these
+numerical artifacts. The tests use fixed external responses separately for reproducibility.
+
+These are illustrative modeling assumptions, not service measurements. Validate the
+assumptions, teaching sequence, result interpretation, smaller-page comparison and interface
+exports before approving migration of the other scenarios. The website and catalogue have
+not switched to this tutorial yet.

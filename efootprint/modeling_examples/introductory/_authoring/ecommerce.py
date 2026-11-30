@@ -230,7 +230,7 @@ print(web_server.power.explain())
 # readable; numerical calculation and text explanations need no plotting packages.
 
 # %% {"tags": ["plot"]}
-web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3)
+web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3, width="100%", height="450px")
 display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
 
 # %% [markdown]
