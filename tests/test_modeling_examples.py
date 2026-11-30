@@ -165,12 +165,12 @@ def test_guide_doc_path_exists(guide: HowToGuide):
 
 def test_how_to_page_references_its_example(guide: HowToGuide):
     """The How-to page must deep-link to the picker example it walks through."""
-    example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
     pytest.importorskip("nbconvert")
     pytest.importorskip("jupytext")
     from nbconvert import MarkdownExporter
-    from docs_sources.doc_utils.modeling_examples import read_example_notebook, select_example_cells
-    selected = select_example_cells(read_example_notebook(example.source_path), section_ids=guide.section_ids, without_plots=True)
+    from docs_sources.doc_utils.modeling_examples import _presentation_notebook, registered_presentations, select_example_cells
+    presentation = next(entry for entry in registered_presentations() if entry.id == guide.id)
+    selected = select_example_cells(_presentation_notebook(presentation, website_links=True), without_plots=True)
     text, _ = MarkdownExporter().from_notebook_node(selected)
     assert f"https://e-footprint.boavizta.org/example/{guide.example_id}/" in text, (
         f"How-to page {guide.doc_path} does not link directly to example {guide.example_id}.")

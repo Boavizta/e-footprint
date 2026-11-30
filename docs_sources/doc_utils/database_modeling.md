@@ -5,6 +5,8 @@ one [Job](Job.md) for each kind of query. e-footprint has no separate database
 abstraction: describe the engine's standing needs, the data it keeps and the
 operations it performs with these primitives.
 
+[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+
 ## Choose the database inputs
 
 - **Engine baseline.** Put the resources held independently of queries in

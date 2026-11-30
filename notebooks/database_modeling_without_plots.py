@@ -6,6 +6,8 @@
 # abstraction: describe the engine's standing needs, the data it keeps and the
 # operations it performs with these primitives.
 #
+# [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+#
 # ## Choose the database inputs
 #
 # - **Engine baseline.** Put the resources held independently of queries in
@@ -59,8 +61,6 @@ built("executable-modeling-documentation#focused-guides:shared-sections")
 # Separate background engine needs from per-query work and data growth. Storage
 # accounts for its own hardware and energy; do not count those volumes again on
 # the server.
-#
-# [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
 # %% {"tags": ["section:database"]}
 db_storage = Storage.from_defaults(

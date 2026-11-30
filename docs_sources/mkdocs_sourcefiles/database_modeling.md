@@ -9,6 +9,8 @@ one [Job](https://boavizta.github.io/e-footprint/Job/) for each kind of query. e
 abstraction: describe the engine's standing needs, the data it keeps and the
 operations it performs with these primitives.
 
+[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
+
 ## Choose the database inputs
 
 - **Engine baseline.** Put the resources held independently of queries in
@@ -63,8 +65,6 @@ Idle power defaults to zero here, so supply a measured value for an assessment.
 Separate background engine needs from per-query work and data growth. Storage
 accounts for its own hardware and energy; do not count those volumes again on
 the server.
-
-[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
 ```

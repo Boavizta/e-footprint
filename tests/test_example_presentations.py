@@ -82,6 +82,15 @@ def test_generated_example_presentations_are_current(monkeypatch):
         website = modeling_examples._presentation_notebook(presentation, website_links=True)
         website_prose = "\n".join(cell.source for cell in website.cells if cell.cell_type == "markdown")
         assert "https://boavizta.github.io/e-footprint/tutorial/" not in website_prose
+        scenario_url = "https://e-footprint.boavizta.org/example/ecommerce/"
+        scenario_label = {
+            "ecommerce": "Load this scenario in the interface",
+            "database_modeling": "Load the full e-commerce scenario",
+            "server_to_server_interaction": "Load this scenario in the interface",
+        }.get(presentation.id)
+        if scenario_label:
+            assert website_prose.count(scenario_url) == 1
+            assert f"[{scenario_label}]({scenario_url})" in website_prose
         if getattr(presentation, "section_ids", ()):
             assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
         elif presentation.id != "ecommerce":
@@ -97,6 +106,9 @@ def test_generated_example_presentations_are_current(monkeypatch):
             assert "UsagePattern" not in code and "duplicate_system" not in code and "output_dir" not in code
         for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
             contents = (notebooks / f"{presentation.id}{suffix}").read_text()
+            if scenario_label:
+                assert contents.count(scenario_url) == 1
+                assert f"[{scenario_label}]({scenario_url})" in contents
             if getattr(presentation, "section_ids", ()):
                 assert contents.count("[complete tutorial]") == 1
                 assert "https://boavizta.github.io/e-footprint/tutorial/#geographic-demand" in contents

@@ -41,8 +41,6 @@ Separate background engine needs from per-query work and data growth. Storage
 accounts for its own hardware and energy; do not count those volumes again on
 the server.
 
-[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
-
 
 ```
 db_storage = Storage.from_defaults(

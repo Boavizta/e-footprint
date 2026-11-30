@@ -27,7 +27,7 @@ built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
 built("executable-modeling-documentation#focused-guides:shared-sections")
 ```
 
-    2026-11-30 18:49:50,197 - INFO - Imported BoaviztaCloudServer in 0.04580 seconds.
+    2026-11-30 19:14:18,023 - INFO - Imported BoaviztaCloudServer in 0.04851 seconds.
 
 
 
@@ -60,8 +60,6 @@ Idle power defaults to zero here, so supply a measured value for an assessment.
 Separate background engine needs from per-query work and data growth. Storage
 accounts for its own hardware and energy; do not count those volumes again on
 the server.
-
-[Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
 
 ```python
@@ -196,10 +194,10 @@ us_shoppers = UsagePattern(
 system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
 ```
 
-    2026-11-30 18:49:50,434 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 76 ms.
+    2026-11-30 19:14:18,273 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 85 ms.
 
 
-    2026-11-30 18:49:50,505 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 69 ms.
+    2026-11-30 19:14:18,346 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 71 ms.
 
 
 ## Inspect numerical results
@@ -270,10 +268,10 @@ ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=
 display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 ```
 
-    2026-11-30 18:49:50,727 - INFO - Function build took 16.8 ms to execute.
+    2026-11-30 19:14:18,586 - INFO - Function build took 17.1 ms to execute.
 
 
-    2026-11-30 18:49:50,773 - INFO - Function figure took 63.0 ms to execute.
+    2026-11-30 19:14:18,634 - INFO - Function figure took 65.2 ms to execute.
 
 
 
@@ -426,7 +424,7 @@ print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
 print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
 ```
 
-    2026-11-30 18:49:51,405 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+    2026-11-30 19:14:19,282 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 
 
     Original: 12.7 metric_ton
