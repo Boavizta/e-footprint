@@ -4,7 +4,8 @@
 
 # Building docs
 
-    python docs_sources/doc_utils/main.py
+    poetry run python -m docs_sources.doc_utils.main
+    poetry run mkdocs build --strict
 
 # Deploying on github pages
 

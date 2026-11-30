@@ -10,7 +10,7 @@ pytest.importorskip("jupytext")
 pytest.importorskip("nbclient")
 pytest.importorskip("nbconvert")
 
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from docs_sources.doc_utils import modeling_examples
 from docs_sources.doc_utils.modeling_examples import (
     build_example_documentation, read_example_notebook, regenerate_example, select_example_cells, write_example_presentations,
@@ -35,7 +35,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
                         lambda example, **kwargs: calls.append((example.id, kwargs)))
     monkeypatch.setattr(sys, "argv", ["modeling_examples", "build-docs", "lesson", "--output-dir", str(tmp_path)])
     modeling_examples.main()
-    from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
     monkeypatch.setattr(modeling_examples, "regenerate_example",
                         lambda example, **kwargs: calls.append((example.id, kwargs)))
     monkeypatch.setattr(sys, "argv", ["modeling_examples", "regenerate", "ecommerce", "--output-dir", str(tmp_path)])
@@ -49,9 +48,13 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
         assert error.value.code == 2
 
 
-@planned_test("executable-modeling-documentation#presentations: Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
-def test_generated_example_presentations_are_current():
-    pass
+@titled("executable-modeling-documentation#presentations: Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
+def test_generated_example_presentations_are_current(monkeypatch):
+    import sys
+    monkeypatch.setattr(modeling_examples, "_execute_notebook",
+                        lambda *args, **kwargs: pytest.fail("freshness checking executed a scenario"))
+    monkeypatch.setattr(sys, "argv", ["modeling_examples", "convert", "--check"])
+    modeling_examples.main()
 
 
 @titled("executable-modeling-documentation#source-format: Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")

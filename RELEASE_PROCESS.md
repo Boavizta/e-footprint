@@ -48,9 +48,11 @@ python -m pytest --cov=tests
 
 ## Update [README.md](README.md) if needed
 
-## Update [tutorial notebook](tutorial.ipynb) if needed and update doc
+## Update canonical example sources if needed and regenerate documentation
 
 ```shell
+python -m docs_sources.doc_utils.modeling_examples convert
+python -m docs_sources.doc_utils.modeling_examples convert --check
 python -m docs_sources.doc_utils.main
 ```
 

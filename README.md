@@ -43,9 +43,11 @@ Checkout our open source [e-footprint modeling use cases](https://github.com/pub
 - `efootprint[boaviztapi]`: offline fallback for the Boavizta server builders, used when https://api.boavizta.org is unreachable;
 - `efootprint[all]`: both.
 
-<!-- @planned executable-modeling-documentation#presentations Replace old tutorial notebook links and launch commands with the derived web and edge notebooks and explicit generation instructions. -->
-
-You can then run the [jupyter notebook tutorial](tutorial.ipynb) to familiarize yourself with the object logic and generate an object relationship graph and a calculation graph as HTML files in the current folder.
+Start with the independent [e-commerce](notebooks/ecommerce.ipynb) or
+[Industrial IoT](notebooks/iot_industrial.ipynb) notebook. Each runs sequentially and
+includes numerical inspection, an experiment on a duplicate and interface exports.
+[Versions without plots](notebooks/) and complete Python readings are generated from
+the same sources. The website retains executed charts and numerical outputs.
 
 <figure>
     <img src="images/obj_relationships_graph_example.png" width="400" alt="object relationships graph">
@@ -63,8 +65,27 @@ You can then run the [jupyter notebook tutorial](tutorial.ipynb) to familiarize 
 # Todo once to setup jupyter kernel
 poetry run ipython kernel install --user --name=efootprint-kernel
 # Start Jupyter server with poetry
-poetry run jupyter notebook tutorial.ipynb
+poetry run jupyter notebook notebooks/ecommerce.ipynb
 ```
+
+### Regenerate example presentations
+
+Canonical sources live under `efootprint/modeling_examples/*/_authoring/`.
+Conversion needs development dependencies but does not run a scenario:
+
+```sh
+poetry run python -m docs_sources.doc_utils.modeling_examples convert
+poetry run python -m docs_sources.doc_utils.modeling_examples convert --check
+# Explicit execution queries normal data-backed builders:
+poetry run python -m docs_sources.doc_utils.modeling_examples build-docs
+poetry run python -m docs_sources.doc_utils.modeling_examples regenerate ecommerce
+# Build the whole documentation, including references and downloads:
+poetry run python -m docs_sources.doc_utils.main
+poetry run mkdocs build --strict
+```
+
+`regenerate` saves only the initial model, with stable IDs. It does not save later
+experiments. Normal modeler exports use the tutorial's reader-selected directory.
 
 ## Run with Docker
 

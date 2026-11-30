@@ -1,42 +1,40 @@
-import unittest
+"""Execute the committed presentations as users receive them, in fresh sessions."""
 import os
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
+pytest.importorskip("jupytext")
+nbformat = pytest.importorskip("nbformat")
+pytest.importorskip("nbclient")
+pytest.importorskip("nbconvert")
+
+from comprehension_harness.python.declare import titled
+from docs_sources.doc_utils.modeling_examples import _execute_notebook, registered_presentations
 from tests.optional_dependencies import needs_viz
-
-pytest.importorskip("nbconvert")  # dev dependency, absent from a bare core install
-from nbconvert import PythonExporter
-from nbformat import read
-from comprehension_harness.python.declare import planned_test
-from efootprint.narrate import planned
+from tests.test_modeling_examples import _ECOMMERCE_API_SETUP
 
 
-def run_notebook(notebook_path):
-    planned.remove("executable-modeling-documentation#presentations", "Replace notebook-to-Python text surgery with fresh-session execution of canonical cell selections and generated scripts.")
-    notebook = read(notebook_path, as_version=4)
-    exporter = PythonExporter()
-
-    # Execute the notebook and collect the output
-    python_code, _ = exporter.from_notebook_node(notebook)
-    # exec can’t execute get_ipython so we need to remove the one call to this method that installs efootprint
-    python_code = python_code.replace(
-        """get_ipython().system('pip install "efootprint[viz]"')""", "# Removed for testing")
-
-    exec(python_code)
-
-
-root_dir = os.path.dirname(os.path.abspath(__file__))
-
-
-class TestNotebooks(unittest.TestCase):
-    # @planned.remove executable-modeling-documentation#presentations The planned published-sequence execution case below replaces this single-notebook case; no duplicate case is added.
-
-    @needs_viz
-    def test_tutorial(self):
-        run_notebook(os.path.join(root_dir, "..", "tutorial.ipynb"))
-
-    # Extends test_tutorial above across registered scenarios and guides, retitled; no case is added.
-    @planned_test("executable-modeling-documentation#presentations: Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots [selected-example-runs]")
-    def test_published_sequences_execute_from_fresh_sessions(self):
-        pass
+@needs_viz
+@titled("executable-modeling-documentation#presentations: Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots [selected-example-runs]")
+def test_published_sequences_execute_from_fresh_sessions(tmp_path):
+    repository = Path(__file__).resolve().parents[1]
+    for presentation in registered_presentations():
+        for without_plots in (False, True):
+            stem = presentation.id + ("_without_plots" if without_plots else "")
+            notebook_work = tmp_path / f"{stem}-notebook"
+            notebook_work.mkdir()
+            notebook = nbformat.read(repository / "notebooks" / f"{stem}.ipynb", as_version=4)
+            executed = _execute_notebook(notebook, work_dir=notebook_work,
+                                         setup="%matplotlib inline\n" + _ECOMMERCE_API_SETUP)
+            assert all(output.output_type != "error" for cell in executed.cells
+                       for output in cell.get("outputs", ()))
+            python_work = tmp_path / f"{stem}-python"
+            python_work.mkdir()
+            script = repository / "notebooks" / f"{stem}.py"
+            subprocess.run([sys.executable, "-c", _ECOMMERCE_API_SETUP +
+                            f"\nimport runpy\nrunpy.run_path({str(script)!r}, run_name='__main__')"],
+                           cwd=python_work, env={**os.environ, "MPLBACKEND": "Agg"},
+                           check=True, capture_output=True, text=True, timeout=120)

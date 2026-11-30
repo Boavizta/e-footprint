@@ -21,7 +21,8 @@ from docs_sources.doc_utils.docs_case import build_documentation_examples
 from efootprint.logger import logger
 from efootprint.utils.placeholder_resolver import resolve_placeholders
 from efootprint.utils.tools import get_init_signature_params
-from docs_sources.doc_utils.format_tutorial_md import doc_utils_path, generated_mkdocs_sourcefiles_path
+doc_utils_path = os.path.dirname(os.path.abspath(__file__))
+generated_mkdocs_sourcefiles_path = os.path.join(doc_utils_path, "..", "generated_mkdocs_sourcefiles")
 
 
 def _reject_ui(target: str) -> str:

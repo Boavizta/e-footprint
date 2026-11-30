@@ -4,7 +4,13 @@ This is the canonical testing guide. `tests/AGENTS.md` is a thin pointer to this
 
 ## Test layers
 
-<!-- @planned executable-modeling-documentation#presentations Describe fresh-session execution of generated example sequences and conversion-only freshness checks, with fixed external responses confined to tests. -->
+Generated example coverage lives in `tests/test_notebooks.py`: every published tutorial
+and focused guide runs as a committed notebook and Python script in a fresh session,
+with and without plotting. Fixed external API responses are installed only by tests;
+authors and documentation builds use normal data-backed builders. The source-to-package
+baseline case separately checks that later experiments preserve the initial model.
+`tests/test_example_presentations.py` and `python -m docs_sources.doc_utils.modeling_examples
+convert --check` verify committed conversions without execution or network requests.
 
 - **Unit tests** (in `tests/`) — individual `ModelingObject` classes in isolation. Focus: computed-attribute getters, validation logic, error handling.
 - **Integration tests** (in `tests/integration_tests/`) — complete system workflows. JSON serialization round-trips. Has its own `tests/integration_tests/AGENTS.md` for layer-specific patterns.

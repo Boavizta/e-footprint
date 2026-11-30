@@ -1,17 +1,17 @@
 import os
+import re
 import shutil
+from pathlib import Path
 
 from efootprint.agent_guide.topics import read_topic
 from efootprint.agent_guide.guide import render_guide
-from efootprint.narrate import planned
+from efootprint.narrate import planned, built
 
-from docs_sources.doc_utils.format_tutorial_md import efootprint_tutorial_to_md, \
-    format_tutorial_and_save_to_mkdocs_sourcefiles
 from docs_sources.doc_utils.generate_object_reference import (
     build_doc_placeholder_handlers, generate_object_reference)
 from efootprint.logger import logger
 from efootprint.utils.placeholder_resolver import resolve_placeholders
-from docs_sources.doc_utils.modeling_examples import build_example_documentation
+from docs_sources.doc_utils.modeling_examples import build_example_documentation, registered_presentations
 
 file_path = os.path.dirname(os.path.abspath(__file__))
 mkdocs_sourcefiles = os.path.join(file_path, "..", "mkdocs_sourcefiles")
@@ -33,11 +33,6 @@ def wipe_out_folder_while_keeping_file(folder_path, file_to_keep):
 
 logger.info("Wiping out generated_mkdocs_sourcefiles")
 wipe_out_folder_while_keeping_file(generated_mkdocs_sourcefiles, file_to_keep=".gitignore")
-logger.info("Converting e-footprint tutorial to markdown")
-planned("executable-modeling-documentation#presentations:docs-build", "Call `build_example_documentation` for registered tutorial and guide presentations after copying handwritten pages so generated content retains precedence.")
-md_doc_tuto_path = efootprint_tutorial_to_md()
-logger.info("Reformating markdown tutorial file and saving it to mkdocs_sourcefiles")
-format_tutorial_and_save_to_mkdocs_sourcefiles(md_doc_tuto_path)
 logger.info("Generating object reference")
 generate_object_reference()
 logger.info("Copying changelog and manually written doc files to generated_mkdocs_sourcefiles")
@@ -68,3 +63,27 @@ for root, _, files in os.walk(mkdocs_sourcefiles):
                 dest_file.write(rendered)
         else:
             shutil.copy2(src_path, dest_path)
+
+# Execute after copying hand-written files, so canonical scenarios own their pages.
+built("executable-modeling-documentation#presentations:docs-build")
+for presentation in registered_presentations():
+    logger.info(f"Executing {presentation.id} documentation")
+    paths = build_example_documentation(presentation, output_dir=Path(generated_mkdocs_sourcefiles))
+    content = paths["reading"].read_text()
+    # MkDocs serves each Markdown page in its own directory; raw HTML iframe URLs
+    # are not rewritten like Markdown image/link URLs.
+    resource_name = paths["resources"].name
+    content = content.replace(f'src="{resource_name}/', f'src="../{resource_name}/')
+    content = content.replace(f"src='{resource_name}/", f"src='../{resource_name}/")
+    content = re.sub(r'(<iframe[^>]*src="([^"]+)")',
+                     r'<p><a href="\2" target="_blank">Open visualization in a full window</a></p>\n\1', content)
+    download_dir = Path(generated_mkdocs_sourcefiles) / "downloads"
+    download_dir.mkdir(exist_ok=True)
+    for suffix in (".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
+        filename = f"{presentation.id}{suffix}"
+        shutil.copyfile(Path(file_path).parents[1] / "notebooks" / filename, download_dir / filename)
+    downloads = (f"[Notebook](downloads/{presentation.id}.ipynb) · "
+                 f"[Notebook without plots](downloads/{presentation.id}_without_plots.ipynb) · "
+                 f"[Python](downloads/{presentation.id}.py) · "
+                 f"[Python without plots](downloads/{presentation.id}_without_plots.py)\n\n")
+    paths["reading"].write_text(downloads + content)
