@@ -11,6 +11,8 @@ class TestExamplePublication:
     """E-commerce demonstrates the generation pattern to follow when adding or editing a scenario:
     one ordered source supplies the notebook, reading, packaged model and executed documentation."""
 
+    # @planned executable-modeling-documentation#web-analysis Verify Sankey and relationship HTML plus hourly/cumulative images publish beside their prose, and plot-free conversion omits all added plotting cells.
+
     @canonical(steps=("example-publication:read", "example-publication:select", "example-publication:convert",
                       "example-publication:baseline", "example-publication:publish"))
     @needs_viz

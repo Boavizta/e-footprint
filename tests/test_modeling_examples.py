@@ -212,7 +212,7 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 # The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
 # @planned executable-modeling-documentation#ml-guide Extend the shared baseline equality case to converted ML, replacing its constructor round-trip check.
 
-# @planned executable-modeling-documentation#edge-tutorial Extend the shared baseline equality case to the registered IoT source and its packaged model.
+# @planned executable-modeling-documentation#edge-tutorial Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots.
 
 # @planned executable-modeling-documentation#streaming-guide Extend the shared baseline equality case to the registered streaming source and its packaged model.
 
@@ -290,6 +290,11 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
 
 @planned_test("executable-modeling-documentation#edge-tutorial: Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
 def test_iot_site_grouping_preserves_deployment_assumptions():
+    pass
+
+
+@planned_test("executable-modeling-documentation#edge-tutorial: IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
+def test_iot_analysis_publications():
     pass
 
 

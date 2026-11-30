@@ -10,6 +10,10 @@ This run delivers only generation-tools and web-pilot, in that order. Pilot appr
 
    Verdict: approved by the user on 30 November 2026; the user will launch the remaining implementation separately.
 
+2. After web-analysis is implemented, review its regenerated pilot artifacts: Sankey allocation and unchanged totals between columns, readable object relationships, and hourly versus cumulative server footprints. Check the explanations, units and smooth-demand interpretation, and confirm that plot-free views remain complete before remaining-scenarios begins.
+
+   Verdict: pending; the expanded artifacts are not implemented yet.
+
 ## Post-run operations
 
 None.
@@ -18,7 +22,7 @@ None.
 
 Validate the generated pilot retained by fdbe94b9. [Provenance and artifact links](pilot/README.md): generated on 30 November 2026 with live Boavizta Scaleway ent1-s/ent1-l responses, independently of fixed test responses. Later commits that change tests or plan records do not change these numerical outputs.
 
-Pilot approval: granted by the user on 30 November 2026. The prerequisite for remaining-scenarios is cleared; no remaining lot is started in this approval handoff.
+Original pilot approval: granted by the user on 30 November 2026. The expanded web-analysis artifacts require the separate validation in checklist item 2 before remaining-scenarios starts.
 
 ## Watch in normal use
 
@@ -37,6 +41,8 @@ Review catalogue metadata compatibility and final documentation resource URLs wh
 ### web-pilot
 
 Check catalogue paths and passive reading when the catalogue lands. Regenerate derived artifacts after archive strips temporary workflow calls. Recheck website resource URLs and visualization CDN dependencies at publication. The current HTML preview's chart and four-node explanation graph were visually inspected in isolated headless Chrome, appearing once beside their explanatory prose.
+
+The full comprehension check's existing publication-narrative cause gap is recorded in [the backlog](../../backlog/publication-narrative-cause/README.md).
 
 ## End-of-run gate
 

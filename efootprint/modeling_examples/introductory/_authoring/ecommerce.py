@@ -215,6 +215,9 @@ from IPython.display import IFrame, display
 system.plot_footprints_by_category_and_object(filename="ecommerce_footprints.html", notebook=False)
 display(IFrame("ecommerce_footprints.html", width="100%", height=470))
 
+planned("executable-modeling-documentation#web-analysis:sankey", "Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.")
+planned("executable-modeling-documentation#web-analysis:relationships", "Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.")
+
 # %% [markdown]
 # ## Follow a calculation
 #
@@ -232,6 +235,8 @@ print(web_server.power.explain())
 # %% {"tags": ["plot"]}
 web_server.power.calculus_graph_to_file(filename="ecommerce_power_graph.html", notebook=True, max_depth=3, width="100%", height="450px")
 display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
+
+planned("executable-modeling-documentation#web-analysis:footprint-timeline", "Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells.")
 
 # %% [markdown]
 # ## Compare a smaller catalogue page
