@@ -33,6 +33,7 @@ from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.modeling_examples import INTRODUCTORY_EXAMPLES, HOW_TO_EXAMPLES, HOW_TO_GUIDES
+from efootprint.modeling_examples.reference_system import build_reference_system
 from efootprint.narrate import planned, built
 
 planned("agent-guidance#canonical-example:shared-model-source", "Replace this example body with `build_reference_system`, leaving optional Boavizta graph examples in documentation tooling.")
