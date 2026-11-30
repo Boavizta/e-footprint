@@ -90,6 +90,8 @@ Prose cleanup (9b29e1c8): both tutorials and all six how-to pages remove obsolet
 
 Tutorial pedagogy follow-up: the e-commerce and IoT prose now follows the old quickstart's teaching progression with the current API. It introduces units and sourced inputs, explains construction and relationships beside smaller code cells, distinguishes work from demand/deployments, and interprets calculated results and changes. The executable Python ASTs and input values are unchanged. Focused-guide extracts, cleared downloads, executed website views and the live preview are regenerated. Checks passed: 1,866 tests, 18 skipped and the existing expected failure; strict MkDocs; conversion freshness; full comprehension. Reader validation remains in checklist items 2 and 3.
 
+How-to export follow-up (e200db10): ML and streaming no longer call serialization or create default export directories at the end of their examples. The executed pages contain numerical printouts and no returned JSON display; export guidance remains in the tutorial. Derived presentations and the two legacy Markdown copies are refreshed. Baseline construction and packaged inputs are unchanged. Full suite passed (1,866 passed, 18 skipped, existing expected failure), along with strict MkDocs, conversion freshness and comprehension checks.
+
 ## Spend
 
 Continuation run (`remaining`), collected before the final handoff commit:
