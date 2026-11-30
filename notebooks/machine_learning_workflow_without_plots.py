@@ -117,7 +117,7 @@ system = System(
 
 
 # %% [markdown]
-# ## Inspect and export
+# ## Inspect results
 #
 # Compare training and inference over the full modeled period. Use the
 # [e-commerce export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) to choose between
@@ -127,10 +127,3 @@ system = System(
 print("Period total:", system.total_footprint.sum().display_quantity)
 print("Training starts:", training_pattern.hourly_occurrences.sum().display_quantity)
 print("Inference starts:", inference_pattern.hourly_occurrences.sum().display_quantity)
-from pathlib import Path
-from efootprint.api_utils.system_to_json import system_to_json
-
-output_dir = Path("machine_learning_workflow_outputs")
-output_dir.mkdir(parents=True, exist_ok=True)
-system_to_json(system, save_computed_state=False,
-               output_filepath=str(output_dir / "machine_learning_workflow.json"))

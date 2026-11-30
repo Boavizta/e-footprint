@@ -2,21 +2,19 @@
 
 # Model a machine-learning workflow
 
-Model training and inference as separate patterns sharing France and Wi-Fi.
-This focused example supplies illustrative GPU resource assumptions, numerical
-inspection and an editable demand projection. It does not estimate an external
-model provider's training. See the [web tutorial](tutorial.md#inspect-numerical-results)
-for broader attribution and visualization lessons.
+Model training and inference separately to inspect their contributions and change
+their demand independently. This example describes your own workloads using
+illustrative resource assumptions.
 
-[Load this scenario]({{ config.extra.interface_base_url }}/example/machine_learning_workflow/)
-in the interface. Install `efootprint` to run the source as ordinary Python.
+Install `efootprint` and
+[load the scenario in the interface](https://e-footprint.boavizta.org/example/machine_learning_workflow/).
+The [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results) covers result attribution
+and visualization.
 
 ## Training infrastructure
 
-The training job uses eight GPUs, 640 GB RAM and 500 GB transferred per run.
-Default GPU power and manufacturing values are hypotheses, not measurements of
-a specific accelerator. Dedicated storage and an autoscaling server serve each
-workload. Retained data grows by 50 GB per training run.
+Resource needs and retained data are specified per training run. Replace generic
+GPU defaults with hardware and power measurements for your training setup.
 
 
 ```
@@ -54,8 +52,8 @@ training_job = GPUJob(
 
 ## Inference infrastructure
 
-Each two-second inference uses one GPU. The hardware and job sizes are illustrative;
-replace these assumptions with measured duration, memory, power and hardware data.
+Use a representative inference request to estimate duration, memory and GPU needs.
+Training and inference use separate servers here.
 
 
 ```
@@ -84,13 +82,12 @@ start_date = "2025-01-01"
 
 ## Editable annual demand
 
-Training has twelve runs per year, each using eight GPUs for eight hours. The
-volume builder spreads those runs uniformly across hours: it does not schedule
-twelve bursts or a weekly pulse. Inference starts at 73,000 calls per year and
-grows 25% annually. Both profiles cover three years from January 2025.
+The demand builder spreads annual training volume uniformly across hours; it does
+not schedule individual runs. That smooth workload omits bursts that can affect
+capacity needs.
 
-Custom hourly arrays can express scheduled bursts, but their values cannot be
-edited manually in the interface; update them in Python and re-export.
+Use custom hourly timeseries for scheduled training. Edit those in Python and
+re-export; their values cannot be manually edited in the interface.
 
 
 ```
@@ -122,23 +119,15 @@ system = System(
     edge_usage_patterns=[])
 ```
 
-## Inspect and export
+## Inspect results
 
-Inspect the total and the two patterns before refining their assumptions.
-These quantities cover the full modeled period, not a single training run.
-The [e-commerce export lesson](tutorial.md#export-to-the-interface) explains
-inputs-only models, calculated snapshots and ordered comparisons.
+Compare training and inference over the full modeled period. Use the
+[e-commerce export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) to choose between
+inputs-only models, calculated snapshots and comparisons.
 
 
 ```
 print("Period total:", system.total_footprint.sum().display_quantity)
 print("Training starts:", training_pattern.hourly_occurrences.sum().display_quantity)
 print("Inference starts:", inference_pattern.hourly_occurrences.sum().display_quantity)
-from pathlib import Path
-from efootprint.api_utils.system_to_json import system_to_json
-
-output_dir = Path("machine_learning_workflow_outputs")
-output_dir.mkdir(parents=True, exist_ok=True)
-system_to_json(system, save_computed_state=False,
-               output_filepath=str(output_dir / "machine_learning_workflow.json"))
 ```

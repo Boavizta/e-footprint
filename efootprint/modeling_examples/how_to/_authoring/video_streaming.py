@@ -11,7 +11,6 @@
 # and comparisons.
 
 # %%
-from pathlib import Path
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.services.video_streaming import VideoStreaming, VideoStreamingJob
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
@@ -86,7 +85,7 @@ usage_pattern = UsagePattern(
 system = System("Video streaming service system", [usage_pattern], edge_usage_patterns=[])
 
 # %% [markdown]
-# ## Inspect derived resources and export
+# ## Inspect derived resources
 #
 # Inspect the resources derived for a viewing session, then the period total across
 # uploads, devices, network and storage. The
@@ -99,9 +98,3 @@ print("Data per session:", streaming_job.data_transferred.display_quantity)
 print("CPU per concurrent stream:", streaming_job.compute_needed.display_quantity)
 print("RAM per concurrent stream:", streaming_job.ram_needed.display_quantity)
 print("Period total:", system.total_footprint.sum().display_quantity)
-from efootprint.api_utils.system_to_json import system_to_json
-
-output_dir = Path("video_streaming_outputs")
-output_dir.mkdir(parents=True, exist_ok=True)
-system_to_json(system, save_computed_state=False,
-               output_filepath=str(output_dir / "video_streaming.json"))

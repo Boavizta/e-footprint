@@ -31,6 +31,8 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                                          setup="%matplotlib inline\n" + _ECOMMERCE_API_SETUP)
             assert all(output.output_type != "error" for cell in executed.cells
                        for output in cell.get("outputs", ()))
+            if presentation.id in {"machine_learning_workflow", "video_streaming"}:
+                assert not (notebook_work / f"{presentation.id}_outputs").exists()
             python_work = tmp_path / f"{stem}-python"
             python_work.mkdir()
             script = repository / "notebooks" / f"{stem}.py"
@@ -38,3 +40,5 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                             f"\nimport runpy\nrunpy.run_path({str(script)!r}, run_name='__main__')"],
                            cwd=python_work, env={**os.environ, "MPLBACKEND": "Agg"},
                            check=True, capture_output=True, text=True, timeout=120)
+            if presentation.id in {"machine_learning_workflow", "video_streaming"}:
+                assert not (python_work / f"{presentation.id}_outputs").exists()
