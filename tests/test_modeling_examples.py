@@ -238,12 +238,16 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("executable-modeling-documentation#catalogue: Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling [generation-is-explicit]")
 def test_installed_example_reading_is_passive(tmp_path):
+    import shutil
     import subprocess
     import sys
     import zipfile
 
+    poetry = shutil.which("poetry")
+    if poetry is None:
+        pytest.skip("needs Poetry CLI to build the installed-example wheel")
     root = Path(__file__).resolve().parents[1]
-    subprocess.run(["poetry", "build", "--format", "wheel", "--output", str(tmp_path / "dist")],
+    subprocess.run([poetry, "build", "--format", "wheel", "--output", str(tmp_path / "dist")],
                    cwd=root, check=True, capture_output=True, text=True)
     wheel = next((tmp_path / "dist").glob("*.whl"))
     installed = tmp_path / "installed"
