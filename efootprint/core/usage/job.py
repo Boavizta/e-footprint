@@ -11,7 +11,7 @@ from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyE
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.constants.units import u
-from efootprint.narrate import narrate, planned
+from efootprint.narrate import built, narrate, planned
 from efootprint.core.hardware.gpu_server import GPUServer
 from efootprint.core.hardware.server import Server
 from efootprint.core.hardware.server_base import ServerBase
@@ -102,7 +102,10 @@ class JobBase(ModelingObject):
     def default_values(cls):
         pass
 
-    planned("bug-fixes-2026-11#zero-duration-refused:job-duration", "List request_duration among the inputs a job refuses at 0.")
+    @classmethod
+    def strictly_positive_inputs(cls):
+        built("bug-fixes-2026-11#zero-duration-refused:job-duration")
+        return ["request_duration"]
 
     pitfalls = (
         "{param:Job.request_duration} drives concurrency. If the duration exceeds one hour the job is in flight "

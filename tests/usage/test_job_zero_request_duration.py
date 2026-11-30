@@ -1,4 +1,4 @@
-from comprehension_harness.python.declare import reproduces
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.constants.units import u
 from efootprint.core.hardware.gpu_server import GPUServer
@@ -15,8 +15,8 @@ def _refusal(action) -> str:
     return "accepted"
 
 
-@reproduces("bug-fixes-2026-11#zero-duration-refused: a zero request duration is refused at construction and on a "
-            "live edit, naming the input")
+@titled("bug-fixes-2026-11#zero-duration-refused: a zero request duration is refused at construction and on a "
+         "live edit, naming the input")
 def test_a_zero_request_duration_is_refused_at_input():
     zero = lambda: SourceValue(0 * u.s)
     server = Server.from_defaults("Server", storage=Storage.from_defaults("Storage"))

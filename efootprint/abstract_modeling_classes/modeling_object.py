@@ -12,7 +12,7 @@ from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyE
 from efootprint.abstract_modeling_classes.input_values import input_values_match
 from efootprint.abstract_modeling_classes.utils import css_escape
 from efootprint.logger import logger
-from efootprint.narrate import event, narrate, planned
+from efootprint.narrate import built, event, narrate, planned
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import ObjectLinkedToModelingObjBase
 from efootprint.abstract_modeling_classes.reactive_core import (
     CONTAINERS_NODE_NAME, collect_invalidated_slots, computed_attribute, computed_slots, instance_slot_registry,
@@ -288,7 +288,10 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
     def archetypes(cls):
         return []
 
-    planned("bug-fixes-2026-11#zero-duration-refused:strictly-positive-inputs", "Add a classmethod listing the inputs a class refuses at 0, none by default.")
+    @classmethod
+    def strictly_positive_inputs(cls):
+        built("bug-fixes-2026-11#zero-duration-refused:strictly-positive-inputs")
+        return []
 
     @classmethod
     def attributes_that_can_have_negative_values(cls):
@@ -424,7 +427,9 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
             raise ValueError(
                 f"Value {input_value} for attribute {name} is not homogeneous to "
                 f"{expected_unit} ({expected_unit.dimensionality})")
-        planned("bug-fixes-2026-11#zero-duration-refused:refuse-zero", "Refuse a 0 too, naming the input, when the class lists it as strictly positive.", lambda: {"input": name, "holds a 0": bool(np.any(input_value.magnitude == 0))})
+        built("bug-fixes-2026-11#zero-duration-refused:refuse-zero")
+        if np.any(input_value.magnitude == 0) and name in self.strictly_positive_inputs():
+            raise ValueError(f"Value {input_value} for attribute {name} should be strictly positive but is zero")
         if np.any(input_value.magnitude < 0) and name not in self.attributes_that_can_have_negative_values():
             raise ValueError(f"Value {input_value} for attribute {name} should be positive but is negative")
 
