@@ -3,7 +3,11 @@
 {{ obj_dict["class_description"] | safe }}
 {% endif %}
 
-<!-- @planned executable-modeling-documentation#reference-context Show the example object's name and its tutorial or how-to context link near the top when a catalogue origin exists. -->
+{% if obj_dict["example_origin"] %}
+## Example context
+
+This page uses **{{ obj_dict["example_name"] }}** from [{{ obj_dict["example_origin"].name }}]({{ obj_dict["example_origin"].doc_path }}).
+{% endif %}
 
 {% if obj_dict["disambiguation"] %}
 ## When to use this class
