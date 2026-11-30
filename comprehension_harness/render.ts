@@ -2312,6 +2312,28 @@ function verdictHtml(item: ReviewItem): string {
 /** A question that stands in `plan.md`, with the reviewer's answer under it. */
 const askHtml = (item: ReviewItem, text: string, id: string, commits = '') => `<div class="edit" id="${id}"><p class="ask"><span class="askmark">to confirm</span> ${text}</p>${commits}${verdictHtml(item)}</div>`;
 
+const PLAN_WORDING = new Set(['statement', 'reason', 'text']);
+
+/** Written plan updates are prose beside their explanation, separate from annotation-level differences. */
+function planUpdateHtml(lines: DeltaLine[], plan: Plan, index: SourceIndex, files: ReturnType<typeof filesOf>): string {
+  const wording = lines.filter((l) => PLAN_WORDING.has(l.facet));
+  if (!wording.length) return '';
+  const prose = (sign: DeltaLine['sign']) => {
+    let html = '';
+    let items: string[] = [];
+    const flush = () => { if (items.length) { html += `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`; items = []; } };
+    for (const l of wording.filter((l) => l.sign === sign)) {
+      if (l.text.startsWith('- ')) items.push(codeInline(l.text.slice(2), plan, files, index));
+      else { flush(); html += `<p>${codeInline(l.text, plan, files, index)}</p>`; }
+    }
+    flush();
+    return html;
+  };
+  const before = prose('−');
+  const after = prose('+');
+  return `<div class="plan-update"><h4>Plan update</h4>${before ? `<div class="plan-approved"><p class="plan-update-label">${after ? 'Approved wording' : 'Removed wording'}</p>${before}</div>` : ''}${after ? `${before ? '<p class="plan-update-label">Proposed wording</p>' : ''}${after}` : ''}</div>`;
+}
+
 /** A piece's question on its card, of the plan page and of the delivery page: answered where it is stated, from
  *  the first draft on. The commits it names are listed under it: what was built the proposed way. */
 function pieceAskHtml(piece: PlanPiece, plan: Plan): string {
@@ -2339,21 +2361,21 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
       const at = v.line ? { file: v.file, line: v.line, column: v.column ?? 1 } : v.fn ? functionPlace(index, v.file, v.fn) : null;
       const label = `${v.file}${v.fn && v.fn !== '(module)' ? ` · ${v.fn}` : ''}`;
       const location = at ? srcLink(at.file, at.line, at.column, label) : srcLink(v.file, 1, 1, label);
+      const unchanged = a.before && a.after && affectedBehavior(a.before) === affectedBehavior(a.after);
       const version = (x: typeof a.before) => {
         if (!x) return '<span class="note">Not planned</span>';
         const relocated = a.before && a.after && (a.before.file !== a.after.file || a.before.fn !== a.after.fn);
-        return `${relocated ? `<code>${esc(x.file)}${x.fn ? ` · ${esc(x.fn)}` : ''}</code><br>` : ''}<a class="slug" href="#piece-${esc(x.piece.slice(1))}">${esc(x.piece)}</a> · ${x.lot ? `lot ${esc(x.lot)}` : 'no delivery recorded'}<br>${codeInline(affectedBehavior(x), plan, [{ file: x.file, line: x.line ?? 1 }], index)}`;
+        return `${relocated ? `<code>${esc(x.file)}${x.fn ? ` · ${esc(x.fn)}` : ''}</code><br>` : ''}<a class="slug" href="#piece-${esc(x.piece.slice(1))}">${esc(x.piece)}</a> · ${x.lot ? `lot ${esc(x.lot)}` : 'no delivery recorded'}${unchanged ? '' : `<br>${codeInline(affectedBehavior(x), plan, [{ file: x.file, line: x.line ?? 1 }], index)}`}`;
       };
-      const unchanged = a.before && a.after && affectedBehavior(a.before) === affectedBehavior(a.after);
-      return `<div class="affected-item"><p><b>${location}</b> <span class="badge">${esc(a.status)}</span> <code>${esc(a.reference)}</code></p><table><tbody><tr><th scope="row">Approved</th><td>${version(a.before)}</td></tr><tr><th scope="row">Proposed</th><td>${version(a.after)}</td></tr></tbody></table>${unchanged ? '<p class="note">Planned behavior unchanged.</p>' : ''}</div>`;
+      return `<div class="affected-item"><p><b>${location}</b> <span class="badge">${esc(a.status)}</span> <code>${esc(a.reference)}</code></p><table><tbody><tr><th scope="row">Approved</th><td>${version(a.before)}</td></tr><tr><th scope="row">Proposed</th><td>${version(a.after)}</td></tr></tbody></table>${unchanged ? `<p class="shared-behavior"><b>Planned behavior unchanged:</b> ${codeInline(affectedBehavior(v), plan, [{ file: v.file, line: v.line ?? 1 }], index)}</p>` : ''}</div>`;
     };
     const changed = e.affected.filter((a) => a.status !== 'unchanged').map(renderAffected).join('');
     const context = e.affected.filter((a) => a.status === 'unchanged');
     const affected = changed ? `<div class="affected-work"><h4>Changed work</h4>${changed}</div>` : '';
     const unchanged = context.length ? `<details class="unchanged-context"><summary>Unchanged context (${context.length})</summary>${context.map(renderAffected).join('')}</details>` : '';
-    const lines = e.lines.filter((l) => !e.affected.some((a) => [a.before, a.after].some((v) => v && v.piece === d.name && v.facet === l.facet && v.text === l.text)));
+    const lines = e.lines.filter((l) => !PLAN_WORDING.has(l.facet) && !e.affected.some((a) => [a.before, a.after].some((v) => v && v.piece === d.name && v.facet === l.facet && v.text === l.text)));
     const other = lines.length ? `<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
-    return `<div class="edit">${said(e.change)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${e.affected.length && other ? `<details><summary>Other plan changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
+    return `<div class="edit">${said(e.change)}${planUpdateHtml(e.lines, plan, index, files)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
   }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
   const lines = d.unclaimed.filter((l) => !isOwnNotice(l.facet));

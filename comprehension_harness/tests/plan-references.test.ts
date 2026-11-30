@@ -108,6 +108,9 @@ describe('affected work on review pages', () => {
       expect(context).toContain('#website:hook');
       expect(context).toContain(`lot ${mode === 'context-only' ? 1 : 2} · publication`);
       expect(context).toContain('Connect the website.');
+      expect(context.split('Connect the website.')).toHaveLength(2);
+      expect(/<table>([\s\S]*?)<\/table>/.exec(context)![1]).not.toContain('Connect the website.');
+      expect(context).toContain('<b>Planned behavior unchanged:</b> Connect the website.');
       expect(context).toContain('vscode://');
       if (mode === 'context-only') {
         expect(html).not.toContain('<h4>Changed work</h4>');
@@ -125,12 +128,90 @@ describe('affected work on review pages', () => {
       expect(actual).toContain('Convert notebook sources.');
       expect(actual).toContain('vscode://');
       expect(actual).not.toContain('#website:hook');
-      expect(actual.includes('Planned behavior unchanged.')).toBe(mode === 'moved');
+      expect(actual.includes('Planned behavior unchanged:')).toBe(mode === 'moved');
+      const behaviorRows = /<table>([\s\S]*?)<\/table>/.exec(actual)![1];
+      expect(behaviorRows.includes('Convert notebook sources.')).toBe(mode === 'changed');
+      expect(actual.split('Convert notebook sources.')).toHaveLength(2);
+      expect(actual.indexOf('Planned behavior unchanged:') > actual.indexOf('</table>')).toBe(mode === 'moved');
       expect(actual).toContain(`class="badge">${mode}</span>`);
       if (mode === 'changed') {
         expect(actual).toContain('&lt;setup&gt; &amp; outputs.');
         expect(actual).not.toContain('<setup>');
       }
+    }
+  });
+});
+
+describe('written updates beside Changed explanations', () => {
+  function revision(beforeWords: string, afterWords: string, annotationOnly = false, decision = false) {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites);
+    const md = (words: string, explain: boolean) => {
+      const update = `${words}\n\n${explain ? 'Changed: **Revise comparison coverage.** Keep it aligned with the example.\n' : ''}`;
+      return `# Examples\n\n${source.pieces.map((p, i) => `## #${p.slug}\n\nKeep the existing plan.\n\n${i === 0 && !decision ? update : ''}`).join('\n')}${decision ? `\n## Comparison coverage\n\n${update}` : ''}\n## Delivery\n\n- **examples** ${source.pieces.map((p) => `#${p.slug}`).join(' ')} — together\n`;
+    };
+    const build = (sites: PlanSite[], text: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites, statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(text, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const before = build(sites, md(beforeWords, false));
+    const text = annotationOnly
+      ? md(beforeWords, false).replace('Keep the existing plan.', 'Keep the existing plan.\n\nChanged: **Read the new input.** It supplies the updated amount.')
+      : md(afterWords, true);
+    const after = build(annotationOnly ? sites.map((s, i) => i === 0 ? { ...s, sentence: 'Read the updated amount.' } : s) : sites, text, before);
+    return decision ? [renderDeliveryPage(after, [], index)] : [renderPlanPage(after, [], [], index), renderDeliveryPage(after, [], index)];
+  }
+
+  it.each([
+    ['', 'Start with <primary> & preserve relationships.', 'added'],
+    ['Compare the original inputs.', 'Compare inputs and relationships.', 'revised'],
+    ['Keep the obsolete comparison rule.', '', 'removed'],
+  ])('shows %s → %s as direct readable plan wording (%s)', (before, after, kind) => {
+    for (const html of revision(before, after)) {
+      expect(html).toMatch(/<p class="chg">[\s\S]*?<\/p><div class="plan-update"><h4>Plan update<\/h4>/);
+      const start = html.indexOf('<div class="plan-update">');
+      const update = html.slice(start, html.indexOf('<div class="verdict"', start));
+      expect(update).not.toContain('class="dl');
+      expect(update).not.toContain('class="sign"');
+      expect(update).not.toContain('Other plan changes');
+      if (kind === 'added') {
+        expect(update).toContain('<p>Start with &lt;primary&gt; &amp; preserve relationships.</p>');
+        expect(update).not.toContain('Approved wording');
+        expect(update).not.toContain('Proposed wording');
+      } else if (kind === 'revised') {
+        expect(update).toContain('Approved wording');
+        expect(update).toContain(`<p>${before}</p>`);
+        expect(update).toContain('Proposed wording');
+        expect(update).toContain(`<p>${after}</p>`);
+      } else {
+        expect(update).toContain('Removed wording');
+        expect(update).toContain(`<p>${before}</p>`);
+        expect(update).not.toContain('Proposed wording');
+      }
+    }
+  });
+
+  it('shows added cross-piece decision text directly after its Changed box on the delivery page', () => {
+    for (const html of revision('', 'Start the shared comparison with the first example.', false, true)) {
+      expect(html).toMatch(/<p class="chg">[\s\S]*?<\/p><div class="plan-update"><h4>Plan update<\/h4><p>Start the shared comparison with the first example\.<\/p>/);
+      const start = html.indexOf('<div class="plan-update">');
+      expect(html.slice(start, html.indexOf('<div class="verdict"', start))).not.toContain('class="dl');
+    }
+  });
+
+  it('preserves lists and piece links in added plan wording', () => {
+    for (const html of revision('', '- Include #deduct-the-card.\n- Retain input relationships.')) {
+      expect(html).toContain('<ul><li>Include <a class="slug" href="#piece-deduct-the-card">#deduct-the-card</a>.</li><li>Retain input relationships.</li></ul>');
+    }
+  });
+
+  it('omits the Plan update section when only an annotation changes', () => {
+    for (const html of revision('Keep the current coverage.', 'Keep the current coverage.', true)) {
+      expect(html).toContain('Read the new input');
+      expect(html).toContain('Read the updated amount.');
+      expect(html).not.toContain('class="plan-update"');
     }
   });
 });

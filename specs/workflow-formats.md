@@ -219,6 +219,12 @@ functions or tests rather than relying on workflow terms such as "expanding one 
 any consequence needed to judge the change. Use up to 80 words, with no minimum; keep simple edits
 short and use the space when context is needed. One paragraph still explains one edit.
 
+**A written plan update follows its Changed box directly, only when present.** Added or revised
+statements, reasons and decision paragraphs are readable prose under "Plan update", not `+ text`
+rows or a collapsed catch-all. Additions show the new wording; revisions show approved and proposed
+wording; removals identify the removed wording. An annotation, test or placement change need not
+change plan prose and gets no empty Plan update section.
+
 After ` → `, a `Changed:` names the lines of the difference it comes to, parted by `;`: a kind
 (`code`, `test`, `statement`, `reason`, `kind`, `text`, `unbuilt`) and a fragment the line holds, in double quotes
 when it has a space. `Changed: **Its narrative case leaves for #wrap-row.** It reads the row the
@@ -239,6 +245,10 @@ specific fragment or the call's id. Claims and references do not spend the parag
 The page shows actual changes first and keeps unchanged references under a closed-by-default
 "Unchanged context" disclosure. Those references explain the decision's surroundings; they are
 not presented as changes to approve.
+When an annotation's planned behavior is unchanged, approved and proposed rows show placement
+only. Show the behavior once beneath them, introduced by "Planned behavior unchanged:". Changed
+behavior keeps its approved and proposed descriptions. This applies to moved work and collapsed
+unchanged context alike.
 
 Update the planned annotation itself when its behavior changes; the approval supplies the old
 wording. Keep the reason and any consequence the descriptions do not explain in the Changed

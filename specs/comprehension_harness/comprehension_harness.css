@@ -218,6 +218,10 @@
   .affected-item p { margin: .25rem 0; } .affected-item table { width: 100%; border-collapse: collapse; font-size: .88rem; }
   .affected-item th, .affected-item td { text-align: left; vertical-align: top; padding: .3rem .45rem; border-top: 1px solid var(--line); }
   .affected-item th { width: 5.5rem; color: var(--muted); }
+  .affected-item .shared-behavior { margin-top: .45rem; font-size: .88rem; }
+  .plan-update { margin: .5rem 0 .7rem .9rem; padding: .1rem .65rem; border-left: 2px solid var(--line); }
+  .plan-update h4, .plan-update p { margin: .3rem 0; } .plan-update-label { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .plan-update .plan-approved { color: var(--muted); }
   .unchanged-context { margin: .5rem 0 .5rem .9rem; } .unchanged-context > summary { color: var(--muted); cursor: pointer; }
   .piece.moved { border-left: 3px solid #f59e0b; } .piece .chg { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
   h2 small { font-weight: 400; font-size: .8rem; color: var(--muted); margin-left: .4rem; }
