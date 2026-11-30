@@ -82,6 +82,10 @@ class VideoStreamingJob(ServiceJob):
             SourceObject("4K (3840 x 2160)"), SourceObject("8K (7680 x 4320)")]
         }
 
+    @classmethod
+    def strictly_positive_inputs(cls):
+        return super().strictly_positive_inputs() + ["video_duration"]
+
     def __init__(self, name: str, service: VideoStreaming, resolution: ExplainableObject,
                  video_duration: ExplainableQuantity, refresh_rate: ExplainableQuantity,
                  data_stored: ExplainableQuantity):

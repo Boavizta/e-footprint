@@ -1,11 +1,15 @@
 import unittest
 from unittest.mock import Mock, patch
 
+import pytest
+
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.constants.units import u
 from efootprint.abstract_modeling_classes.source_objects import SourceValue, SourceObject
 from efootprint.builders.services.video_streaming import VideoStreaming, VideoStreamingJob
 from efootprint.core.hardware.server import Server
+from efootprint.core.hardware.storage import Storage
 from tests.utils import patch_attribute, recompute_attribute
 
 
@@ -52,6 +56,21 @@ class TestVideoStreamingJob(unittest.TestCase):
         with patch_attribute(self.service, "ram_buffer_per_user", SourceValue(50 * u.MB_ram)):
             recompute_attribute(self.job, "ram_needed")
         self.assertTrue(self.job.ram_needed.value, 50 * u.MB_ram)
+
+
+@titled("bug-fixes-2026-11#zero-duration-refused: a streaming job's zero video duration is refused at construction "
+        "and on a live edit, naming the input")
+def test_a_zero_video_duration_is_refused_at_input():
+    server = Server.from_defaults("Server", storage=Storage.from_defaults("Storage"))
+    service = VideoStreaming.from_defaults("Service", server=server)
+    live_job = VideoStreamingJob.from_defaults("Live job", service=service, video_duration=SourceValue(10 * u.min))
+
+    with pytest.raises(ValueError, match="video_duration"):
+        VideoStreamingJob.from_defaults("Job", service=service, video_duration=SourceValue(0 * u.min))
+    with pytest.raises(ValueError, match="video_duration"):
+        live_job.video_duration = SourceValue(0 * u.min)
+
+    assert live_job.video_duration.value == 10 * u.min
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 - Renamed `json_to_system` to `load_system_document`: it returns every reconstructed object, including disconnected objects, plus the upgraded document. `load_system` returns only its System.
 
 ### Fixed
-- A job whose request duration is 0 is refused at construction and on a live edit, with an error naming `request_duration`, instead of failing later with a bare division by zero.
+- A 0 for a job's `request_duration` or a video streaming job's `video_duration` is refused at construction and on a live edit, with an error naming the input, instead of failing later with a bare division by zero.
 
 ## [V27.1.0] - 2026-11-23
 
