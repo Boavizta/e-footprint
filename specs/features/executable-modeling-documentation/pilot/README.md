@@ -17,7 +17,7 @@ contains the initial construction only. The executed run also produced a
 
 ## Provenance
 
-Regenerated from the current canonical source on 30 November 2026 after restoring the database guide context and correcting export destination messages, through the normal, unmocked execution path. The Boavizta
+Regenerated on 30 November 2026 after the tutorial and how-to prose cleanup. This preview uses the e-commerce notebook and resources from the fresh, unmocked full documentation build, rendered as standalone Markdown and HTML; its source cells match both website and standalone presentations. The Boavizta
 web API returned the Scaleway `ent1-s` and `ent1-l` reference profiles; the executed
 Markdown records both successful GET requests. No fixed test responses supplied these
 numerical artifacts. The tests use fixed external responses separately for reproducibility.

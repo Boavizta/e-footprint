@@ -7802,15 +7802,12 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Model-an-e-commerce-service">Model an e-commerce service<a class="anchor-link" href="#Model-an-e-commerce-service">¶</a></h1><p>A shopper browses a catalogue, adds one item to a cart and checks out. A web
-application calls a product database at each step. We will construct that service,
-inspect its carbon footprint, try a smaller page payload on a duplicate, and export
-models for the e-footprint interface.</p>
-<p>This is an illustrative sizing exercise, not a measured assessment. Both countries
-use the same laptop, Wi-Fi and shopping journey; country affects the user's
-electricity mix. Each country starts at 1.8 million journeys per year, growing 8%
-annually over three years from January 2025. The total is twice the per-country
-volume. Change these assumptions to describe your service.</p>
+<h1 id="Model-an-e-commerce-service">Model an e-commerce service<a class="anchor-link" href="#Model-an-e-commerce-service">¶</a></h1><p>A shopper browses a catalogue, adds an item to a cart and checks out. Model the
+web application and its database, inspect their footprint, then compare a
+smaller page payload.</p>
+<p>The assumptions are illustrative. Both countries use the same laptop, network
+and shopping journey; their electricity mixes differ. Replace these inputs with
+measurements for your service.</p>
 </div>
 </div>
 </div>
@@ -7821,11 +7818,9 @@ volume. Change these assumptions to describe your service.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_notebook-setup" data-mime-type="text/markdown">
-<h2 id="Before-running">Before running<a class="anchor-link" href="#Before-running">¶</a></h2><p>Install <code>efootprint</code> in your Python environment. For the optional chart and graph
-cells install <code>efootprint[viz]</code> and run in Jupyter/IPython. The source and the
-version without plots also run as ordinary Python. Boavizta-backed server sizing
-normally queries its API; <code>efootprint[boaviztapi]</code> supplies the optional offline
-fallback. No model is regenerated merely by reading this file.</p>
+<h2 id="Before-running">Before running<a class="anchor-link" href="#Before-running">¶</a></h2><p>Install <code>efootprint</code>. Optional charts and graphs also need <code>efootprint[viz]</code>
+and Jupyter/IPython. Server sizing uses the Boavizta API;
+<code>efootprint[boaviztapi]</code> adds an offline fallback.</p>
 </div>
 </div>
 </div>
@@ -7858,7 +7853,7 @@ fallback. No model is regenerated merely by reading this file.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:40,292 - INFO - Imported BoaviztaCloudServer in 0.04787 seconds.
+<pre>2026-11-30 18:49:50,197 - INFO - Imported BoaviztaCloudServer in 0.04580 seconds.
 </pre>
 </div>
 </div>
@@ -7901,16 +7896,12 @@ fallback. No model is regenerated merely by reading this file.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:database" data-mime-type="text/markdown">
-<h2 id="Model-the-database">Model the database<a class="anchor-link" href="#Model-the-database">¶</a></h2><p>A database is a server, storage and query jobs. The product database uses an
-on-premise server: its provisioned capacity stays available across the modeled
-period. A Scaleway <code>ent1-l</code> Boavizta hardware profile is a sizing proxy, not a
-claim that the physical database is hosted by Scaleway. Its electricity assumption
-is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
-a measured value when available.</p>
-<p>Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
-each query job adds its per-occurrence resource needs and data growth. Storage
-accounts for its own hardware and energy, so do not add those again to the server.
-These are illustrative values to replace with measurements.</p>
+<h2 id="Model-the-database">Model the database<a class="anchor-link" href="#Model-the-database">¶</a></h2><p>The database stays provisioned throughout the modeled period. The Boavizta
+profile is a hardware sizing proxy; it does not identify the database's host.
+Idle power defaults to zero here, so supply a measured value for an assessment.</p>
+<p>Separate background engine needs from per-query work and data growth. Storage
+accounts for its own hardware and energy; do not count those volumes again on
+the server.</p>
 <p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load the full e-commerce scenario</a>.</p>
 </div>
 </div>
@@ -7969,10 +7960,8 @@ These are illustrative values to replace with measurements.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:web" data-mime-type="text/markdown">
-<h2 id="Model-the-web-application">Model the web application<a class="anchor-link" href="#Model-the-web-application">¶</a></h2><p>The autoscaling web tier uses a Scaleway <code>ent1-s</code> hardware reference, 1 GB local
-data and the same explicit electricity assumption as the database. Background
-RAM/CPU needs are separate from the web jobs below. Their durations, concurrent
-resource needs and transferred/stored quantities are illustrative per request.</p>
+<h2 id="Model-the-web-application">Model the web application<a class="anchor-link" href="#Model-the-web-application">¶</a></h2><p>The web tier scales with demand, while the database stays provisioned. Its
+background resource needs are separate from the work of serving each request.</p>
 </div>
 </div>
 </div>
@@ -8030,10 +8019,9 @@ resource needs and transferred/stored quantities are illustrative per request.</
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_section:journey" data-mime-type="text/markdown">
-<h2 id="Connect-web-and-database-jobs">Connect web and database jobs<a class="anchor-link" href="#Connect-web-and-database-jobs">¶</a></h2><p>A shopper browses a catalogue, updates a cart and submits an order, once each.
-Each step includes the calling web job and its database query. This counts
-server-to-server work without inventing a separate user journey. The database
-remains provisioned; only the web server scales with demand in this example.</p>
+<h2 id="Connect-web-and-database-jobs">Connect web and database jobs<a class="anchor-link" href="#Connect-web-and-database-jobs">¶</a></h2><p>Put each web request and its database query in the same journey step. This
+captures their combined work without inventing a separate database journey.
+The example gives each shopper one browse, cart update and checkout.</p>
 <p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load this scenario in the interface</a>.</p>
 </div>
 </div>
@@ -8065,12 +8053,10 @@ remains provisioned; only the web server scales with demand in this example.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Geographic-demand">Geographic demand<a class="anchor-link" href="#Geographic-demand">¶</a></h2><p>The volume builder spreads the annual starting volume across hours and applies the
-stated growth. It does not introduce shopping-hour peaks, weekends or seasonal
-sales. That smooth profile matters when sizing provisioned capacity. All form
-inputs stay editable in the interface.</p>
-<p>Custom hourly timeseries are also supported. Their values cannot be manually edited
-in the interface: change them in Python and re-export the model instead.</p>
+<h2 id="Geographic-demand">Geographic demand<a class="anchor-link" href="#Geographic-demand">¶</a></h2><p>Demand is specified per country. The generated profile smooths out shopping-hour,
+weekend and seasonal peaks, which limits what it tells us about peak capacity.</p>
+<p>Custom hourly timeseries can represent those variations. Edit them in Python
+and re-export; the interface cannot manually edit their values.</p>
 </div>
 </div>
 </div>
@@ -8115,14 +8101,14 @@ in the interface: change them in Python and re-export the model instead.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:40,531 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 75 ms.
+<pre>2026-11-30 18:49:50,434 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-s'} in 76 ms.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:40,606 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
+<pre>2026-11-30 18:49:50,505 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 69 ms.
 </pre>
 </div>
 </div>
@@ -8135,10 +8121,8 @@ in the interface: change them in Python and re-export the model instead.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Inspect-numerical-results">Inspect numerical results<a class="anchor-link" href="#Inspect-numerical-results">¶</a></h2><p><code>system</code> is now the complete original model. Its inputs form the packaged starter;
-later calculations and experiments do not redefine that baseline. Footprints below
-cover the modeled period, with manufacturing allocated by the model and use-phase
-electricity. Start with totals, then ask which usage and infrastructure contribute.</p>
+<h2 id="Inspect-numerical-results">Inspect numerical results<a class="anchor-link" href="#Inspect-numerical-results">¶</a></h2><p>These totals cover the full modeled period and both manufacturing and use.
+Compare the country contributions, then inspect the infrastructure behind them.</p>
 </div>
 </div>
 </div>
@@ -8187,9 +8171,7 @@ Daily shoppers in the US 8.93 metric_ton
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Optional-footprint-chart">Optional footprint chart<a class="anchor-link" href="#Optional-footprint-chart">¶</a></h2><p>The chart separates physical impact sources. It complements the numerical totals;
-it is not needed for computing or exporting a model. Its resource file is displayed
-explicitly here so documentation keeps the chart beside this explanation.</p>
+<h2 id="Optional-footprint-chart">Optional footprint chart<a class="anchor-link" href="#Optional-footprint-chart">¶</a></h2><p>Use this breakdown by physical source to identify the largest contributors.</p>
 </div>
 </div>
 </div>
@@ -8229,13 +8211,11 @@ explicitly here so documentation keeps the chart beside this explanation.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Follow-footprint-allocation">Follow footprint allocation<a class="anchor-link" href="#Follow-footprint-allocation">¶</a></h2><p>Read the Sankey from physical sources toward the activities they support: hardware
-and electricity are allocated to jobs, journey steps and shoppers. The two country
-patterns share the same servers and database jobs. Their flows explain allocation,
-rather than additional emissions created at each step.</p>
-<p>Each successive column redistributes the same period total. Do not add columns:
-that would count the footprint repeatedly. Hover over a flow to inspect its amount;
-small contributions may be grouped to keep the diagram readable.</p>
+<h2 id="Follow-footprint-allocation">Follow footprint allocation<a class="anchor-link" href="#Follow-footprint-allocation">¶</a></h2><p>The Sankey connects physical sources to the jobs, journey steps and shoppers
+they support. Both country patterns share the web server and database jobs.</p>
+<p>Successive columns allocate the same period total. Adding their totals would
+count the footprint repeatedly. Hover over flows for amounts; small
+contributions may be grouped.</p>
 </div>
 </div>
 </div>
@@ -8264,14 +8244,14 @@ small contributions may be grouped to keep the diagram readable.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:40,836 - INFO - Function build took 17.0 ms to execute.
+<pre>2026-11-30 18:49:50,727 - INFO - Function build took 16.8 ms to execute.
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:40,884 - INFO - Function figure took 64.3 ms to execute.
+<pre>2026-11-30 18:49:50,773 - INFO - Function figure took 63.0 ms to execute.
 </pre>
 </div>
 </div>
@@ -8290,12 +8270,11 @@ small contributions may be grouped to keep the diagram readable.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>This view starts at the French shopping pattern, following its journey, three
-steps, jobs and shared web/database infrastructure. A line is a modeled
-relationship, not a quantity of emissions. The US pattern uses the same journey;
-it is outside this view because we started from one pattern.</p>
-<p>Countries, end-user devices, network and storage are hidden here to focus on the
-service call structure. They remain in the model and in its footprint.</p>
+<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>This view follows the French shopping pattern through its journey, jobs and
+shared infrastructure. Lines show modeled relationships, not emission quantities.
+The US pattern shares the journey but is outside this view.</p>
+<p>Country, devices, network and storage are hidden to focus on service calls.
+They still contribute to the footprint.</p>
 </div>
 </div>
 </div>
@@ -8344,9 +8323,8 @@ service call structure. They remain in the model and in its footprint.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Follow-a-calculation">Follow a calculation<a class="anchor-link" href="#Follow-a-calculation">¶</a></h2><p>Explainability connects quantities to their inputs and sources. Inspect a short
-server-power explanation first. The reference profile comes from Boavizta;
-changing the provider or instance type changes this input to the footprint.</p>
+<h2 id="Follow-a-calculation">Follow a calculation<a class="anchor-link" href="#Follow-a-calculation">¶</a></h2><p>Trace the server's power estimate to its inputs and sources. Here it comes from
+a Boavizta hardware profile; changing that profile changes the estimate.</p>
 </div>
 </div>
 </div>
@@ -8390,8 +8368,7 @@ data extraction from ({'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'To
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<p>The optional graph follows the same quantity. A bounded depth keeps this view
-readable; numerical calculation and text explanations need no plotting packages.</p>
+<p>The graph expands the same calculation. Its depth is limited for readability.</p>
 </div>
 </div>
 </div>
@@ -8436,14 +8413,11 @@ readable; numerical calculation and text explanations need no plotting packages.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Read-hourly-and-cumulative-server-footprints">Read hourly and cumulative server footprints<a class="anchor-link" href="#Read-hourly-and-cumulative-server-footprints">¶</a></h2><p>The first curve shows the web server's electricity footprint in each hourly bin;
-the second sums those bins from the start. The axes use a suitable mass unit of
-CO2-eq: an hourly point is the amount for that hour, while a cumulative point is
-the amount since the model began. Neither curve includes manufacturing.</p>
-<p>The smooth demand builder produces smooth growth rather than daily shopping
-peaks. Capacity changes may still create steps as another server is provisioned.
-This is the shared web server across both countries, not one shopper's allocated
-share. A rising cumulative curve does not by itself mean hourly impact is rising.</p>
+<h2 id="Read-hourly-and-cumulative-server-footprints">Read hourly and cumulative server footprints<a class="anchor-link" href="#Read-hourly-and-cumulative-server-footprints">¶</a></h2><p>The hourly curve shows electricity-related emissions for each hour. The cumulative
+curve sums them since the start; a rising cumulative curve alone does not mean
+hourly emissions are increasing. Both use CO2-eq mass units and exclude manufacturing.</p>
+<p>These are the shared web server's emissions across both countries. Steps can
+appear when demand requires another server instance.</p>
 </div>
 </div>
 </div>
@@ -8495,11 +8469,10 @@ share. A rising cumulative curve does not by itself mean hourly impact is rising
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Compare-a-smaller-catalogue-page">Compare a smaller catalogue page<a class="anchor-link" href="#Compare-a-smaller-catalogue-page">¶</a></h2><p>Duplicate the original before changing an assumption. Corresponding objects retain
-their IDs, and the duplicate system gets its own ID, allowing the interface to pair
-objects in a comparison. Halve the catalogue response from 1.5 MB to 0.75 MB while
-keeping traffic and the rest of the service unchanged. The resulting difference is
-conditional on these assumptions; it is not a measured saving.</p>
+<h2 id="Compare-a-smaller-catalogue-page">Compare a smaller catalogue page<a class="anchor-link" href="#Compare-a-smaller-catalogue-page">¶</a></h2><p>Try a smaller page payload while holding demand and the rest of the service
+constant. Duplicate the model first: corresponding objects retain their IDs so
+the interface can pair them in a comparison. Interpret the difference as a
+scenario estimate under these assumptions.</p>
 </div>
 </div>
 </div>
@@ -8532,7 +8505,7 @@ conditional on these assumptions; it is not a measured saving.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>2026-11-30 18:35:41,516 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
+<pre>2026-11-30 18:49:51,405 - INFO - 1 changes affected 10 reactive slots in 0.2 ms.
 </pre>
 </div>
 </div>
@@ -8554,18 +8527,13 @@ Difference: -93.6 kilogram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Export-to-the-interface">Export to the interface<a class="anchor-link" href="#Export-to-the-interface">¶</a></h2><p>Choose <code>output_dir</code> near the start before running this section. Load the single
-JSON model in the <a href="https://e-footprint.boavizta.org/">e-footprint interface</a> to
-inspect or edit it there. The comparison file holds the original first and the
-smaller-page variant second. Plotting is independent: these exports work in the
-sequence without plots too.</p>
-<p>Inputs-only is a valid single-model import and keeps the file small. Set
-<code>include_calculated_values = True</code> to explicitly materialize all serializable
-calculated values before export. Serialization itself does not compute missing
-results. Comparison files include the values already cached on each system;
-materializing first gives a complete snapshot for both models.</p>
-<p>These are reader-selected output files, separate from regenerating the packaged
-starter, which saves only the initial construction with deterministic IDs.</p>
+<h2 id="Export-to-the-interface">Export to the interface<a class="anchor-link" href="#Export-to-the-interface">¶</a></h2><p>Set <code>output_dir</code> near the start, then load the JSON files in the
+<a href="https://e-footprint.boavizta.org/">e-footprint interface</a>. The comparison lists
+the original first and the smaller-page variant second.</p>
+<p>The single-model export contains inputs only by default. Set
+<code>include_calculated_values = True</code> for complete calculated snapshots of both
+models. Otherwise, comparisons include only the calculated results already
+available on each model.</p>
 </div>
 </div>
 </div>

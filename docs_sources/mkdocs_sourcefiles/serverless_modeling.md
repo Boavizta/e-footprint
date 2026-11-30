@@ -2,33 +2,21 @@
 
 # How to model serverless / per-invocation workloads
 
-> Load this scenario in the e-footprint interface:
-> [E-commerce web/database scenario]({{ config.extra.interface_base_url }}/example/ecommerce/)
-
-Functions-as-a-service (AWS Lambda, Cloud Run, edge functions) and other
-pay-per-invocation backends have no first-class primitive in e-footprint,
-and they don't need one. A serverless function is just a {class:Job}
-running on a {class:Server} whose {param:Server.server_type} is set to
-serverless.
+Model a serverless invocation as a {class:Job} on a {class:Server} with
+{param:Server.server_type} set to serverless.
 
 ## What "serverless" changes
 
-The only thing that differs from an ordinary server is how provisioned
-instances are counted, and that is captured entirely by
-{param:Server.server_type}:
+The server type controls how provisioned instances are counted:
 
-- **autoscaling** rounds hourly demand up to a whole number of instances,
-  so a partially loaded instance is still billed in full;
-- **serverless** attributes only the fractional instance-hours actually
-  used — the pay-per-use model;
-- **on-premise** holds a fixed fleet sized to peak demand over the whole
-  period.
+- **autoscaling** rounds hourly demand up to whole instances, so a partially
+  loaded instance still contributes its provisioned footprint;
+- **serverless** attributes fractional instance-hours to the work performed;
+- **on-premise** holds a fixed fleet sized to peak demand over the whole period.
 
-Picking serverless does **not** introduce a per-function cost model or
-hide the compute. You still describe one invocation explicitly through
-the {class:Job}: its {param:Job.compute_needed}, {param:Job.ram_needed},
-{param:Job.request_duration}, and data parameters. Compute stays an
-explicit input — it is the impact driver, so it is never inferred for you.
+Describe each invocation's {param:Job.compute_needed}, {param:Job.ram_needed},
+{param:Job.request_duration} and data needs on the job. Selecting serverless
+does not estimate those resources for you.
 
 ## Python sketch
 
@@ -50,21 +38,13 @@ resize_image = Job.from_defaults(
 )
 ```
 
-The function is wired into a system the same way as any other job: list
-`resize_image` on the {class:UsageJourneyStep} that triggers it (see
-{doc:server_to_server_interaction}). The serverless server type then makes
-the instance count track demand fractionally, hour by hour, with no
-always-on idle fleet.
+Add `resize_image` to the {class:UsageJourneyStep} that triggers it (see
+{doc:server_to_server_interaction}). Instance counts then follow hourly
+demand fractionally.
 
 ## Granularity
 
-Per the iterative methodology ({doc:methodology}), start with one
-{class:Job} per kind of invocation and refine only the ones that turn out
-to dominate. A serverless server with no traffic in a given hour
-contributes no instance-hours in that hour — unlike an on-premise fleet,
-which carries its provisioned footprint even while idle.
-
-The interactive scenario models the same e-commerce system used by the
-database and server-to-server guides, where the database is shown as a
-managed serverless backend; this page reads it from the per-invocation
-angle.
+Start with one {class:Job} per kind of invocation and refine the largest
+contributors ({doc:methodology}). An hour without traffic contributes no
+instance-hours for a serverless server. An on-premise fleet keeps its
+provisioned footprint while idle.

@@ -29,16 +29,13 @@ operations it performs with these primitives.
 
 ## Run the worked example
 
-Install `efootprint` before running the Python cells below. The server builder
-normally contacts the Boavizta API to obtain a hardware profile;
-`efootprint[boaviztapi]` adds its optional offline fallback. No plotting package
-is needed for this guide.
+Install `efootprint`. Hardware sizing uses the Boavizta API;
+`efootprint[boaviztapi]` adds an offline fallback.
 
-The example represents the product database of an e-commerce service. It keeps
-catalogue reads, cart writes and order writes as separate jobs. These values are
-illustrative sizing assumptions: measure your engine and query workload, or cite
-credible measurements in a `Source` attached to your input values. In particular,
-check retention and replication defaults against your deployment.
+The example models catalogue reads, cart writes and order writes as separate
+jobs. Replace its illustrative assumptions with measurements for your engine
+and queries, citing a `Source` on the inputs. Check retention and replication
+defaults against your deployment.
 
 
 ```
@@ -55,17 +52,13 @@ built("executable-modeling-documentation#focused-guides:shared-sections")
 
 ## Model the database
 
-A database is a server, storage and query jobs. The product database uses an
-on-premise server: its provisioned capacity stays available across the modeled
-period. A Scaleway `ent1-l` Boavizta hardware profile is a sizing proxy, not a
-claim that the physical database is hosted by Scaleway. Its electricity assumption
-is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
-a measured value when available.
+The database stays provisioned throughout the modeled period. The Boavizta
+profile is a hardware sizing proxy; it does not identify the database's host.
+Idle power defaults to zero here, so supply a measured value for an assessment.
 
-Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
-each query job adds its per-occurrence resource needs and data growth. Storage
-accounts for its own hardware and energy, so do not add those again to the server.
-These are illustrative values to replace with measurements.
+Separate background engine needs from per-query work and data growth. Storage
+accounts for its own hardware and energy; do not count those volumes again on
+the server.
 
 [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -115,12 +108,10 @@ write_order = Job(
 - **Mixing transfer with storage.** A response payload is network traffic; only
   the net data retained by the database contributes to durable storage growth.
   Repeated reads do not store another copy of the result on each call.
-- **Omitting background engine needs.** Zero baseline defaults do not establish
-  that the database consumes no resources between queries. Include its standing
-  RAM and CPU needs as well as its per-query work.
+- **Omitting background engine needs.** A quiet database still needs RAM and CPU.
+  The zero baseline defaults omit those standing needs.
 
 The [server-to-server guide](https://boavizta.github.io/e-footprint/server_to_server_interaction/) connects these jobs
-to the calling web application. The full e-commerce scenario lets you inspect
-the same model through its shopping journey, database and upstream web calls.
+to the calling web application.
 
-Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.
+Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to add demand and inspect the model's footprint.

@@ -1,14 +1,13 @@
 # Model a streaming service with a service builder
 
-Install a streaming service on one server, then describe a 20-minute 1080p
-session. The service derives bandwidth, CPU and RAM from its explicit cost
-coefficients instead of asking you to calculate those job values yourself.
-A second job captures an upload in the same journey. All sizes are illustrative.
-Install `efootprint` to run this source as ordinary Python.
+A service builder derives a streaming job's bandwidth, CPU and RAM needs from
+its delivery assumptions. Combine viewing and upload jobs in one journey to
+estimate their footprint.
 
-[Load this scenario](https://e-footprint.boavizta.org/example/video_streaming/)
-in the interface. For result attribution, relationships, timelines and comparison
-lessons, continue with the [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results).
+Install `efootprint` and
+[load the scenario in the interface](https://e-footprint.boavizta.org/example/video_streaming/).
+The [web tutorial](https://boavizta.github.io/e-footprint/tutorial/#inspect-numerical-results) covers result inspection
+and comparisons.
 
 
 ```
@@ -36,11 +35,9 @@ built("executable-modeling-documentation#streaming-guide:scenario")
 
 ## Install the service and create its job
 
-The autoscaling server uses a 1.2 PUE, 100 g CO2-eq/kWh electricity, 90%
-utilization and explicit background RAM/CPU needs. The generic server and service
-defaults remain hypotheses: replace them with measured hardware, power,
-compression and per-bitrate CPU costs for your deployment. The builder models
-delivery, not a complete video-production or transcoding pipeline.
+Replace the illustrative hardware, power and delivery coefficients with data for
+your deployment. This service models delivery; production and transcoding need
+additional workloads.
 
 
 ```
@@ -72,12 +69,9 @@ user_journey = UsageJourney("Streaming and upload journey", uj_steps=[streaming_
 
 ## Project editable demand
 
-Start with 43.8 million journeys in the first year, growing 170% per year over
-three 365-day years from January 2025. Unlike the old synthetic daily and seasonal
-arrays, the form-input builder spreads demand uniformly within each day and
-follows smooth exponential growth. It does not reproduce nightly troughs or
-seasonal peaks, so sizing and totals differ from that former demonstration.
-Edit these inputs in Python or the interface instead of treating them as a forecast.
+The demand profile smooths away daily and seasonal peaks, which limits what this
+example tells us about peak capacity. Adjust the demand inputs for your service;
+the example is not a forecast.
 
 
 ```
@@ -96,11 +90,10 @@ system = System("Video streaming service system", [usage_pattern], edge_usage_pa
 
 ## Inspect derived resources and export
 
-These per-session values come from the service's compression, refresh rate and
-delivery coefficients. The period total also includes uploads, devices, network
-and storage. Inspect those assumptions before interpreting the total. See the
-[export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) for calculated snapshots
-and reference-first comparison files.
+Inspect the resources derived for a viewing session, then the period total across
+uploads, devices, network and storage. The
+[export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) explains calculated snapshots
+and comparison files.
 
 
 ```

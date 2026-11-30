@@ -29,16 +29,13 @@ operations it performs with these primitives.
 
 ## Run the worked example
 
-Install `efootprint` before running the Python cells below. The server builder
-normally contacts the Boavizta API to obtain a hardware profile;
-`efootprint[boaviztapi]` adds its optional offline fallback. No plotting package
-is needed for this guide.
+Install `efootprint`. Hardware sizing uses the Boavizta API;
+`efootprint[boaviztapi]` adds an offline fallback.
 
-The example represents the product database of an e-commerce service. It keeps
-catalogue reads, cart writes and order writes as separate jobs. These values are
-illustrative sizing assumptions: measure your engine and query workload, or cite
-credible measurements in a `Source` attached to your input values. In particular,
-check retention and replication defaults against your deployment.
+The example models catalogue reads, cart writes and order writes as separate
+jobs. Replace its illustrative assumptions with measurements for your engine
+and queries, citing a `Source` on the inputs. Check retention and replication
+defaults against your deployment.
 
 <!-- worked-example -->
 
@@ -50,10 +47,8 @@ check retention and replication defaults against your deployment.
 - **Mixing transfer with storage.** A response payload is network traffic; only
   the net data retained by the database contributes to durable storage growth.
   Repeated reads do not store another copy of the result on each call.
-- **Omitting background engine needs.** Zero baseline defaults do not establish
-  that the database consumes no resources between queries. Include its standing
-  RAM and CPU needs as well as its per-query work.
+- **Omitting background engine needs.** A quiet database still needs RAM and CPU.
+  The zero baseline defaults omit those standing needs.
 
 The [server-to-server guide](server_to_server_interaction.md) connects these jobs
-to the calling web application. The full e-commerce scenario lets you inspect
-the same model through its shopping journey, database and upstream web calls.
+to the calling web application.

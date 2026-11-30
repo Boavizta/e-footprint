@@ -1,16 +1,13 @@
 # %% [markdown]
 # # Model an e-commerce service
 #
-# A shopper browses a catalogue, adds one item to a cart and checks out. A web
-# application calls a product database at each step. We will construct that service,
-# inspect its carbon footprint, try a smaller page payload on a duplicate, and export
-# models for the e-footprint interface.
+# A shopper browses a catalogue, adds an item to a cart and checks out. Model the
+# web application and its database, inspect their footprint, then compare a
+# smaller page payload.
 #
-# This is an illustrative sizing exercise, not a measured assessment. Both countries
-# use the same laptop, Wi-Fi and shopping journey; country affects the user's
-# electricity mix. Each country starts at 1.8 million journeys per year, growing 8%
-# annually over three years from January 2025. The total is twice the per-country
-# volume. Change these assumptions to describe your service.
+# The assumptions are illustrative. Both countries use the same laptop, network
+# and shopping journey; their electricity mixes differ. Replace these inputs with
+# measurements for your service.
 
 # %% {"tags": ["section:imports"]}
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
@@ -45,17 +42,13 @@ include_calculated_values = False
 # %% [markdown] {"tags": ["section:database"]}
 # ## Model the database
 #
-# A database is a server, storage and query jobs. The product database uses an
-# on-premise server: its provisioned capacity stays available across the modeled
-# period. A Scaleway `ent1-l` Boavizta hardware profile is a sizing proxy, not a
-# claim that the physical database is hosted by Scaleway. Its electricity assumption
-# is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
-# a measured value when available.
+# The database stays provisioned throughout the modeled period. The Boavizta
+# profile is a hardware sizing proxy; it does not identify the database's host.
+# Idle power defaults to zero here, so supply a measured value for an assessment.
 #
-# Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
-# each query job adds its per-occurrence resource needs and data growth. Storage
-# accounts for its own hardware and energy, so do not add those again to the server.
-# These are illustrative values to replace with measurements.
+# Separate background engine needs from per-query work and data growth. Storage
+# accounts for its own hardware and energy; do not count those volumes again on
+# the server.
 #
 # [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -98,10 +91,8 @@ write_order = Job(
 # %% [markdown] {"tags": ["section:web"]}
 # ## Model the web application
 #
-# The autoscaling web tier uses a Scaleway `ent1-s` hardware reference, 1 GB local
-# data and the same explicit electricity assumption as the database. Background
-# RAM/CPU needs are separate from the web jobs below. Their durations, concurrent
-# resource needs and transferred/stored quantities are illustrative per request.
+# The web tier scales with demand, while the database stays provisioned. Its
+# background resource needs are separate from the work of serving each request.
 
 # %% {"tags": ["section:web"]}
 web_storage = Storage.from_defaults(
@@ -142,10 +133,9 @@ submit_order = Job(
 # %% [markdown] {"tags": ["section:journey"]}
 # ## Connect web and database jobs
 #
-# A shopper browses a catalogue, updates a cart and submits an order, once each.
-# Each step includes the calling web job and its database query. This counts
-# server-to-server work without inventing a separate user journey. The database
-# remains provisioned; only the web server scales with demand in this example.
+# Put each web request and its database query in the same journey step. This
+# captures their combined work without inventing a separate database journey.
+# The example gives each shopper one browse, cart update and checkout.
 #
 # [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -161,13 +151,11 @@ journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, che
 # %% [markdown]
 # ## Geographic demand
 #
-# The volume builder spreads the annual starting volume across hours and applies the
-# stated growth. It does not introduce shopping-hour peaks, weekends or seasonal
-# sales. That smooth profile matters when sizing provisioned capacity. All form
-# inputs stay editable in the interface.
+# Demand is specified per country. The generated profile smooths out shopping-hour,
+# weekend and seasonal peaks, which limits what it tells us about peak capacity.
 #
-# Custom hourly timeseries are also supported. Their values cannot be manually edited
-# in the interface: change them in Python and re-export the model instead.
+# Custom hourly timeseries can represent those variations. Edit them in Python
+# and re-export; the interface cannot manually edit their values.
 
 # %% {"tags": ["baseline-end"]}
 shopper_volume = {
@@ -195,10 +183,8 @@ system = System("E-commerce web and database system", [france_shoppers, us_shopp
 # %% [markdown]
 # ## Inspect numerical results
 #
-# `system` is now the complete original model. Its inputs form the packaged starter;
-# later calculations and experiments do not redefine that baseline. Footprints below
-# cover the modeled period, with manufacturing allocated by the model and use-phase
-# electricity. Start with totals, then ask which usage and infrastructure contribute.
+# These totals cover the full modeled period and both manufacturing and use.
+# Compare the country contributions, then inspect the infrastructure behind them.
 
 # %%
 print("Period total:", system.total_footprint.sum().display_quantity)
@@ -213,9 +199,8 @@ for shoppers in (france_shoppers, us_shoppers):
 # %% [markdown]
 # ## Follow a calculation
 #
-# Explainability connects quantities to their inputs and sources. Inspect a short
-# server-power explanation first. The reference profile comes from Boavizta;
-# changing the provider or instance type changes this input to the footprint.
+# Trace the server's power estimate to its inputs and sources. Here it comes from
+# a Boavizta hardware profile; changing that profile changes the estimate.
 
 # %%
 print(web_server.power.explain())
@@ -223,11 +208,10 @@ print(web_server.power.explain())
 # %% [markdown]
 # ## Compare a smaller catalogue page
 #
-# Duplicate the original before changing an assumption. Corresponding objects retain
-# their IDs, and the duplicate system gets its own ID, allowing the interface to pair
-# objects in a comparison. Halve the catalogue response from 1.5 MB to 0.75 MB while
-# keeping traffic and the rest of the service unchanged. The resulting difference is
-# conditional on these assumptions; it is not a measured saving.
+# Try a smaller page payload while holding demand and the rest of the service
+# constant. Duplicate the model first: corresponding objects retain their IDs so
+# the interface can pair them in a comparison. Interpret the difference as a
+# scenario estimate under these assumptions.
 
 # %%
 smaller_pages = duplicate_system(system)
@@ -243,20 +227,14 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 # %% [markdown]
 # ## Export to the interface
 #
-# Choose `output_dir` near the start before running this section. Load the single
-# JSON model in the [e-footprint interface](https://e-footprint.boavizta.org/) to
-# inspect or edit it there. The comparison file holds the original first and the
-# smaller-page variant second. Plotting is independent: these exports work in the
-# sequence without plots too.
+# Set `output_dir` near the start, then load the JSON files in the
+# [e-footprint interface](https://e-footprint.boavizta.org/). The comparison lists
+# the original first and the smaller-page variant second.
 #
-# Inputs-only is a valid single-model import and keeps the file small. Set
-# `include_calculated_values = True` to explicitly materialize all serializable
-# calculated values before export. Serialization itself does not compute missing
-# results. Comparison files include the values already cached on each system;
-# materializing first gives a complete snapshot for both models.
-#
-# These are reader-selected output files, separate from regenerating the packaged
-# starter, which saves only the initial construction with deterministic IDs.
+# The single-model export contains inputs only by default. Set
+# `include_calculated_values = True` for complete calculated snapshots of both
+# models. Otherwise, comparisons include only the calculated results already
+# available on each model.
 
 # %%
 built("executable-modeling-documentation#interface-exports:web-files")

@@ -2,8 +2,7 @@
 
 # How to read a footprint per tenant or per provider
 
-A loaded system's total footprint can be sliced two ways that are easy to
-confuse:
+A system's footprint can answer two different questions:
 
 - **Per tenant** — *who caused the impact?* Demand-side: attribute the
   footprint to the end users (a customer, a business unit, a country) who
@@ -12,15 +11,13 @@ confuse:
   infrastructure (servers and their storage) by the cloud or hosting
   provider that operates it.
 
-The first is built into e-footprint; the second is a few lines of your
-own grouping code.
+Use attributed footprints for the first question and group infrastructure
+for the second.
 
 ## Per tenant (demand-side)
 
-Model **one {class:UsagePattern} per tenant**. Each usage pattern already
-carries its own attributed footprint across *all* tiers — end-user
-devices, network, server, and storage — so there is nothing to assemble
-by hand: you just read it.
+Model **one {class:UsagePattern} per tenant** to attribute impact across
+end-user devices, network, servers and storage.
 
 ```python
 from efootprint.constants.units import u
@@ -33,20 +30,14 @@ for phase in (LifeCyclePhases.MANUFACTURING, LifeCyclePhases.USE):
         print(phase.value, tenant.name, attributed_footprint(tenant, phase).sum().to(u.kg))
 ```
 
-`attributed_footprint(tenant, phase)` returns that tenant's hourly
-footprint, with every tier's contribution — end-user devices, network,
-server, and storage — already attributed to the usage pattern that drove
-it. Sum it over the modeling period with `.sum()` to get a single number.
+Sum the hourly attributed footprint with `.sum()` for a period total.
 
 ## Per provider (supply-side)
 
-Cloud servers modeled as {class:BoaviztaCloudServer} carry a `provider`
-attribute whose value is the provider key (e.g. `aws`, `gcp`,
-`scaleway`), so you can bucket them straight off the model — no
-hand-maintained mapping. Each server's attached {class:Storage} rides
-along with it. Each infrastructure object's total attributed footprint,
-across every job and tenant that uses it, is given by
-`attributed_footprint`:
+Group {class:BoaviztaCloudServer} objects by their `provider` key and include
+their attached {class:Storage}. This key identifies the hardware profile's
+provider. When a profile is only a sizing proxy for on-premise hardware,
+use your own operator labels for a hosting-provider breakdown.
 
 ```python
 from collections import defaultdict
@@ -72,20 +63,12 @@ for provider, infra in infra_by_provider.items():
     print(provider, total.sum().to(u.kg))
 ```
 
-Each provider total here combines both life-cycle phases (manufacturing
-and usage) into one figure — unlike the per-tenant read above, which
-keeps the phases separate. Drop the `for phase in LifeCyclePhases` loop
-to break a provider down per phase too.
+These totals combine manufacturing and use. Keep separate totals per phase
+to distinguish their contributions.
 
 ### Boundary
 
-The `provider` attribute lives on {class:BoaviztaCloudServer}, the
-cloud-instance server type. A plain on-premise {class:Server} (and its
-{class:Storage}) has no provider — it is hardware you operate yourself —
-so the loop above skips it; group those under your own label if you want
-them in the breakdown. Network and end-user **device** impacts carry no
-provider either: a request crosses networks and runs on devices that no
-single provider owns, and modeling that allocation would be substantial
-work not prioritized for now. Per-provider totals therefore cover the cloud
-server and storage tiers only; the per-tenant view above remains the way
-to see the full, all-tier footprint.
+A plain {class:Server} has no `provider` attribute and is skipped by this
+grouping. Add your own labels to include it and its storage. Network and
+end-user devices are also outside this breakdown; use the per-tenant view
+for the full footprint across all tiers.

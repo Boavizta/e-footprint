@@ -31,17 +31,13 @@ include_calculated_values = False
 # %% [markdown] {"tags": ["section:database"]}
 # ## Model the database
 #
-# A database is a server, storage and query jobs. The product database uses an
-# on-premise server: its provisioned capacity stays available across the modeled
-# period. A Scaleway `ent1-l` Boavizta hardware profile is a sizing proxy, not a
-# claim that the physical database is hosted by Scaleway. Its electricity assumption
-# is 100 g CO2-eq/kWh. Idle power keeps the builder's zero default; replace it with
-# a measured value when available.
+# The database stays provisioned throughout the modeled period. The Boavizta
+# profile is a hardware sizing proxy; it does not identify the database's host.
+# Idle power defaults to zero here, so supply a measured value for an assessment.
 #
-# Start with 200 GB stored. Baseline RAM and CPU describe background engine work;
-# each query job adds its per-occurrence resource needs and data growth. Storage
-# accounts for its own hardware and energy, so do not add those again to the server.
-# These are illustrative values to replace with measurements.
+# Separate background engine needs from per-query work and data growth. Storage
+# accounts for its own hardware and energy; do not count those volumes again on
+# the server.
 #
 # [Load the full e-commerce scenario](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -84,10 +80,8 @@ write_order = Job(
 # %% [markdown] {"tags": ["section:web"]}
 # ## Model the web application
 #
-# The autoscaling web tier uses a Scaleway `ent1-s` hardware reference, 1 GB local
-# data and the same explicit electricity assumption as the database. Background
-# RAM/CPU needs are separate from the web jobs below. Their durations, concurrent
-# resource needs and transferred/stored quantities are illustrative per request.
+# The web tier scales with demand, while the database stays provisioned. Its
+# background resource needs are separate from the work of serving each request.
 
 # %% {"tags": ["section:web"]}
 web_storage = Storage.from_defaults(
@@ -128,10 +122,9 @@ submit_order = Job(
 # %% [markdown] {"tags": ["section:journey"]}
 # ## Connect web and database jobs
 #
-# A shopper browses a catalogue, updates a cart and submits an order, once each.
-# Each step includes the calling web job and its database query. This counts
-# server-to-server work without inventing a separate user journey. The database
-# remains provisioned; only the web server scales with demand in this example.
+# Put each web request and its database query in the same journey step. This
+# captures their combined work without inventing a separate database journey.
+# The example gives each shopper one browse, cart update and checkout.
 #
 # [Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
@@ -145,4 +138,4 @@ checkout_step = UsageJourneyStep.from_defaults(
 journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, checkout_step])
 
 # %% [markdown]
-# Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.
+# Continue with the [complete tutorial](https://boavizta.github.io/e-footprint/tutorial/#geographic-demand) to add demand and inspect the model's footprint.

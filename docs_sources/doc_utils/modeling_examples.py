@@ -58,7 +58,7 @@ def _presentation_notebook(example, *, website_links: bool = False):
     if getattr(example, "section_ids", ()):
         notebook.cells.append(nbformat.v4.new_markdown_cell(
             f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "
-            "to attach editable geographic demand, inspect results, compare a duplicate and export models for the interface.",
+            "to add demand and inspect the model's footprint.",
             id="guide-continuation"))
     if not website_links:
         # Canonical prose uses MkDocs destinations; downloaded readings have no website base URL.
