@@ -122,21 +122,6 @@ def test_example_input_timeseries_are_editable_builders(example: HowToExample):
     _assert_input_timeseries_are_editable_builders(load_example_system(example.id), example.id)
 
 
-@_example_params
-# @planned.remove executable-modeling-documentation#ml-guide The planned baseline equality case below consolidates both authoring round-trip cases using source construction instead of importing constructors.
-
-def test_authoring_script_round_trips_to_committed_json(example: HowToExample):
-    authoring = importlib.import_module(
-        f"efootprint.modeling_examples.how_to._authoring.{example.id}")
-    freshly_built = system_to_json(
-        authoring.build_system(), save_computed_state=False)
-    with open(example.json_path) as f:
-        committed = json.load(f)
-    assert freshly_built == committed, (
-        f"Example {example.id} JSON does not match the output of build_system(); "
-        f"re-run `python -m efootprint.modeling_examples.how_to._authoring.{example.id}` "
-        f"and commit the regenerated JSON.")
-
 
 def test_example_metadata_schema():
     ids_seen: set[str] = set()
@@ -210,7 +195,6 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 
 # Retitles the introductory equality case for e-commerce first; later migrations extend the same case.
 # The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
-# @planned executable-modeling-documentation#ml-guide Extend the shared baseline equality case to converted ML, replacing its constructor round-trip check.
 
 # @planned executable-modeling-documentation#edge-tutorial Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots.
 
@@ -219,7 +203,7 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 @needs_viz
 @titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
-    example = _ecommerce_presentation()
+    examples = [_ecommerce_presentation(), _scenario_presentation("machine_learning_workflow")]
     from docs_sources.doc_utils import modeling_examples
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
@@ -230,20 +214,22 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
     def execute_with_fixed_external_responses(notebook, *, work_dir, setup):
         return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
 
-    with monkeypatch.context() as baseline_patch:
-        baseline_patch.setattr(modeling_examples, "_execute_notebook", execute_with_fixed_external_responses)
-        generated = modeling_examples.regenerate_example(example, output_path=tmp_path / "baseline.json")
-    committed = json.loads(INTRODUCTORY_EXAMPLES[0].json_path.read_text())
-    assert json.loads(generated.read_text()) == committed
-    assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags_before
-    for without_plots in (False, True):
-        work = tmp_path / ("without-plots" if without_plots else "complete")
-        work.mkdir()
-        _run_ecommerce_sequence(work, without_plots=without_plots, after=(
-            "system_to_json(system, save_computed_state=False, output_filepath='retained-original.json')"
-        ))
-        retained = json.loads((work / "retained-original.json").read_text())
-        assert _normalize_generated_ids(retained) == _normalize_generated_ids(committed)
+    for example in examples:
+        with monkeypatch.context() as baseline_patch:
+            baseline_patch.setattr(modeling_examples, "_execute_notebook", execute_with_fixed_external_responses)
+            generated = modeling_examples.regenerate_example(example, output_path=tmp_path / f"{example.id}.json")
+        registry = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
+        committed = json.loads(next(entry.json_path for entry in registry if entry.id == example.id).read_text())
+        assert json.loads(generated.read_text()) == committed
+        assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags_before
+        for without_plots in (False, True):
+            work = tmp_path / f"{example.id}-{without_plots}"
+            work.mkdir()
+            _run_example_sequence(example, work, without_plots=without_plots, after=(
+                "system_to_json(system, save_computed_state=False, output_filepath='retained-original.json')"
+            ))
+            retained = json.loads((work / "retained-original.json").read_text())
+            assert _normalize_generated_ids(retained) == _normalize_generated_ids(committed)
 
 
 
@@ -298,9 +284,21 @@ def test_iot_analysis_publications():
     pass
 
 
-@planned_test("executable-modeling-documentation#ml-guide: Training retains twelve annual runs with uniform hourly demand and editable inference growth")
-def test_ml_example_retains_annual_training_volume():
-    pass
+@titled("executable-modeling-documentation#ml-guide: Training retains twelve annual runs with uniform hourly demand and editable inference growth")
+def test_ml_example_retains_annual_training_volume(tmp_path):
+    executed = _run_example_sequence(_scenario_presentation("machine_learning_workflow"), tmp_path,
+                                     without_plots=True, after="""
+import numpy as np
+assert training_pattern.hourly_occurrences.form_inputs["initial_volume"] == 12
+assert training_pattern.hourly_occurrences.form_inputs["initial_volume_timespan"] == "year"
+assert training_pattern.hourly_occurrences.form_inputs["net_growth_rate_in_percentage"] == 0
+values = training_pattern.hourly_occurrences.value.magnitude
+assert np.allclose(values, values[0])
+assert np.isclose(values[0], 12 / (365 * 24))
+assert inference_pattern.hourly_occurrences.form_inputs["net_growth_rate_in_percentage"] == 25
+assert inference_pattern.hourly_occurrences.value.magnitude[-1] > inference_pattern.hourly_occurrences.value.magnitude[0]
+""")
+    assert executed.cells
 
 
 def _ecommerce_presentation():
@@ -339,8 +337,19 @@ cloud.call_boaviztapi = fixed_cloud_response
 """
 
 
-def _run_ecommerce_sequence(work_dir, *, without_plots, after="", output_dir=None, materialized=False):
-    example = _ecommerce_presentation()
+def _scenario_presentation(example_id):
+    from types import SimpleNamespace
+    family = "introductory" if example_id in ("ecommerce", "iot_industrial") else "how_to"
+    return SimpleNamespace(id=example_id, source_path=Path(__file__).resolve().parents[1] /
+                           f"efootprint/modeling_examples/{family}/_authoring/{example_id}.py",
+                           doc_path=f"{example_id}.md")
+
+
+def _run_ecommerce_sequence(work_dir, **kwargs):
+    return _run_example_sequence(_ecommerce_presentation(), work_dir, **kwargs)
+
+
+def _run_example_sequence(example, work_dir, *, without_plots, after="", output_dir=None, materialized=False):
     import nbformat
     from docs_sources.doc_utils import modeling_examples
     notebook = modeling_examples.select_example_cells(

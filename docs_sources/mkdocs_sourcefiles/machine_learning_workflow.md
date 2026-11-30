@@ -1,101 +1,144 @@
 <!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
 
-# How to model a machine-learning workflow
+# Model a machine-learning workflow
 
-<!-- @planned executable-modeling-documentation#ml-guide Replace the incomplete sketch and conflicting cadence claims with the executable ML source's explanation and generated presentation. -->
+Model training and inference as separate patterns sharing France and Wi-Fi.
+This focused example supplies illustrative GPU resource assumptions, numerical
+inspection and an editable demand projection. It does not estimate an external
+model provider's training. See the [web tutorial](tutorial.md#inspect-numerical-results)
+for broader attribution and visualization lessons.
 
-> Load this scenario in the e-footprint interface:
-> [Machine learning workflow]({{ config.extra.interface_base_url }}/example/machine_learning_workflow/)
+[Load this scenario]({{ config.extra.interface_base_url }}/example/machine_learning_workflow/)
+in the interface. Install `efootprint` to run the source as ordinary Python.
 
-## The two phases
+## Training infrastructure
 
-An ML system in production has two phases that consume resources very
-differently: **training** (one-shot or recurrent, dense bursts of
-compute) and **inference** (per-call cost that scales with end-user
-demand). Model each as its own {class:UsagePattern} + {class:UsageJourney}.
+The training job uses eight GPUs, 640 GB RAM and 500 GB transferred per run.
+Default GPU power and manufacturing values are hypotheses, not measurements of
+a specific accelerator. Dedicated storage and an autoscaling server serve each
+workload. Retained data grows by 50 GB per training run.
 
-Training is worth modeling only when its expected impact is meaningful
-at the order-of-magnitude level — a random forest trained on a laptop
-in five minutes will not move the needle. Which phase dominates
-depends on the system: for an integration of a public GenAI API the
-modeler's footprint is essentially inference, since training happened
-elsewhere; for an internal corporate ML model retrained weekly and
-served to a small user base, training can easily dominate. Per the
-iterative methodology ({doc:methodology}), sketch both phases
-roughly, see which one carries the total, then refine the dominant
-one.
 
-## Modeling training
+```
+from efootprint.abstract_modeling_classes.source_objects import SourceValue
+from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
+from efootprint.constants.countries import Countries
+from efootprint.constants.sources import Sources
+from efootprint.constants.units import u
+from efootprint.core.hardware.device import Device
+from efootprint.core.hardware.gpu_server import GPUServer
+from efootprint.core.hardware.network import Network
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.system import System
+from efootprint.core.usage.job import GPUJob
+from efootprint.core.usage.usage_journey import UsageJourney
+from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+from efootprint.core.usage.usage_pattern import UsagePattern
+from efootprint.narrate import built
 
-**Recurrent retraining maps naturally onto {class:UsagePattern}.** Its
-hourly journey-starts timeseries can carry any cadence: weekly
-retraining is one journey-start every 168 hours, nightly is one every
-24 hours, one-shot training is a single spike at t=0. No special
-primitive is needed.
 
-**Per-run resource numbers are best obtained by measurement.**
-[CodeCarbon](https://codecarbon.io/) tracks the energy use of a Python
-training script and produces values (energy, duration, hardware
-utilisation) that feed directly into a {class:Job} or {class:GPUJob}
-parametrisation. If you publish such measurements, consider also
-contributing them to [Boavizta's BoAmps project](https://github.com/Boavizta/BoAmps),
-a community catalogue of ML-training footprints that benefits both
-research and downstream tools.
-
-## Modeling inference
-
-The right primitive depends on **who hosts the model**:
-
-- **The model runs on the modeler's own infrastructure** — on-premises,
-  or on a cloud server the modeler pays for. Use a {class:Job} on a
-  {class:Server} for CPU inference, or a {class:GPUJob} on a
-  {class:GPUServer} for GPU inference. The {param:Server.server_type}
-  parameter captures whether the server is owned outright,
-  autoscaling, or serverless — none of those change the modeling
-  primitive, only its sizing behaviour. {class:GPUServer} currently
-  requires the modeler to supply most inputs (GPU type, per-GPU
-  manufacturing footprint, per-GPU power); [Boavizta's BoaviztAPI](https://api.boavizta.org/docs)
-  exposes per-GPU data at its `/v1/component/gpu` endpoint, which can
-  be fed into {class:GPUServer} by hand today and would be a natural
-  source for future archetype helpers — contributions welcome.
-- **The model runs on a third-party GenAI provider's infrastructure**
-  — OpenAI, Anthropic, Mistral, and similar. Use
-  {class:EcoLogitsGenAIExternalAPI} with its
-  {class:EcoLogitsGenAIExternalAPIJob}. The EcoLogits integration
-  looks up the model's parameter counts, throughput, datacenter
-  location, and grid carbon intensity automatically; the modeler
-  picks a provider, a model, and an average output token count. This
-  is by far the cheapest and most accurate path when the model is not
-  the modeler's to run.
-
-Fine-tuning a model and serving it yourself puts you in the first
-bullet (with a {class:GPUServer}). The EcoLogits path is specifically
-for calls that hit an external provider's API.
-
-## Python sketch
-
-```python
-# Two patterns, same country, different journeys
-training_pattern = UsagePattern(
-    "Weekly retraining",
-    usage_journeys=[training_journey],
-    devices=[],  # backend-only workload: no end-user device
-    network=internal_network,
-    country=country_fr,
-    hourly_occurrences=weekly_pulse_of_one_start_per_week,
-)
-
-inference_pattern = UsagePattern(
-    "Production inference",
-    usage_journeys=[inference_journey],
-    devices=[smartphone],
-    network=mobile_network,
-    country=country_fr,
-    hourly_occurrences=hourly_traffic,
-)
+built("executable-modeling-documentation#ml-guide:sequential-source")
+training_storage = Storage.from_defaults("Training dataset storage")
+training_server = GPUServer.from_defaults(
+    "Training GPU server", server_type=ServerTypes.autoscaling(),
+    compute=SourceValue(8 * u.gpu), storage=training_storage)
+training_job = GPUJob(
+    "Annual retraining", server=training_server,
+    request_duration=SourceValue(8 * u.hour),
+    compute_needed=SourceValue(8 * u.gpu),
+    ram_needed=SourceValue(640 * u.GB_ram),
+    data_transferred=SourceValue(500 * u.GB),
+    data_stored=SourceValue(50 * u.GB_stored))
 ```
 
-The underlying {class:Job}, {class:GPUJob}, or
-{class:EcoLogitsGenAIExternalAPIJob} carries the per-call resource
-numbers — ideally measured (via CodeCarbon, EcoLogits, or your own
-profiling) rather than guessed.
+## Inference infrastructure
+
+Each two-second inference uses one GPU. The hardware and job sizes are illustrative;
+replace these assumptions with measured duration, memory, power and hardware data.
+
+
+```
+inference_storage = Storage.from_defaults("Inference cache storage")
+inference_server = GPUServer.from_defaults(
+    "Inference GPU server", server_type=ServerTypes.autoscaling(),
+    compute=SourceValue(4 * u.gpu), storage=inference_storage)
+inference_job = GPUJob(
+    "Inference GPU job", server=inference_server,
+    request_duration=SourceValue(2 * u.s),
+    compute_needed=SourceValue(1 * u.gpu),
+    ram_needed=SourceValue(40 * u.GB_ram),
+    data_transferred=SourceValue(20 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+training_step = UsageJourneyStep.from_defaults("Training run", jobs=[training_job])
+training_journey = UsageJourney("Retraining journey", uj_steps=[training_step])
+inference_step = UsageJourneyStep.from_defaults("Inference call", jobs=[inference_job])
+inference_journey = UsageJourney("Inference journey", uj_steps=[inference_step])
+
+network = Network.wifi_network()
+laptop = Device.laptop()
+france = Countries.FRANCE()
+start_date = "2025-01-01"
+```
+
+## Editable annual demand
+
+Training has twelve runs per year, each using eight GPUs for eight hours. The
+volume builder spreads those runs uniformly across hours: it does not schedule
+twelve bursts or a weekly pulse. Inference starts at 73,000 calls per year and
+grows 25% annually. Both profiles cover three years from January 2025.
+
+Custom hourly arrays can express scheduled bursts, but their values cannot be
+edited manually in the interface; update them in Python and re-export.
+
+
+```
+training_pattern = UsagePattern(
+    "Annual retraining pattern", [training_journey], [], network, france,
+    ExplainableHourlyQuantitiesFromFormInputs({
+        "start_date": start_date,
+        "modeling_duration_value": 3,
+        "modeling_duration_unit": "year",
+        "initial_volume": 12,
+        "initial_volume_timespan": "year",
+        "net_growth_rate_in_percentage": 0,
+        "net_growth_rate_timespan": "year",
+    }, source=Sources.USER_DATA))
+inference_pattern = UsagePattern(
+    "Production inference pattern", [inference_journey], [laptop], network, france,
+    ExplainableHourlyQuantitiesFromFormInputs({
+        "start_date": start_date,
+        "modeling_duration_value": 3,
+        "modeling_duration_unit": "year",
+        "initial_volume": 73000,
+        "initial_volume_timespan": "year",
+        "net_growth_rate_in_percentage": 25,
+        "net_growth_rate_timespan": "year",
+    }, source=Sources.USER_DATA))
+
+system = System(
+    "Machine learning workflow system", [training_pattern, inference_pattern],
+    edge_usage_patterns=[])
+```
+
+## Inspect and export
+
+Inspect the total and the two patterns before refining their assumptions.
+These quantities cover the full modeled period, not a single training run.
+The [e-commerce export lesson](tutorial.md#export-to-the-interface) explains
+inputs-only models, calculated snapshots and ordered comparisons.
+
+
+```
+print("Period total:", system.total_footprint.sum().display_quantity)
+print("Training starts:", training_pattern.hourly_occurrences.sum().display_quantity)
+print("Inference starts:", inference_pattern.hourly_occurrences.sum().display_quantity)
+from pathlib import Path
+from efootprint.api_utils.system_to_json import system_to_json
+
+output_dir = Path("machine_learning_workflow_outputs")
+output_dir.mkdir(parents=True, exist_ok=True)
+system_to_json(system, save_computed_state=False,
+               output_filepath=str(output_dir / "machine_learning_workflow.json"))
+```

@@ -42,16 +42,16 @@
             "name": "Machine learning workflow system",
             "id": "Machine-learning-workflow-system",
             "usage_patterns": [
-                "Weekly-retraining-pattern",
+                "Annual-retraining-pattern",
                 "Production-inference-pattern"
             ],
             "edge_usage_patterns": []
         }
     },
     "UsagePattern": {
-        "Weekly-retraining-pattern": {
-            "name": "Weekly retraining pattern",
-            "id": "Weekly-retraining-pattern",
+        "Annual-retraining-pattern": {
+            "name": "Annual retraining pattern",
+            "id": "Annual-retraining-pattern",
             "hourly_occurrences": {
                 "form_inputs": {
                     "start_date": "2025-01-01",
@@ -66,7 +66,7 @@
                 "source": "user_data"
             },
             "usage_journeys": {
-                "Monthly-retraining-journey": {
+                "Retraining-journey": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Journeys per pattern occurrence",
@@ -170,9 +170,9 @@
         }
     },
     "UsageJourney": {
-        "Monthly-retraining-journey": {
-            "name": "Monthly retraining journey",
-            "id": "Monthly-retraining-journey",
+        "Retraining-journey": {
+            "name": "Retraining journey",
+            "id": "Retraining-journey",
             "uj_steps": {
                 "Training-run": {
                     "value": 1.0,
@@ -195,10 +195,48 @@
             }
         }
     },
+    "UsageJourneyStep": {
+        "Training-run": {
+            "name": "Training run",
+            "id": "Training-run",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Annual-retraining": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Inference-call": {
+            "name": "Inference call",
+            "id": "Inference-call",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Inference-GPU-job": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
     "GPUJob": {
-        "Weekly-retraining": {
-            "name": "Weekly retraining",
-            "id": "Weekly-retraining",
+        "Annual-retraining": {
+            "name": "Annual retraining",
+            "id": "Annual-retraining",
             "data_transferred": {
                 "value": 500.0,
                 "unit": "gigabyte",
@@ -564,44 +602,6 @@
             "fixed_nb_of_instances": {
                 "value": null,
                 "label": "User defined number of instances"
-            }
-        }
-    },
-    "UsageJourneyStep": {
-        "Training-run": {
-            "name": "Training run",
-            "id": "Training-run",
-            "user_time_spent": {
-                "value": 1.0,
-                "unit": "minute",
-                "label": "Time spent by user",
-                "source": "hypothesis"
-            },
-            "jobs": {
-                "Weekly-retraining": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                }
-            }
-        },
-        "Inference-call": {
-            "name": "Inference call",
-            "id": "Inference-call",
-            "user_time_spent": {
-                "value": 1.0,
-                "unit": "minute",
-                "label": "Time spent by user",
-                "source": "hypothesis"
-            },
-            "jobs": {
-                "Inference-GPU-job": {
-                    "value": 1.0,
-                    "unit": "dimensionless",
-                    "label": "Times per step",
-                    "source": "hypothesis"
-                }
             }
         }
     }
