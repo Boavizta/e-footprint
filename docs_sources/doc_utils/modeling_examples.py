@@ -69,6 +69,7 @@ def _presentation_notebook(example, *, website_links: bool = False):
         for cell in notebook.cells:
             if cell.cell_type == "markdown":
                 for page in ("Server", "Storage", "Job", "GPUServer", "GPUJob", "UsageJourneyStep",
+                             "VideoStreaming", "VideoStreamingJob",
                              "EcoLogitsGenAIExternalAPI", "EcoLogitsGenAIExternalAPIJob",
                              "server_to_server_interaction", "database_modeling", "methodology"):
                     cell.source = cell.source.replace(

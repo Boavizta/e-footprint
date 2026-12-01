@@ -114,6 +114,9 @@ def test_generated_example_presentations_are_current(monkeypatch):
         if presentation.id == "machine_learning_workflow":
             assert "## Pitfalls" in website.cells[-1].source
             assert "](GPUServer.md)" in website_prose and "](EcoLogitsGenAIExternalAPI.md)" in website_prose
+        if presentation.id == "video_streaming":
+            assert "## Pitfalls" in website.cells[-1].source
+            assert "](VideoStreaming.md)" in website_prose and "](VideoStreamingJob.md)" in website_prose
         for suffix in (".md", ".ipynb", "_without_plots.ipynb", ".py", "_without_plots.py"):
             contents = (notebooks / f"{presentation.id}{suffix}").read_text()
             if scenario_label:
@@ -138,6 +141,10 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert "## Pitfalls" in contents
                 assert "https://boavizta.github.io/e-footprint/GPUServer/" in contents
                 assert "](GPUServer.md)" not in contents and "](EcoLogitsGenAIExternalAPI.md)" not in contents
+            if presentation.id == "video_streaming":
+                assert "## Pitfalls" in contents
+                assert "https://boavizta.github.io/e-footprint/VideoStreaming/" in contents
+                assert "](VideoStreaming.md)" not in contents and "](VideoStreamingJob.md)" not in contents
             for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
