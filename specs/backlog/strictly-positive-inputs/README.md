@@ -4,7 +4,7 @@
 `request_duration`, a video streaming job's `video_duration`.
 
 **Origin:** the gates of the archived `bug-fixes-2026-11`:
-`git show c48748d4:specs/features/bug-fixes-2026-11/gates.md`.
+`git show 9ec57b39:specs/features/bug-fixes-2026-11/gates.md`.
 
 ## 1. Update the interface's snapshot
 
