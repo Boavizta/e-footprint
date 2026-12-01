@@ -75,7 +75,7 @@ ported; a bug batch is planned in pieces too (`bug-fixes`, `bug-fixes-plan`).
 | The Python stack's tests | `poetry run pytest comprehension_harness/python/tests` |
 | The narrative tests | `poetry run pytest tests/narratives` |
 | The performance baselines | The scripts under `tests/performance_tests/` |
-| The published documentation | `poetry run mkdocs build --strict` |
+| The published documentation | `poetry run python -m docs_sources.doc_utils.main && poetry run mkdocs build --strict`. The build reads only `docs_sources/generated_mkdocs_sourcefiles/`, which git ignores and the first command regenerates: alone, it checks whatever pages the checkout last generated |
 | The links of a `plan.html` | `python3 .agents/skills/feature-implement/scripts/vscode_review_links.py <plan.html> --in-place` |
 | The ledger | `python3 ai-usage/usage.py collect`, then `python3 ai-usage/usage.py report --owner e-footprint --feature <feature> [--run <x>]` |
 
@@ -98,7 +98,9 @@ none, and nothing of Node runs in CI.
 - **Production code delivered**: one consolidated entry under `## [Unreleased]` of
   `CHANGELOG.md`, written at the end of the run. Production changes only: no spec, plan,
   tooling or test (§2.6).
-- **A change of what the published documentation says**: `poetry run mkdocs build --strict`.
+- **A change of what the published documentation says**: the published documentation's command
+  (§ "Commands"), which regenerates the pages before the strict build. A changelog entry alone
+  does not ask for it, unless it adds or changes a link.
 - **Never**: a hook skipped with `--no-verify` (§3.2), a failing test passed by a retry, a bug
   met on the way worked around in silence (§3.1).
 - A reviewer's fix is verified narrowly: the test files of what it touched.
