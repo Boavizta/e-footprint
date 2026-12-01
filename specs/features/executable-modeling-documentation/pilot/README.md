@@ -22,6 +22,9 @@ web API returned the Scaleway `ent1-s` and `ent1-l` reference profiles; the exec
 Markdown records both successful GET requests. No fixed test responses supplied these
 numerical artifacts. The tests use fixed external responses separately for reproducibility.
 
+On 1 December 2026, the shopping relationship graph was regenerated from this run's
+single-model export to show both usage patterns. The notebook and preview prose reflect that graph.
+
 These are illustrative modeling assumptions, not service measurements. Validate the
 assumptions, teaching sequence, result interpretation, smaller-page comparison and interface
 exports. In the expanded analysis, check conserved totals between Sankey columns, readable

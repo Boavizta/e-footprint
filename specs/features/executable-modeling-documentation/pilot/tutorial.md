@@ -415,18 +415,18 @@ display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 
 ## Inspect the shopping relationships
 
-To check the model's structure, start from the French shopping pattern and follow
-its links through the journey, steps, jobs and hardware. This graph shows which
-objects are connected; its lines are relationships rather than emission amounts.
+Start from the system to see how the French and US shopping patterns share
+one journey. Follow that journey through its steps, jobs and hardware. Each
+line shows a relationship between model objects.
 
-The US pattern uses the same journey but is outside this view. Country, devices,
-network and storage are hidden to keep the service calls readable. Hiding them
-in the graph does not remove their contributions from the model.
+The graph hides the system node, countries, devices, network and storage to
+keep the service calls readable. The footprint calculations still account for
+these model inputs.
 
 
 ```python
 built("executable-modeling-documentation#web-analysis:relationships")
-france_shoppers.object_relationship_graph_to_file(
+system.object_relationship_graph_to_file(
     filename="ecommerce_relationships.html", notebook=True, width="100%", height="550px",
     classes_to_ignore=["System", "Country", "Device", "Network", "Storage"],
 )

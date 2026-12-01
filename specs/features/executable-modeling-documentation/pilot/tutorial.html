@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Notebook</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>tutorial</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -8488,12 +8488,12 @@ percentages; small contributions may be grouped.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_plot" data-mime-type="text/markdown">
-<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>To check the model's structure, start from the French shopping pattern and follow
-its links through the journey, steps, jobs and hardware. This graph shows which
-objects are connected; its lines are relationships rather than emission amounts.</p>
-<p>The US pattern uses the same journey but is outside this view. Country, devices,
-network and storage are hidden to keep the service calls readable. Hiding them
-in the graph does not remove their contributions from the model.</p>
+<h2 id="Inspect-the-shopping-relationships">Inspect the shopping relationships<a class="anchor-link" href="#Inspect-the-shopping-relationships">¶</a></h2><p>Start from the system to see how the French and US shopping patterns share
+one journey. Follow that journey through its steps, jobs and hardware. Each
+line shows a relationship between model objects.</p>
+<p>The graph hides the system node, countries, devices, network and storage to
+keep the service calls readable. The footprint calculations still account for
+these model inputs.</p>
 </div>
 </div>
 </div>
@@ -8506,7 +8506,7 @@ in the graph does not remove their contributions from the model.</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">built</span><span class="p">(</span><span class="s2">"executable-modeling-documentation#web-analysis:relationships"</span><span class="p">)</span>
-<span class="n">france_shoppers</span><span class="o">.</span><span class="n">object_relationship_graph_to_file</span><span class="p">(</span>
+<span class="n">system</span><span class="o">.</span><span class="n">object_relationship_graph_to_file</span><span class="p">(</span>
     <span class="n">filename</span><span class="o">=</span><span class="s2">"ecommerce_relationships.html"</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="s2">"550px"</span><span class="p">,</span>
     <span class="n">classes_to_ignore</span><span class="o">=</span><span class="p">[</span><span class="s2">"System"</span><span class="p">,</span> <span class="s2">"Country"</span><span class="p">,</span> <span class="s2">"Device"</span><span class="p">,</span> <span class="s2">"Network"</span><span class="p">,</span> <span class="s2">"Storage"</span><span class="p">],</span>
 <span class="p">)</span>
