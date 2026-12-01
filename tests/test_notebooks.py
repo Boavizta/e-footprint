@@ -18,7 +18,7 @@ from tests.test_modeling_examples import _ECOMMERCE_API_SETUP
 
 
 @needs_viz
-@titled("executable-modeling-documentation#presentations: Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots [selected-example-runs]")
+@titled("Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots")
 def test_published_sequences_execute_from_fresh_sessions(tmp_path):
     repository = Path(__file__).resolve().parents[1]
     for presentation in registered_presentations():

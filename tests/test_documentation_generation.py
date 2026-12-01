@@ -6,7 +6,7 @@ from tests.optional_dependencies import needs_viz
 
 
 # Capture the existing concrete-class set before consolidation; the suspended agent guide owns broader registry-completeness work.
-@titled("executable-modeling-documentation#reference-examples: Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages")
+@titled("Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages")
 def test_scenario_reference_examples_preserve_documented_classes():
     """Test packaged scenarios and minimal supplements preserve the prior reference class set."""
     from docs_sources.doc_utils.docs_case import build_documentation_examples
@@ -64,7 +64,7 @@ def test_scenario_reference_examples_preserve_documented_classes():
 
 
 @needs_viz
-@titled("executable-modeling-documentation#reference-context: Reference pages name their example and link its tutorial or how-to, omitting the context block for supplements")
+@titled("Reference pages name their example and link its tutorial or how-to, omitting the context block for supplements")
 def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
     """Test real reference pages link catalogue origins and omit context for supplements."""
     pytest.importorskip("jinja2")

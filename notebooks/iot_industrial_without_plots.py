@@ -58,10 +58,8 @@ from efootprint.core.hardware.edge.edge_device_group import EdgeDeviceGroup
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built
 from pathlib import Path
 
-built("executable-modeling-documentation#edge-tutorial:scenario")
 output_dir = Path("iot_industrial_outputs")
 include_calculated_values = False
 
@@ -409,7 +407,6 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 # options in more detail.
 
 # %%
-built("executable-modeling-documentation#edge-exports:edge-files")
 from efootprint.api_utils.system_to_json import (
     materialize_serialized_state, system_to_json, systems_to_json,
 )

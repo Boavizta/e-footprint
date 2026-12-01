@@ -43,9 +43,6 @@ from efootprint.constants.units import u
 from efootprint.core.hardware.server_base import ServerTypes
 from efootprint.core.hardware.storage import Storage
 from efootprint.core.usage.job import Job
-from efootprint.narrate import built
-built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-built("executable-modeling-documentation#focused-guides:shared-sections")
 
 # %%
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
@@ -338,7 +335,6 @@ display(IFrame("ecommerce_footprints.html", width="100%", height=470))
 # percentages; small contributions may be grouped.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#web-analysis:sankey")
 from efootprint.utils.impact_repartition import ImpactRepartitionSankey
 
 ImpactRepartitionSankey(system).figure(filename="ecommerce_sankey.html", height=650, width=1100)
@@ -356,7 +352,6 @@ display(IFrame("ecommerce_sankey.html", width="100%", height=700))
 # these model inputs.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#web-analysis:relationships")
 system.object_relationship_graph_to_file(
     filename="ecommerce_relationships.html", notebook=True, width="100%", height="550px",
     classes_to_ignore=["System", "Country", "Device", "Network", "Storage"],
@@ -399,7 +394,6 @@ display(IFrame("ecommerce_power_graph.html", width="100%", height=500))
 # appear when demand requires another server instance.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#web-analysis:footprint-timeline")
 web_server.use_footprint.plot(filepath="ecommerce_hourly_use.png", plt_show=True)
 web_server.use_footprint.plot(filepath="ecommerce_cumulative_use.png", cumsum=True, plt_show=True)
 
@@ -447,7 +441,6 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 # file to examine the change side by side.
 
 # %%
-built("executable-modeling-documentation#interface-exports:web-files")
 from efootprint.api_utils.system_to_json import (
     materialize_serialized_state, system_to_json, systems_to_json,
 )

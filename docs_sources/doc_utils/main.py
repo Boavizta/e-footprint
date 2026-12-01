@@ -4,7 +4,7 @@ from pathlib import Path
 
 from efootprint.agent_guide.topics import read_topic
 from efootprint.agent_guide.guide import render_guide
-from efootprint.narrate import planned, built
+from efootprint.narrate import planned
 
 from docs_sources.doc_utils.generate_object_reference import (
     build_doc_placeholder_handlers, generate_object_reference)
@@ -64,7 +64,6 @@ for root, _, files in os.walk(mkdocs_sourcefiles):
             shutil.copy2(src_path, dest_path)
 
 # Execute after copying hand-written files, so canonical scenarios own their pages.
-built("executable-modeling-documentation#presentations:docs-build")
 for presentation in registered_presentations():
     logger.info(f"Executing {presentation.id} documentation")
     build_website_example_documentation(presentation, output_dir=Path(generated_mkdocs_sourcefiles))

@@ -202,7 +202,7 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 
 
 @needs_viz
-@titled("executable-modeling-documentation#baseline-generation: Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]")
+@titled("Packaged inputs match construction and the original model after full tutorial runs with and without plots")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
     _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.
     examples = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
@@ -236,7 +236,7 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
-@titled("executable-modeling-documentation#catalogue: Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling [generation-is-explicit]")
+@titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
     import subprocess
@@ -292,7 +292,7 @@ assert len(list_how_to_guides()) == 4
 
 
 
-@titled("executable-modeling-documentation#interface-exports: Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")
+@titled("Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")
 def test_tutorial_exports_keep_models_comparable(tmp_path):
     for example_id, reference_name, variant_name in (
         ("ecommerce", "E-commerce web and database system", "E-commerce with smaller catalogue pages"),
@@ -339,7 +339,7 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
 
 
 
-@titled("executable-modeling-documentation#edge-tutorial: Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
+@titled("Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
 @needs_viz
 def test_iot_site_grouping_preserves_deployment_assumptions(tmp_path):
     _run_example_sequence(_scenario_presentation("iot_industrial"), tmp_path, without_plots=True, after="""
@@ -362,7 +362,7 @@ assert upload_sensor_data.recurrent_volume_per_edge_device.form_inputs == {"cons
 """)
 
 
-@titled("executable-modeling-documentation#edge-tutorial: IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
+@titled("IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
 @needs_viz
 def test_iot_analysis_publications(tmp_path, monkeypatch):
     example = _scenario_presentation("iot_industrial")
@@ -399,7 +399,7 @@ def test_iot_analysis_publications(tmp_path, monkeypatch):
     _run_example_sequence(example, work, without_plots=True)
 
 
-@titled("executable-modeling-documentation#ml-guide: Training retains twelve annual runs with uniform hourly demand and editable inference growth")
+@titled("Training retains twelve annual runs with uniform hourly demand and editable inference growth")
 def test_ml_example_retains_annual_training_volume(tmp_path):
     executed = _run_example_sequence(_scenario_presentation("machine_learning_workflow"), tmp_path,
                                      without_plots=True, after="""

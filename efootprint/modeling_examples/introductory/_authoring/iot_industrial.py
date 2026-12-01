@@ -61,10 +61,8 @@ from efootprint.core.hardware.edge.edge_device_group import EdgeDeviceGroup
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
-from efootprint.narrate import built
 from pathlib import Path
 
-built("executable-modeling-documentation#edge-tutorial:scenario")
 output_dir = Path("iot_industrial_outputs")
 include_calculated_values = False
 
@@ -387,7 +385,6 @@ for pattern in (edge_usage_pattern, analyst_usage_pattern):
 # full-window link when the whole allocation chain is difficult to read inline.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#edge-tutorial:impact-analysis")
 from IPython.display import IFrame, display
 from efootprint.utils.impact_repartition import ImpactRepartitionSankey
 
@@ -407,7 +404,6 @@ display(IFrame("iot_sankey.html", width="100%", height=950))
 # are only hidden from this view; they still contribute to the footprint.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#edge-tutorial:site-relationships")
 from efootprint.utils.object_relationships_graphs import build_object_relationships_graph
 
 hidden_classes = ["System", "Country", "Network", "Storage", "Device", "UsagePattern",
@@ -432,7 +428,6 @@ display(IFrame("iot_relationships.html", width="100%", height=650))
 # not mean hourly emissions are increasing.
 
 # %% {"tags": ["plot"]}
-built("executable-modeling-documentation#edge-tutorial:fleet-timeline")
 fleet_use = attribution.attributed_footprint(edge_usage_pattern, LifeCyclePhases.USE)
 fleet_use.plot(filepath="iot_hourly_use.png", plt_show=True)
 fleet_use.plot(filepath="iot_cumulative_use.png", cumsum=True, plt_show=True)
@@ -478,7 +473,6 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 # options in more detail.
 
 # %%
-built("executable-modeling-documentation#edge-exports:edge-files")
 from efootprint.api_utils.system_to_json import (
     materialize_serialized_state, system_to_json, systems_to_json,
 )

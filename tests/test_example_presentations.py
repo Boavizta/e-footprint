@@ -18,7 +18,7 @@ from docs_sources.doc_utils.modeling_examples import (
 from tests.optional_dependencies import needs_viz
 
 
-@titled("executable-modeling-documentation#publication-command: `main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
+@titled("`main` exposes explicit conversion, documentation execution and packaged-model regeneration commands")
 def test_example_authoring_command_operations(tmp_path, monkeypatch):
     import sys
     source = tmp_path / "source.py"
@@ -70,7 +70,7 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
         assert error.value.code == 2
 
 
-@titled("executable-modeling-documentation#presentations: Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
+@titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
 def test_generated_example_presentations_are_current(monkeypatch):
     import sys
     monkeypatch.setattr(modeling_examples, "_execute_notebook",
@@ -149,7 +149,7 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
 
-@titled("executable-modeling-documentation#source-format: Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")
+@titled("Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")
 def test_percent_cell_selections_preserve_the_published_views(tmp_path):
     source = tmp_path / "scenario.py"
     source.write_text('''# %% [markdown] {"tags": ["section:intro"]}
@@ -188,7 +188,7 @@ variant = system + 1
         select_example_cells(notebook, baseline_only=True)
 
 
-@titled("executable-modeling-documentation#presentation-tools: Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells")
+@titled("Conversion clears outputs and writes reproducible notebook, Markdown and Python artifacts without executing selected cells")
 def test_conversion_is_passive_and_reproducible(tmp_path, monkeypatch):
     source = tmp_path / "source.py"
     source.write_text('''# %% [markdown]
@@ -239,7 +239,7 @@ raise AssertionError("notebook setup executed")
     assert not missing.exists()
 
 
-@titled("executable-modeling-documentation#presentation-tools: Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
+@titled("Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
 @needs_viz
 def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
     source = tmp_path / "source.py"
@@ -293,7 +293,7 @@ display(IFrame("graphs/graph with spaces.html", width=700, height=400))
     assert not (tmp_path / "failed").exists()
 
 
-@titled("executable-modeling-documentation#baseline-tools: Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells")
+@titled("Construction regeneration uses stable object and source ids without changing parent-process flags or running later cells")
 def test_construction_regeneration_is_deterministic_and_isolated(tmp_path):
     from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
     from efootprint.abstract_modeling_classes.modeling_object import ModelingObject

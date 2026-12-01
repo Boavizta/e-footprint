@@ -14,11 +14,10 @@ import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import built, narrate
+from efootprint.narrate import narrate
 
 
 def read_example_notebook(source_path: Path):
-    built("executable-modeling-documentation#source-format:read-percent")
     narrate("The scenario source supplies prose, code cells and presentation tags without importing or executing its modeling code.", step="example-publication:read")
     notebook = jupytext.read(source_path, fmt="py:percent")
     for index, cell in enumerate(notebook.cells):
@@ -28,7 +27,6 @@ def read_example_notebook(source_path: Path):
 
 def select_example_cells(notebook, *, without_plots: bool = False, baseline_only: bool = False,
                          section_ids: tuple[str, ...] = ()):
-    built("executable-modeling-documentation#source-format:ordered-selection")
     narrate("Selection preserves source order: plot-dependent prose follows its plot cells, and packaged-model generation stops at the initial construction boundary.", step="example-publication:select")
     selected = deepcopy(notebook)
     cells = notebook.cells
@@ -94,7 +92,6 @@ def write_example_presentations(example, *, output_dir: Path, check: bool = Fals
 
     A check compares bytes without creating directories or changing any existing artifact.
     """
-    built("executable-modeling-documentation#presentation-tools:convert")
     notebook = _presentation_notebook(example)
     complete = _cleared_notebook(notebook)
     without_plots = _cleared_notebook(select_example_cells(notebook, without_plots=True))
@@ -135,7 +132,6 @@ def build_example_documentation(example, *, output_dir: Path, website_links: boo
     The notebook runs in a temporary directory; only its presentation files reach output_dir.
     Sources explicitly display local files; copying a resource creates no additional display.
     """
-    built("executable-modeling-documentation#presentation-tools:execute-docs")
     notebook = _presentation_notebook(example, website_links=website_links)
     narrate("Documentation execution publishes numerical outputs, charts and their resources from a fresh session; its results never overwrite the packaged model.", step="example-publication:publish")
     destination = Path(output_dir) / getattr(example, "doc_path", f"{example.id}.md")
@@ -208,7 +204,6 @@ def build_website_example_documentation(example, *, output_dir: Path):
 
 
 def regenerate_example(example, *, output_path: Path):
-    built("executable-modeling-documentation#baseline-tools:regenerate")
     notebook = select_example_cells(read_example_notebook(example.source_path), baseline_only=True, without_plots=True)
     narrate("Explicit regeneration saves the initial model with stable ids in an isolated session, leaving later experiments and visualizations outside the packaged example.", step="example-publication:baseline")
     target = Path(output_path).resolve()
@@ -245,7 +240,6 @@ def registered_presentations():
 
 
 def main():
-    built("executable-modeling-documentation#publication-command:command")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("convert", "build-docs", "regenerate"))
     parser.add_argument("ids", nargs="*", help="Scenario or presentation ids; omitted means all")

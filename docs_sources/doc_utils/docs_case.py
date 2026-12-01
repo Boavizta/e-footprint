@@ -34,10 +34,9 @@ from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.modeling_examples import INTRODUCTORY_EXAMPLES, HOW_TO_EXAMPLES, HOW_TO_GUIDES
 from efootprint.modeling_examples.reference_system import build_reference_system
-from efootprint.narrate import planned, built
+from efootprint.narrate import planned
 
 planned("agent-guidance#canonical-example:shared-model-source", "Replace this example body with `build_reference_system`, leaving optional Boavizta graph examples in documentation tooling.")
-built("executable-modeling-documentation#reference-examples:supplements")
 
 
 def _supplementary_examples():
@@ -81,7 +80,6 @@ def _supplementary_examples():
 
 
 def build_documentation_examples():
-    built("executable-modeling-documentation#reference-examples:example-set")
     examples = {}
     for scenario in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES):
         _, objects, _ = load_system_document(json.loads(scenario.json_path.read_text()))

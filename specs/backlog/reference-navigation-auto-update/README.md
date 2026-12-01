@@ -2,7 +2,7 @@
 
 Surfaced by the executable-modeling-documentation global review on 30 November 2026.
 
-`docs_sources/doc_utils/generate_object_reference.py:284` and `:288` update `nav[2]`
+`docs_sources/doc_utils/generate_object_reference.py:280` and `:284` select `nav[2]`
 when `generate_object_reference(automatically_update_yaml=True)` is requested. That
 entry is Explanation, so the optional updater targets the wrong navigation group.
 The normal documentation build does not enable this option; no current caller does.

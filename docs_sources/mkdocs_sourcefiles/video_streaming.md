@@ -31,9 +31,6 @@ from efootprint.core.usage.job import Job
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 from efootprint.core.usage.usage_pattern import UsagePattern
-from efootprint.narrate import built
-
-built("executable-modeling-documentation#streaming-guide:scenario")
 ```
 
 ## Install the service and create its job

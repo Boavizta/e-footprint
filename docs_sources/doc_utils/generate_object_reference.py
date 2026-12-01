@@ -2,7 +2,7 @@ import os
 from inspect import cleandoc
 
 from efootprint.agent_guide.reference import render_lookup_links
-from efootprint.narrate import planned, built
+from efootprint.narrate import planned
 
 from jinja2 import Template
 import ruamel.yaml
@@ -183,7 +183,6 @@ def calc_attr_to_md(owning_class, input_obj: ExplainableObject, attr_name):
 
 
 def write_object_reference_file(mod_obj, example_origin=None):
-    built("executable-modeling-documentation#reference-context:page-context")
     planned("agent-guidance#class-reference:website-reference", "Populate existing template fields from inherited class metadata, defaults and choices, retaining computed docstrings for empty example results and omitting their graphs.")
     if isinstance(mod_obj, ContextualModelingObjectAttribute):
         mod_obj = mod_obj._value
@@ -247,8 +246,6 @@ def write_object_reference_file(mod_obj, example_origin=None):
 
 
 def _get_mod_objs_to_document():
-    built("executable-modeling-documentation#reference-context:example-origins")
-    built("executable-modeling-documentation#reference-examples:reference-inputs")
     planned("agent-guidance#canonical-example:documentation-examples", "Read example objects from the canonical reference model instead of maintaining a parallel model in docs_case.")
     return build_documentation_examples()
 
@@ -262,7 +259,6 @@ def build_doc_placeholder_handlers() -> dict:
 
 
 def generate_object_reference(automatically_update_yaml=False):
-    built("executable-modeling-documentation#reference-context:forward-origins")
     planned("agent-guidance#class-reference:every-site-reference", "Require examples for every registered concrete class before generating website references, naming missing classes and excluding abstract classes from the requirement.")
     global _PLACEHOLDER_HANDLERS
     mod_objs_to_document = _get_mod_objs_to_document()

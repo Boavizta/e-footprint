@@ -35,12 +35,15 @@ SSOT metadata content (`param_descriptions`, docstrings, `tests/test_description
 
 ### Tutorial checks before website publication
 
-Build the current documentation and check the e-commerce tutorial's Sankey allocation,
-shopping relationships, and hourly and cumulative server footprints. Check that the plot-free
-version still covers numerical results, comparison, and export. On `/tutorial_edge/`, open the
-Sankey in a full window and check its readability and the adjacent column explanation. Check
-the site graph, fleet timelines and the per-device activity, site multiplicity and deployment
-starts walkthrough. Verify visualization resources and downloads resolve from the built site.
+Build the current documentation and check that e-commerce Sankey columns conserve the total
+footprint, both shopping patterns visibly connect to one journey, and the server footprint plots
+explain hourly versus cumulative values and the smooth-demand assumption. Check that the
+plot-free tutorial still covers numerical results, comparison, and export. On `/tutorial_edge/`,
+open the Sankey in a full window and check its readability and the adjacent column explanation.
+Check the site graph, fleet timelines and the per-device activity, site multiplicity and
+deployment starts walkthrough. Verify visualization resources and downloads resolve from the built site.
+Read the historical checklist and review evidence with
+`git show ee4a3e94:specs/features/executable-modeling-documentation/gates.md`.
 
 ### Industrial IoT starter in the interface
 

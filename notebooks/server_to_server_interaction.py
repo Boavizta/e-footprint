@@ -44,9 +44,6 @@ from efootprint.constants.units import u
 from efootprint.core.hardware.server_base import ServerTypes
 from efootprint.core.hardware.storage import Storage
 from efootprint.core.usage.job import Job
-from efootprint.narrate import built
-built("executable-modeling-documentation#ecommerce-tutorial:sequential-source")
-built("executable-modeling-documentation#focused-guides:shared-sections")
 
 # %% {"tags": ["section:journey"]}
 from efootprint.core.usage.usage_journey import UsageJourney

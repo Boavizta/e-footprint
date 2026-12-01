@@ -15,7 +15,7 @@ class TestExamplePublication:
     @canonical(steps=("example-publication:read", "example-publication:select", "example-publication:convert",
                       "example-publication:baseline", "example-publication:publish"))
     @needs_viz
-    @titled("executable-modeling-documentation#generation-narrative: E-commerce generates notebooks, readings, packaged JSON and documentation from one source using real models and fixed API responses")
+    @titled("E-commerce generates notebooks, readings, packaged JSON and documentation from one source using real models and fixed API responses")
     def test_ecommerce_source_becomes_published_examples(self, tmp_path, monkeypatch):
         event("An author generates the e-commerce presentations and explicitly executes its baseline and documentation.")
         example = _ecommerce_presentation()
