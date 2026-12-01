@@ -1,17 +1,18 @@
 {
   "feature": "bug-fixes-2026-11",
-  "base": "3a25be6ec1877712d8e5e129b0be9e6a78e76966",
-  "approvedOn": "2026-11-30",
+  "base": "e4da8c1877a29a55d0a4c91a1210a9fb3b97f459",
+  "approvedOn": "2026-12-01",
   "units": [
     {
       "kind": "piece",
       "name": "#zero-duration-refused",
       "facets": {
         "statement": [
-          "An input its class lists as strictly positive is refused at 0, at construction and on a live edit, with a message naming the input. Jobs list their request duration."
+          "An input its class lists as strictly positive is refused at 0, at construction and on a live edit, with a message naming the input. Jobs list their duration input."
         ],
         "reason": [
-          "Today only a negative is refused: the 0 is accepted, then divides the job's data once its system pulls its capacity guards. Refused: computing with a 0 duration, which silently drops the job's data from the footprint; a minimum on the interface's form, a guard on the reader's side. No saved file holds one: its system never computed."
+          "Today only a negative is refused: the 0 is accepted, then divides the job's data once its system pulls its capacity guards. Refused: computing with a 0 duration, which silently drops the job's data from the footprint; a minimum on the interface's form, a guard on the reader's side. Older files may hold one, on jobs no usage pattern reaches.",
+          "A 0 already saved on a job that no usage pattern reaches is left as it is."
         ],
         "sites": [
           "changed efootprint/abstract_modeling_classes/modeling_object.py in ModelingObject — Add a classmethod listing the inputs a class refuses at 0, none by default.",
@@ -20,6 +21,7 @@
         ],
         "comments": [],
         "tests": [
+          "unit tests/builders/services/test_video_streaming.py — a streaming job's zero video duration is refused at construction and on a live edit, naming the input",
           "unit tests/usage/test_job_zero_request_duration.py — a zero request duration is refused at construction and on a live edit, naming the input"
         ],
         "reproductions": [
