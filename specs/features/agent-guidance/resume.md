@@ -1,21 +1,37 @@
 # Resuming agent guidance
 
 The [modeling tutorials and examples](../../architecture/layers-and-modeling.html#core) are
-ready to use when revising agent guidance. Revise the current plan and preview before approval
+delivered and the spec is revised around them. Revise the current plan and preview before approval
 or delivery. The existing source annotations and planned tests remain review context.
 
-## Start from the delivered sources
+## Start from the revised spec
 
-In a fresh session, read the delivered scenario sources, example registries,
-documentation, generation conventions and tests, then this feature's spec, plan and preview.
-Use the map to re-ground the work in the current code. Do not assume the new feature kept any
-proposed path, tag spelling or generation mechanism from the earlier discussion.
+The [spec](spec.md) is revised around the delivered scenario sources. In a fresh session, read
+it, then the delivered scenario sources, example registries, documentation, generation
+conventions and tests, then this feature's plan and preview. Use the map to re-ground the work in
+the current code. Do not assume the delivered feature kept any proposed path, tag spelling or
+generation mechanism from the earlier discussion.
 
-Revise the agent-guidance spec and obtain review of its changed requirements before replanning.
-In particular, replace its requirement for one separately authored full mixed reference script
-with reuse of the delivered tutorials/examples. Settle which complete examples the default guide
-includes and which it offers as lookups, preserving sufficient context for web and edge modeling.
-Revisit the exclusion of tutorials from topic lookups.
+What the spec now settles, for the plan to follow:
+
+- The default guide prints the e-commerce tutorial whole. The Industrial IoT tutorial, the how-to
+  guides and the explanation pages are lookups, tutorials included.
+- No model is written for the guide: the reference-system shells and their planned sites go.
+- A lookup prints a scenario's output-free reading, and never sends its reader to the
+  documentation site for what the command can print.
+
+What grounding the revision found, for the same plan:
+
+- The packaged readings link to the public documentation site for classes, topics and the other
+  tutorial; conversion writes those links for every reading outside the website build.
+- The database and server-to-server guides are composed from sections of the e-commerce source
+  with their own framing prose, and their readings stand outside the package.
+- Conversion carries this feature's `@planned` comments over onto regenerated readings.
+- The website class reference already reuses the packaged scenarios, with minimal supplements for
+  the classes none of them builds: the EcoLogits APIs and the custom edge hardware.
+- No packaged scenario builds a call to a hosted generative-AI model yet.
+  [Library-owned examples](../library-owned-examples/spec.md) packages two, and is delivered
+  before this plan is revised: read its scenarios with the others.
 
 ## Reconcile the existing pieces
 
@@ -49,7 +65,7 @@ Revisit the exclusion of tutorials from topic lookups.
 
 ## Return to review
 
-Use `spec-plan` in a fresh planning session after the revised spec is approved. Reconcile every
+Use `spec-plan` in a fresh planning session once the revised spec is approved. Reconcile every
 existing planned site and test with its new owner; remove superseded declarations as part of that
 plan revision rather than delivering them accidentally. Preserve the trial briefs and their
 stated limitations for the guide's eventual evaluation.

@@ -1,8 +1,5 @@
 # Agent guidance
 
-Revise this spec using the [resumption instructions](resume.md) before planning or implementation
-continues.
-
 The library ships a guide for coding agents and a command that prints it, so that an agent
 models with the installed version from one instruction of its user.
 
@@ -19,11 +16,18 @@ Reading did not give them everything. Some choices gave a wrong number with no e
 server that draws no power when idle, a carbon intensity that does not follow the country, a year
 that is not twelve months, a device whose manufacturing is only partly counted. None of the three
 could tell what the interface opens: with or without saved values, one file or two for a
-comparison. And the fleet agent had no edge example to start from.
+comparison.
+
+Since those runs the package holds what they lacked: two tutorials, an e-commerce web service and
+an industrial sensor fleet, and two how-to scenarios, each as a script, a reading and a model file.
+Each builds a model step by step, reads its results, and the tutorials compare a variant and export
+both for the interface. Nothing tells an agent that they are there, which one fits its case, or
+where the reference of a class is. And where a reading points further, it points at the
+documentation site, which describes the latest version and not the one installed.
 
 The guidance that exists is a prompt for web chats and a kit for trying the library with one. Both
 live in the repository, not in the package, and point at the documentation and the code of the
-latest version, which may be ahead of the one installed.
+latest version.
 
 ## The change
 
@@ -36,15 +40,16 @@ installed version because it is installed with it. It holds what belongs to no s
 - a workflow with the user: establish boundaries and scale, ask about consequential assumptions
   and the model used for AI workloads, and agree on an overview before writing code;
 - the core distinction between web and edge modeling and how their objects fit together;
+- the e-commerce tutorial, whole: a web service built layer by layer, its results read, a variant
+  compared, and both exported for the interface;
 - what builders provide beyond the underlying objects, and which assumptions remain to check;
 - the conventions every class shares: values with a unit and a source, defaults, countries and
   usage volumes; prefer timeseries builders that retain form inputs so the interface can edit
   them, and explain the viewable-but-not-editable tradeoff before using custom arrays;
-- one full runnable system script demonstrating broad web and edge object usage, maintained with
-  the documentation and showing the recommended practices;
-- how-to guides by title and the commands that print them, plus commands to inspect a class's
-  inputs, defaults, allowed values, pitfalls, interactions and computed attributes; further
-  examples are discoverable when needed;
+- the Industrial IoT tutorial for a model with a fleet of devices, and the how-to guides, each by
+  title with the command that prints it; commands to inspect a class's inputs, defaults, allowed
+  values, pitfalls, interactions and computed attributes; the other examples, discoverable when
+  needed;
 - enough context on lazy calculation, dependency tracking and recomputation to model through the
   public API without reading the reactive engine, unless investigating a suspected bug;
 - how to prepare a bug report for the library's repository: a minimal reproducing script, the
@@ -56,14 +61,19 @@ installed version because it is installed with it. It holds what belongs to no s
   file containing the reference system first and the compared system second, preserving the
   identities of corresponding objects; how to save calculated values when needed.
 
+The tutorial already teaches several of these while it builds its model: values with their unit
+and source, defaults, countries, volumes, reading results, comparing a variant, exporting. The
+guide says each thing once. What the tutorial explains is read there, and the rest of the guide
+adds only what it leaves out.
+
 All substantive guidance has its source of truth in the documentation. The guide assembles
-canonical pages or sections and executable examples used by the documentation; object semantics
-remain in the class metadata from which the reference is generated. A documentation page on
-modeling with an AI agent owns the user workflow, timeseries editability tradeoff and output
-conventions. Missing explanations are added to their owning documentation rather than written
-only for the guide. There are no independently maintained agent summaries or agent-only advice.
-Only selection, reading order, minimal transitions and presentation of lookup links are specific
-to the assembly. Exhaustive class references and specialized recipes remain available through
+pages or sections of it, the tutorial included; object semantics remain in the class metadata from
+which the reference is generated. A documentation page on modeling with an AI agent owns the
+workflow with the user and what to tell them about timeseries the interface cannot edit. Missing
+explanations are added to their owning documentation rather than written only for the guide. There
+are no independently maintained agent summaries or agent-only advice. Only selection, reading
+order, minimal transitions and presentation of lookup links are specific to the assembly.
+Exhaustive class references, the fleet tutorial and specialized recipes remain available through
 lookups.
 
 Around 10,000 tokens is a starting allowance, not a hard ceiling. More is appropriate when it
@@ -76,10 +86,13 @@ refers to:
 - `python -m efootprint.agent_guide Server` prints the reference of a class: what it is, each
   input with its description, its default and its allowed values, its pitfalls, how it interacts
   with other classes, and what it computes. It is what the documentation site shows for that class.
-- `python -m efootprint.agent_guide web_vs_edge` prints a topic: one of the how-to guides of the
-  documentation site, or its pages on edge modeling. These pages ship in the package.
+- `python -m efootprint.agent_guide web_vs_edge` prints a topic: a tutorial, a how-to guide or an
+  explanation page of the documentation site. These pages ship in the package. A tutorial or a
+  how-to guide that builds a model prints as its reading: the prose and the code of the site's
+  page, without the plots and the outputs of its run.
 - `python -m efootprint.agent_guide examples` lists the example models that ship in the package,
-  each with what it shows and where its script and its file are on the user's machine.
+  each with what it shows, the command that prints its reading, and where its script and its model
+  file are on the user's machine.
 
 **The user's side shrinks to two lines.** The README, which is also the package's page on PyPI,
 gives them to paste into the instruction file of an agent: install the library, run the command and
@@ -104,20 +117,24 @@ documentation or class reference, reused by the guide.
 ## Behavioral requirements
 
 - **one-text-per-explanation** Every substantive explanation in the guide is drawn from its
-  canonical documentation source, including generated class references and executable examples,
-  with the same wording apart from presentation and lookup links.
-- **examples-run** Every code example of the guide runs as written on the installed library.
+  canonical documentation source, including generated class references and the tutorial, with the
+  same wording apart from presentation and lookup links.
+- **examples-run** Every code example the command prints runs as written on the installed
+  library, with the optional groups and the network access its own text says it needs.
 - **core-install-is-enough** Every form of the command works on the core install, without the
-  optional groups.
+  optional groups and without network access.
 - **every-class-answers** The command prints a reference for every modeling class of the library.
 - **unknown-name-helps** An unknown name is answered with the names that exist, close ones first,
   not with a traceback.
-- **references-resolve** Where the output refers to a class or a topic, it prints the command that
-  looks it up, and that command answers.
+- **references-resolve** Where the output refers to a class, a topic or a tutorial, it prints the
+  command that looks it up, and that command answers. Nothing the command can print is reached
+  through a link to the documentation site.
 - **one-text-per-class** The reference the command prints for a class and the page the
   documentation site shows for it carry the same descriptions, defaults, allowed values and
   pitfalls.
-- **one-text-per-topic** A topic the command prints is the page the documentation site shows.
+- **one-text-per-topic** A topic the command prints is the page the documentation site shows; for
+  a tutorial or a how-to guide that builds a model, the same prose and code without the plots and
+  the outputs.
 - **one-guide** The guide on the documentation site is the text the command prints.
 - **every-example-listed** `examples` lists every example model of the package, with paths that
   exist on the machine it runs on.
@@ -137,8 +154,14 @@ documentation or class reference, reused by the guide.
   are said as pitfalls; changing them is a modeling decision of its own.
 - A change of what the export writes. The guide says when and how to save calculated values
   before exporting.
-- Authoring the [shared tutorials and examples](../../architecture/layers-and-modeling.html#core),
-  including the packaged Industrial IoT starter.
+- A model written for the guide alone. The
+  [tutorials and how-to scenarios](../../architecture/layers-and-modeling.html#core) are its worked
+  examples, as the documentation and the interface use them.
+- A new scenario, or a rewrite of an existing one. An explanation a tutorial lacks is added to it.
+  The generative-AI examples reach the package through
+  [library-owned examples](../library-owned-examples/spec.md), and the guide lists them from there.
+- The Industrial IoT tutorial inside the default guide. It is one command away, and half of it
+  repeats what the e-commerce tutorial teaches.
 - The interface's entry for starting from a conversation with an AI agent: `start-from-ai-agent`,
   in the interface.
 - A text file at the root of the documentation site for AI assistants to fetch. Chat assistants
@@ -146,6 +169,5 @@ documentation or class reference, reused by the guide.
 - A skill file for agents that load skills. It would save the two lines of the README and no more.
 - A server exposing the library as tools. An agent that writes Python does not need a second way
   in.
-- Team-organization pages and the tutorial as topics. The library's reason for being belongs in
-  the guide.
+- Team-organization pages as topics. The library's reason for being belongs in the guide.
 - A guide for a web chat that cannot run Python.
