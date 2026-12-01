@@ -290,6 +290,9 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
 
     @classmethod
     def strictly_positive_inputs(cls):
+        """The constructor inputs refused at 0. Only inputs are checked: a class that computes a listed value lists
+        the input behind it. Loading skips this check on purpose: a file that already holds a 0 still opens, where
+        refusing it would lose the whole file and upgrading it would replace the modeler's input."""
         built("bug-fixes-2026-11#zero-duration-refused:strictly-positive-inputs")
         return []
 
