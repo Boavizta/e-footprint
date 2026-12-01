@@ -18,33 +18,34 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Executable modeling documentation — implemented and reviewed, visual validation pending
-
-[`features/executable-modeling-documentation/`](features/executable-modeling-documentation/spec.md):
-one Jupytext Python source per scenario produces its notebook, documentation, packaged model and
-reusable content for agents. All six library lots are implemented and independently reviewed;
-the whole delivery has received a global review. The final full suite, strict documentation build,
-conversion freshness and comprehension checks pass. E-commerce and Industrial IoT are independent
-web and edge tutorials, and focused guides reuse canonical sources. Reference pages preserve
-all 45 previously documented concrete classes and link scenario examples to their context.
-The [gates](features/executable-modeling-documentation/gates.md) hold expanded pilot and final
-IoT visual validation. Actual publication and feature archive remain separate operations.
-The interface companion plan must still be authored and approved in its own checkout before
-replacing its local IoT starter with the packaged baseline; no interface change was made here.
-
-### Agent guidance — on hold for executable modeling documentation
+### Agent guidance — spec revision pending
 
 [`features/agent-guidance/`](features/agent-guidance/spec.md): a short guide for coding agents ships
 in the package, and `python -m efootprint.agent_guide` prints it, a class's reference, a how-to
 topic or the list of examples. The how-to pages move into the package, the earlier web-chat prompt
 and kit leave the repository, and the defects three trial runs met are fixed. Library-only.
-Resume only after executable modeling documentation is delivered and reviewed, following
-[`resume.md`](features/agent-guidance/resume.md): revise the spec, plan, source annotations and
-preview to consume its canonical examples before seeking approval again.
+Follow [`resume.md`](features/agent-guidance/resume.md) to revise the spec, plan, source
+annotations and preview around the delivered scenario sources before seeking approval again.
 
 ### Not yet wired: `mkdocs build --strict` in CI
 
 SSOT metadata content (`param_descriptions`, docstrings, `tests/test_descriptions.py`) shipped, and `mkdocs build --strict` runs clean locally (verified 2026-07-01) — but the follow-up step, wiring it into `.github/workflows/ci.yml`, was never done. Just add the step; no doc fixes needed first.
+
+## Pending handoffs
+
+### Tutorial checks before website publication
+
+Build the current documentation and check the e-commerce tutorial's Sankey allocation,
+shopping relationships, and hourly and cumulative server footprints. Check that the plot-free
+version still covers numerical results, comparison, and export. On `/tutorial_edge/`, open the
+Sankey in a full window and check its readability and the adjacent column explanation. Check
+the site graph, fleet timelines and the per-device activity, site multiplicity and deployment
+starts walkthrough. Verify visualization resources and downloads resolve from the built site.
+
+### Industrial IoT starter in the interface
+
+Author and approve the companion plan in the interface checkout before replacing its local
+IoT starter with the [packaged baseline](../efootprint/modeling_examples/introductory/iot_industrial.json).
 
 ## Mid-term horizon
 

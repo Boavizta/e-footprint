@@ -47,12 +47,6 @@ Replace the database and server-to-server sketches with explicitly selected pros
 
 Select prerequisite sections in source order, without dependency inference. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model. Keep database-specific explanations and pitfalls in a guide wrapper around the shared example.
 
-Changed: **Refresh the packaged e-commerce reading with its focused source sections.** The approved guide piece did not separately mark the generated introductory/ecommerce.md. Commit that conversion with the source tags and cleared notebook selections so installed reading and prerequisite-complete guides stay consistent. → code "efootprint/modeling_examples/introductory/ecommerce.md"; commit 35286bce
-
-Changed: **Take back the redundant registry place because catalogue already supplied its selections.** The approved #focused-guides place proposed adding explicit prerequisite section selections, but #catalogue committed those tuples first. This piece supplies their source tags and removes the redundant marker; writing the same registry selection again adds nothing. → unbuilt "Select the shared e-commerce imports"; commit f5e9fd36; commit 35286bce
-
-Changed: **Keep database-specific teaching around the shared executable example.** The approved extraction omitted the former guide's explanations and pitfalls. The requested restoration keeps them in a dedicated Markdown wrapper while selecting executable cells from e-commerce; focused setup imports and portable reference links make the guide self-contained without duplicating constructors. → reason "Keep database-specific explanations"; affects #focused-guides:shared-sections; commit 6c8ee4f1
-
 ## #web-analysis
 
 Extend e-commerce result inspection with interpreted Sankey attribution, a scoped object relationship graph, and hourly/cumulative server footprints.
@@ -65,8 +59,6 @@ Introduce the independent Industrial IoT tutorial and packaged baseline using Ed
 
 Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays.
 
-Changed: **Commit the generated IoT baseline and readings with its migrated source.** The approved IoT tutorial requires a packaged baseline and complete reading but did not separately mark their output files. Commit introductory/iot_industrial.json and introductory/iot_industrial.md plus cleared notebook conversions with the source, retaining the grouped 15-site, 750-sensor model and its independent explanation. → commit 13a74db1
-
 ## #ml-guide
 
 Convert machine learning into a complete executable how-to with editable demand and consistent retraining labels.
@@ -75,19 +67,11 @@ Keep training and inference as separate patterns and document the hourly builder
 
 Keep 12 training runs per year and describe an annual retraining volume spread uniformly across hours, correcting the weekly and monthly labels.
 
-Changed: **Commit the generated ML baseline and readings with its migrated source.** The approved ML migration named its sequential source and baseline equality but did not list the generated package files as separate places. Commit the regenerated machine_learning_workflow.json and its plot-free machine_learning_workflow.md beside that source, plus the cleared notebook conversions, so installed readers and baseline tests consume the same authored model; cadence-label corrections are reflected in the saved input names. → commit 39c1d585
-
 ## #streaming-guide
 
 Extract the streaming service-builder lesson into a focused executable scenario.
 
 Retain service installation, derived job resources and an editable demand projection. Explain how smoothed demand limits peak-capacity estimates. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive. End after numerical inspection; link to the tutorial for exports.
-
-Changed: **Commit the generated streaming baseline and readings with its migrated source.** The approved streaming extraction registers a packaged scenario without separate places on the generated files. Commit how_to/video_streaming.json and how_to/video_streaming.md plus its cleared notebook conversions with the source, so baseline equality and installed reading work as soon as the scenario is registered. → code "efootprint/modeling_examples/how_to/video_streaming.json"; code "efootprint/modeling_examples/how_to/video_streaming.md"; commit 6e2b3cee
-
-Changed: **Explain the current demand approximation without implementation history.** The approved plan asked the streaming guide to describe its replacement of synthetic arrays. The requested prose cleanup removes that historical comparison and parameter recital, keeping the consequences of smooth demand for peak sizing. Modeling code and inputs remain unchanged. → reason "Explain how smoothed demand"; commit 9b29e1c8
-
-Changed: **Leave export instructions in the tutorial rather than the focused how-to.** The approved streaming place included export. The user requested removing the trailing export calls that displayed the returned JSON, so the guide now ends with numerical results and links to the export lesson. ML follows the same scope; model construction and packaged inputs are unchanged. → reason "End after numerical inspection"; affects #streaming-guide:scenario; commit e200db10
 
 ## #interface-exports
 

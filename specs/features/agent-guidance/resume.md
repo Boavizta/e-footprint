@@ -1,14 +1,12 @@
 # Resuming agent guidance
 
-Agent guidance is on hold until
-[Executable modeling documentation](../executable-modeling-documentation/spec.md) is delivered
-and reviewed. Do not implement, approve or prepare delivery from the current plan or preview.
-Its existing source annotations and planned tests are retained as review context, not moved or
-implemented by this spec change.
+The [modeling tutorials and examples](../../architecture/layers-and-modeling.html#core) are
+ready to use when revising agent guidance. Revise the current plan and preview before approval
+or delivery. The existing source annotations and planned tests remain review context.
 
 ## Start from the delivered sources
 
-In a fresh session, read the new feature's delivered scenario sources, example registries,
+In a fresh session, read the delivered scenario sources, example registries,
 documentation, generation conventions and tests, then this feature's spec, plan and preview.
 Use the map to re-ground the work in the current code. Do not assume the new feature kept any
 proposed path, tag spelling or generation mechanism from the earlier discussion.

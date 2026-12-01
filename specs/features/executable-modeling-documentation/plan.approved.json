@@ -1,7 +1,7 @@
 {
   "feature": "executable-modeling-documentation",
-  "base": "1b1204177b611c21ba5c32f204ea2160d5a21025",
-  "approvedOn": "2026-11-30",
+  "base": "cb00804fea097f5cdbd84cc925ae575a364b375a",
+  "approvedOn": "2026-12-01",
   "units": [
     {
       "kind": "piece",
@@ -77,6 +77,26 @@
     },
     {
       "kind": "piece",
+      "name": "#generation-narrative",
+      "facets": {
+        "statement": [
+          "Tell how e-commerce becomes the notebook, reading, packaged model and published documentation as a doc-scoped narrative of the recurring generation pattern."
+        ],
+        "reason": [
+          "The source and recorded generation steps give authors the example to follow when adding another scenario. Deliberate selection and execution boundaries are explained where they apply. Architecture retains source ownership and the runtime/development boundary, linking to the narrative. No separate contributor instructions are maintained."
+        ],
+        "sites": [],
+        "comments": [],
+        "tests": [
+          "narrative tests/narratives/test_example_publication.py — E-commerce generates notebooks, readings, packaged JSON and documentation from one source using real models and fixed API responses"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
       "name": "#reference-examples",
       "facets": {
         "kind": [
@@ -96,37 +116,6 @@
         "comments": [],
         "tests": [
           "unit tests/test_documentation_generation.py — Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#presentations",
-      "facets": {
-        "statement": [
-          "Publish the generated tutorials and guides through the documentation build, update navigation and notebook downloads, and retire the old tutorial pipeline."
-        ],
-        "reason": [
-          "Commit generated notebooks under notebooks/. Wire executed tutorial and guide pages into the existing documentation build with separate output directories. Update navigation and download links.",
-          "Retire the old tutorial notebook and content-specific rewriting with the replacement sequence-execution test; failed documentation execution stops the build."
-        ],
-        "sites": [
-          "removed docs_sources/doc_utils/format_tutorial_md.py in format_tutorial_and_save_to_mkdocs_sourcefiles — Replace content-specific tutorial regex rewriting with notebook export and explicit resource handling in modeling_examples tooling.",
-          "removed docs_sources/doc_utils/format_tutorial_md.py in efootprint_tutorial_to_md — Replace the single-notebook execution path with fresh-kernel generation from canonical scenario sources.",
-          "changed docs_sources/doc_utils/main.py in (module) — Call `build_example_documentation` for registered tutorial and guide presentations after copying handwritten pages so generated content retains precedence."
-        ],
-        "comments": [
-          "changes mkdocs.yml — Group e-commerce and IoT under Tutorials; retain focused how-to guides and their existing URLs, adding the streaming guide.",
-          "changes README.md — Replace old tutorial notebook links and launch commands with the derived web and edge notebooks and explicit generation instructions.",
-          "changes specs/testing.md — Describe fresh-session execution of generated example sequences and conversion-only freshness checks, with fixed external responses confined to tests.",
-          "removes tests/test_notebooks.py — The planned published-sequence execution case below replaces this single-notebook case; no duplicate case is added."
-        ],
-        "tests": [
-          "unit tests/test_example_presentations.py — Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios",
-          "unit tests/test_notebooks.py — Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots [selected-example-runs]"
         ],
         "reproductions": [],
         "question": [],
@@ -183,27 +172,29 @@
     },
     {
       "kind": "piece",
-      "name": "#ml-guide",
+      "name": "#presentations",
       "facets": {
         "statement": [
-          "Convert machine learning into a complete executable how-to with editable demand and consistent retraining labels."
+          "Publish the generated tutorials and guides through the documentation build, update navigation and notebook downloads, and retire the old tutorial pipeline."
         ],
         "reason": [
-          "Keep training and inference as separate patterns and document the hourly builder's smoothing; do not claim it creates scheduled training bursts.",
-          "Keep 12 training runs per year and describe an annual retraining volume spread uniformly across hours, correcting the weekly and monthly labels."
+          "Commit generated notebooks under notebooks/. Wire executed tutorial and guide pages into the existing documentation build with separate output directories. Update navigation and download links.",
+          "Retire the old tutorial notebook and content-specific rewriting with the replacement sequence-execution test; failed documentation execution stops the build."
         ],
         "sites": [
-          "changed efootprint/modeling_examples/how_to/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
-          "removed efootprint/modeling_examples/how_to/_authoring/__init__.py in _write_example — Replace the duplicate constructor writer with explicit percent-source baseline regeneration in documentation tooling.",
-          "changed efootprint/modeling_examples/how_to/_authoring/machine_learning_workflow.py in build_system — Replace the constructor with a sequential percent-cell how-to whose retraining labels match editable annual demand and explain its temporal smoothing."
+          "removed docs_sources/doc_utils/format_tutorial_md.py in format_tutorial_and_save_to_mkdocs_sourcefiles — Replace content-specific tutorial regex rewriting with notebook export and explicit resource handling in modeling_examples tooling.",
+          "removed docs_sources/doc_utils/format_tutorial_md.py in efootprint_tutorial_to_md — Replace the single-notebook execution path with fresh-kernel generation from canonical scenario sources.",
+          "changed docs_sources/doc_utils/main.py in (module) — Call `build_example_documentation` for registered tutorial and guide presentations after copying handwritten pages so generated content retains precedence."
         ],
         "comments": [
-          "changes docs_sources/mkdocs_sourcefiles/machine_learning_workflow.md — Replace the incomplete sketch and conflicting cadence claims with the executable ML source's explanation and generated presentation.",
-          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases using source construction instead of importing constructors.",
-          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to converted ML, replacing its constructor round-trip check."
+          "changes mkdocs.yml — Group e-commerce and IoT under Tutorials; retain focused how-to guides and their existing URLs, adding the streaming guide.",
+          "changes README.md — Replace old tutorial notebook links and launch commands with the derived web and edge notebooks and explicit generation instructions.",
+          "changes specs/testing.md — Describe fresh-session execution of generated example sequences and conversion-only freshness checks, with fixed external responses confined to tests.",
+          "removes tests/test_notebooks.py — The planned published-sequence execution case below replaces this single-notebook case; no duplicate case is added."
         ],
         "tests": [
-          "unit tests/test_modeling_examples.py — Training retains twelve annual runs with uniform hourly demand and editable inference growth"
+          "unit tests/test_example_presentations.py — Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios",
+          "unit tests/test_notebooks.py — Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots [selected-example-runs]"
         ],
         "reproductions": [],
         "question": [],
@@ -212,143 +203,25 @@
     },
     {
       "kind": "piece",
-      "name": "#streaming-guide",
+      "name": "#baseline-generation",
       "facets": {
         "statement": [
-          "Extract the streaming service-builder lesson into a focused executable scenario."
+          "Regenerate packaged inputs-only JSON explicitly from each source's initial construction, isolated from notebook execution and later experiments."
         ],
         "reason": [
-          "Retain service installation, derived job resources and an editable demand projection. Explain replacement of the old synthetic daily and seasonal arrays with the hourly-volume builder's smooth projection. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive."
+          "Fresh kernels set name-based object and source ids before scenario imports, preserving reviewable JSON without leaking process globals. The regenerate command targets the catalogue JSON by scenario id and appends saving after construction. Construction-only execution omits plots and notebook setup."
         ],
         "sites": [
-          "changed efootprint/modeling_examples/how_to/_authoring/video_streaming.py in (module) — Extract streaming service and job construction into sequential percent cells with editable demand, explicit assumptions, numerical inspection and export."
+          "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
+          "removed efootprint/modeling_examples/introductory/_authoring/__init__.py in _write_example — Replace the constructor writer with explicit percent-source baseline regeneration in documentation tooling."
         ],
         "comments": [
-          "changes efootprint/modeling_examples/how_to/registry.py — Register video_streaming with its packaged baseline JSON using the existing how-to metadata.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Add the streaming service-builder guide at video_streaming.md, backed by video_streaming.",
-          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to the registered streaming source and its packaged model."
-        ],
-        "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#focused-guides",
-      "facets": {
-        "statement": [
-          "Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce."
-        ],
-        "reason": [
-          "Select imports and required earlier sections in source order, without inferred dependencies. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
-        ],
-        "comments": [
-          "changes docs_sources/mkdocs_sourcefiles/database_modeling.md — Generate the worked example and its assumptions from the prerequisite-complete database selection of the e-commerce source.",
-          "changes docs_sources/mkdocs_sourcefiles/server_to_server_interaction.md — Generate the worked example from the e-commerce source's explicit web, database and journey prerequisites.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Select the shared e-commerce imports and prerequisite sections explicitly for the database and server-to-server guides."
-        ],
-        "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#web-analysis",
-      "facets": {
-        "statement": [
-          "Extend e-commerce result inspection with interpreted Sankey attribution, a scoped object relationship graph, and hourly/cumulative server footprints."
-        ],
-        "reason": [
-          "These views answer allocation, structure and time questions omitted by the pilot. Keep the overview and calculus graph. Use existing public APIs and regenerate the pilot artifacts. Tag plotting imports, code and dependent prose together; retain complete plot-free modeling and unchanged baseline inputs. Keep direct scenario calls rather than introducing shared visualization helpers."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
-          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
-        ],
-        "comments": [
-          "changes tests/narratives/test_example_publication.py — Verify Sankey and relationship HTML plus hourly/cumulative images publish beside their prose, and plot-free conversion omits all added plotting cells."
-        ],
-        "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#edge-tutorial",
-      "facets": {
-        "statement": [
-          "Introduce the independent Industrial IoT tutorial and packaged baseline using EdgeDeviceGroup site templates, with fleet/cloud attribution, relationship inspection and hourly/cumulative footprint analysis."
-        ],
-        "reason": [
-          "Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
-        ],
-        "comments": [
-          "changes efootprint/modeling_examples/introductory/registry.py — Register iot_industrial with its packaged baseline JSON using the existing introductory metadata.",
-          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots."
+          "changes tests/test_modeling_examples.py — Accept constant and weekly-profile recurrent builders and preserve authored form inputs without imposing a three-year horizon on every hourly input.",
+          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases; no duplicate case is added."
         ],
         "tests": [
-          "unit tests/test_modeling_examples.py — Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs",
-          "unit tests/test_modeling_examples.py — IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results"
+          "unit tests/test_modeling_examples.py — Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]"
         ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#edge-exports",
-      "facets": {
-        "statement": [
-          "Apply the e-commerce export lesson to the IoT source, producing single-model and ordered comparison files independently of plotting."
-        ],
-        "reason": [
-          "Keep the shared export explanation in e-commerce and link back from IoT. Land this after #edge-tutorial so its source and duplicates already exist."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."
-        ],
-        "comments": [
-          "changes tests/test_modeling_examples.py — Extend the shared export case to IoT, checking its source actually writes comparable files without plotting."
-        ],
-        "tests": [],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#shared-guidance",
-      "facets": {
-        "statement": [
-          "Update existing documentation and links to direct readers to the web and edge tutorials and their relevant modeling sections."
-        ],
-        "reason": [
-          "Keep methodology conceptual and link to executable result inspection; construction, comparisons and exports live in the tutorials. Reuse existing explanations and reference pages. Retain the short custom-hourly-timeseries capability and interface-editability note within tutorial content. AI-specific guidance remains for agent-guidance; development authoring patterns belong to the generation narrative."
-        ],
-        "sites": [],
-        "comments": [
-          "changes docs_sources/mkdocs_sourcefiles/index.md — Route new modelers to the independent web or edge tutorial and relevant existing reference pages.",
-          "changes docs_sources/mkdocs_sourcefiles/methodology.md — Link conceptual result interpretation to the tutorials' numerical inspection sections without copying executable recipes."
-        ],
-        "tests": [],
         "reproductions": [],
         "question": [],
         "notes": []
@@ -385,52 +258,6 @@
     },
     {
       "kind": "piece",
-      "name": "#generation-narrative",
-      "facets": {
-        "statement": [
-          "Tell how e-commerce becomes the notebook, reading, packaged model and published documentation as a doc-scoped narrative of the recurring generation pattern."
-        ],
-        "reason": [
-          "The source and recorded generation steps give authors the example to follow when adding another scenario. Deliberate selection and execution boundaries are explained where they apply. Architecture retains source ownership and the runtime/development boundary, linking to the narrative. No separate contributor instructions are maintained."
-        ],
-        "sites": [],
-        "comments": [],
-        "tests": [
-          "narrative tests/narratives/test_example_publication.py — E-commerce generates notebooks, readings, packaged JSON and documentation from one source using real models and fixed API responses"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#baseline-generation",
-      "facets": {
-        "statement": [
-          "Regenerate packaged inputs-only JSON explicitly from each source's initial construction, isolated from notebook execution and later experiments."
-        ],
-        "reason": [
-          "Fresh kernels set name-based object and source ids before scenario imports, preserving reviewable JSON without leaking process globals. The regenerate command targets the catalogue JSON by scenario id and appends saving after construction. Construction-only execution omits plots and notebook setup."
-        ],
-        "sites": [
-          "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
-          "removed efootprint/modeling_examples/introductory/_authoring/__init__.py in _write_example — Replace the constructor writer with explicit percent-source baseline regeneration in documentation tooling."
-        ],
-        "comments": [
-          "changes tests/test_modeling_examples.py — Accept constant and weekly-profile recurrent builders and preserve authored form inputs without imposing a three-year horizon on every hourly input.",
-          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases; no duplicate case is added."
-        ],
-        "tests": [
-          "unit tests/test_modeling_examples.py — Packaged inputs match construction and the original model after full tutorial runs with and without plots [starter-baseline]"
-        ],
-        "reproductions": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
       "name": "#interface-exports",
       "facets": {
         "statement": [
@@ -453,6 +280,64 @@
     },
     {
       "kind": "piece",
+      "name": "#edge-tutorial",
+      "facets": {
+        "statement": [
+          "Introduce the independent Industrial IoT tutorial and packaged baseline using EdgeDeviceGroup site templates, with fleet/cloud attribution, relationship inspection and hourly/cumulative footprint analysis."
+        ],
+        "reason": [
+          "Fifteen sites of fifty sensors retain 750 sensors: one month of starts, six-year device usage, three-year dashboard demand. One deployment represents one site; keep constant recurrent demand explicit. Apply the web lessons with self-contained edge interpretations and optional links. The interface must retire its local starter through a companion plan; picker presentation stays."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
+        ],
+        "comments": [
+          "changes efootprint/modeling_examples/introductory/registry.py — Register iot_industrial with its packaged baseline JSON using the existing introductory metadata.",
+          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to IoT, checking packaged inputs and retained originals after analysis with and without plots."
+        ],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs",
+          "unit tests/test_modeling_examples.py — IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#ml-guide",
+      "facets": {
+        "statement": [
+          "Convert machine learning into a complete executable how-to with editable demand and consistent retraining labels."
+        ],
+        "reason": [
+          "Keep training and inference as separate patterns and document the hourly builder's smoothing; do not claim it creates scheduled training bursts.",
+          "Keep 12 training runs per year and describe an annual retraining volume spread uniformly across hours, correcting the weekly and monthly labels."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/how_to/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
+          "removed efootprint/modeling_examples/how_to/_authoring/__init__.py in _write_example — Replace the duplicate constructor writer with explicit percent-source baseline regeneration in documentation tooling.",
+          "changed efootprint/modeling_examples/how_to/_authoring/machine_learning_workflow.py in build_system — Replace the constructor with a sequential percent-cell how-to whose retraining labels match editable annual demand and explain its temporal smoothing."
+        ],
+        "comments": [
+          "changes docs_sources/mkdocs_sourcefiles/machine_learning_workflow.md — Replace the incomplete sketch and conflicting cadence claims with the executable ML source's explanation and generated presentation.",
+          "removes tests/test_modeling_examples.py — The planned baseline equality case below consolidates both authoring round-trip cases using source construction instead of importing constructors.",
+          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to converted ML, replacing its constructor round-trip check."
+        ],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Training retains twelve annual runs with uniform hourly demand and editable inference growth"
+        ],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
       "name": "#ecommerce-tutorial",
       "facets": {
         "statement": [
@@ -465,6 +350,120 @@
           "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
         ],
         "comments": [],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#edge-exports",
+      "facets": {
+        "statement": [
+          "Apply the e-commerce export lesson to the IoT source, producing single-model and ordered comparison files independently of plotting."
+        ],
+        "reason": [
+          "Keep the shared export explanation in e-commerce and link back from IoT. Land this after #edge-tutorial so its source and duplicates already exist."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."
+        ],
+        "comments": [
+          "changes tests/test_modeling_examples.py — Extend the shared export case to IoT, checking its source actually writes comparable files without plotting."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#focused-guides",
+      "facets": {
+        "statement": [
+          "Replace the database and server-to-server sketches with explicitly selected prose and code from e-commerce."
+        ],
+        "reason": [
+          "Select prerequisite sections in source order, without dependency inference. Explain the same on-premise database and autoscaling web server as the tutorial, replacing the conflicting serverless sketch. Each guide includes its prerequisites and links to the full tutorial for result inspection and delivery; neither invents another model. Keep database-specific explanations and pitfalls in a guide wrapper around the shared example."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
+        ],
+        "comments": [
+          "changes docs_sources/mkdocs_sourcefiles/database_modeling.md — Generate the worked example and its assumptions from the prerequisite-complete database selection of the e-commerce source.",
+          "changes docs_sources/mkdocs_sourcefiles/server_to_server_interaction.md — Generate the worked example from the e-commerce source's explicit web, database and journey prerequisites."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#shared-guidance",
+      "facets": {
+        "statement": [
+          "Update existing documentation and links to direct readers to the web and edge tutorials and their relevant modeling sections."
+        ],
+        "reason": [
+          "Keep methodology conceptual and link to executable result inspection; construction, comparisons and exports live in the tutorials. Reuse existing explanations and reference pages. Retain the short custom-hourly-timeseries capability and interface-editability note within tutorial content. AI-specific guidance remains for agent-guidance; development authoring patterns belong to the generation narrative."
+        ],
+        "sites": [],
+        "comments": [
+          "changes docs_sources/mkdocs_sourcefiles/index.md — Route new modelers to the independent web or edge tutorial and relevant existing reference pages.",
+          "changes docs_sources/mkdocs_sourcefiles/methodology.md — Link conceptual result interpretation to the tutorials' numerical inspection sections without copying executable recipes."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#streaming-guide",
+      "facets": {
+        "statement": [
+          "Extract the streaming service-builder lesson into a focused executable scenario."
+        ],
+        "reason": [
+          "Retain service installation, derived job resources and an editable demand projection. Explain how smoothed demand limits peak-capacity estimates. Move reusable inspection, comparison, attribution and explainability teaching into e-commerce; move introductory edge teaching into IoT. Multiple chart variants and reset demonstrations need not survive. End after numerical inspection; link to the tutorial for exports."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/how_to/_authoring/video_streaming.py in (module) — Extract streaming service and job construction into sequential percent cells with editable demand, explicit assumptions, numerical inspection and export."
+        ],
+        "comments": [
+          "changes efootprint/modeling_examples/how_to/registry.py — Register video_streaming with its packaged baseline JSON using the existing how-to metadata.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Add the streaming service-builder guide at video_streaming.md, backed by video_streaming.",
+          "changes tests/test_modeling_examples.py — Extend the shared baseline equality case to the registered streaming source and its packaged model."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#web-analysis",
+      "facets": {
+        "statement": [
+          "Extend e-commerce result inspection with interpreted Sankey attribution, a scoped object relationship graph, and hourly/cumulative server footprints."
+        ],
+        "reason": [
+          "These views answer allocation, structure and time questions omitted by the pilot. Keep the overview and calculus graph. Use existing public APIs and regenerate the pilot artifacts. Tag plotting imports, code and dependent prose together; retain complete plot-free modeling and unchanged baseline inputs. Keep direct scenario calls rather than introducing shared visualization helpers."
+        ],
+        "sites": [
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
+          "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
+        ],
+        "comments": [
+          "changes tests/narratives/test_example_publication.py — Verify Sankey and relationship HTML plus hourly/cumulative images publish beside their prose, and plot-free conversion omits all added plotting cells."
+        ],
         "tests": [],
         "reproductions": [],
         "question": [],
@@ -543,9 +542,6 @@
       "example-set": "added docs_sources/doc_utils/docs_case.py in build_documentation_examples — Load packaged baselines and combine their objects with explicit supplements, selecting one example per class already documented.",
       "reference-inputs": "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Use `build_documentation_examples` instead of importing the broad documentation model's named objects."
     },
-    "presentations": {
-      "docs-build": "changed docs_sources/doc_utils/main.py in (module) — Call `build_example_documentation` for registered tutorial and guide presentations after copying handwritten pages so generated content retains precedence."
-    },
     "reference-context": {
       "page-context": "changed docs_sources/doc_utils/generate_object_reference.py in write_object_reference_file — Supply the selected object's name and optional catalogue page title and destination to the reference template.",
       "example-origins": "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Retain each selected object's originating catalogue tutorial or guide entry alongside it, with no origin for supplementary examples.",
@@ -554,29 +550,8 @@
     "publication-command": {
       "command": "added docs_sources/doc_utils/modeling_examples.py in main — Expose python -m docs_sources.doc_utils.modeling_examples with convert, build-docs and regenerate, dispatching to `write_example_presentations`, `build_example_documentation` and `regenerate_example`."
     },
-    "ml-guide": {
-      "explicit-howto-ids": "changed efootprint/modeling_examples/how_to/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
-      "sequential-source": "changed efootprint/modeling_examples/how_to/_authoring/machine_learning_workflow.py in build_system — Replace the constructor with a sequential percent-cell how-to whose retraining labels match editable annual demand and explain its temporal smoothing."
-    },
-    "streaming-guide": {
-      "scenario": "changed efootprint/modeling_examples/how_to/_authoring/video_streaming.py in (module) — Extract streaming service and job construction into sequential percent cells with editable demand, explicit assumptions, numerical inspection and export."
-    },
-    "focused-guides": {
-      "shared-sections": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
-    },
-    "web-analysis": {
-      "sankey": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
-      "relationships": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
-      "footprint-timeline": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
-    },
-    "edge-tutorial": {
-      "scenario": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
-      "impact-analysis": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
-      "site-relationships": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
-      "fleet-timeline": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
-    },
-    "edge-exports": {
-      "edge-files": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."
+    "presentations": {
+      "docs-build": "changed docs_sources/doc_utils/main.py in (module) — Call `build_example_documentation` for registered tutorial and guide presentations after copying handwritten pages so generated content retains precedence."
     },
     "baseline-generation": {
       "explicit-intro-ids": "changed efootprint/modeling_examples/introductory/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports."
@@ -584,8 +559,32 @@
     "interface-exports": {
       "web-files": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Teach single-model and reference-first comparison exports with optional explicit materialization, separately from plotting and package regeneration."
     },
+    "edge-tutorial": {
+      "scenario": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Author sequential Industrial IoT percent cells teaching EdgeDeviceGroup site composition, editable deployment and recurrent demand, plus an experiment on a duplicate.",
+      "impact-analysis": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a plot-tagged fleet/cloud Sankey and interpret its main contributions without summing successive columns.",
+      "site-relationships": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Add a readable plot-tagged site relationship graph explaining grouped sensors, recurrent work and the cloud connection.",
+      "fleet-timeline": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Plot hourly and cumulative fleet use-phase attribution, interpreting rollout and device/dashboard horizons in plot-tagged cells."
+    },
+    "ml-guide": {
+      "explicit-howto-ids": "changed efootprint/modeling_examples/how_to/_authoring/__init__.py in (module) — Move name-based id setup from package import into the explicit regeneration kernel before scenario imports.",
+      "sequential-source": "changed efootprint/modeling_examples/how_to/_authoring/machine_learning_workflow.py in build_system — Replace the constructor with a sequential percent-cell how-to whose retraining labels match editable annual demand and explain its temporal smoothing."
+    },
     "ecommerce-tutorial": {
       "sequential-source": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in build_system — Replace the constructor with sequential percent cells teaching e-commerce construction, numerical inspection, attribution, explainability and an experiment on a duplicate."
+    },
+    "edge-exports": {
+      "edge-files": "changed efootprint/modeling_examples/introductory/_authoring/iot_industrial.py in (module) — Demonstrate single and comparison exports from IoT models into a reader-selected directory independently of plotting."
+    },
+    "focused-guides": {
+      "shared-sections": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Tag shared imports, database, web and journey prose and code for prerequisite-complete focused guides."
+    },
+    "streaming-guide": {
+      "scenario": "changed efootprint/modeling_examples/how_to/_authoring/video_streaming.py in (module) — Extract streaming service and job construction into sequential percent cells with editable demand, explicit assumptions, numerical inspection and export."
+    },
+    "web-analysis": {
+      "sankey": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged Sankey with physical-to-functional attribution interpretation and unchanged-total guidance between columns.",
+      "relationships": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Add one plot-tagged relationship graph scoped to a shopping usage pattern, explaining journeys, jobs and shared infrastructure.",
+      "footprint-timeline": "changed efootprint/modeling_examples/introductory/_authoring/ecommerce.py in (module) — Plot one server's hourly and cumulative use-phase footprint, interpreting units and smooth demand in plot-tagged cells."
     }
   }
 }

@@ -2,6 +2,12 @@
 
 ## Standing calls
 
+On 1 December 2026 the user approved the delivery and requested archive after the e-commerce
+graph correction. The graph starts from the system with the existing filters. Verification
+confirmed that both shopping patterns link to one journey in the pilot. The full suite passed
+with 1,868 tests, 18 skipped and 134 subtests. Conversion freshness and the full strict MkDocs
+build passed. Outstanding publication checks and the interface handoff are tracked on the roadmap.
+
 The original run delivered generation-tools and web-pilot. On 30 November 2026 the user explicitly requested implementation from lot 3 through the end: web-analysis, remaining-scenarios, reference-pages and publish-documentation. This authorizes continuing through the expanded pilot visual review; checklist item 2 remains a post-run validation. No publication or archive is authorized. Implementation and independent reviews use the prescribed roles.
 
 ## Checklist

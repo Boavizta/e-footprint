@@ -25,12 +25,11 @@ the form must make the resulting hourly demand clear.
 
 ## Machine-learning how-to follow-up
 
-Update the machine-learning workflow how-to introduced by
-[executable-modeling-documentation](../../features/executable-modeling-documentation/plan.md#ml-guide)
+Update the [machine-learning workflow how-to](../../../efootprint/modeling_examples/how_to/_authoring/machine_learning_workflow.py)
 to demonstrate genuinely scheduled retraining: one training-run start each calendar month,
 with zero training starts in other hours, rather than 12 annual runs smoothed uniformly over
 the year. Keep inference as a separate demand pattern. Update its generated presentations and
 packaged example together, and explain the effect of concentrated training demand on results.
 
-The current executable-documentation work can retain and disclose its smoothed approximation;
-this backlog item owns replacing that approximation with the richer form.
+The current how-to discloses its smoothed approximation. Replace it with the richer form
+when the calendar-based schedule is available.
