@@ -41,6 +41,7 @@ planned("agent-guidance#canonical-example:shared-model-source", "Replace this ex
 
 def _supplementary_examples():
     """Provide only classes absent from the task-oriented packaged scenarios."""
+    planned("library-owned-examples#reference-examples:supplements", "Build the edge supplements alone: the two APIs, their jobs and the web journey and usage pattern that call them go.")
     genai = EcoLogitsGenAIExternalAPI.from_defaults("Reference text generation API")
     video = EcoLogitsVideoGenExternalAPI.from_defaults("Reference video generation API")
     genai_job = EcoLogitsGenAIExternalAPIJob.from_defaults("Reference text generation", external_api=genai)

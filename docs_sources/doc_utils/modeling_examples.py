@@ -14,7 +14,7 @@ import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import narrate
+from efootprint.narrate import narrate, planned
 
 
 def read_example_notebook(source_path: Path):
@@ -61,6 +61,7 @@ def _presentation_notebook(example, *, website_links: bool = False):
             "to add demand and inspect the model's footprint.",
             id="guide-continuation"))
     if not website_links:
+        planned("library-owned-examples#downloaded-links:any-page", "Rewrite every relative page link to its public address by one rule, in place of the list of pages and the loop over tutorials.")
         # Canonical prose uses MkDocs destinations; downloaded readings have no website base URL.
         from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
 

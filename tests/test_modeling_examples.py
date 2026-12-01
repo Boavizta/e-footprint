@@ -235,6 +235,13 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 
 
 
+# The case above, given the two scenarios through the registry and retitled: their committed JSON is the
+# interface's file, which the new sources must regenerate. No case is added.
+@planned_test("library-owned-examples#video-guide: Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]")
+def test_packaged_models_include_the_interface_models():
+    pass
+
+
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
 def test_installed_example_reading_is_passive(tmp_path):

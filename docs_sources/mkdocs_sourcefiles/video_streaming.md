@@ -1,3 +1,5 @@
+<!-- @planned.remove library-owned-examples#guide-copies The packaged reading how_to/video_streaming.md holds this text, and the site build writes the page from the scenario. -->
+
 # Model a streaming service with a service builder
 
 Use a [VideoStreaming](https://boavizta.github.io/e-footprint/VideoStreaming/) service when you want to describe

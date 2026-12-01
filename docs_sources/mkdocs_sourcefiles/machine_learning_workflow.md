@@ -1,3 +1,5 @@
+<!-- @planned.remove library-owned-examples#guide-copies The packaged reading how_to/machine_learning_workflow.md holds this text, and the site build writes the page from the scenario. -->
+
 <!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
 
 # Model a machine-learning workflow
