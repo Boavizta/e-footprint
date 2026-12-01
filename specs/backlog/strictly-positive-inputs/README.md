@@ -3,6 +3,9 @@
 **Status:** parked. The library refuses a 0 on the inputs a class lists in `strictly_positive_inputs()`: a job's
 `request_duration`, a video streaming job's `video_duration`.
 
+**Origin:** the gates of the archived `bug-fixes-2026-11`:
+`git show c48748d4:specs/features/bug-fixes-2026-11/gates.md`.
+
 ## 1. Update the interface's snapshot
 
 **When:** once the interface's library checkout (`../e-footprint`) has the refusal. The descriptions of both inputs

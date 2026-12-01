@@ -58,7 +58,7 @@ class TestVideoStreamingJob(unittest.TestCase):
         self.assertTrue(self.job.ram_needed.value, 50 * u.MB_ram)
 
 
-@titled("bug-fixes-2026-11#zero-duration-refused: a streaming job's zero video duration is refused at construction "
+@titled("a streaming job's zero video duration is refused at construction "
         "and on a live edit, naming the input")
 def test_a_zero_video_duration_is_refused_at_input():
     server = Server.from_defaults("Server", storage=Storage.from_defaults("Storage"))

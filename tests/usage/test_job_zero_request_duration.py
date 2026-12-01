@@ -15,7 +15,7 @@ def _refusal(action) -> str:
     return "accepted"
 
 
-@titled("bug-fixes-2026-11#zero-duration-refused: a zero request duration is refused at construction and on a "
+@titled("a zero request duration is refused at construction and on a "
         "live edit, naming the input")
 def test_a_zero_request_duration_is_refused_at_input():
     zero = lambda: SourceValue(0 * u.s)
