@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/)
 
-## [Unreleased]
+## [V27.2.0] - 2026-12-01
 
 ### Added
 - `efootprint.api_utils.system_to_json.systems_to_json(systems, output_filepath=None)` saves several systems to one comparison file, in the order given, the first being the reference. Two systems sharing a System id are refused: make the variant with `duplicate_system(reference)`, which gives the copy its own System id.
