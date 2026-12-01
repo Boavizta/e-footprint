@@ -18,14 +18,24 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Agent guidance — spec revision pending
+### Library-owned examples — spec in review
 
-[`features/agent-guidance/`](features/agent-guidance/spec.md): a short guide for coding agents ships
-in the package, and `python -m efootprint.agent_guide` prints it, a class's reference, a how-to
-topic or the list of examples. The how-to pages move into the package, the earlier web-chat prompt
-and kit leave the repository, and the defects three trial runs met are fixed. Library-only.
-Follow [`resume.md`](features/agent-guidance/resume.md) to revise the spec, plan, source
-annotations and preview around the delivered scenario sources before seeking approval again.
+[`features/library-owned-examples/`](features/library-owned-examples/spec.md): the AI chatbot and
+GenAI marketing video examples move from the interface into the library's packaged scenarios, each
+with a how-to page, and the interface loads every example, Industrial IoT included, from the
+library. Library-led, with a companion plan in the interface. Next: review of the spec, then
+`spec-plan` in each repository.
+
+### Agent guidance — revised spec in review, resumes after the examples
+
+[`features/agent-guidance/`](features/agent-guidance/spec.md): a guide for coding agents ships in
+the package, and `python -m efootprint.agent_guide` prints it, a class's reference, a tutorial, a
+how-to topic or the list of examples. The guide holds the e-commerce tutorial whole; the how-to
+pages move into the package, the earlier web-chat prompt and kit leave the repository, and the
+defects three trial runs met are fixed. Library-only. It waits for the library-owned examples,
+which give it a worked generative-AI model. Then follow
+[`resume.md`](features/agent-guidance/resume.md) to revise the plan, its source annotations and
+the preview around the delivered scenario sources before seeking approval again.
 
 ### Not yet wired: `mkdocs build --strict` in CI
 
@@ -44,11 +54,6 @@ Check the site graph, fleet timelines and the per-device activity, site multipli
 deployment starts walkthrough. Verify visualization resources and downloads resolve from the built site.
 Read the historical checklist and review evidence with
 `git show ee4a3e94:specs/features/executable-modeling-documentation/gates.md`.
-
-### Industrial IoT starter in the interface
-
-Author and approve the companion plan in the interface checkout before replacing its local
-IoT starter with the [packaged baseline](../efootprint/modeling_examples/introductory/iot_industrial.json).
 
 ## Mid-term horizon
 
