@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -637,6 +720,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3397,6 +3508,8 @@
 
 
 
+<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
+
 <h1 id="the-e-footprint-methodology">The e-footprint methodology</h1>
 <h2 id="high-level-modeling-then-refinement">High-level modeling then refinement</h2>
 <p><strong>Ecodesigning with e-footprint is an iterative process.</strong> Since e-footprint is a modeling tool, it is possible (and advised) to <strong>start with a very high level modeling of the studied system</strong>. This first modeling will be very inaccurate but give useful orders of magnitude: I know that the impact potential of my ecodesign initiative will be much greater if my first modeling shows me 1000 tons of CO2 / year than if it shows only 100 kg / year, and I will size my efforts accordingly. An advantage of this approach is that it doesn’t require the installation of any tool. Then, depending on the results of this first analysis, I have 3 choices:</p>
@@ -3406,10 +3519,16 @@
 <li><strong>Decide that the model is detailed enough</strong> to make decisions and got to the next step.</li>
 </ul>
 <h2 id="modeling-analysis">Modeling analysis</h2>
+<p>The tutorials apply this analysis to a complete <a href="../tutorial/#inspect-numerical-results">web service</a>
+and <a href="../tutorial_edge/#inspect-numerical-results">edge fleet</a>. Start with period totals
+and lifecycle phases, then examine the activities and physical sources behind them. Attribution
+views redistribute the same total; their successive columns are not additional emissions. The
+tutorials keep numerical inspection, optional visualizations and explicit assumptions together.</p>
 <p>If the system is big enough, and once the model has been refined enough, comes the analysis time. It consists in <strong>diving into the results of the model to understand where emissions come from and what the emission reduction opportunities are</strong>. For example, if the analysis shows that much of the impact comes from the network, I can look up the network ecodesign best practices for inspiration, or simply ask the tech team. </p>
 <h2 id="simulation-and-priorisation">Simulation and priorisation</h2>
 <p>When ecodesign opportunities or new features are considered, they are implemented as changes to the e-footprint model, e-footprint computes the new impact of the system, and the difference between the old and the new footprint is the <strong>environmental return on investment of the action</strong>. Since modeling often takes orders of magnitude less time than implementing, this approach allows for an efficient <strong>prioritization of effort: you will finally be able to choose the most impactful best practice for your particular conditions</strong> !</p>
 <p>This simulation loop should be re-triggered at every <strong>structuring decision</strong> of the service lifecycle — scaling up, adding a feature (typically an AI capability), considering an ecodesign action, changing hosting — not only once after the model is first refined. Modeling before deciding puts the trade-off back on informed ground.</p>
+<!-- @planned agent-guidance#support-results Add a results-reading section on totals, dominant contributors, uncertainty and effort proportional to absolute savings, reusing executable result-inspection snippets. -->
 
 
 

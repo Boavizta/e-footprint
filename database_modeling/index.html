@@ -9,7 +9,7 @@
       
       
       
-        <link rel="prev" href="../machine_learning_workflow/">
+        <link rel="prev" href="../video_streaming/">
       
       
         <link rel="next" href="../serverless_modeling/">
@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -574,6 +657,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -637,10 +748,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-a-database-maps-onto-the-primitives" class="md-nav__link">
+  <a href="#choose-the-database-inputs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How a database maps onto the primitives
+        Choose the database inputs
       
     </span>
   </a>
@@ -648,13 +759,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#python-sketch" class="md-nav__link">
+  <a href="#run-the-worked-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Python sketch
+        Run the worked example
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-the-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model the database
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model the database">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#describe-query-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe query work
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3348,10 +3487,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-a-database-maps-onto-the-primitives" class="md-nav__link">
+  <a href="#choose-the-database-inputs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How a database maps onto the primitives
+        Choose the database inputs
       
     </span>
   </a>
@@ -3359,13 +3498,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#python-sketch" class="md-nav__link">
+  <a href="#run-the-worked-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Python sketch
+        Run the worked example
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-the-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model the database
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model the database">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#describe-query-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe query work
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3397,95 +3564,121 @@
 
 
 
+<p><a href="../downloads/database_modeling.ipynb">Notebook</a> · <a href="../downloads/database_modeling_without_plots.ipynb">Notebook without plots</a> · <a href="../downloads/database_modeling.py">Python</a> · <a href="../downloads/database_modeling_without_plots.py">Python without plots</a></p>
 <h1 id="how-to-model-a-database">How to model a database</h1>
-<p>e-footprint does not have a first-class abstraction for databases. A
-database is modeled by composing the primitives used for any backend
-workload: a <a href="../Server/">Server</a>, a <a href="../Storage/">Storage</a>, and a set of <a href="../Job/">Job</a>s.
-A database-flavoured <code>Service</code>, plugged in through the server's
-installed-services mechanism, would bundle a sensible engine baseline
-and canonical query templates — that would be a welcome contribution.</p>
-<blockquote>
-<p>Load this scenario in the e-footprint interface:
-<a href="https://e-footprint.boavizta.org/example/ecommerce/">E-commerce web/database scenario</a></p>
-</blockquote>
-<h2 id="how-a-database-maps-onto-the-primitives">How a database maps onto the primitives</h2>
+<p>A database combines a <a href="../Server/">Server</a>, persistent <a href="../Storage/">Storage</a> and
+one <a href="../Job/">Job</a> for each kind of query. e-footprint has no separate database
+abstraction: describe the engine's standing needs, the data it keeps and the
+operations it performs with these primitives.</p>
+<p><a href="https://e-footprint.boavizta.org/example/ecommerce/">Load the full e-commerce scenario</a>.</p>
+<h2 id="choose-the-database-inputs">Choose the database inputs</h2>
 <ul>
-<li><strong>Engine baseline.</strong> Use <a href="../Server/#base_ram_consumption">Server.base_ram_consumption</a> and
-  <a href="../Server/#base_compute_consumption">Server.base_compute_consumption</a> for the RAM and CPU the
-  engine holds independently of queries — buffer pool, connection
-  workers, background tasks. Both default to zero, so they are easy to
-  forget.</li>
-<li><strong>On-disk footprint.</strong> Use <a href="../Storage/#base_storage_need">Storage.base_storage_need</a> for
-  existing tables and indexes at t=0, <a href="../Storage/#data_storage_duration">Storage.data_storage_duration</a>
-  for retention, <a href="../Storage/#data_replication_factor">Storage.data_replication_factor</a> for replicas.
-  <a href="../Storage/">Storage</a> already accounts for both the manufacturing and the
-  operational energy of the persistent volumes; do not model them
-  separately.</li>
-<li><strong>Query workload.</strong> Use one <a href="../Job/">Job</a> <em>per kind of operation</em>, not
-  one averaged job. Set <a href="../Job/#compute_needed">Job.compute_needed</a>, <a href="../Job/#ram_needed">Job.ram_needed</a>,
-  and <a href="../Job/#request_duration">Job.request_duration</a> for what a single query holds;
-  <a href="../Job/#data_transferred">Job.data_transferred</a> for the network payload;
-  <a href="../Job/#data_stored">Job.data_stored</a> for the net per-call storage growth.</li>
+<li><strong>Engine baseline.</strong> Put the resources held independently of queries in
+  <a href="../Server/#base_ram_consumption">base_ram_consumption</a> and
+  <a href="../Server/#base_compute_consumption">base_compute_consumption</a>. Include buffer
+  pools, connection workers and background tasks such as checkpointing and
+  autovacuum. Both inputs default to zero; an idle database can still need them.</li>
+<li><strong>Persistent data.</strong> Set <a href="../Storage/#base_storage_need">base_storage_need</a> to
+  the existing tables and indexes at the start of the modeled period, including
+  their replicas. Check
+  <a href="../Storage/#data_storage_duration">data_storage_duration</a> against your retention
+  policy and <a href="../Storage/#data_replication_factor">data_replication_factor</a> against
+  the replica count for job-driven growth; that factor does not multiply the
+  baseline again. Storage accounts for its hardware manufacturing and
+  operating energy; counting those volumes again on the server double-counts them.</li>
+<li><strong>Each operation type.</strong> Describe the CPU and RAM occupied by one query with
+  <a href="../Job/#compute_needed">compute_needed</a> and <a href="../Job/#ram_needed">ram_needed</a>, for
+  its <a href="../Job/#request_duration">request_duration</a>. Separate the network payload,
+  <a href="../Job/#data_transferred">data_transferred</a>, from the net durable growth,
+  <a href="../Job/#data_stored">data_stored</a>. A write can transfer data and add stored data
+  in the same call; a read usually adds none.</li>
 </ul>
-<h2 id="python-sketch">Python sketch</h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"PostgreSQL storage"</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">base_storage_need</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_stored</span><span class="p">),</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">db_server</span> <span class="o">=</span> <span class="n">Server</span><span class="p">(</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"PostgreSQL server"</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="c1"># serverless models a managed / serverless database: pay-per-use,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="c1"># fractional instances that track demand rather than a fixed fleet.</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">server_type</span><span class="o">=</span><span class="n">ServerTypes</span><span class="o">.</span><span class="n">serverless</span><span class="p">(),</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">base_ram_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_ram</span><span class="p">),</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="c1"># remaining params fall back to defaults</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">read_query</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="s2">"SELECT"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">)</span>
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">write_query</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="s2">"INSERT"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">40</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">50</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="p">)</span>
+<h2 id="run-the-worked-example">Run the worked example</h2>
+<p>Install <code>efootprint</code>. Hardware sizing uses the Boavizta API;
+<code>efootprint[boaviztapi]</code> adds an offline fallback.</p>
+<p>The example models catalogue reads, cart writes and order writes as separate
+jobs. Replace its illustrative assumptions with measurements for your engine
+and queries, citing a <code>Source</code> on the inputs. Check retention and replication
+defaults against your deployment.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.abstract_modeling_classes.source_objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">SourceObject</span><span class="p">,</span> <span class="n">SourceValue</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.builders.hardware.boavizta_cloud_server</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoaviztaCloudServer</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">u</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.server_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ServerTypes</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.hardware.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">Storage</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.usage.job</span><span class="w"> </span><span class="kn">import</span> <span class="n">Job</span>
 </span></code></pre></div>
-<p>The values above sketch a modest PostgreSQL deployment under steady
-load: a couple of gigabytes of shared buffers, continuous background
-workers (checkpointer, autovacuum), and queries in the millisecond
-range. They are illustrative, not measured — profile your own setup or
-cite a credible source in a <code>Source</code>.</p>
+<div class="language-text highlight"><pre><span></span><code>2026-12-01 12:18:19,761 - INFO - Imported BoaviztaCloudServer in 0.03566 seconds.
+</code></pre></div>
+<h2 id="model-the-database">Model the database</h2>
+<p>Let's start with the hardware that holds the product data. <code>Storage</code> describes
+the persistent data, while the server describes the machine running the engine.
+Passing <code>storage=db_storage</code> connects these objects: it is the storage attached
+to this server, rather than a second independent copy.</p>
+<p><code>Storage.from_defaults</code> fills unspecified inputs with defaults and lets us
+override the starting amount of data. <code>BoaviztaCloudServer.from_defaults</code> also
+uses a provider and instance type to obtain a reference hardware profile. Here
+that profile is a sizing proxy for an on-premise database. <code>on_premise()</code> keeps
+its provisioned capacity available throughout the modeled period.</p>
+<p>The engine's background RAM and CPU needs are separate from the work of queries.
+Idle power defaults to zero in this example; replace that assumption with a
+measurement when accounting for idle electricity. Storage accounts for its own
+hardware and energy, so those volumes should not be counted again on the server.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">db_storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">"Product database storage"</span><span class="p">,</span> <span class="n">base_storage_need</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">200</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_stored</span><span class="p">))</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">db_server</span> <span class="o">=</span> <span class="n">BoaviztaCloudServer</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="s2">"Product database server"</span><span class="p">,</span> <span class="n">server_type</span><span class="o">=</span><span class="n">ServerTypes</span><span class="o">.</span><span class="n">on_premise</span><span class="p">(),</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">provider</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"scaleway"</span><span class="p">),</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">instance_type</span><span class="o">=</span><span class="n">SourceObject</span><span class="p">(</span><span class="s2">"ent1-l"</span><span class="p">),</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">base_ram_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">GB_ram</span><span class="p">),</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">base_compute_consumption</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">average_carbon_intensity</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">g</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">kWh</span><span class="p">),</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">storage</span><span class="o">=</span><span class="n">db_storage</span><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="describe-query-work">Describe query work</h3>
+<p>A <code>Job</code> describes one execution of an operation and links it to the server doing
+the work. Duration says how long its CPU and RAM are occupied. Data transferred
+is the network payload; data stored is the net addition to persistent data.</p>
+<p>Keep reads, cart writes and order writes as separate jobs so their different
+resource needs and data growth remain visible. At this stage we describe the
+cost of one operation. The journey and demand will tell us how often it happens.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">read_catalog</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">"Read product catalog"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">20</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">write_cart</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="s2">"Write cart row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">40</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">50</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">write_order</span> <span class="o">=</span> <span class="n">Job</span><span class="p">(</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="s2">"Write order row"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">db_server</span><span class="p">,</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">request_duration</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">ms</span><span class="p">),</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">compute_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cpu_core</span><span class="p">),</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">ram_needed</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">80</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">MB_ram</span><span class="p">),</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">data_transferred</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB_stored</span><span class="p">))</span>
+</span></code></pre></div>
 <h2 id="pitfalls">Pitfalls</h2>
 <ul>
-<li><strong>Averaging reads and writes into a single job.</strong> They differ by
-  orders of magnitude on <code>data_stored</code> and often on <code>compute_needed</code>.
-  Model the mix via multiple <a href="../Job/">Job</a> instances.</li>
-<li><strong>Confusing transfer and storage.</strong> <a href="../Job/#data_transferred">Job.data_transferred</a> is
-  the per-call network payload; <a href="../Job/#data_stored">Job.data_stored</a> is the per-call
-  contribution to durable storage. Both can be non-zero on the same
-  job.</li>
-<li><strong>Forgetting the engine baseline.</strong> The defaults for
-  <a href="../Server/#base_ram_consumption">Server.base_ram_consumption</a> and
-  <a href="../Server/#base_compute_consumption">Server.base_compute_consumption</a> are zero. A database with no
-  queries still consumes resources.</li>
+<li><strong>Averaging different operations.</strong> A single average of reads and writes hides
+  their different compute needs and durable data growth. Give distinct operation
+  types their own jobs and represent their frequencies in the usage journey.</li>
+<li><strong>Mixing transfer with storage.</strong> A response payload is network traffic; only
+  the net data retained by the database contributes to durable storage growth.
+  Repeated reads do not store another copy of the result on each call.</li>
+<li><strong>Omitting background engine needs.</strong> A quiet database still needs RAM and CPU.
+  The zero baseline defaults omit those standing needs.</li>
 </ul>
-<p>See <a href="../server_to_server_interaction/">server_to_server_interaction</a> for how to wire these jobs into
-a usage journey alongside an upstream web server.</p>
-<p>The interactive scenario uses an e-commerce journey so the same loaded
-model can be read from three angles: the product journey, the database
-server, and the server-to-server calls between them.</p>
+<p>The <a href="../server_to_server_interaction/">server-to-server guide</a> connects these jobs
+to the calling web application.</p>
+<p>Continue with the <a href="../tutorial/#geographic-demand">complete tutorial</a> to add demand and inspect the model's footprint.</p>
 
 
 

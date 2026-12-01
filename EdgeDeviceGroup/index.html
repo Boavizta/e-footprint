@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -1255,6 +1366,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#common-pitfalls" class="md-nav__link">
@@ -3432,6 +3554,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#common-pitfalls" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3561,6 +3694,8 @@
 
 <h1 id="edgedevicegroup">EdgeDeviceGroup</h1>
 <p>A composition node grouping <a href="../EdgeDevice/">EdgeDevice</a>s and other <a href="./">EdgeDeviceGroup</a>s with multiplicities. Lets a deployment template (a building, a vehicle, a fleet) describe how many of each device it contains, with arbitrary nesting.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Factory site</strong> from <a href="../tutorial_edge/">Industrial IoT fleet</a>.</p>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <p>Cycles in the group hierarchy are forbidden — a group cannot contain itself transitively. The model raises error if a cycle is introduced. Counts in <a href="./#sub_group_counts">EdgeDeviceGroup.sub_group_counts</a> and <a href="./#edge_device_counts">EdgeDeviceGroup.edge_device_counts</a> must be dimensionless and non-negative.</p>
 <h2 id="params">Params</h2>
@@ -3613,7 +3748,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_ec84b1 {
+             #mynetwork_9980dd {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3635,7 +3770,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_ec84b1" class="card-body"></div>
+            <div id="mynetwork_9980dd" class="card-body"></div>
         </div>
 
 
@@ -3665,7 +3800,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_ec84b1');
+                  var container = document.getElementById('mynetwork_9980dd');
 
 
 
@@ -3736,7 +3871,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_device_group_no_cycle_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Factory_site_no_cycle_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="effective_nb_of_units_within_root">effective_nb_of_units_within_root</h3>
 <p>How many copies of this group exist when the hierarchy is unrolled from the root group: 1 for a root group, otherwise the sum across each parent of (parent's effective count) times (count of this group within that parent).  </p>
 <p>Example value: 1   </p>
@@ -3778,7 +3913,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_281302 {
+             #mynetwork_871ab6 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3800,7 +3935,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_281302" class="card-body"></div>
+            <div id="mynetwork_871ab6" class="card-body"></div>
         </div>
 
 
@@ -3830,7 +3965,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_281302');
+                  var container = document.getElementById('mynetwork_871ab6');
 
 
 
@@ -3901,7 +4036,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_device_group_effective_nb_of_units_within_root.html' target='_blank'>link to root group count of 1’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Factory_site_effective_nb_of_units_within_root.html' target='_blank'>link to root group count of 1’s full calculation graph</a>.</p>
 
 
 

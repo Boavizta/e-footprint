@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3815,18 +3926,13 @@
 <p>Unit: kilogram.</p>
 <h3 id="components">components</h3>
 <p>List of <code>EdgeComponent</code>s that make up the device (typically RAM, CPU, storage, or workload).</p>
-<p>A list of <a href="../EdgeRAMComponent/">EdgeRAMComponents</a>.</p>
+<p>A list of <a href="../EdgeCPUComponent/">EdgeCPUComponents</a>.</p>
 <h3 id="lifespan">lifespan</h3>
 <p>Expected time before the device is replaced. Embodied carbon is amortised over this duration.</p>
 <p>Unit: year.</p>
 <h2 id="backwards-links">Backwards links</h2>
 <ul>
-<li>
-<p><a href="../RecurrentEdgeDeviceNeed/">RecurrentEdgeDeviceNeed</a></p>
-</li>
-<li>
-<p><a href="../EdgeDeviceGroup/">EdgeDeviceGroup</a></p>
-</li>
+<li><a href="../RecurrentEdgeDeviceNeed/">RecurrentEdgeDeviceNeed</a></li>
 </ul>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="lifespan_validation">lifespan_validation</h3>
@@ -3871,7 +3977,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_e36073 {
+             #mynetwork_538c97 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3893,7 +3999,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_e36073" class="card-body"></div>
+            <div id="mynetwork_538c97" class="card-body"></div>
         </div>
 
 
@@ -3923,12 +4029,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_e36073');
+                  var container = document.getElementById('mynetwork_538c97');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value\n=\nno value logically dependent on Lifespan logically dependent on Usage span\n=\nno value logically dependent on 6 yr logically dependent on 6 yr\n=\nno value", "x": 0.0, "y": 300}, {"color": null, "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": -75.0, "y": 150}, {"color": null, "id": "Usage span", "label": "Usage span", "shape": "dot", "size": 15, "title": "Usage span = 6 yr", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value\n=\nno value logically dependent on Lifespan logically dependent on Usage span\n=\nno value logically dependent on 6 yr logically dependent on 1 d\n=\nno value", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Usage span", "label": "Usage span", "shape": "dot", "size": 15, "title": "Usage span = 1 d", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Lifespan", "to": "no value"}, {"arrows": "to", "from": "Usage span", "to": "no value"}]);
 
                   nodeColors = {};
@@ -3994,7 +4100,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_lifespan_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_lifespan_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="component_needs_edge_device_validation">component_needs_edge_device_validation</h3>
 <p>Validates that every <a href="../RecurrentEdgeComponentNeed/">RecurrentEdgeComponentNeed</a> loaded onto this device targets a component that actually belongs to it.  </p>
 <p>Example value: no value  </p>
@@ -4036,7 +4142,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_bd0ad5 {
+             #mynetwork_49677e {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4058,7 +4164,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_bd0ad5" class="card-body"></div>
+            <div id="mynetwork_49677e" class="card-body"></div>
         </div>
 
 
@@ -4088,7 +4194,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_bd0ad5');
+                  var container = document.getElementById('mynetwork_49677e');
 
 
 
@@ -4159,14 +4265,13 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_component_needs_edge_device_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_component_needs_edge_device_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="total_nb_of_units">total_nb_of_units</h3>
 <p>How many copies of the device are deployed in total once group hierarchies are unrolled. Defaults to 1 if the device is not in any <a href="../EdgeDeviceGroup/">EdgeDeviceGroup</a>.  </p>
-<p>Example value: 2   </p>
+<p>Example value: 1   </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../EdgeDeviceGroup/#edge_device_counts">unnamed source</a></li>
-<li><a href="../EdgeDeviceGroup/#effective_nb_of_units_within_root">root group count of 1</a>  </li>
+<li></li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4202,7 +4307,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_7dcba8 {
+             #mynetwork_413410 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4224,7 +4329,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_7dcba8" class="card-body"></div>
+            <div id="mynetwork_413410" class="card-body"></div>
         </div>
 
 
@@ -4254,13 +4359,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_7dcba8');
+                  var container = document.getElementById('mynetwork_413410');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": 0.0, "y": 300}, {"color": null, "id": "unnamed source", "label": "unnamed source", "shape": "dot", "size": 15, "title": "unnamed source = 2", "x": -75.0, "y": 150}, {"color": null, "id": "root group count of 1", "label": "root group count of\n1", "shape": "dot", "size": 15, "title": "root group count of 1 = 1", "x": 75.0, "y": 150}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "unnamed source", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "root group count of 1", "to": "Total nb per ensemble"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": 0.0, "y": 150}]);
+                  edges = new vis.DataSet([]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4325,16 +4430,16 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_total_nb_of_units.html' target='_blank'>link to Total nb per ensemble’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_total_nb_of_units.html' target='_blank'>link to no group (default count = 1)’s full calculation graph</a>.</p>
 <h3 id="structure_manufacturing_footprint_per_usage_pattern">structure_manufacturing_footprint_per_usage_pattern</h3>
 <p>Hourly manufacturing-phase emissions of the chassis (excluding components), broken down by usage pattern.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t, <br />
+EdgeUsagePattern Reference supplement deployment (abd0ab1c-41d): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="../EdgeUsagePattern/#nb_deployments_in_parallel">Hourly nb of deployments in parallel</a></li>
-<li><a href="./#total_nb_of_units">Total nb per ensemble</a></li>
+<li><a href="./#total_nb_of_units">no group (default count = 1)</a></li>
 <li><a href="./#structure_carbon_footprint_manufacturing">Structure manufacturing carbon footprint</a></li>
 <li><a href="./#lifespan">Lifespan</a>  </li>
 </ul>
@@ -4372,7 +4477,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_90eed4 {
+             #mynetwork_2b3036 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4394,7 +4499,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_90eed4" class="card-body"></div>
+            <div id="mynetwork_2b3036" class="card-body"></div>
         </div>
 
 
@@ -4424,13 +4529,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_90eed4');
+                  var container = document.getElementById('mynetwork_2b3036');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly structure manufacturing footprint for Default edge usage pattern", "label": "Hourly structure\nmanufacturing\nfootprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Default edge usage pattern\n=\nHourly nb of deployments in parallel * Total nb per ensemble * (Structure\nmanufacturing carbon footprint / Lifespan) * one hour\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M * 2 * (50 kg / 6 yr)\n* 1 h\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n52597 values from 2025-01-01 00:00:00+00:00 to 2031-01-01 13:00:00+00:00:\nfirst=0, last=0, mean=393 , min=0, max=1 k, std=488 hourly occurrences average 6\nyr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M", "x": -225.0, "y": 450}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": -75.0, "y": 450}, {"color": null, "id": "Structure manufacturing carbon footprint", "label": "Structure\nmanufacturing carbon\nfootprint", "shape": "dot", "size": 15, "title": "Structure manufacturing carbon footprint = 50 kg", "x": 75.0, "y": 450}, {"color": null, "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 225.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly structure manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly structure manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Structure manufacturing carbon footprint", "to": "Hourly structure manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly structure manufacturing footprint for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly structure manufacturing footprint for Reference supplement deployment", "label": "Hourly structure\nmanufacturing\nfootprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Reference supplement deployment\n=\nHourly nb of deployments in parallel * no group (default count\n=\n1) * (Structure manufacturing carbon footprint / Lifespan) * one hour\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979 * 1 * (50 kg / 6 yr) * 1 h\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg", "x": 0.0, "y": 750}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 1 d\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979", "x": -225.0, "y": 600}, {"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": -75.0, "y": 600}, {"color": "darkred", "id": "Structure manufacturing carbon footprint", "label": "Structure\nmanufacturing carbon\nfootprint", "shape": "dot", "size": 15, "title": "Structure manufacturing carbon footprint = 50 kg", "x": 75.0, "y": 600}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 225.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly structure manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "no group (default count = 1)", "to": "Hourly structure manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Structure manufacturing carbon footprint", "to": "Hourly structure manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly structure manufacturing footprint for Reference supplement deployment"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4495,19 +4600,25 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_structure_manufacturing_footprint_per_usage_pattern.html' target='_blank'>link to Hourly structure manufacturing footprint for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_structure_manufacturing_footprint_per_usage_pattern.html' target='_blank'>link to Hourly structure manufacturing footprint for Reference supplement deployment’s full calculation graph</a>.</p>
 <h3 id="instances_manufacturing_footprint_per_usage_pattern">instances_manufacturing_footprint_per_usage_pattern</h3>
 <p>Hourly manufacturing-phase emissions of the whole device (chassis plus all components), broken down by usage pattern. Components with no needs at a pattern count as part of the chassis there: their embodied carbon amortizes with the deployment.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t, <br />
+EdgeUsagePattern Reference supplement deployment (abd0ab1c-41d): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#structure_manufacturing_footprint_per_usage_pattern">Hourly structure manufacturing footprint for Default edge usage pattern</a></li>
-<li><a href="../EdgeRAMComponent/#manufacturing_footprint_per_edge_device_per_usage_pattern">Hourly manufacturing footprint per edge device for Default edge usage pattern</a></li>
-<li><a href="./#total_nb_of_units">Total nb per ensemble</a></li>
-<li><a href="../EdgeCPUComponent/#manufacturing_footprint_per_edge_device_per_usage_pattern">Hourly manufacturing footprint per edge device for Default edge usage pattern</a></li>
-<li><a href="../EdgeStorage/#manufacturing_footprint_per_edge_device_per_usage_pattern">Hourly manufacturing footprint per edge device for Default edge usage pattern</a>  </li>
+<li><a href="./#structure_manufacturing_footprint_per_usage_pattern">Hourly structure manufacturing footprint for Reference supplement deployment</a></li>
+<li><a href="../EdgeCPUComponent/#manufacturing_footprint_per_edge_device_per_usage_pattern">Hourly manufacturing footprint per edge device for Reference supplement deployment</a></li>
+<li><a href="./#total_nb_of_units">no group (default count = 1)</a></li>
+<li><a href="../EdgeUsagePattern/#nb_deployments_in_parallel">Hourly nb of deployments in parallel</a></li>
+<li><a href="../EdgeRAMComponent/#carbon_footprint_manufacturing_per_unit">Carbon footprint manufacturing per unit</a></li>
+<li><a href="../EdgeRAMComponent/#nb_of_units">Number of units</a></li>
+<li><a href="../EdgeRAMComponent/#lifespan">Lifespan</a></li>
+<li><a href="../EdgeStorage/#manufacturing_footprint_per_edge_device_per_usage_pattern">Hourly manufacturing footprint per edge device for Reference supplement deployment</a></li>
+<li><a href="../EdgeWorkloadComponent/#carbon_footprint_manufacturing_per_unit">Carbon footprint manufacturing per unit</a></li>
+<li><a href="../EdgeWorkloadComponent/#nb_of_units">Number of units</a></li>
+<li><a href="../EdgeWorkloadComponent/#lifespan">Lifespan</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4543,7 +4654,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_680ab4 {
+             #mynetwork_2a5505 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4565,7 +4676,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_680ab4" class="card-body"></div>
+            <div id="mynetwork_2a5505" class="card-body"></div>
         </div>
 
 
@@ -4595,13 +4706,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_680ab4');
+                  var container = document.getElementById('mynetwork_2a5505');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint for Default edge usage pattern", "label": "Hourly instances\nmanufacturing\nfootprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint for Default edge usage pattern\n=\nHourly structure manufacturing footprint for Default edge usage pattern + Hourly\nmanufacturing footprint per edge device for Default edge usage pattern * Total\nnb per ensemble + Hourly manufacturing footprint per edge device for Default\nedge usage pattern * Total nb per ensemble + Hourly manufacturing footprint per\nedge device for Default edge usage pattern * Total nb per ensemble\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t + 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=3.93 t, min=0, max=7.86 t, std=2.27 t * 2 + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=3.93 t,\nmin=0, max=7.86 t, std=2.27 t * 2 + 105192 values from 2025-01-01 00:00:00+00:00\nto 2037-01-01 00:00:00+00:00: first=0, last=0, mean=16.1 t, min=0, max=32.2 t,\nstd=9.29 t * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t", "x": 0.0, "y": 750}, {"color": null, "id": "Hourly structure manufacturing footprint for Default edge usage pattern", "label": "Hourly structure\nmanufacturing\nfootprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Default edge usage pattern\n=\nHourly nb of deployments in parallel * Total nb per ensemble * (Structure\nmanufacturing carbon footprint / Lifespan) * one hour\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M * 2 * (50 kg / 6 yr)\n* 1 h\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t", "x": -400.0, "y": 600}, {"color": null, "id": "Hourly manufacturing footprint per edge device for Default edge usage pattern", "label": "Hourly manufacturing\nfootprint per edge\ndevice for Default\nedge usage pattern", "shape": "dot", "size": 15, "title": "Hourly manufacturing footprint per edge device for Default edge usage pattern\n=\nHourly nb of deployments in parallel * (Carbon footprint manufacturing /\nLifespan) * one hour\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M * (20 kg / 6 yr) * 1\nh\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.93 t, min=0, max=7.86 t, std=2.27 t", "x": 0.0, "y": 600}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": -375.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly structure manufacturing footprint for Default edge usage pattern", "to": "Hourly instances manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Default edge usage pattern", "to": "Hourly instances manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly instances manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Default edge usage pattern", "to": "Hourly instances manufacturing footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Default edge usage pattern", "to": "Hourly instances manufacturing footprint for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint for Reference supplement deployment", "label": "Hourly instances\nmanufacturing\nfootprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint for Reference supplement deployment\n=\nHourly structure manufacturing footprint for Reference supplement deployment +\nHourly manufacturing footprint per edge device for Reference supplement\ndeployment * no group (default count\n=\n1) + (Hourly nb of deployments in parallel * Carbon footprint manufacturing per\nunit * Number of units / Lifespan) * one hour * no group (default count\n=\n1) + Hourly manufacturing footprint per edge device for Reference supplement\ndeployment * no group (default count\n=\n1) + (Hourly nb of deployments in parallel * Carbon footprint manufacturing per\nunit * Number of units / Lifespan) * one hour * no group (default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg + 48 values from\n2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=380 mg,\nmean=380 mg, min=0, max=761 mg, std=372 mg * 1 + (48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0,\nmax=2 , std=0.979 * 20 kg * 1 / 6 yr) * 1 h * 1 + 48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=3.04 g, mean=3.04 g,\nmin=0, max=6.08 g, std=2.98 g * 1 + (48 values from 2025-01-01 00:00:00+00:00 to\n2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0, max=2 , std=0.979 *\n100 kg * 1 / 6 yr) * 1 h * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly structure manufacturing footprint for Reference supplement deployment", "label": "Hourly structure\nmanufacturing\nfootprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Reference supplement deployment\n=\nHourly nb of deployments in parallel * no group (default count\n=\n1) * (Structure manufacturing carbon footprint / Lifespan) * one hour\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979 * 1 * (50 kg / 6 yr) * 1 h\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg", "x": -375.0, "y": 750}, {"color": null, "id": "Hourly manufacturing footprint per edge device for Reference supplement deployment", "label": "Hourly manufacturing\nfootprint per edge\ndevice for Reference\nsupplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly manufacturing footprint per edge device for Reference supplement\ndeployment\n=\nHourly nb of deployments in parallel * (Carbon footprint manufacturing /\nLifespan) * one hour\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979 * (20 kg / 6 yr) * 1 h\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=380 mg, mean=380 mg, min=0, max=761 mg, std=372 mg", "x": -225.0, "y": 750}, {"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": -225.0, "y": 600}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 1 d\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979", "x": -375.0, "y": 600}, {"color": "darkred", "id": "Carbon footprint manufacturing per unit", "label": "Carbon footprint\nmanufacturing per\nunit", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing per unit = 20 kg", "x": 0.0, "y": 450}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 337.5, "y": 300}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 75.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly structure manufacturing footprint for Reference supplement deployment", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Reference supplement deployment", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "no group (default count = 1)", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Carbon footprint manufacturing per unit", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Number of units", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Reference supplement deployment", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Carbon footprint manufacturing per unit", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Number of units", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint for Reference supplement deployment"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4666,18 +4777,17 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_instances_manufacturing_footprint_per_usage_pattern.html' target='_blank'>link to Hourly instances manufacturing footprint for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_instances_manufacturing_footprint_per_usage_pattern.html' target='_blank'>link to Hourly instances manufacturing footprint for Reference supplement deployment’s full calculation graph</a>.</p>
 <h3 id="instances_energy_per_usage_pattern">instances_energy_per_usage_pattern</h3>
 <p>Hourly energy consumed by the whole device, broken down by usage pattern. Equal to the sum of component-level energy multiplied by the device count.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh, <br />
+EdgeUsagePattern Reference supplement deployment (abd0ab1c-41d): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../EdgeRAMComponent/#energy_per_edge_device_per_usage_pattern">Hourly energy consumed by per edge device for Default edge usage pattern</a></li>
-<li><a href="../EdgeCPUComponent/#energy_per_edge_device_per_usage_pattern">Hourly energy consumed by per edge device for Default edge usage pattern</a></li>
-<li><a href="../EdgeStorage/#energy_per_edge_device_per_usage_pattern">Hourly energy consumed by per edge device for Default edge usage pattern</a></li>
-<li><a href="./#total_nb_of_units">Total nb per ensemble</a>  </li>
+<li><a href="../EdgeCPUComponent/#energy_per_edge_device_per_usage_pattern">Hourly energy consumed by per edge device for Reference supplement deployment</a></li>
+<li><a href="../EdgeStorage/#energy_per_edge_device_per_usage_pattern">Hourly energy consumed by per edge device for Reference supplement deployment</a></li>
+<li><a href="./#total_nb_of_units">no group (default count = 1)</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4713,7 +4823,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_89a48c {
+             #mynetwork_088c12 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4735,7 +4845,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_89a48c" class="card-body"></div>
+            <div id="mynetwork_088c12" class="card-body"></div>
         </div>
 
 
@@ -4765,13 +4875,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_89a48c');
+                  var container = document.getElementById('mynetwork_088c12');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly energy consumed by instances for Default edge usage pattern", "label": "Hourly energy\nconsumed by\ninstances for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances for Default edge usage pattern\n=\n(Hourly energy consumed by per edge device for Default edge usage pattern +\nHourly energy consumed by per edge device for Default edge usage pattern) *\nTotal nb per ensemble\n=\n(105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=41.3 MWh, min=0, max=82.7 MWh, std=23.9 MWh + 105192\nvalues from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0,\nlast=0, mean=65.1 MWh, min=0, max=130 MWh, std=37.6 MWh) * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly energy consumed by per edge device for Default edge usage pattern", "label": "Hourly energy\nconsumed by per edge\ndevice for Default\nedge usage pattern", "shape": "dot", "size": 15, "title": "Hourly energy consumed by per edge device for Default edge usage pattern\n=\nHourly nb of deployments in parallel * Unitary power for Default edge usage\npattern * one hour\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M * 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=4 W, last=4 W,\nmean=4 W, min=4 W, max=4 W, std=0 * 1 h\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=41.3 MWh, min=0, max=82.7 MWh, std=23.9 MWh", "x": -375.0, "y": 1050}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": 375.0, "y": 1050}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly energy consumed by per edge device for Default edge usage pattern", "to": "Hourly energy consumed by instances for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Default edge usage pattern", "to": "Hourly energy consumed by instances for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Default edge usage pattern", "to": "Hourly energy consumed by instances for Default edge usage pattern"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly energy consumed by instances for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly energy consumed by instances for Reference supplement deployment", "label": "Hourly energy\nconsumed by\ninstances for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances for Reference supplement deployment\n=\nHourly energy consumed by per edge device for Reference supplement deployment *\nno group (default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly energy consumed by per edge device for Reference supplement deployment", "label": "Hourly energy\nconsumed by per edge\ndevice for Reference\nsupplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly energy consumed by per edge device for Reference supplement deployment\n=\nHourly nb of deployments in parallel * Unitary power for Reference supplement\ndeployment * one hour\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979 * 48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=6 W, last=6 W, mean=6 W,\nmin=6 W, max=6 W, std=0 * 1 h\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh", "x": -300.0, "y": 1200}, {"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": 300.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly energy consumed by per edge device for Reference supplement deployment", "to": "Hourly energy consumed by instances for Reference supplement deployment"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Reference supplement deployment", "to": "Hourly energy consumed by instances for Reference supplement deployment"}, {"arrows": "to", "from": "no group (default count = 1)", "to": "Hourly energy consumed by instances for Reference supplement deployment"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4836,18 +4946,17 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_instances_energy_per_usage_pattern.html' target='_blank'>link to Hourly energy consumed by instances for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_instances_energy_per_usage_pattern.html' target='_blank'>link to Hourly energy consumed by instances for Reference supplement deployment’s full calculation graph</a>.</p>
 <h3 id="use_footprint_per_usage_pattern">use_footprint_per_usage_pattern</h3>
 <p>Hourly carbon emissions caused by device electricity use, broken down by usage pattern. Equal to component-level use footprints summed and multiplied by the device count.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t, <br />
+EdgeUsagePattern Reference supplement deployment (abd0ab1c-41d): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../EdgeRAMComponent/#use_footprint_per_edge_device_per_usage_pattern">Use footprint per edge device for Default edge usage pattern</a></li>
-<li><a href="../EdgeCPUComponent/#use_footprint_per_edge_device_per_usage_pattern">Use footprint per edge device for Default edge usage pattern</a></li>
-<li><a href="../EdgeStorage/#use_footprint_per_edge_device_per_usage_pattern">Use footprint per edge device for Default edge usage pattern</a></li>
-<li><a href="./#total_nb_of_units">Total nb per ensemble</a>  </li>
+<li><a href="../EdgeCPUComponent/#use_footprint_per_edge_device_per_usage_pattern">Use footprint per edge device for Reference supplement deployment</a></li>
+<li><a href="../EdgeStorage/#use_footprint_per_edge_device_per_usage_pattern">Use footprint per edge device for Reference supplement deployment</a></li>
+<li><a href="./#total_nb_of_units">no group (default count = 1)</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4883,7 +4992,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_4d4e86 {
+             #mynetwork_907701 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4905,7 +5014,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_4d4e86" class="card-body"></div>
+            <div id="mynetwork_907701" class="card-body"></div>
         </div>
 
 
@@ -4935,13 +5044,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_4d4e86');
+                  var container = document.getElementById('mynetwork_907701');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Use footprint for Default edge usage pattern", "label": "Use footprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Use footprint for Default edge usage pattern\n=\n(Use footprint per edge device for Default edge usage pattern + Use footprint\nper edge device for Default edge usage pattern) * Total nb per ensemble\n=\n(105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.51 t, min=0, max=7.03 t, std=2.03 t + 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=5.53 t, min=0, max=11.1 t, std=3.19 t) * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t", "x": 0.0, "y": 1350}, {"color": null, "id": "Use footprint per edge device for Default edge usage pattern", "label": "Use footprint per\nedge device for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Use footprint per edge device for Default edge usage pattern\n=\nHourly energy consumed by per edge device for Default edge usage pattern *\nAverage carbon intensity\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=41.3 MWh, min=0, max=82.7 MWh, std=23.9 MWh * 85 g/kWh\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.51 t, min=0, max=7.03 t, std=2.03 t", "x": -375.0, "y": 1200}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": 375.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Use footprint per edge device for Default edge usage pattern", "to": "Use footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Use footprint per edge device for Default edge usage pattern", "to": "Use footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Use footprint per edge device for Default edge usage pattern", "to": "Use footprint for Default edge usage pattern"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Use footprint for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Use footprint for Reference supplement deployment", "label": "Use footprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Use footprint for Reference supplement deployment\n=\nUse footprint per edge device for Reference supplement deployment * no group\n(default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg", "x": 0.0, "y": 1500}, {"color": null, "id": "Use footprint per edge device for Reference supplement deployment", "label": "Use footprint per\nedge device for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Use footprint per edge device for Reference supplement deployment\n=\nHourly energy consumed by per edge device for Reference supplement deployment *\nAverage carbon intensity\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh * 44 g/kWh\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg", "x": -300.0, "y": 1350}, {"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": 300.0, "y": 1350}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Use footprint per edge device for Reference supplement deployment", "to": "Use footprint for Reference supplement deployment"}, {"arrows": "to", "from": "Use footprint per edge device for Reference supplement deployment", "to": "Use footprint for Reference supplement deployment"}, {"arrows": "to", "from": "no group (default count = 1)", "to": "Use footprint for Reference supplement deployment"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5006,13 +5115,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_use_footprint_per_usage_pattern.html' target='_blank'>link to Use footprint for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_use_footprint_per_usage_pattern.html' target='_blank'>link to Use footprint for Reference supplement deployment’s full calculation graph</a>.</p>
 <h3 id="instances_energy">instances_energy</h3>
 <p>Total hourly energy consumed by all instances of the device, summed across every usage pattern.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh  </p>
+<p>Example value: 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#instances_energy_per_usage_pattern">Hourly energy consumed by instances for Default edge usage pattern</a>  </li>
+<li><a href="./#instances_energy_per_usage_pattern">Hourly energy consumed by instances for Reference supplement deployment</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5048,7 +5157,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_87b9e1 {
+             #mynetwork_dc69aa {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5070,7 +5179,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_87b9e1" class="card-body"></div>
+            <div id="mynetwork_dc69aa" class="card-body"></div>
         </div>
 
 
@@ -5100,13 +5209,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_87b9e1');
+                  var container = document.getElementById('mynetwork_dc69aa');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total energy consumed across usage patterns", "label": "Total energy\nconsumed across\nusage patterns", "shape": "dot", "size": 15, "title": "Total energy consumed across usage patterns\n=\nHourly energy consumed by instances for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly energy consumed by instances for Default edge usage pattern", "label": "Hourly energy\nconsumed by\ninstances for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances for Default edge usage pattern\n=\n(Hourly energy consumed by per edge device for Default edge usage pattern +\nHourly energy consumed by per edge device for Default edge usage pattern) *\nTotal nb per ensemble\n=\n(105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=41.3 MWh, min=0, max=82.7 MWh, std=23.9 MWh + 105192\nvalues from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0,\nlast=0, mean=65.1 MWh, min=0, max=130 MWh, std=37.6 MWh) * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=213 MWh, min=0, max=426 MWh, std=123 MWh", "x": 0.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly energy consumed by instances for Default edge usage pattern", "to": "Total energy consumed across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total energy consumed across usage patterns", "label": "Total energy\nconsumed across\nusage patterns", "shape": "dot", "size": 15, "title": "Total energy consumed across usage patterns\n=\nHourly energy consumed by instances for Reference supplement deployment\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh", "x": 0.0, "y": 1500}, {"color": null, "id": "Hourly energy consumed by instances for Reference supplement deployment", "label": "Hourly energy\nconsumed by\ninstances for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances for Reference supplement deployment\n=\nHourly energy consumed by per edge device for Reference supplement deployment *\nno group (default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6 Wh, mean=6 Wh, min=0, max=12 Wh, std=5.87 Wh", "x": 0.0, "y": 1350}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly energy consumed by instances for Reference supplement deployment", "to": "Total energy consumed across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5171,13 +5280,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_instances_energy.html' target='_blank'>link to Total energy consumed across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_instances_energy.html' target='_blank'>link to Total energy consumed across usage patterns’s full calculation graph</a>.</p>
 <h3 id="use_footprint">use_footprint</h3>
 <p>Total hourly energy-use carbon footprint, summed across every usage pattern.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t  </p>
+<p>Example value: 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#use_footprint_per_usage_pattern">Use footprint for Default edge usage pattern</a>  </li>
+<li><a href="./#use_footprint_per_usage_pattern">Use footprint for Reference supplement deployment</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5213,7 +5322,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_a92275 {
+             #mynetwork_ba5a4d {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5235,7 +5344,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_a92275" class="card-body"></div>
+            <div id="mynetwork_ba5a4d" class="card-body"></div>
         </div>
 
 
@@ -5265,13 +5374,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_a92275');
+                  var container = document.getElementById('mynetwork_ba5a4d');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total use footprint across usage patterns", "label": "Total use footprint\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total use footprint across usage patterns\n=\nUse footprint for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t", "x": 0.0, "y": 1500}, {"color": null, "id": "Use footprint for Default edge usage pattern", "label": "Use footprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Use footprint for Default edge usage pattern\n=\n(Use footprint per edge device for Default edge usage pattern + Use footprint\nper edge device for Default edge usage pattern) * Total nb per ensemble\n=\n(105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.51 t, min=0, max=7.03 t, std=2.03 t + 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=5.53 t, min=0, max=11.1 t, std=3.19 t) * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=18.1 t, min=0, max=36.2 t, std=10.4 t", "x": 0.0, "y": 1350}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Use footprint for Default edge usage pattern", "to": "Total use footprint across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total use footprint across usage patterns", "label": "Total use footprint\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total use footprint across usage patterns\n=\nUse footprint for Reference supplement deployment\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg", "x": 0.0, "y": 1650}, {"color": null, "id": "Use footprint for Reference supplement deployment", "label": "Use footprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Use footprint for Reference supplement deployment\n=\nUse footprint per edge device for Reference supplement deployment * no group\n(default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=264 mg, mean=264 mg, min=0, max=528 mg, std=258 mg", "x": 0.0, "y": 1500}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Use footprint for Reference supplement deployment", "to": "Total use footprint across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5336,13 +5445,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_use_footprint.html' target='_blank'>link to Total use footprint across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_use_footprint.html' target='_blank'>link to Total use footprint across usage patterns’s full calculation graph</a>.</p>
 <h3 id="instances_manufacturing_footprint">instances_manufacturing_footprint</h3>
 <p>Total hourly manufacturing-phase carbon footprint, summed across every usage pattern.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t  </p>
+<p>Example value: 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#instances_manufacturing_footprint_per_usage_pattern">Hourly instances manufacturing footprint for Default edge usage pattern</a>  </li>
+<li><a href="./#instances_manufacturing_footprint_per_usage_pattern">Hourly instances manufacturing footprint for Reference supplement deployment</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5378,7 +5487,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_bfdac9 {
+             #mynetwork_12bc95 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5400,7 +5509,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_bfdac9" class="card-body"></div>
+            <div id="mynetwork_12bc95" class="card-body"></div>
         </div>
 
 
@@ -5430,13 +5539,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_bfdac9');
+                  var container = document.getElementById('mynetwork_12bc95');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total manufacturing footprint across usage patterns", "label": "Total manufacturing\nfootprint across\nusage patterns", "shape": "dot", "size": 15, "title": "Total manufacturing footprint across usage patterns\n=\nHourly instances manufacturing footprint for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly instances manufacturing footprint for Default edge usage pattern", "label": "Hourly instances\nmanufacturing\nfootprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint for Default edge usage pattern\n=\nHourly structure manufacturing footprint for Default edge usage pattern + Hourly\nmanufacturing footprint per edge device for Default edge usage pattern * Total\nnb per ensemble + Hourly manufacturing footprint per edge device for Default\nedge usage pattern * Total nb per ensemble + Hourly manufacturing footprint per\nedge device for Default edge usage pattern * Total nb per ensemble\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t + 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=3.93 t, min=0, max=7.86 t, std=2.27 t * 2 + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=3.93 t,\nmin=0, max=7.86 t, std=2.27 t * 2 + 105192 values from 2025-01-01 00:00:00+00:00\nto 2037-01-01 00:00:00+00:00: first=0, last=0, mean=16.1 t, min=0, max=32.2 t,\nstd=9.29 t * 2\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t", "x": 0.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint for Default edge usage pattern", "to": "Total manufacturing footprint across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total manufacturing footprint across usage patterns", "label": "Total manufacturing\nfootprint across\nusage patterns", "shape": "dot", "size": 15, "title": "Total manufacturing footprint across usage patterns\n=\nHourly instances manufacturing footprint for Reference supplement deployment\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly instances manufacturing footprint for Reference supplement deployment", "label": "Hourly instances\nmanufacturing\nfootprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint for Reference supplement deployment\n=\nHourly structure manufacturing footprint for Reference supplement deployment +\nHourly manufacturing footprint per edge device for Reference supplement\ndeployment * no group (default count\n=\n1) + (Hourly nb of deployments in parallel * Carbon footprint manufacturing per\nunit * Number of units / Lifespan) * one hour * no group (default count\n=\n1) + Hourly manufacturing footprint per edge device for Reference supplement\ndeployment * no group (default count\n=\n1) + (Hourly nb of deployments in parallel * Carbon footprint manufacturing per\nunit * Number of units / Lifespan) * one hour * no group (default count\n=\n1)\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg + 48 values from\n2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=380 mg,\nmean=380 mg, min=0, max=761 mg, std=372 mg * 1 + (48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0,\nmax=2 , std=0.979 * 20 kg * 1 / 6 yr) * 1 h * 1 + 48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=3.04 g, mean=3.04 g,\nmin=0, max=6.08 g, std=2.98 g * 1 + (48 values from 2025-01-01 00:00:00+00:00 to\n2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0, max=2 , std=0.979 *\n100 kg * 1 / 6 yr) * 1 h * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=6.65 g, mean=6.65 g, min=0, max=13.3 g, std=6.51 g", "x": 0.0, "y": 900}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint for Reference supplement deployment", "to": "Total manufacturing footprint across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5501,19 +5610,20 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_instances_manufacturing_footprint.html' target='_blank'>link to Total manufacturing footprint across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_instances_manufacturing_footprint.html' target='_blank'>link to Total manufacturing footprint across usage patterns’s full calculation graph</a>.</p>
 <h3 id="manufacturing_footprint_breakdown_by_source">manufacturing_footprint_breakdown_by_source</h3>
 <p>Per-component breakdown of the device's manufacturing footprint, attributing each component's own embodied carbon (including the deployment-booked part at patterns where it has no needs) plus an even share of the chassis manufacturing.  </p>
 <p>Example value: {<br />
-EdgeRAMComponent edge RAM component (a3ef2f47-85f): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=14.4 t, min=0, max=28.8 t, std=8.32 t, <br />
-EdgeCPUComponent edge CPU component (b9f2579f-96d): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=14.4 t, min=0, max=28.8 t, std=8.32 t, <br />
-EdgeStorage edge storage component (13827d85-60a): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=38.7 t, min=0, max=77.5 t, std=22.4 t, <br />
+EdgeCPUComponent Reference custom CPU (a158c009-9b6): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=618 mg, mean=618 mg, min=0, max=1.24 g, std=605 mg, <br />
+EdgeRAMComponent Reference custom RAM (84fb1f8c-e34): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=618 mg, mean=618 mg, min=0, max=1.24 g, std=605 mg, <br />
+EdgeStorage Reference custom storage (aabb59ec-e3c): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=3.28 g, mean=3.28 g, min=0, max=6.56 g, std=3.21 g, <br />
+EdgeWorkloadComponent Reference workload component (5e4db3f7-f40): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=2.14 g, mean=2.14 g, min=0, max=4.28 g, std=2.09 g, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../EdgeRAMComponent/#manufacturing_footprint_per_edge_device">Total manufacturing footprint per edge device across usage patterns</a></li>
-<li><a href="./#total_nb_of_units">Total nb per ensemble</a></li>
-<li><a href="./#structure_manufacturing_footprint_per_usage_pattern">Hourly structure manufacturing footprint for Default edge usage pattern</a>  </li>
+<li><a href="../EdgeCPUComponent/#manufacturing_footprint_per_edge_device">Total manufacturing footprint per edge device across usage patterns</a></li>
+<li><a href="./#total_nb_of_units">no group (default count = 1)</a></li>
+<li><a href="./#structure_manufacturing_footprint_per_usage_pattern">Hourly structure manufacturing footprint for Reference supplement deployment</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5549,7 +5659,7 @@ EdgeStorage edge storage component (13827d85-60a): 105192 values from 2025-01-01
         </center>
         <style type="text/css">
 
-             #mynetwork_d06dd9 {
+             #mynetwork_643415 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5571,7 +5681,7 @@ EdgeStorage edge storage component (13827d85-60a): 105192 values from 2025-01-01
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_d06dd9" class="card-body"></div>
+            <div id="mynetwork_643415" class="card-body"></div>
         </div>
 
 
@@ -5601,13 +5711,13 @@ EdgeStorage edge storage component (13827d85-60a): 105192 values from 2025-01-01
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_d06dd9');
+                  var container = document.getElementById('mynetwork_643415');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Manufacturing footprint attributed to edge RAM component", "label": "Manufacturing\nfootprint attributed\nto edge RAM\ncomponent", "shape": "dot", "size": 15, "title": "Manufacturing footprint attributed to edge RAM component\n=\nTotal manufacturing footprint per edge device across usage patterns * Total nb\nper ensemble + Hourly structure manufacturing footprint for Default edge usage\npattern / Number of components\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.93 t, min=0, max=7.86 t, std=2.27 t * 2 + 105192 values\nfrom 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=19.6 t, min=0, max=39.3 t, std=11.3 t / 3\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=14.4 t, min=0, max=28.8 t, std=8.32 t", "x": 0.0, "y": 900}, {"color": null, "id": "Total manufacturing footprint per edge device across usage patterns", "label": "Total manufacturing\nfootprint per edge\ndevice across usage\npatterns", "shape": "dot", "size": 15, "title": "Total manufacturing footprint per edge device across usage patterns\n=\nHourly manufacturing footprint per edge device for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.93 t, min=0, max=7.86 t, std=2.27 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=3.93 t, min=0, max=7.86 t, std=2.27 t", "x": -262.5, "y": 750}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n2 * 1\n=\n2", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly structure manufacturing footprint for Default edge usage pattern", "label": "Hourly structure\nmanufacturing\nfootprint for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Default edge usage pattern\n=\nHourly nb of deployments in parallel * Total nb per ensemble * (Structure\nmanufacturing carbon footprint / Lifespan) * one hour\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M * 2 * (50 kg / 6 yr)\n* 1 h\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=19.6 t, min=0, max=39.3 t, std=11.3 t", "x": 262.5, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Total manufacturing footprint per edge device across usage patterns", "to": "Manufacturing footprint attributed to edge RAM component"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Manufacturing footprint attributed to edge RAM component"}, {"arrows": "to", "from": "Hourly structure manufacturing footprint for Default edge usage pattern", "to": "Manufacturing footprint attributed to edge RAM component"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Manufacturing footprint attributed to Reference custom CPU", "label": "Manufacturing\nfootprint attributed\nto Reference custom\nCPU", "shape": "dot", "size": 15, "title": "Manufacturing footprint attributed to Reference custom CPU\n=\nTotal manufacturing footprint per edge device across usage patterns * no group\n(default count\n=\n1) + Hourly structure manufacturing footprint for Reference supplement\ndeployment / Number of components\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=380 mg, mean=380 mg, min=0, max=761 mg, std=372 mg * 1 + 48 values from\n2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=951 mg,\nmean=951 mg, min=0, max=1.9 g, std=931 mg / 4\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=618 mg, mean=618 mg, min=0, max=1.24 g, std=605 mg", "x": 0.0, "y": 1050}, {"color": null, "id": "Total manufacturing footprint per edge device across usage patterns", "label": "Total manufacturing\nfootprint per edge\ndevice across usage\npatterns", "shape": "dot", "size": 15, "title": "Total manufacturing footprint per edge device across usage patterns\n=\nHourly manufacturing footprint per edge device for Reference supplement\ndeployment\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=380 mg, mean=380 mg, min=0, max=761 mg, std=372 mg\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=380 mg, mean=380 mg, min=0, max=761 mg, std=372 mg", "x": -225.0, "y": 900}, {"color": null, "id": "no group (default count = 1)", "label": "no group (default\ncount = 1)", "shape": "dot", "size": 15, "title": "no group (default count = 1) = 1", "x": 0.0, "y": 750}, {"color": null, "id": "Hourly structure manufacturing footprint for Reference supplement deployment", "label": "Hourly structure\nmanufacturing\nfootprint for\nReference supplement\ndeployment", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Reference supplement deployment\n=\nHourly nb of deployments in parallel * no group (default count\n=\n1) * (Structure manufacturing carbon footprint / Lifespan) * one hour\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979 * 1 * (50 kg / 6 yr) * 1 h\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=951 mg, mean=951 mg, min=0, max=1.9 g, std=931 mg", "x": 225.0, "y": 900}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Total manufacturing footprint per edge device across usage patterns", "to": "Manufacturing footprint attributed to Reference custom CPU"}, {"arrows": "to", "from": "no group (default count = 1)", "to": "Manufacturing footprint attributed to Reference custom CPU"}, {"arrows": "to", "from": "Hourly structure manufacturing footprint for Reference supplement deployment", "to": "Manufacturing footprint attributed to Reference custom CPU"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5672,7 +5782,7 @@ EdgeStorage edge storage component (13827d85-60a): 105192 values from 2025-01-01
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/custom_edge_device_manufacturing_footprint_breakdown_by_source.html' target='_blank'>link to Manufacturing footprint attributed to edge RAM component’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_custom_edge_device_manufacturing_footprint_breakdown_by_source.html' target='_blank'>link to Manufacturing footprint attributed to Reference custom CPU’s full calculation graph</a>.</p>
 
 
 

@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -557,6 +640,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3397,33 +3508,22 @@
 
 
 
+<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
+
 <h1 id="how-to-model-serverless-per-invocation-workloads">How to model serverless / per-invocation workloads</h1>
-<blockquote>
-<p>Load this scenario in the e-footprint interface:
-<a href="https://e-footprint.boavizta.org/example/ecommerce/">E-commerce web/database scenario</a></p>
-</blockquote>
-<p>Functions-as-a-service (AWS Lambda, Cloud Run, edge functions) and other
-pay-per-invocation backends have no first-class primitive in e-footprint,
-and they don't need one. A serverless function is just a <a href="../Job/">Job</a>
-running on a <a href="../Server/">Server</a> whose <a href="../Server/#server_type">Server.server_type</a> is set to
-serverless.</p>
+<p>Model a serverless invocation as a <a href="../Job/">Job</a> on a <a href="../Server/">Server</a> with
+<a href="../Server/#server_type">Server.server_type</a> set to serverless.</p>
 <h2 id="what-serverless-changes">What "serverless" changes</h2>
-<p>The only thing that differs from an ordinary server is how provisioned
-instances are counted, and that is captured entirely by
-<a href="../Server/#server_type">Server.server_type</a>:</p>
+<p>The server type controls how provisioned instances are counted:</p>
 <ul>
-<li><strong>autoscaling</strong> rounds hourly demand up to a whole number of instances,
-  so a partially loaded instance is still billed in full;</li>
-<li><strong>serverless</strong> attributes only the fractional instance-hours actually
-  used — the pay-per-use model;</li>
-<li><strong>on-premise</strong> holds a fixed fleet sized to peak demand over the whole
-  period.</li>
+<li><strong>autoscaling</strong> rounds hourly demand up to whole instances, so a partially
+  loaded instance still contributes its provisioned footprint;</li>
+<li><strong>serverless</strong> attributes fractional instance-hours to the work performed;</li>
+<li><strong>on-premise</strong> holds a fixed fleet sized to peak demand over the whole period.</li>
 </ul>
-<p>Picking serverless does <strong>not</strong> introduce a per-function cost model or
-hide the compute. You still describe one invocation explicitly through
-the <a href="../Job/">Job</a>: its <a href="../Job/#compute_needed">Job.compute_needed</a>, <a href="../Job/#ram_needed">Job.ram_needed</a>,
-<a href="../Job/#request_duration">Job.request_duration</a>, and data parameters. Compute stays an
-explicit input — it is the impact driver, so it is never inferred for you.</p>
+<p>Describe each invocation's <a href="../Job/#compute_needed">Job.compute_needed</a>, <a href="../Job/#ram_needed">Job.ram_needed</a>,
+<a href="../Job/#request_duration">Job.request_duration</a> and data needs on the job. Selecting serverless
+does not estimate those resources for you.</p>
 <h2 id="python-sketch">Python sketch</h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">function_server</span> <span class="o">=</span> <span class="n">Server</span><span class="o">.</span><span class="n">from_defaults</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"Image-resize function"</span><span class="p">,</span>
@@ -3441,21 +3541,14 @@ explicit input — it is the impact driver, so it is never inferred for you.</p>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">data_stored</span><span class="o">=</span><span class="n">SourceValue</span><span class="p">(</span><span class="mi">0</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">kB</span><span class="p">),</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
 </span></code></pre></div>
-<p>The function is wired into a system the same way as any other job: list
-<code>resize_image</code> on the <a href="../UsageJourneyStep/">UsageJourneyStep</a> that triggers it (see
-<a href="../server_to_server_interaction/">server_to_server_interaction</a>). The serverless server type then makes
-the instance count track demand fractionally, hour by hour, with no
-always-on idle fleet.</p>
+<p>Add <code>resize_image</code> to the <a href="../UsageJourneyStep/">UsageJourneyStep</a> that triggers it (see
+<a href="../server_to_server_interaction/">server_to_server_interaction</a>). Instance counts then follow hourly
+demand fractionally.</p>
 <h2 id="granularity">Granularity</h2>
-<p>Per the iterative methodology (<a href="../methodology/">methodology</a>), start with one
-<a href="../Job/">Job</a> per kind of invocation and refine only the ones that turn out
-to dominate. A serverless server with no traffic in a given hour
-contributes no instance-hours in that hour — unlike an on-premise fleet,
-which carries its provisioned footprint even while idle.</p>
-<p>The interactive scenario models the same e-commerce system used by the
-database and server-to-server guides, where the database is shown as a
-managed serverless backend; this page reads it from the per-invocation
-angle.</p>
+<p>Start with one <a href="../Job/">Job</a> per kind of invocation and refine the largest
+contributors (<a href="../methodology/">methodology</a>). An hour without traffic contributes no
+instance-hours for a serverless server. An on-premise fleet keeps its
+provisioned footprint while idle.</p>
 
 
 

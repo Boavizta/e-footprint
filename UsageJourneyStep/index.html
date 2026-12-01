@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -2324,6 +2435,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3406,6 +3528,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3513,6 +3646,8 @@
 
 <h1 id="usagejourneystep">UsageJourneyStep</h1>
 <p>One step within a <a href="../UsageJourney/">UsageJourney</a>, characterised by how long the user spends on it and which <a href="../Job/">Job</a>s it triggers on the server side.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Browse the catalog</strong> from <a href="../tutorial/">E-commerce web and database</a>.</p>
 <h2 id="params">Params</h2>
 <h3 id="name">name</h3>
 <p>A human readable description of the object.</p>
@@ -3533,7 +3668,8 @@ journey-parallel counts at the window's end vs start offsets (exact for fraction
 Consecutive windows telescope, so summing over a journey's steps tiles
 nb_usage_journeys_in_parallel_per_usage_pattern. Attribution-only primitive (the Device occupancy weight).  </p>
 <p>Example value: {<br />
-usage pattern / user journey: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 , <br />
+Daily shoppers in France / Shopping journey: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.29 , last=3.29 , mean=3.71 , min=3.29 , max=4.15 , std=0.247 , <br />
+Daily shoppers in the US / Shopping journey: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=4.15 , last=4.15 , mean=3.71 , min=3.29 , max=4.15 , std=0.247 , <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -3576,7 +3712,7 @@ usage pattern / user journey: 26298 values from 2025-01-01 00:00:00+00:00 to 202
         </center>
         <style type="text/css">
 
-             #mynetwork_3919ac {
+             #mynetwork_e35957 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3598,7 +3734,7 @@ usage pattern / user journey: 26298 values from 2025-01-01 00:00:00+00:00 to 202
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_3919ac" class="card-body"></div>
+            <div id="mynetwork_e35957" class="card-body"></div>
         </div>
 
 
@@ -3628,13 +3764,13 @@ usage pattern / user journey: 26298 values from 2025-01-01 00:00:00+00:00 to 202
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_3919ac');
+                  var container = document.getElementById('mynetwork_e35957');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "20 min streaming hourly occupancy in usage pattern", "label": "20 min streaming\nhourly occupancy in\nusage pattern", "shape": "dot", "size": 15, "title": "20 min streaming hourly occupancy in usage pattern\n=\nHourly nb of pattern occurrences (UTC) * Journeys per pattern occurrence hourly\noccurrences average Times per journey * Time spent by user - Hourly nb of\npattern occurrences (UTC) * Journeys per pattern occurrence max compared with no\nvalue\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 * 1 hourly occurrences\naverage 1 * 20 min - 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n18:00:00+00:00: first=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 * 1 max\ncompared with no value\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26298 values from 2025-01-01 00:00:00 to 2028-01-01 18:00:00: first=1 , last=2 ,\nmean=4.98 , min=1 , max=9 , std=2.57 converted to UTC from Europe/Paris\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": null, "id": "Time spent by user", "label": "Time spent by user", "shape": "dot", "size": 15, "title": "Time spent by user = 20 min", "x": 225.0, "y": 300}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "20 min streaming hourly occupancy in usage pattern"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "20 min streaming hourly occupancy in usage pattern"}, {"arrows": "to", "from": "Times per journey", "to": "20 min streaming hourly occupancy in usage pattern"}, {"arrows": "to", "from": "Time spent by user", "to": "20 min streaming hourly occupancy in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Browse the catalog hourly occupancy in Daily shoppers in France", "label": "Browse the catalog\nhourly occupancy in\nDaily shoppers in\nFrance", "shape": "dot", "size": 15, "title": "Browse the catalog hourly occupancy in Daily shoppers in France\n=\nHourly nb of pattern occurrences (UTC) * Journeys per pattern occurrence hourly\noccurrences average Times per journey * Time spent by user - Hourly nb of\npattern occurrences (UTC) * Journeys per pattern occurrence max compared with no\nvalue\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=198 , last=198 , mean=222 , min=198 , max=249 , std=14.8 * 1 hourly\noccurrences average 1 * 1 min - 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=198 , last=198 , mean=222 , min=198 , max=249 ,\nstd=14.8 * 1 max compared with no value\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.29 , last=3.29 , mean=3.71 , min=3.29 , max=4.15 , std=0.247", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26280 values from 2025-01-01 00:00:00 to 2028-01-01 00:00:00: first=198 ,\nlast=249 , mean=222 , min=198 , max=249 , std=14.8 converted to UTC from\nEurope/Paris\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=198 , last=198 , mean=222 , min=198 , max=249 , std=14.8", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Time spent by user", "label": "Time spent by user", "shape": "dot", "size": 15, "title": "Time spent by user = 1 min", "x": 225.0, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Browse the catalog hourly occupancy in Daily shoppers in France"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Browse the catalog hourly occupancy in Daily shoppers in France"}, {"arrows": "to", "from": "Times per journey", "to": "Browse the catalog hourly occupancy in Daily shoppers in France"}, {"arrows": "to", "from": "Time spent by user", "to": "Browse the catalog hourly occupancy in Daily shoppers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -3699,7 +3835,7 @@ usage pattern / user journey: 26298 values from 2025-01-01 00:00:00+00:00 to 202
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/20_min_streaming_hourly_avg_occurrences_per_usage_coordinate.html' target='_blank'>link to 20 min streaming hourly occupancy in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Browse_the_catalog_hourly_avg_occurrences_per_usage_coordinate.html' target='_blank'>link to Browse the catalog hourly occupancy in Daily shoppers in France’s full calculation graph</a>.</p>
 
 
 

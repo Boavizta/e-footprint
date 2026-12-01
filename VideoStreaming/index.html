@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -1816,6 +1927,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
@@ -3446,6 +3568,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3591,6 +3724,8 @@
 
 <h1 id="videostreaming">VideoStreaming</h1>
 <p>A video-streaming service installed on a <a href="../Server/">Server</a>. Provides the per-stream cost model that converts <a href="../VideoStreamingJob/">VideoStreamingJob</a>s (defined by resolution and duration) into bandwidth, CPU, and RAM demand on the server.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Video streaming service</strong> from <a href="../video_streaming/">How to model a streaming service</a>.</p>
 <h2 id="usage-from-python">Usage from Python</h2>
 <p>Build <a href="./">VideoStreaming</a> once per service tier, then attach <a href="../VideoStreamingJob/">VideoStreamingJob</a>s for each specific resolution / duration combination. The server hosting the service is the one that bills for the streams.</p>
 <h2 id="params">Params</h2>

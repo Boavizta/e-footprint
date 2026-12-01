@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -1045,6 +1156,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
@@ -3417,6 +3539,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3535,6 +3668,8 @@
 
 <h1 id="network">Network</h1>
 <p>Telecommunications network carrying traffic between users and the servers — Wi-Fi, fixed broadband, cellular. Modeled by its energy intensity per gigabyte transferred.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Default wifi network</strong> from <a href="../tutorial/">E-commerce web and database</a>.</p>
 <h2 id="params">Params</h2>
 <h3 id="name">name</h3>
 <p>A human readable description of the object.</p>
@@ -3543,12 +3678,7 @@
 <p>Unit: kilowatt_hour / gigabyte.</p>
 <h2 id="backwards-links">Backwards links</h2>
 <ul>
-<li>
-<p><a href="../EdgeUsagePattern/">EdgeUsagePattern</a></p>
-</li>
-<li>
-<p><a href="../UsagePattern/">UsagePattern</a></p>
-</li>
+<li><a href="../UsagePattern/">UsagePattern</a></li>
 </ul>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="instances_manufacturing_footprint">instances_manufacturing_footprint</h3>
@@ -3592,7 +3722,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_317189 {
+             #mynetwork_ec10c8 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3614,7 +3744,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_317189" class="card-body"></div>
+            <div id="mynetwork_ec10c8" class="card-body"></div>
         </div>
 
 
@@ -3644,7 +3774,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_317189');
+                  var container = document.getElementById('mynetwork_ec10c8');
 
 
 
@@ -3715,20 +3845,23 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/network_instances_manufacturing_footprint.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Default_wifi_network_instances_manufacturing_footprint.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="use_footprint_per_job">use_footprint_per_job</h3>
 <p>Hourly carbon emissions caused by network traffic, broken down by job. Equal to data transferred times bandwidth energy intensity times the country's grid carbon intensity.  </p>
 <p>Example value: {<br />
-EcoLogitsGenAIExternalAPIJob Generative AI model job (37381a5e-bd3): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0.17 mg, last=0.0213 mg, mean=0.106 mg, min=0.0213 mg, max=0.191 mg, std=0.0547 mg, <br />
-EcoLogitsVideoGenExternalAPIJob Generative AI video model job (bc194801-b68): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=75.2 mg, last=9.4 mg, mean=46.8 mg, min=9.4 mg, max=84.6 mg, std=24.2 mg, <br />
-VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=31.7 g, last=3.97 g, mean=19.7 g, min=3.97 g, max=35.7 g, std=10.2 g, <br />
-Job Manually defined job (61377aba-c48): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=10.2 mg, last=0, mean=6.59 kg, min=0, max=13.2 kg, std=3.8 kg, <br />
-GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=5.1 mg, last=0.638 mg, mean=3.17 mg, min=0.638 mg, max=5.74 mg, std=1.64 mg, <br />
+Job Serve catalog page (Serve-catalog-page): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=7.8 g, last=7.8 g, mean=7.12 g, min=6.33 g, max=7.97 g, std=474 mg, <br />
+Job Read product catalog (Read-product-catalog): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=26 mg, last=26 mg, mean=23.7 mg, min=21.1 mg, max=26.6 mg, std=1.58 mg, <br />
+Job Update cart (Update-cart): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=156 mg, last=156 mg, mean=142 mg, min=127 mg, max=159 mg, std=9.49 mg, <br />
+Job Write cart row (Write-cart-row): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=10.4 mg, last=10.4 mg, mean=9.49 mg, min=8.44 mg, max=10.6 mg, std=0.632 mg, <br />
+Job Submit order (Submit-order): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=416 mg, last=416 mg, mean=380 mg, min=338 mg, max=425 mg, std=25.3 mg, <br />
+Job Write order row (Write-order-row): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=41.6 mg, last=41.6 mg, mean=38 mg, min=33.8 mg, max=42.5 mg, std=2.53 mg, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../EcoLogitsGenAIExternalAPIJob/#hourly_data_transferred_per_usage_pattern">Hourly data transferred in usage pattern</a></li>
+<li><a href="../Job/#hourly_data_transferred_per_usage_pattern">Hourly data transferred in Daily shoppers in France</a></li>
 <li><a href="./#bandwidth_energy_intensity">bandwith energy intensity</a></li>
+<li><a href="../Country/#average_carbon_intensity">Average carbon intensity</a></li>
+<li><a href="../Job/#hourly_data_transferred_per_usage_pattern">Hourly data transferred in Daily shoppers in the US</a></li>
 <li><a href="../Country/#average_carbon_intensity">Average carbon intensity</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -3765,7 +3898,7 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
         </center>
         <style type="text/css">
 
-             #mynetwork_053165 {
+             #mynetwork_ee508d {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3787,7 +3920,7 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_053165" class="card-body"></div>
+            <div id="mynetwork_ee508d" class="card-body"></div>
         </div>
 
 
@@ -3817,13 +3950,13 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_053165');
+                  var container = document.getElementById('mynetwork_ee508d');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Generative AI model job network use footprint", "label": "Generative AI model\njob network use\nfootprint", "shape": "dot", "size": 15, "title": "Generative AI model job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB * 0.05\nkWh/GB * 85 g/kWh\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.17 mg, last=0.0213 mg, mean=0.106 mg, min=0.0213 mg, max=0.191 mg,\nstd=0.0547 mg", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data transferred in usage pattern", "label": "Hourly data\ntransferred in usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data transferred for\nclaude-opus-4-5 * one hour / Ecologits generation_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(5 kB * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB", "x": -450.0, "y": 1200}, {"color": null, "id": "bandwith energy intensity", "label": "bandwith energy\nintensity", "shape": "dot", "size": 15, "title": "bandwith energy intensity = 0.05 kWh/GB", "x": 0.0, "y": 1200}, {"color": null, "id": "Average carbon intensity", "label": "Average carbon\nintensity", "shape": "dot", "size": 15, "title": "Average carbon intensity = 85 g/kWh", "x": 450.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in usage pattern", "to": "Generative AI model job network use footprint"}, {"arrows": "to", "from": "bandwith energy intensity", "to": "Generative AI model job network use footprint"}, {"arrows": "to", "from": "Average carbon intensity", "to": "Generative AI model job network use footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Serve catalog page network use footprint", "label": "Serve catalog page\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Serve catalog page network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=297 MB, last=297 MB, mean=334 MB, min=297 MB, max=373 MB, std=22.2 MB *\n0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=373 MB, last=373 MB, mean=334 MB, min=297 MB,\nmax=373 MB, std=22.2 MB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=7.8 g, last=7.8 g, mean=7.12 g, min=6.33 g, max=7.97 g, std=474 mg", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly data transferred in Daily shoppers in France", "label": "Hourly data\ntransferred in Daily\nshoppers in France", "shape": "dot", "size": 15, "title": "Hourly data transferred in Daily shoppers in France\n=\nAverage hourly occurrences in Daily shoppers in France * (Sum of all data\nuploads and downloads by request * one hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00659 , last=0.00659 , mean=0.00741 , min=0.00659 , max=0.0083 ,\nstd=0.000494 * (1.5 MB * 1 h / 120 ms)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=297 MB, last=297 MB, mean=334 MB, min=297 MB, max=373 MB, std=22.2 MB", "x": -225.0, "y": 750}, {"color": "darkred", "id": "bandwith energy intensity", "label": "bandwith energy\nintensity", "shape": "dot", "size": 15, "title": "bandwith energy intensity = 0.05 kWh/GB", "x": -75.0, "y": 750}, {"color": "darkred", "id": "Average carbon intensity", "label": "Average carbon\nintensity", "shape": "dot", "size": 15, "title": "Average carbon intensity = 44 g/kWh", "x": 75.0, "y": 750}, {"color": null, "id": "Hourly data transferred in Daily shoppers in the US", "label": "Hourly data\ntransferred in Daily\nshoppers in the US", "shape": "dot", "size": 15, "title": "Hourly data transferred in Daily shoppers in the US\n=\nAverage hourly occurrences in Daily shoppers in the US * (Sum of all data\nuploads and downloads by request * one hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0083 , last=0.0083 , mean=0.00741 , min=0.00659 , max=0.0083 ,\nstd=0.000494 * (1.5 MB * 1 h / 120 ms)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=373 MB, last=373 MB, mean=334 MB, min=297 MB, max=373 MB, std=22.2 MB", "x": 225.0, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in Daily shoppers in France", "to": "Serve catalog page network use footprint"}, {"arrows": "to", "from": "bandwith energy intensity", "to": "Serve catalog page network use footprint"}, {"arrows": "to", "from": "Average carbon intensity", "to": "Serve catalog page network use footprint"}, {"arrows": "to", "from": "Hourly data transferred in Daily shoppers in the US", "to": "Serve catalog page network use footprint"}, {"arrows": "to", "from": "Average carbon intensity", "to": "Serve catalog page network use footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -3888,17 +4021,18 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/network_use_footprint_per_job.html' target='_blank'>link to Generative AI model job network use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Default_wifi_network_use_footprint_per_job.html' target='_blank'>link to Serve catalog page network use footprint’s full calculation graph</a>.</p>
 <h3 id="use_footprint">use_footprint</h3>
 <p>Total hourly carbon emissions caused by network traffic, summed across all jobs that route through this network.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=31.8 g, last=0, mean=6.59 kg, min=0, max=13.2 kg, std=3.8 kg  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=8.45 g, last=8.45 g, mean=7.71 g, min=6.86 g, max=8.64 g, std=514 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#use_footprint_per_job">Generative AI model job network use footprint</a></li>
-<li><a href="./#use_footprint_per_job">Generative AI video model job network use footprint</a></li>
-<li><a href="./#use_footprint_per_job">Video streaming job network use footprint</a></li>
-<li><a href="./#use_footprint_per_job">Manually defined job network use footprint</a></li>
-<li><a href="./#use_footprint_per_job">Manually defined GPU job network use footprint</a>  </li>
+<li><a href="./#use_footprint_per_job">Serve catalog page network use footprint</a></li>
+<li><a href="./#use_footprint_per_job">Read product catalog network use footprint</a></li>
+<li><a href="./#use_footprint_per_job">Update cart network use footprint</a></li>
+<li><a href="./#use_footprint_per_job">Write cart row network use footprint</a></li>
+<li><a href="./#use_footprint_per_job">Submit order network use footprint</a></li>
+<li><a href="./#use_footprint_per_job">Write order row network use footprint</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -3934,7 +4068,7 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
         </center>
         <style type="text/css">
 
-             #mynetwork_1db487 {
+             #mynetwork_8b5130 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3956,7 +4090,7 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1db487" class="card-body"></div>
+            <div id="mynetwork_8b5130" class="card-body"></div>
         </div>
 
 
@@ -3986,13 +4120,13 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1db487');
+                  var container = document.getElementById('mynetwork_8b5130');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nGenerative AI model job network use footprint + Generative AI video model job\nnetwork use footprint + Video streaming job network use footprint + Manually\ndefined job network use footprint + Manually defined GPU job network use\nfootprint\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.17 mg, last=0.0213 mg, mean=0.106 mg, min=0.0213 mg, max=0.191 mg,\nstd=0.0547 mg + 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n18:00:00+00:00: first=75.2 mg, last=9.4 mg, mean=46.8 mg, min=9.4 mg, max=84.6\nmg, std=24.2 mg + 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n18:00:00+00:00: first=31.7 g, last=3.97 g, mean=19.7 g, min=3.97 g, max=35.7 g,\nstd=10.2 g + 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=10.2 mg, last=0, mean=6.59 kg, min=0, max=13.2 kg, std=3.8\nkg + 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=5.1 mg, last=0.638 mg, mean=3.17 mg, min=0.638 mg, max=5.74 mg, std=1.64\nmg\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=31.8 g, last=0, mean=6.59 kg, min=0, max=13.2 kg, std=3.8 kg", "x": 0.0, "y": 1500}, {"color": null, "id": "Generative AI model job network use footprint", "label": "Generative AI model\njob network use\nfootprint", "shape": "dot", "size": 15, "title": "Generative AI model job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB * 0.05\nkWh/GB * 85 g/kWh\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.17 mg, last=0.0213 mg, mean=0.106 mg, min=0.0213 mg, max=0.191 mg,\nstd=0.0547 mg", "x": -1200.0, "y": 1350}, {"color": null, "id": "Generative AI video model job network use footprint", "label": "Generative AI video\nmodel job network\nuse footprint", "shape": "dot", "size": 15, "title": "Generative AI video model job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=17.7 MB, last=2.21 MB, mean=11 MB, min=2.21 MB, max=19.9 MB, std=5.69 MB *\n0.05 kWh/GB * 85 g/kWh\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=75.2 mg, last=9.4 mg, mean=46.8 mg, min=9.4 mg, max=84.6 mg, std=24.2 mg", "x": -600.0, "y": 1350}, {"color": null, "id": "Video streaming job network use footprint", "label": "Video streaming job\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Video streaming job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB *\n0.05 kWh/GB * 85 g/kWh\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=31.7 g, last=3.97 g, mean=19.7 g, min=3.97 g, max=35.7 g, std=10.2 g", "x": 0.0, "y": 1350}, {"color": null, "id": "Manually defined job network use footprint", "label": "Manually defined job\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Manually defined job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity + Hourly data transferred in Default edge usage pattern *\nbandwith energy intensity * Average carbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.4 MB, last=300 kB, mean=1.49 MB, min=300 kB, max=2.7 MB, std=772 kB *\n0.05 kWh/GB * 85 g/kWh + 105192 values from 2025-01-01 00:00:00+00:00 to\n2037-01-01 00:00:00+00:00: first=0, last=0, mean=1.55 TB, min=0, max=3.1 TB,\nstd=895 GB * 0.05 kWh/GB * 85 g/kWh\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=10.2 mg, last=0, mean=6.59 kg, min=0, max=13.2 kg, std=3.8 kg", "x": 600.0, "y": 1350}, {"color": null, "id": "Manually defined GPU job network use footprint", "label": "Manually defined GPU\njob network use\nfootprint", "shape": "dot", "size": 15, "title": "Manually defined GPU job network use footprint\n=\nHourly data transferred in usage pattern * bandwith energy intensity * Average\ncarbon intensity\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=1.2 MB, last=150 kB, mean=747 kB, min=150 kB, max=1.35 MB, std=386 kB *\n0.05 kWh/GB * 85 g/kWh\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=5.1 mg, last=0.638 mg, mean=3.17 mg, min=0.638 mg, max=5.74 mg, std=1.64\nmg", "x": 1200.0, "y": 1350}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Generative AI model job network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Generative AI video model job network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Video streaming job network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Manually defined job network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Manually defined GPU job network use footprint", "to": "Hourly use footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nServe catalog page network use footprint + Read product catalog network use\nfootprint + Update cart network use footprint + Write cart row network use\nfootprint + Submit order network use footprint + Write order row network use\nfootprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=7.8 g, last=7.8 g, mean=7.12 g, min=6.33 g, max=7.97 g, std=474 mg + 26280\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=26 mg,\nlast=26 mg, mean=23.7 mg, min=21.1 mg, max=26.6 mg, std=1.58 mg + 26280 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=156 mg,\nlast=156 mg, mean=142 mg, min=127 mg, max=159 mg, std=9.49 mg + 26280 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=10.4 mg,\nlast=10.4 mg, mean=9.49 mg, min=8.44 mg, max=10.6 mg, std=0.632 mg + 26280\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=416\nmg, last=416 mg, mean=380 mg, min=338 mg, max=425 mg, std=25.3 mg + 26280 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=41.6 mg,\nlast=41.6 mg, mean=38 mg, min=33.8 mg, max=42.5 mg, std=2.53 mg\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=8.45 g, last=8.45 g, mean=7.71 g, min=6.86 g, max=8.64 g, std=514 mg", "x": 0.0, "y": 1050}, {"color": null, "id": "Serve catalog page network use footprint", "label": "Serve catalog page\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Serve catalog page network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=297 MB, last=297 MB, mean=334 MB, min=297 MB, max=373 MB, std=22.2 MB *\n0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=373 MB, last=373 MB, mean=334 MB, min=297 MB,\nmax=373 MB, std=22.2 MB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=7.8 g, last=7.8 g, mean=7.12 g, min=6.33 g, max=7.97 g, std=474 mg", "x": -375.0, "y": 900}, {"color": null, "id": "Read product catalog network use footprint", "label": "Read product catalog\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Read product catalog network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=988 kB, last=988 kB, mean=1.11 MB, min=988 kB, max=1.24 MB, std=74.1 kB *\n0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=1.24 MB, last=1.24 MB, mean=1.11 MB, min=988\nkB, max=1.24 MB, std=74.1 kB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=26 mg, last=26 mg, mean=23.7 mg, min=21.1 mg, max=26.6 mg, std=1.58 mg", "x": -225.0, "y": 900}, {"color": null, "id": "Update cart network use footprint", "label": "Update cart network\nuse footprint", "shape": "dot", "size": 15, "title": "Update cart network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=5.93 MB, last=5.93 MB, mean=6.67 MB, min=5.93 MB, max=7.47 MB, std=444 kB\n* 0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=7.47 MB, last=7.47 MB, mean=6.67 MB, min=5.93\nMB, max=7.47 MB, std=444 kB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=156 mg, last=156 mg, mean=142 mg, min=127 mg, max=159 mg, std=9.49 mg", "x": -75.0, "y": 900}, {"color": null, "id": "Write cart row network use footprint", "label": "Write cart row\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Write cart row network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=395 kB, last=395 kB, mean=445 kB, min=395 kB, max=498 kB, std=29.6 kB *\n0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=498 kB, last=498 kB, mean=445 kB, min=395 kB,\nmax=498 kB, std=29.6 kB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=10.4 mg, last=10.4 mg, mean=9.49 mg, min=8.44 mg, max=10.6 mg, std=0.632\nmg", "x": 75.0, "y": 900}, {"color": null, "id": "Submit order network use footprint", "label": "Submit order network\nuse footprint", "shape": "dot", "size": 15, "title": "Submit order network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=15.8 MB, last=15.8 MB, mean=17.8 MB, min=15.8 MB, max=19.9 MB, std=1.19 MB\n* 0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=19.9 MB, last=19.9 MB, mean=17.8 MB, min=15.8\nMB, max=19.9 MB, std=1.19 MB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=416 mg, last=416 mg, mean=380 mg, min=338 mg, max=425 mg, std=25.3 mg", "x": 225.0, "y": 900}, {"color": null, "id": "Write order row network use footprint", "label": "Write order row\nnetwork use\nfootprint", "shape": "dot", "size": 15, "title": "Write order row network use footprint\n=\nHourly data transferred in Daily shoppers in France * bandwith energy intensity\n* Average carbon intensity + Hourly data transferred in Daily shoppers in the US\n* bandwith energy intensity * Average carbon intensity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.58 MB, last=1.58 MB, mean=1.78 MB, min=1.58 MB, max=1.99 MB, std=119 kB\n* 0.05 kWh/GB * 44 g/kWh + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=1.99 MB, last=1.99 MB, mean=1.78 MB, min=1.58\nMB, max=1.99 MB, std=119 kB * 0.05 kWh/GB * 383 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=41.6 mg, last=41.6 mg, mean=38 mg, min=33.8 mg, max=42.5 mg, std=2.53 mg", "x": 375.0, "y": 900}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Serve catalog page network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Read product catalog network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Update cart network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Write cart row network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Submit order network use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Write order row network use footprint", "to": "Hourly use footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4057,7 +4191,7 @@ GPUJob Manually defined GPU job (e42295f7-4ba): 26298 values from 2025-01-01 00:
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/network_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Default_wifi_network_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
 
 
 

@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork_74b02e {
+                 width: 1800px;
+                 height: 900px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork_74b02e" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork_74b02e');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": null, "id": "Hour by hour ram need", "label": "Hour by hour ram\nneed", "shape": "dot", "size": 15, "title": "Hour by hour ram need\n=\nHourly average occurrences across usage patterns * RAM needed during job\nprocessing + Hourly average occurrences across usage patterns * RAM needed\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.63 , last=1.63 , mean=10.2 , min=1.63 , max=31.9 , std=8.2 * 50 MB ram +\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * 50 MB ram\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=48.8 GB ram, last=48.8 GB ram, mean=306 GB ram, min=48.8 GB ram, max=959\nGB ram, std=246 GB ram", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Streaming viewers in France\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.63 , last=1.63 , mean=10.2 , min=1.63 , max=31.9 , std=8.2\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.63 , last=1.63 , mean=10.2 , min=1.63 , max=31.9 , std=8.2", "x": -300.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in Streaming viewers in France", "label": "Average hourly\noccurrences in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Streaming viewers in France\n=\nHourly occurrences in Streaming viewers in France hourly occurrences average\nRequest duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nhourly occurrences average 2 s\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.63 , last=1.63 , mean=10.2 , min=1.63 , max=31.9 , std=8.2", "x": -225.0, "y": 600}, {"color": null, "id": "Hourly occurrences in Streaming viewers in France", "label": "Hourly occurrences\nin Streaming viewers\nin France", "shape": "dot", "size": 15, "title": "Hourly occurrences in Streaming viewers in France\n=\n(Hourly nb of pattern occurrences (UTC) shifted by Times per journey * Time\nspent by user) * Journeys per pattern occurrence * Times per journey * Times per\nstep\n=\n(26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nshifted by 1 * 20 min) * 1 * 1 * 1\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": -225.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26280 values from 2025-01-01 00:00:00 to 2028-01-01 00:00:00: first=2.93 k,\nlast=57.4 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k converted to UTC\nfrom Europe/Paris\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": -375.0, "y": 300}, {"color": "darkred", "id": "Hourly nb of pattern occurrences", "label": "Hourly nb of pattern\noccurrences", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences = 26280 values from 2025-01-01 00:00:00 to\n2028-01-01 00:00:00: first=2.93 k, last=57.4 k, mean=18.3 k, min=2.93 k,\nmax=57.4 k, std=14.8 k", "x": -225.0, "y": 150}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 225.0, "y": 150}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": -225.0, "y": 300}, {"color": "gold", "id": "Time spent by user", "label": "Time spent by user", "shape": "dot", "size": 15, "title": "Time spent by user = 20 min", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 225.0, "y": 300}, {"color": "darkred", "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration = 2 s", "x": 225.0, "y": 450}, {"color": "darkred", "id": "RAM needed during job processing", "label": "RAM needed during\njob processing", "shape": "dot", "size": 15, "title": "RAM needed during job processing = 50 MB ram", "x": 0.0, "y": 750}, {"color": "darkred", "id": "Video duration", "label": "Video duration", "shape": "dot", "size": 15, "title": "Video duration = 20 min", "x": 375.0, "y": 300}, {"color": null, "id": "RAM needed", "label": "RAM needed", "shape": "dot", "size": 15, "title": "RAM needed\n=\nduplicate (RAM buffer size per user)\n=\nduplicate (50 MB ram)\n=\n50 MB ram", "x": 300.0, "y": 750}, {"color": "darkred", "id": "RAM buffer size per user", "label": "RAM buffer size per\nuser", "shape": "dot", "size": 15, "title": "RAM buffer size per user = 50 MB ram", "x": 225.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "Average hourly occurrences in Streaming viewers in France", "to": "Hourly average occurrences across usage patterns"}, {"arrows": "to", "from": "Hourly occurrences in Streaming viewers in France", "to": "Average hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Time spent by user", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "RAM needed during job processing", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "Average hourly occurrences in Streaming viewers in France", "to": "Hourly average occurrences across usage patterns"}, {"arrows": "to", "from": "Hourly occurrences in Streaming viewers in France", "to": "Average hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Video duration", "to": "Request duration"}, {"arrows": "to", "from": "RAM needed", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "RAM buffer size per user", "to": "RAM needed"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": false,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

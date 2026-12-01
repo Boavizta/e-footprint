@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3616,7 +3727,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_21c835 {
+             #mynetwork_a439eb {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3638,7 +3749,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_21c835" class="card-body"></div>
+            <div id="mynetwork_a439eb" class="card-body"></div>
         </div>
 
 
@@ -3668,12 +3779,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_21c835');
+                  var container = document.getElementById('mynetwork_a439eb');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Validated recurrent need", "label": "Validated recurrent\nneed", "shape": "dot", "size": 15, "title": "Validated recurrent need\n=\nduplicate (Recurrent need)\n=\nduplicate (168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1\ncpu core, max=1 cpu core, std=0)\n=\n168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0", "x": 0.0, "y": 300}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need = 168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core,\nmin=1 cpu core, max=1 cpu core, std=0", "x": 0.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Validated recurrent need", "label": "Validated recurrent\nneed", "shape": "dot", "size": 15, "title": "Validated recurrent need\n=\nduplicate (Recurrent need)\n=\nduplicate (168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1\ncpu core, max=1 cpu core, std=0)\n=\n168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need = 168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core,\nmin=1 cpu core, max=1 cpu core, std=0", "x": 0.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Validated recurrent need"}]);
 
                   nodeColors = {};
@@ -3739,11 +3850,11 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/CPU_need_recurrent_need_validation.html' target='_blank'>link to Validated recurrent need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_CPU_need_recurrent_need_validation.html' target='_blank'>link to Validated recurrent need’s full calculation graph</a>.</p>
 <h3 id="unitary_hourly_need_per_usage_pattern">unitary_hourly_need_per_usage_pattern</h3>
 <p>Hourly resource demand for one edge device, generated by replaying the typical week over the deployment calendar and scaled by the need's containment-path count across selected edge usage journeys.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core, std=0, <br />
+EdgeUsagePattern Reference supplement deployment (abd0ab1c-41d): 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -3785,7 +3896,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_f95a01 {
+             #mynetwork_1c7dbd {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3807,7 +3918,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_f95a01" class="card-body"></div>
+            <div id="mynetwork_1c7dbd" class="card-body"></div>
         </div>
 
 
@@ -3837,13 +3948,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_f95a01');
+                  var container = document.getElementById('mynetwork_1c7dbd');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Unitary hourly need for Default edge usage pattern", "label": "Unitary hourly need\nfor Default edge\nusage pattern", "shape": "dot", "size": 15, "title": "Unitary hourly need for Default edge usage pattern\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Default edge usage pattern\n=\n(168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0 expanded over timespan 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=10.3 M,\nmin=0, max=20.7 M, std=5.96 M converted to UTC from Europe/Paris) * 1\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu\ncore, std=0", "x": 0.0, "y": 600}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need = 168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core,\nmin=1 cpu core, max=1 cpu core, std=0", "x": -150.0, "y": 450}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n52597 values from 2025-01-01 00:00:00+00:00 to 2031-01-01 13:00:00+00:00:\nfirst=0, last=0, mean=393 , min=0, max=1 k, std=488 hourly occurrences average 6\nyr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M", "x": 0.0, "y": 450}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 112.5, "y": 150}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Default edge usage pattern"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Unitary hourly need for Reference supplement deployment", "label": "Unitary hourly need\nfor Reference\nsupplement\ndeployment", "shape": "dot", "size": 15, "title": "Unitary hourly need for Reference supplement deployment\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Reference supplement\ndeployment\n=\n(168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0 expanded over timespan 48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0,\nmax=2 , std=0.979 converted to UTC from Europe/Paris) * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=1\ncpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core,\nstd=0", "x": 0.0, "y": 750}, {"color": "darkred", "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need = 168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core,\nmin=1 cpu core, max=1 cpu core, std=0", "x": -150.0, "y": 600}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 1 d\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979", "x": 0.0, "y": 600}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 112.5, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Reference supplement deployment"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Reference supplement deployment"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Reference supplement deployment"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -3908,13 +4019,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/CPU_need_unitary_hourly_need_per_usage_pattern.html' target='_blank'>link to Unitary hourly need for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_CPU_need_unitary_hourly_need_per_usage_pattern.html' target='_blank'>link to Unitary hourly need for Reference supplement deployment’s full calculation graph</a>.</p>
 <h3 id="total_hourly_need_across_usage_patterns">total_hourly_need_across_usage_patterns</h3>
 <p>Total hourly demand on the component, summed across every <a href="../EdgeUsagePattern/">EdgeUsagePattern</a> after multiplying by the hourly count of edge devices in deployment.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=10,331,500 ·cpu core, min=0, max=20,663,000 ·cpu core, std=5,964,808 ·cpu core  </p>
+<p>Example value: 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=1 ·cpu core, mean=1 ·cpu core, min=0, max=2 ·cpu core, std=0.979 ·cpu core  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#unitary_hourly_need_per_usage_pattern">Unitary hourly need for Default edge usage pattern</a></li>
+<li><a href="./#unitary_hourly_need_per_usage_pattern">Unitary hourly need for Reference supplement deployment</a></li>
 <li><a href="../EdgeUsagePattern/#nb_deployments_in_parallel">Hourly nb of deployments in parallel</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -3951,7 +4062,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_a24a8f {
+             #mynetwork_f194a9 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3973,7 +4084,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_a24a8f" class="card-body"></div>
+            <div id="mynetwork_f194a9" class="card-body"></div>
         </div>
 
 
@@ -4003,13 +4114,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_a24a8f');
+                  var container = document.getElementById('mynetwork_f194a9');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total hourly need across usage patterns", "label": "Total hourly need\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total hourly need across usage patterns\n=\nUnitary hourly need for Default edge usage pattern * Hourly nb of deployments in\nparallel\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu\ncore, std=0 * 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10,331,500 \u00b7cpu core, min=0, max=20,663,000 \u00b7cpu core,\nstd=5,964,808 \u00b7cpu core", "x": 0.0, "y": 750}, {"color": null, "id": "Unitary hourly need for Default edge usage pattern", "label": "Unitary hourly need\nfor Default edge\nusage pattern", "shape": "dot", "size": 15, "title": "Unitary hourly need for Default edge usage pattern\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Default edge usage pattern\n=\n(168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0 expanded over timespan 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=10.3 M,\nmin=0, max=20.7 M, std=5.96 M converted to UTC from Europe/Paris) * 1\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu\ncore, std=0", "x": -150.0, "y": 600}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n52597 values from 2025-01-01 00:00:00+00:00 to 2031-01-01 13:00:00+00:00:\nfirst=0, last=0, mean=393 , min=0, max=1 k, std=488 hourly occurrences average 6\nyr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M", "x": -75.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Unitary hourly need for Default edge usage pattern", "to": "Total hourly need across usage patterns"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Total hourly need across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total hourly need across usage patterns", "label": "Total hourly need\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total hourly need across usage patterns\n=\nUnitary hourly need for Reference supplement deployment * Hourly nb of\ndeployments in parallel\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=1\ncpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core,\nstd=0 * 48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00:\nfirst=0, last=1 , mean=1 , min=0, max=2 , std=0.979\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 \u00b7cpu core, mean=1 \u00b7cpu core, min=0, max=2 \u00b7cpu core, std=0.979 \u00b7cpu core", "x": 0.0, "y": 900}, {"color": null, "id": "Unitary hourly need for Reference supplement deployment", "label": "Unitary hourly need\nfor Reference\nsupplement\ndeployment", "shape": "dot", "size": 15, "title": "Unitary hourly need for Reference supplement deployment\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Reference supplement\ndeployment\n=\n(168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core,\nmax=1 cpu core, std=0 expanded over timespan 48 values from 2025-01-01\n00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0, last=1 , mean=1 , min=0,\nmax=2 , std=0.979 converted to UTC from Europe/Paris) * 1\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=1\ncpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core,\nstd=0", "x": -150.0, "y": 750}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 1 d\n=\n48 values from 2025-01-01 00:00:00+00:00 to 2025-01-03 00:00:00+00:00: first=0,\nlast=1 , mean=1 , min=0, max=2 , std=0.979", "x": -75.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Unitary hourly need for Reference supplement deployment", "to": "Total hourly need across usage patterns"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Total hourly need across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4074,7 +4185,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/CPU_need_total_hourly_need_across_usage_patterns.html' target='_blank'>link to Total hourly need across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_CPU_need_total_hourly_need_across_usage_patterns.html' target='_blank'>link to Total hourly need across usage patterns’s full calculation graph</a>.</p>
 
 
 

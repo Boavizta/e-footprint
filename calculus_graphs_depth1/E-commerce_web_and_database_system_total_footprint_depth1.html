@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork_a5bb86 {
+                 width: 760px;
+                 height: 300px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork_a5bb86" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork_a5bb86');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": null, "id": "Total carbon footprint", "label": "Total carbon\nfootprint", "shape": "dot", "size": 15, "title": "Total carbon footprint\n=\nHourly instances manufacturing footprint + Hourly instances manufacturing\nfootprint + Hourly use footprint + Hourly use footprint + Hourly instances\nmanufacturing footprint + Hourly instances manufacturing footprint + + 0 (Hourly\nuse footprint) + Hourly use footprint + + 0 (no value) + Devices manufacturing\nfootprint + Devices use footprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=6.08 g, last=6.08 g, mean=6.08 g, min=6.08 g, max=6.08 g, std=0.000931 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.08 mg, last=2.08 mg, mean=2.07 mg, min=1.84 mg, max=2.32 mg, std=0.138\nmg + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n+ + 0 (no value) + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=8.45 g, last=8.45 g, mean=7.71 g, min=6.86 g, max=8.64 g,\nstd=514 mg + + 0 (no value) + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=227 g, last=227 g, mean=226 g, min=201 g,\nmax=253 g, std=15.1 g + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=260 g, last=260 g, mean=237 g, min=211 g,\nmax=266 g, std=15.8 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=509 g, last=509 g, mean=485 g, min=433 g, max=541 g, std=31.4 g", "x": 0.0, "y": 1800}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Manufacturing carbon footprint * one hour /\nLifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 80 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg", "x": -1680.0, "y": 1650}, {"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nHourly idle use footprint + Hourly load use footprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.23 mg, last=3.23 mg,\nmean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg", "x": -840.0, "y": 1650}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": -494.1176470588235, "y": 1500}, {"color": null, "id": "Devices manufacturing footprint", "label": "Devices\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Devices manufacturing footprint\n=\nManufacturing footprint for Daily shoppers in France + Manufacturing footprint\nfor Daily shoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=101 g, last=101 g, mean=113 g, min=101 g, max=127 g, std=7.53 g + 26280\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=127 g,\nlast=127 g, mean=113 g, min=101 g, max=127 g, std=7.53 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=227 g, last=227 g, mean=226 g, min=201 g, max=253 g, std=15.1 g", "x": 840.0, "y": 1650}, {"color": null, "id": "Devices use footprint", "label": "Devices use\nfootprint", "shape": "dot", "size": 15, "title": "Devices use footprint\n=\nUsage footprint for Daily shoppers in France + Usage footprint for Daily\nshoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=21.7 g, last=21.7 g, mean=24.5 g, min=21.7 g, max=27.4 g, std=1.63 g +\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=238 g, last=238 g, mean=213 g, min=189 g, max=238 g, std=14.2 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=260 g, last=260 g, mean=237 g, min=211 g, max=266 g, std=15.8 g", "x": 1680.0, "y": 1650}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "no value", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices use footprint", "to": "Total carbon footprint"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": false,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

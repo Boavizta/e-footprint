@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork_28b0a6 {
+                 width: 1800px;
+                 height: 900px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork_28b0a6" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork_28b0a6');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint for Factory sites starting up", "label": "Hourly instances\nmanufacturing\nfootprint for\nFactory sites\nstarting up", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint for Factory sites starting up\n=\nHourly structure manufacturing footprint for Factory sites starting up + Hourly\nmanufacturing footprint per edge device for Factory sites starting up * Total nb\nper ensemble + Hourly manufacturing footprint per edge device for Factory sites\nstarting up * Total nb per ensemble + Hourly manufacturing footprint per edge\ndevice for Factory sites starting up * Total nb per ensemble\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=1.19 g, last=1.19 g, mean=844 g, min=1.19 g, max=856 g, std=80.3 g + 53315\nvalues from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0,\nlast=0, mean=0, min=0, max=0, std=0 * 50 + 53315 values from 2025-01-01\n00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 * 50 + 53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31\n11:00:00+00:00: first=63.4 mg, last=63.4 mg, mean=45 g, min=63.4 mg, max=45.6 g,\nstd=4.28 g * 50\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=4.36 g, last=4.36 g, mean=3.09 kg, min=4.36 g, max=3.14 kg, std=294 g", "x": 0.0, "y": 750}, {"color": null, "id": "Hourly structure manufacturing footprint for Factory sites starting up", "label": "Hourly structure\nmanufacturing\nfootprint for\nFactory sites\nstarting up", "shape": "dot", "size": 15, "title": "Hourly structure manufacturing footprint for Factory sites starting up\n=\nHourly nb of deployments in parallel * Total nb per ensemble * (Structure\nmanufacturing carbon footprint / Lifespan) * one hour\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41 * 50 *\n(60 kg / 6 yr) * 1 h\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=1.19 g, last=1.19 g, mean=844 g, min=1.19 g, max=856 g, std=80.3 g", "x": -450.0, "y": 600}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n720 values from 2025-01-01 00:00:00+00:00 to 2025-01-31 00:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=0.0208 , min=0.0208 , max=0.0208 ,\nstd=0.00000000373 hourly occurrences average 6 yr\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41", "x": -590.625, "y": 450}, {"color": null, "id": "Hourly nb of deployment starts (UTC)", "label": "Hourly nb of\ndeployment starts\n(UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of deployment starts (UTC)\n=\nHourly nb of deployment starts converted to UTC from Timezone\n=\n720 values from 2025-01-01 00:00:00 to 2025-01-31 00:00:00: first=0.0208 ,\nlast=0.0208 , mean=0.0208 , min=0.0208 , max=0.0208 , std=0.00000000373\nconverted to UTC from Europe/Paris\n=\n720 values from 2025-01-01 00:00:00+00:00 to 2025-01-31 00:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=0.0208 , min=0.0208 , max=0.0208 ,\nstd=0.00000000373", "x": -600.0, "y": 300}, {"color": "gold", "id": "Hourly nb of deployment starts", "label": "Hourly nb of\ndeployment starts", "shape": "dot", "size": 15, "title": "Hourly nb of deployment starts = 720 values from 2025-01-01 00:00:00 to\n2025-01-31 00:00:00: first=0.0208 , last=0.0208 , mean=0.0208 , min=0.0208 ,\nmax=0.0208 , std=0.00000000373", "x": -506.25, "y": 150}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": -168.75, "y": 150}, {"color": "darkred", "id": "Usage span", "label": "Usage span", "shape": "dot", "size": 15, "title": "Usage span = 6 yr", "x": -450.0, "y": 300}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n50 * 1\n=\n50", "x": -421.875, "y": 450}, {"color": "darkred", "id": "unnamed source", "label": "unnamed source", "shape": "dot", "size": 15, "title": "unnamed source = 50", "x": -300.0, "y": 300}, {"color": null, "id": "root group count of 1", "label": "root group count of\n1", "shape": "dot", "size": 15, "title": "root group count of 1 = 1", "x": -150.0, "y": 300}, {"color": null, "id": "Structure manufacturing carbon footprint", "label": "Structure\nmanufacturing carbon\nfootprint", "shape": "dot", "size": 15, "title": "Structure manufacturing carbon footprint\n=\nduplicate (Carbon footprint manufacturing)\n=\nduplicate (60 kg)\n=\n60 kg", "x": -253.125, "y": 450}, {"color": "darkred", "id": "Carbon footprint manufacturing", "label": "Carbon footprint\nmanufacturing", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing = 60 kg", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 300.0, "y": 300}, {"color": null, "id": "Hourly manufacturing footprint per edge device for Factory sites starting up", "label": "Hourly manufacturing\nfootprint per edge\ndevice for Factory\nsites starting up", "shape": "dot", "size": 15, "title": "Hourly manufacturing footprint per edge device for Factory sites starting up\n=\nHourly nb of deployments in parallel * (Carbon footprint manufacturing /\nLifespan) * one hour\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41 * (0 mg\n/ 6 yr) * 1 h\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 600}, {"color": "darkred", "id": "Carbon footprint manufacturing per unit", "label": "Carbon footprint\nmanufacturing per\nunit", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing per unit = 0 mg", "x": 150.0, "y": 300}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 506.25, "y": 150}, {"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per unit per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 421.875, "y": 450}, {"color": "darkred", "id": "Manufacturing carbon footprint per unit per storage capacity", "label": "Manufacturing carbon\nfootprint per unit\nper storage capacity", "shape": "dot", "size": 15, "title": "Manufacturing carbon footprint per unit per storage capacity = 160 kg/TB stored", "x": 450.0, "y": 300}, {"color": null, "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity\n=\nStorage capacity per unit * Number of units\n=\n1 TB stored * 1\n=\n1 TB stored", "x": 600.0, "y": 300}, {"color": "darkred", "id": "Storage capacity per unit", "label": "Storage capacity per\nunit", "shape": "dot", "size": 15, "title": "Storage capacity per unit = 1 TB stored", "x": 168.75, "y": 150}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly structure manufacturing footprint for Factory sites starting up", "to": "Hourly instances manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly structure manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly structure manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "unnamed source", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "root group count of 1", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "Structure manufacturing carbon footprint", "to": "Hourly structure manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Carbon footprint manufacturing", "to": "Structure manufacturing carbon footprint"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly structure manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Factory sites starting up", "to": "Hourly instances manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Carbon footprint manufacturing", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Carbon footprint manufacturing per unit", "to": "Carbon footprint manufacturing"}, {"arrows": "to", "from": "Number of units", "to": "Carbon footprint manufacturing"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Lifespan", "to": "Lifespan"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly instances manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "unnamed source", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "root group count of 1", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Factory sites starting up", "to": "Hourly instances manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Carbon footprint manufacturing", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Carbon footprint manufacturing per unit", "to": "Carbon footprint manufacturing"}, {"arrows": "to", "from": "Number of units", "to": "Carbon footprint manufacturing"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Lifespan", "to": "Lifespan"}, {"arrows": "to", "from": "Hourly manufacturing footprint per edge device for Factory sites starting up", "to": "Hourly instances manufacturing footprint for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Carbon footprint", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}, {"arrows": "to", "from": "Manufacturing carbon footprint per unit per storage capacity", "to": "Carbon footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "Carbon footprint"}, {"arrows": "to", "from": "Storage capacity per unit", "to": "Storage capacity"}, {"arrows": "to", "from": "Number of units", "to": "Storage capacity"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly manufacturing footprint per edge device for Factory sites starting up"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": false,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

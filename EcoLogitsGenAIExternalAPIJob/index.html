@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -4094,7 +4205,7 @@
 <h3 id="hourly_occurrences_per_usage_pattern">hourly_occurrences_per_usage_pattern</h3>
 <p>Hourly count of job invocations broken down by usage pattern, derived from when each usage pattern's journeys start and at what point in the journey this job is triggered.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 , <br />
+UsagePattern Reference API demand (9f19c3c6-a01): 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=1 , mean=0.08 , min=0, max=1 , std=0.271 , <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -4137,7 +4248,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_34c9d6 {
+             #mynetwork_294b97 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4159,7 +4270,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_34c9d6" class="card-body"></div>
+            <div id="mynetwork_294b97" class="card-body"></div>
         </div>
 
 
@@ -4189,13 +4300,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_34c9d6');
+                  var container = document.getElementById('mynetwork_294b97');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences in usage pattern", "label": "Hourly occurrences\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly occurrences in usage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26298 values from 2025-01-01 00:00:00 to 2028-01-01 18:00:00: first=1 , last=2 ,\nmean=4.98 , min=1 , max=9 , std=2.57 converted to UTC from Europe/Paris\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 225.0, "y": 300}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences in Reference API demand", "label": "Hourly occurrences\nin Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly occurrences in Reference API demand\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 shifted by no value) * 1 * 1 * 1\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n25 values from 2025-01-01 00:00:00 to 2025-01-02 01:00:00: first=1 , last=1 ,\nmean=0.08 , min=0, max=1 , std=0.271 converted to UTC from Europe/Paris\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 225.0, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in Reference API demand"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in Reference API demand"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Reference API demand"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4260,15 +4371,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_occurrences_per_usage_pattern.html' target='_blank'>link to Hourly occurrences in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_occurrences_per_usage_pattern.html' target='_blank'>link to Hourly occurrences in Reference API demand’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_per_usage_pattern">hourly_avg_occurrences_per_usage_pattern</h3>
 <p>Hourly count of job invocations averaged with respect to job duration, so a job that runs longer than an hour contributes a fractional occurrence to several modeling buckets.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 , <br />
+UsagePattern Reference API demand (9f19c3c6-a01): 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 , <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in Reference API demand</a></li>
 <li><a href="./#request_duration">Ecologits generation_latency for claude-opus-4-5</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -4305,7 +4416,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_232922 {
+             #mynetwork_d3f00b {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4327,7 +4438,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_232922" class="card-body"></div>
+            <div id="mynetwork_d3f00b" class="card-body"></div>
         </div>
 
 
@@ -4357,13 +4468,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_232922');
+                  var container = document.getElementById('mynetwork_d3f00b');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly occurrences in usage pattern", "label": "Hourly occurrences\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly occurrences in usage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": 0.0, "y": 900}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 360.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in usage pattern", "to": "Average hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Average hourly occurrences in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences in Reference API demand", "label": "Average hourly\noccurrences in\nReference API demand", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Reference API demand\n=\nHourly occurrences in Reference API demand hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly occurrences in Reference API demand", "label": "Hourly occurrences\nin Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly occurrences in Reference API demand\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 shifted by no value) * 1 * 1 * 1\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": 0.0, "y": 900}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 360.0, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in Reference API demand", "to": "Average hourly occurrences in Reference API demand"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Average hourly occurrences in Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4428,15 +4539,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_avg_occurrences_per_usage_pattern.html' target='_blank'>link to Average hourly occurrences in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_avg_occurrences_per_usage_pattern.html' target='_blank'>link to Average hourly occurrences in Reference API demand’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_per_usage_pattern">hourly_data_transferred_per_usage_pattern</h3>
 <p>Hourly volume of data transferred over the network by this job, broken down by usage pattern.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB, <br />
+UsagePattern Reference API demand (9f19c3c6-a01): 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Reference API demand</a></li>
 <li><a href="./#data_transferred">Data transferred for claude-opus-4-5</a></li>
 <li><a href="./#request_duration">Ecologits generation_latency for claude-opus-4-5</a>  </li>
 </ul>
@@ -4474,7 +4585,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_b7c344 {
+             #mynetwork_d738f2 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4496,7 +4607,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_b7c344" class="card-body"></div>
+            <div id="mynetwork_d738f2" class="card-body"></div>
         </div>
 
 
@@ -4526,13 +4637,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_b7c344');
+                  var container = document.getElementById('mynetwork_d738f2');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred in usage pattern", "label": "Hourly data\ntransferred in usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data transferred for\nclaude-opus-4-5 * one hour / Ecologits generation_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(5 kB * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": -337.5, "y": 1050}, {"color": null, "id": "Data transferred for claude-opus-4-5", "label": "Data transferred for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Data transferred for claude-opus-4-5\n=\nBytes per token * Output token count for claude-opus-4-5\n=\n5 B * 1,000\n=\n5 kB", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 337.5, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly data transferred in usage pattern"}, {"arrows": "to", "from": "Data transferred for claude-opus-4-5", "to": "Hourly data transferred in usage pattern"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data transferred in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred in Reference API demand", "label": "Hourly data\ntransferred in\nReference API demand", "shape": "dot", "size": 15, "title": "Hourly data transferred in Reference API demand\n=\nAverage hourly occurrences in Reference API demand * (Data transferred for\nclaude-opus-4-5 * one hour / Ecologits generation_latency for claude-opus-4-5)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 * (5 kB * 1 h /\n37.8 s)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in Reference API demand", "label": "Average hourly\noccurrences in\nReference API demand", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Reference API demand\n=\nHourly occurrences in Reference API demand hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": -337.5, "y": 1050}, {"color": null, "id": "Data transferred for claude-opus-4-5", "label": "Data transferred for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Data transferred for claude-opus-4-5\n=\nBytes per token * Output token count for claude-opus-4-5\n=\n5 B * 1,000\n=\n5 kB", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 337.5, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Reference API demand", "to": "Hourly data transferred in Reference API demand"}, {"arrows": "to", "from": "Data transferred for claude-opus-4-5", "to": "Hourly data transferred in Reference API demand"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data transferred in Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4597,15 +4708,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_data_transferred_per_usage_pattern.html' target='_blank'>link to Hourly data transferred in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_data_transferred_per_usage_pattern.html' target='_blank'>link to Hourly data transferred in Reference API demand’s full calculation graph</a>.</p>
 <h3 id="hourly_data_stored_per_usage_pattern">hourly_data_stored_per_usage_pattern</h3>
 <p>Hourly net change in storage volume caused by this job, broken down by usage pattern.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
+UsagePattern Reference API demand (9f19c3c6-a01): 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Reference API demand</a></li>
 <li><a href="./#data_stored">Data stored by request</a></li>
 <li><a href="./#request_duration">Ecologits generation_latency for claude-opus-4-5</a>  </li>
 </ul>
@@ -4643,7 +4754,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_0f3eb5 {
+             #mynetwork_0aafea {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4665,7 +4776,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0f3eb5" class="card-body"></div>
+            <div id="mynetwork_0aafea" class="card-body"></div>
         </div>
 
 
@@ -4695,13 +4806,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0f3eb5');
+                  var container = document.getElementById('mynetwork_0aafea');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored in usage pattern", "label": "Hourly data stored\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly data stored in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data stored by request * one hour\n/ Ecologits generation_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(0 B stored * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": -337.5, "y": 1050}, {"color": "darkred", "id": "Data stored by request", "label": "Data stored by\nrequest", "shape": "dot", "size": 15, "title": "Data stored by request = 0 B stored", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 337.5, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly data stored in usage pattern"}, {"arrows": "to", "from": "Data stored by request", "to": "Hourly data stored in usage pattern"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data stored in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored in Reference API demand", "label": "Hourly data stored\nin Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly data stored in Reference API demand\n=\nAverage hourly occurrences in Reference API demand * (Data stored by request *\none hour / Ecologits generation_latency for claude-opus-4-5)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 * (0 B stored * 1 h\n/ 37.8 s)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in Reference API demand", "label": "Average hourly\noccurrences in\nReference API demand", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Reference API demand\n=\nHourly occurrences in Reference API demand hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": -337.5, "y": 1050}, {"color": "darkred", "id": "Data stored by request", "label": "Data stored by\nrequest", "shape": "dot", "size": 15, "title": "Data stored by request = 0 B stored", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 337.5, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Reference API demand", "to": "Hourly data stored in Reference API demand"}, {"arrows": "to", "from": "Data stored by request", "to": "Hourly data stored in Reference API demand"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data stored in Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4766,13 +4877,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_data_stored_per_usage_pattern.html' target='_blank'>link to Hourly data stored in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_data_stored_per_usage_pattern.html' target='_blank'>link to Hourly data stored in Reference API demand’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_across_usage_patterns">hourly_avg_occurrences_across_usage_patterns</h3>
 <p>Total hourly count of duration-averaged job invocations summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027   </p>
+<p>Example value: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285   </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a>  </li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Reference API demand</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4808,7 +4919,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_c7e0fb {
+             #mynetwork_3fcb68 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4830,7 +4941,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_c7e0fb" class="card-body"></div>
+            <div id="mynetwork_3fcb68" class="card-body"></div>
         </div>
 
 
@@ -4860,13 +4971,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_c7e0fb');
+                  var container = document.getElementById('mynetwork_3fcb68');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": 0.0, "y": 1050}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly average occurrences across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Reference API demand\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in Reference API demand", "label": "Average hourly\noccurrences in\nReference API demand", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Reference API demand\n=\nHourly occurrences in Reference API demand hourly occurrences average Ecologits\ngeneration_latency for claude-opus-4-5\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 hourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": 0.0, "y": 1050}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Reference API demand", "to": "Hourly average occurrences across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4931,13 +5042,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_avg_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly average occurrences across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_avg_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly average occurrences across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_across_usage_patterns">hourly_data_transferred_across_usage_patterns</h3>
 <p>Total hourly volume of data transferred over the network by this job, summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB  </p>
+<p>Example value: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_data_transferred_per_usage_pattern">Hourly data transferred in usage pattern</a>  </li>
+<li><a href="./#hourly_data_transferred_per_usage_pattern">Hourly data transferred in Reference API demand</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4973,7 +5084,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_51ae6f {
+             #mynetwork_bf8bb8 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4995,7 +5106,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_51ae6f" class="card-body"></div>
+            <div id="mynetwork_bf8bb8" class="card-body"></div>
         </div>
 
 
@@ -5025,13 +5136,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_51ae6f');
+                  var container = document.getElementById('mynetwork_bf8bb8');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred across usage patterns", "label": "Hourly data\ntransferred across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly data transferred across usage patterns\n=\nHourly data transferred in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data transferred in usage pattern", "label": "Hourly data\ntransferred in usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data transferred for\nclaude-opus-4-5 * one hour / Ecologits generation_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(5 kB * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB", "x": 0.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in usage pattern", "to": "Hourly data transferred across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred across usage patterns", "label": "Hourly data\ntransferred across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly data transferred across usage patterns\n=\nHourly data transferred in Reference API demand\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data transferred in Reference API demand", "label": "Hourly data\ntransferred in\nReference API demand", "shape": "dot", "size": 15, "title": "Hourly data transferred in Reference API demand\n=\nAverage hourly occurrences in Reference API demand * (Data transferred for\nclaude-opus-4-5 * one hour / Ecologits generation_latency for claude-opus-4-5)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 * (5 kB * 1 h /\n37.8 s)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB", "x": 0.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in Reference API demand", "to": "Hourly data transferred across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5096,13 +5207,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_data_transferred_across_usage_patterns.html' target='_blank'>link to Hourly data transferred across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_data_transferred_across_usage_patterns.html' target='_blank'>link to Hourly data transferred across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_data_stored_across_usage_patterns">hourly_data_stored_across_usage_patterns</h3>
 <p>Total hourly net change in storage volume caused by this job, summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
+<p>Example value: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_data_stored_per_usage_pattern">Hourly data stored in usage pattern</a>  </li>
+<li><a href="./#hourly_data_stored_per_usage_pattern">Hourly data stored in Reference API demand</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5138,7 +5249,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_5f155f {
+             #mynetwork_ffd52e {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5160,7 +5271,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_5f155f" class="card-body"></div>
+            <div id="mynetwork_ffd52e" class="card-body"></div>
         </div>
 
 
@@ -5190,13 +5301,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_5f155f');
+                  var container = document.getElementById('mynetwork_ffd52e');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data stored in usage pattern", "label": "Hourly data stored\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly data stored in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data stored by request * one hour\n/ Ecologits generation_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(0 B stored * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored in usage pattern", "to": "Hourly data stored across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in Reference API demand\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0, mean=0, min=0, max=0, std=0\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data stored in Reference API demand", "label": "Hourly data stored\nin Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly data stored in Reference API demand\n=\nAverage hourly occurrences in Reference API demand * (Data stored by request *\none hour / Ecologits generation_latency for claude-opus-4-5)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 * (0 B stored * 1 h\n/ 37.8 s)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored in Reference API demand", "to": "Hourly data stored across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5261,12 +5372,12 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_data_stored_across_usage_patterns.html' target='_blank'>link to Hourly data stored across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_data_stored_across_usage_patterns.html' target='_blank'>link to Hourly data stored across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_per_coordinate">hourly_avg_occurrences_per_coordinate</h3>
 <p>Duration-averaged hourly occurrences for one web step or one recurrent server need within one usage
 pattern.  </p>
 <p>Example value: {<br />
-usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 , <br />
+Reference API demand / Reference API journey / Reference API calls: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 , <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -5310,7 +5421,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_e4a509 {
+             #mynetwork_f3d7f1 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5332,7 +5443,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_e4a509" class="card-body"></div>
+            <div id="mynetwork_f3d7f1" class="card-body"></div>
         </div>
 
 
@@ -5362,13 +5473,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_e4a509');
+                  var container = document.getElementById('mynetwork_f3d7f1');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern", "label": "Average hourly\noccurrences of\nGenerative AI model\njob in 20 min\nstreaming for usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Generative AI model job in 20 min streaming for\nusage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Ecologits generation_latency for claude-opus-4-5\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1 hourly occurrences average 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26298 values from 2025-01-01 00:00:00 to 2028-01-01 18:00:00: first=1 , last=2 ,\nmean=4.98 , min=1 , max=9 , std=2.57 converted to UTC from Europe/Paris\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -337.5, "y": 900}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -112.5, "y": 900}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 112.5, "y": 900}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 337.5, "y": 900}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 300.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Times per journey", "to": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Times per step", "to": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand", "label": "Average hourly\noccurrences of\nReference text\ngeneration in\nReference API calls\nfor Reference API\ndemand", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Reference text generation in Reference API calls\nfor Reference API demand\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Ecologits generation_latency for claude-opus-4-5\n=\n(25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 shifted by no value) * 1 * 1 * 1\nhourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n25 values from 2025-01-01 00:00:00 to 2025-01-02 01:00:00: first=1 , last=1 ,\nmean=0.08 , min=0, max=1 , std=0.271 converted to UTC from Europe/Paris\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": -337.5, "y": 900}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -112.5, "y": 900}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 112.5, "y": 900}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 337.5, "y": 900}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 300.0, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Times per journey", "to": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Times per step", "to": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5433,15 +5544,15 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_avg_occurrences_per_coordinate.html' target='_blank'>link to Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_avg_occurrences_per_coordinate.html' target='_blank'>link to Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_per_coordinate">hourly_data_transferred_per_coordinate</h3>
 <p>Hourly network data transferred for one web-step or recurrent-server-need occurrence coordinate.  </p>
 <p>Example value: {<br />
-usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB, <br />
+Reference API demand / Reference API journey / Reference API calls: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_coordinate">Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_coordinate">Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand</a></li>
 <li><a href="./#data_transferred">Data transferred for claude-opus-4-5</a></li>
 <li><a href="./#request_duration">Ecologits generation_latency for claude-opus-4-5</a>  </li>
 </ul>
@@ -5479,7 +5590,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_2452d9 {
+             #mynetwork_b3001c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5501,7 +5612,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_2452d9" class="card-body"></div>
+            <div id="mynetwork_b3001c" class="card-body"></div>
         </div>
 
 
@@ -5531,13 +5642,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_2452d9');
+                  var container = document.getElementById('mynetwork_b3001c');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred by Generative AI model job in 20 min streaming for usage pattern", "label": "Hourly data\ntransferred by\nGenerative AI model\njob in 20 min\nstreaming for usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred by Generative AI model job in 20 min streaming for usage\npattern\n=\nAverage hourly occurrences of Generative AI model job in 20 min streaming for\nusage pattern * (Data transferred for claude-opus-4-5 * one hour / Ecologits\ngeneration_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(5 kB * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=40 kB, last=5 kB, mean=24.9 kB, min=5 kB, max=45 kB, std=12.9 kB", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern", "label": "Average hourly\noccurrences of\nGenerative AI model\njob in 20 min\nstreaming for usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Generative AI model job in 20 min streaming for\nusage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Ecologits generation_latency for claude-opus-4-5\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1 hourly occurrences average 37.8 s\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027", "x": -337.5, "y": 1050}, {"color": null, "id": "Data transferred for claude-opus-4-5", "label": "Data transferred for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Data transferred for claude-opus-4-5\n=\nBytes per token * Output token count for claude-opus-4-5\n=\n5 B * 1,000\n=\n5 kB", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 168.75, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences of Generative AI model job in 20 min streaming for usage pattern", "to": "Hourly data transferred by Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Data transferred for claude-opus-4-5", "to": "Hourly data transferred by Generative AI model job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data transferred by Generative AI model job in 20 min streaming for usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred by Reference text generation in Reference API calls for Reference API demand", "label": "Hourly data\ntransferred by\nReference text\ngeneration in\nReference API calls\nfor Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly data transferred by Reference text generation in Reference API calls for\nReference API demand\n=\nAverage hourly occurrences of Reference text generation in Reference API calls\nfor Reference API demand * (Data transferred for claude-opus-4-5 * one hour /\nEcologits generation_latency for claude-opus-4-5)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285 * (5 kB * 1 h /\n37.8 s)\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=5 kB, mean=400 B, min=0, max=5 kB, std=1.36 kB", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand", "label": "Average hourly\noccurrences of\nReference text\ngeneration in\nReference API calls\nfor Reference API\ndemand", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Reference text generation in Reference API calls\nfor Reference API demand\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Ecologits generation_latency for claude-opus-4-5\n=\n(25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 shifted by no value) * 1 * 1 * 1\nhourly occurrences average 37.8 s\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=0.0105 , mean=0.00084 , min=0, max=0.0105 , std=0.00285", "x": -337.5, "y": 1050}, {"color": null, "id": "Data transferred for claude-opus-4-5", "label": "Data transferred for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Data transferred for claude-opus-4-5\n=\nBytes per token * Output token count for claude-opus-4-5\n=\n5 B * 1,000\n=\n5 kB", "x": 337.5, "y": 1050}, {"color": null, "id": "Ecologits generation_latency for claude-opus-4-5", "label": "Ecologits\ngeneration_latency\nfor claude-opus-4-5", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for claude-opus-4-5\n=\nduplicate (Ecologits generation_latency for claude-opus-4-5)\n=\nduplicate (37.8 s)\n=\n37.8 s", "x": 168.75, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences of Reference text generation in Reference API calls for Reference API demand", "to": "Hourly data transferred by Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Data transferred for claude-opus-4-5", "to": "Hourly data transferred by Reference text generation in Reference API calls for Reference API demand"}, {"arrows": "to", "from": "Ecologits generation_latency for claude-opus-4-5", "to": "Hourly data transferred by Reference text generation in Reference API calls for Reference API demand"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5602,7 +5713,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_data_transferred_per_coordinate.html' target='_blank'>link to Hourly data transferred by Generative AI model job in 20 min streaming for usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_data_transferred_per_coordinate.html' target='_blank'>link to Hourly data transferred by Reference text generation in Reference API calls for Reference API demand’s full calculation graph</a>.</p>
 <h3 id="data_transferred">data_transferred</h3>
 <p>Data transferred per call, estimated as 5 bytes per token (4 bytes UTF-8 plus 1 byte JSON overhead) times the output token count.  </p>
 <p>Example value: 5 kB  </p>
@@ -5644,7 +5755,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_a66825 {
+             #mynetwork_8ab9dd {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5666,7 +5777,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_a66825" class="card-body"></div>
+            <div id="mynetwork_8ab9dd" class="card-body"></div>
         </div>
 
 
@@ -5696,7 +5807,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_a66825');
+                  var container = document.getElementById('mynetwork_8ab9dd');
 
 
 
@@ -5767,7 +5878,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_data_transferred.html' target='_blank'>link to Data transferred for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_data_transferred.html' target='_blank'>link to Data transferred for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="request_duration">request_duration</h3>
 <p>Request duration of one call, equal to the generation latency derived from EcoLogits.  </p>
 <p>Example value: 37.8 s  </p>
@@ -5809,7 +5920,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_db7a52 {
+             #mynetwork_c7dd44 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5831,7 +5942,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_db7a52" class="card-body"></div>
+            <div id="mynetwork_c7dd44" class="card-body"></div>
         </div>
 
 
@@ -5861,7 +5972,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_db7a52');
+                  var container = document.getElementById('mynetwork_c7dd44');
 
 
 
@@ -5932,13 +6043,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_request_duration.html' target='_blank'>link to Ecologits generation_latency for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_request_duration.html' target='_blank'>link to Ecologits generation_latency for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="hourly_occurrences_across_usage_patterns">hourly_occurrences_across_usage_patterns</h3>
 <p>Hourly count of occurrences of this job summed across all usage patterns that trigger it.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57   </p>
+<p>Example value: 25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0, last=1 , mean=0.08 , min=0, max=1 , std=0.271   </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in usage pattern</a>  </li>
+<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in Reference API demand</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5974,7 +6085,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_ab657b {
+             #mynetwork_b45311 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5996,7 +6107,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_ab657b" class="card-body"></div>
+            <div id="mynetwork_b45311" class="card-body"></div>
         </div>
 
 
@@ -6026,13 +6137,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_ab657b');
+                  var container = document.getElementById('mynetwork_b45311');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences across usage patterns", "label": "Hourly occurrences\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly occurrences across usage patterns\n=\nHourly occurrences in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly occurrences in usage pattern", "label": "Hourly occurrences\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly occurrences in usage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": 0.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in usage pattern", "to": "Hourly occurrences across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences across usage patterns", "label": "Hourly occurrences\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly occurrences across usage patterns\n=\nHourly occurrences in Reference API demand\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly occurrences in Reference API demand", "label": "Hourly occurrences\nin Reference API\ndemand", "shape": "dot", "size": 15, "title": "Hourly occurrences in Reference API demand\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271 shifted by no value) * 1 * 1 * 1\n=\n25 values from 2025-01-01 00:00:00+00:00 to 2025-01-02 01:00:00+00:00: first=0,\nlast=1 , mean=0.08 , min=0, max=1 , std=0.271", "x": 0.0, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in Reference API demand", "to": "Hourly occurrences across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -6097,7 +6208,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_hourly_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly occurrences across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_hourly_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly occurrences across usage patterns’s full calculation graph</a>.</p>
 <h3 id="impacts">impacts</h3>
 <p>Cached EcoLogits impact dictionary for one call, computed from the model parameters, output token count, and grid carbon intensity. Subsequent updates extract individual fields from this dictionary.  </p>
 <p>Example value: {'model_active_parameter_count': 133.5, 'model_total_paramet...  </p>
@@ -6144,7 +6255,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_1f89ec {
+             #mynetwork_90b545 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6166,7 +6277,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1f89ec" class="card-body"></div>
+            <div id="mynetwork_90b545" class="card-body"></div>
         </div>
 
 
@@ -6196,7 +6307,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1f89ec');
+                  var container = document.getElementById('mynetwork_90b545');
 
 
 
@@ -6267,7 +6378,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_impacts.html' target='_blank'>link to Ecologits impacts’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_impacts.html' target='_blank'>link to Ecologits impacts’s full calculation graph</a>.</p>
 <h3 id="gpu_energy">gpu_energy</h3>
 <p>Extracts the gpu_energy field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 117 mWh  </p>
@@ -6309,7 +6420,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_37e7fe {
+             #mynetwork_f4a7fd {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6331,7 +6442,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_37e7fe" class="card-body"></div>
+            <div id="mynetwork_f4a7fd" class="card-body"></div>
         </div>
 
 
@@ -6361,7 +6472,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_37e7fe');
+                  var container = document.getElementById('mynetwork_f4a7fd');
 
 
 
@@ -6432,7 +6543,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_gpu_energy.html' target='_blank'>link to Ecologits gpu_energy for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_gpu_energy.html' target='_blank'>link to Ecologits gpu_energy for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="generation_latency">generation_latency</h3>
 <p>Extracts the generation_latency field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 37.8 s  </p>
@@ -6474,7 +6585,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_feb667 {
+             #mynetwork_15f4ab {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6496,7 +6607,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_feb667" class="card-body"></div>
+            <div id="mynetwork_15f4ab" class="card-body"></div>
         </div>
 
 
@@ -6526,7 +6637,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_feb667');
+                  var container = document.getElementById('mynetwork_15f4ab');
 
 
 
@@ -6597,7 +6708,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_generation_latency.html' target='_blank'>link to Ecologits generation_latency for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_generation_latency.html' target='_blank'>link to Ecologits generation_latency for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="model_required_memory">model_required_memory</h3>
 <p>Extracts the model_required_memory field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 1.61 TB ram  </p>
@@ -6639,7 +6750,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_468310 {
+             #mynetwork_06252e {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6661,7 +6772,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_468310" class="card-body"></div>
+            <div id="mynetwork_06252e" class="card-body"></div>
         </div>
 
 
@@ -6691,7 +6802,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_468310');
+                  var container = document.getElementById('mynetwork_06252e');
 
 
 
@@ -6762,7 +6873,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_model_required_memory.html' target='_blank'>link to Ecologits model_required_memory for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_model_required_memory.html' target='_blank'>link to Ecologits model_required_memory for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="gpu_required_count">gpu_required_count</h3>
 <p>Extracts the gpu_required_count field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 32   </p>
@@ -6804,7 +6915,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_90921a {
+             #mynetwork_99fa7a {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6826,7 +6937,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_90921a" class="card-body"></div>
+            <div id="mynetwork_99fa7a" class="card-body"></div>
         </div>
 
 
@@ -6856,7 +6967,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_90921a');
+                  var container = document.getElementById('mynetwork_99fa7a');
 
 
 
@@ -6927,7 +7038,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_gpu_required_count.html' target='_blank'>link to Ecologits gpu_required_count for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_gpu_required_count.html' target='_blank'>link to Ecologits gpu_required_count for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="server_energy">server_energy</h3>
 <p>Extracts the server_energy field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 788 mWh  </p>
@@ -6969,7 +7080,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_a61e17 {
+             #mynetwork_07c646 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6991,7 +7102,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_a61e17" class="card-body"></div>
+            <div id="mynetwork_07c646" class="card-body"></div>
         </div>
 
 
@@ -7021,7 +7132,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_a61e17');
+                  var container = document.getElementById('mynetwork_07c646');
 
 
 
@@ -7092,7 +7203,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_server_energy.html' target='_blank'>link to Ecologits server_energy for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_server_energy.html' target='_blank'>link to Ecologits server_energy for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="request_energy">request_energy</h3>
 <p>Extracts the request_energy field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 5.04 Wh  </p>
@@ -7134,7 +7245,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_7adf40 {
+             #mynetwork_1cf7a2 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7156,7 +7267,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_7adf40" class="card-body"></div>
+            <div id="mynetwork_1cf7a2" class="card-body"></div>
         </div>
 
 
@@ -7186,7 +7297,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_7adf40');
+                  var container = document.getElementById('mynetwork_1cf7a2');
 
 
 
@@ -7257,7 +7368,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_request_energy.html' target='_blank'>link to Ecologits request_energy for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_request_energy.html' target='_blank'>link to Ecologits request_energy for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="request_it_energy">request_it_energy</h3>
 <p>Extracts the request_it_energy field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 4.52 Wh  </p>
@@ -7299,7 +7410,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_814536 {
+             #mynetwork_015d74 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7321,7 +7432,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_814536" class="card-body"></div>
+            <div id="mynetwork_015d74" class="card-body"></div>
         </div>
 
 
@@ -7351,7 +7462,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_814536');
+                  var container = document.getElementById('mynetwork_015d74');
 
 
 
@@ -7422,7 +7533,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_request_it_energy.html' target='_blank'>link to Ecologits request_it_energy for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_request_it_energy.html' target='_blank'>link to Ecologits request_it_energy for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="request_usage_gwp">request_usage_gwp</h3>
 <p>Extracts the request_usage_gwp field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 1.94 g  </p>
@@ -7464,7 +7575,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_0c63ca {
+             #mynetwork_257184 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7486,7 +7597,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0c63ca" class="card-body"></div>
+            <div id="mynetwork_257184" class="card-body"></div>
         </div>
 
 
@@ -7516,7 +7627,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0c63ca');
+                  var container = document.getElementById('mynetwork_257184');
 
 
 
@@ -7587,7 +7698,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_request_usage_gwp.html' target='_blank'>link to Ecologits request_usage_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_request_usage_gwp.html' target='_blank'>link to Ecologits request_usage_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="server_gpu_embodied_gwp">server_gpu_embodied_gwp</h3>
 <p>Extracts the server_gpu_embodied_gwp field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 31.5 t  </p>
@@ -7629,7 +7740,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_7ec2bf {
+             #mynetwork_a4e20f {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7651,7 +7762,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_7ec2bf" class="card-body"></div>
+            <div id="mynetwork_a4e20f" class="card-body"></div>
         </div>
 
 
@@ -7681,7 +7792,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_7ec2bf');
+                  var container = document.getElementById('mynetwork_a4e20f');
 
 
 
@@ -7752,7 +7863,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_server_gpu_embodied_gwp.html' target='_blank'>link to Ecologits server_gpu_embodied_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_server_gpu_embodied_gwp.html' target='_blank'>link to Ecologits server_gpu_embodied_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
 <h3 id="request_embodied_gwp">request_embodied_gwp</h3>
 <p>Extracts the request_embodied_gwp field from the cached EcoLogits impact dictionary on this job, converted into a typed e-footprint quantity.  </p>
 <p>Example value: 197 mg  </p>
@@ -7794,7 +7905,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_d44c4a {
+             #mynetwork_8d64c1 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7816,7 +7927,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_d44c4a" class="card-body"></div>
+            <div id="mynetwork_8d64c1" class="card-body"></div>
         </div>
 
 
@@ -7846,7 +7957,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_d44c4a');
+                  var container = document.getElementById('mynetwork_8d64c1');
 
 
 
@@ -7917,7 +8028,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Generative_AI_model_job_request_embodied_gwp.html' target='_blank'>link to Ecologits request_embodied_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_text_generation_request_embodied_gwp.html' target='_blank'>link to Ecologits request_embodied_gwp for claude-opus-4-5’s full calculation graph</a>.</p>
 
 
 

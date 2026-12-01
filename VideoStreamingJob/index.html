@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -1844,6 +1955,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
@@ -3584,6 +3706,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3867,6 +4000,8 @@
 
 <h1 id="videostreamingjob">VideoStreamingJob</h1>
 <p>One streaming session of a given resolution and duration consumed against a <a href="../VideoStreaming/">VideoStreaming</a> service. Bandwidth, CPU, and RAM are derived from the resolution, refresh rate, and the service-level cost coefficients.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Watch 20 minutes</strong> from <a href="../video_streaming/">How to model a streaming service</a>.</p>
 <h2 id="params">Params</h2>
 <h3 id="name">name</h3>
 <p>A human readable description of the object.</p>
@@ -3877,7 +4012,7 @@
 <p>Display resolution as a label like "1080p (1920 x 1080)". The pixel count is parsed from the label and used to estimate the dynamic bitrate.</p>
 <p>For example, 1080p (1920 x 1080).</p>
 <h3 id="video_duration">video_duration</h3>
-<p>Duration of one streaming session, used as the request duration.</p>
+<p>Duration of one streaming session, used as the request duration. Must be strictly positive.</p>
 <p>Unit: minute.</p>
 <h3 id="refresh_rate">refresh_rate</h3>
 <p>Frames-per-second rate of the stream. Higher refresh rates increase the bitrate proportionally.</p>
@@ -3893,7 +4028,7 @@
 <h3 id="hourly_occurrences_per_usage_pattern">hourly_occurrences_per_usage_pattern</h3>
 <p>Hourly count of job invocations broken down by usage pattern, derived from when each usage pattern's journeys start and at what point in the journey this job is triggered.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 , <br />
+UsagePattern Streaming viewers in France (Streaming-viewers-in-France): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -3936,7 +4071,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_f4f502 {
+             #mynetwork_372693 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3958,7 +4093,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_f4f502" class="card-body"></div>
+            <div id="mynetwork_372693" class="card-body"></div>
         </div>
 
 
@@ -3988,13 +4123,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_f4f502');
+                  var container = document.getElementById('mynetwork_372693');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences in usage pattern", "label": "Hourly occurrences\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly occurrences in usage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26298 values from 2025-01-01 00:00:00 to 2028-01-01 18:00:00: first=1 , last=2 ,\nmean=4.98 , min=1 , max=9 , std=2.57 converted to UTC from Europe/Paris\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 225.0, "y": 300}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly occurrences in Streaming viewers in France", "label": "Hourly occurrences\nin Streaming viewers\nin France", "shape": "dot", "size": 15, "title": "Hourly occurrences in Streaming viewers in France\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nshifted by no value) * 1 * 1 * 1\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26280 values from 2025-01-01 00:00:00 to 2028-01-01 00:00:00: first=2.93 k,\nlast=57.4 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k converted to UTC\nfrom Europe/Paris\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": -225.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -75.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 75.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 225.0, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4059,15 +4194,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_occurrences_per_usage_pattern.html' target='_blank'>link to Hourly occurrences in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_occurrences_per_usage_pattern.html' target='_blank'>link to Hourly occurrences in Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_per_usage_pattern">hourly_avg_occurrences_per_usage_pattern</h3>
 <p>Hourly count of job invocations averaged with respect to job duration, so a job that runs longer than an hour contributes a fractional occurrence to several modeling buckets.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 , <br />
+UsagePattern Streaming viewers in France (Streaming-viewers-in-France): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_occurrences_per_usage_pattern">Hourly occurrences in Streaming viewers in France</a></li>
 <li><a href="./#request_duration">Request duration</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -4104,7 +4239,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_80dcff {
+             #mynetwork_fb85e6 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4126,7 +4261,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_80dcff" class="card-body"></div>
+            <div id="mynetwork_fb85e6" class="card-body"></div>
         </div>
 
 
@@ -4156,13 +4291,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_80dcff');
+                  var container = document.getElementById('mynetwork_fb85e6');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Request duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly occurrences in usage pattern", "label": "Hourly occurrences\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly occurrences in usage pattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -187.5, "y": 450}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 187.5, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in usage pattern", "to": "Average hourly occurrences in usage pattern"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences in Streaming viewers in France", "label": "Average hourly\noccurrences in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Streaming viewers in France\n=\nHourly occurrences in Streaming viewers in France hourly occurrences average\nRequest duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nhourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": 0.0, "y": 600}, {"color": null, "id": "Hourly occurrences in Streaming viewers in France", "label": "Hourly occurrences\nin Streaming viewers\nin France", "shape": "dot", "size": 15, "title": "Hourly occurrences in Streaming viewers in France\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step\n=\n(26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nshifted by no value) * 1 * 1 * 1\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": -187.5, "y": 450}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 187.5, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly occurrences in Streaming viewers in France", "to": "Average hourly occurrences in Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences in Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4227,15 +4362,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_avg_occurrences_per_usage_pattern.html' target='_blank'>link to Average hourly occurrences in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_avg_occurrences_per_usage_pattern.html' target='_blank'>link to Average hourly occurrences in Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_per_usage_pattern">hourly_data_transferred_per_usage_pattern</h3>
 <p>Hourly volume of data transferred over the network by this job, broken down by usage pattern.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB, <br />
+UsagePattern Streaming viewers in France (Streaming-viewers-in-France): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Streaming viewers in France</a></li>
 <li><a href="./#data_transferred">Data transferred</a></li>
 <li><a href="./#request_duration">Request duration</a>  </li>
 </ul>
@@ -4273,7 +4408,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_0734c0 {
+             #mynetwork_bbb3a4 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4295,7 +4430,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0734c0" class="card-body"></div>
+            <div id="mynetwork_bbb3a4" class="card-body"></div>
         </div>
 
 
@@ -4325,13 +4460,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0734c0');
+                  var container = document.getElementById('mynetwork_bbb3a4');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred in usage pattern", "label": "Hourly data\ntransferred in usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data transferred * one hour /\nRequest duration)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 * (933 MB *\n1 h / 20 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Request duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": -400.0, "y": 600}, {"color": null, "id": "Data transferred", "label": "Data transferred", "shape": "dot", "size": 15, "title": "Data transferred\n=\nRequest duration * Dynamic bitrate\n=\n20 min * 0.778 MB/s\n=\n933 MB", "x": 0.0, "y": 600}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": -150.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly data transferred in usage pattern"}, {"arrows": "to", "from": "Data transferred", "to": "Hourly data transferred in usage pattern"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data transferred in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred in Streaming viewers in France", "label": "Hourly data\ntransferred in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Hourly data transferred in Streaming viewers in France\n=\nAverage hourly occurrences in Streaming viewers in France * (Data transferred *\none hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * (933 MB *\n1 h / 20 min)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in Streaming viewers in France", "label": "Average hourly\noccurrences in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Streaming viewers in France\n=\nHourly occurrences in Streaming viewers in France hourly occurrences average\nRequest duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nhourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": -400.0, "y": 600}, {"color": null, "id": "Data transferred", "label": "Data transferred", "shape": "dot", "size": 15, "title": "Data transferred\n=\nRequest duration * Dynamic bitrate\n=\n20 min * 0.778 MB/s\n=\n933 MB", "x": 0.0, "y": 600}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": -150.0, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Streaming viewers in France", "to": "Hourly data transferred in Streaming viewers in France"}, {"arrows": "to", "from": "Data transferred", "to": "Hourly data transferred in Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data transferred in Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4396,15 +4531,15 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_data_transferred_per_usage_pattern.html' target='_blank'>link to Hourly data transferred in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_data_transferred_per_usage_pattern.html' target='_blank'>link to Hourly data transferred in Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="hourly_data_stored_per_usage_pattern">hourly_data_stored_per_usage_pattern</h3>
 <p>Hourly net change in storage volume caused by this job, broken down by usage pattern.  </p>
 <p>Example value: {<br />
-UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
+UsagePattern Streaming viewers in France (Streaming-viewers-in-France): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Streaming viewers in France</a></li>
 <li><a href="./#data_stored">Data stored by request</a></li>
 <li><a href="./#request_duration">Request duration</a>  </li>
 </ul>
@@ -4442,7 +4577,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_d2f8d7 {
+             #mynetwork_9283af {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4464,7 +4599,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_d2f8d7" class="card-body"></div>
+            <div id="mynetwork_9283af" class="card-body"></div>
         </div>
 
 
@@ -4494,13 +4629,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_d2f8d7');
+                  var container = document.getElementById('mynetwork_9283af');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored in usage pattern", "label": "Hourly data stored\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly data stored in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data stored by request * one hour\n/ Request duration)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 * (0 B\nstored * 1 h / 20 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Request duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": -250.0, "y": 600}, {"color": "darkred", "id": "Data stored by request", "label": "Data stored by\nrequest", "shape": "dot", "size": 15, "title": "Data stored by request = 0 B stored", "x": 0.0, "y": 600}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 0.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly data stored in usage pattern"}, {"arrows": "to", "from": "Data stored by request", "to": "Hourly data stored in usage pattern"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data stored in usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored in Streaming viewers in France", "label": "Hourly data stored\nin Streaming viewers\nin France", "shape": "dot", "size": 15, "title": "Hourly data stored in Streaming viewers in France\n=\nAverage hourly occurrences in Streaming viewers in France * (Data stored by\nrequest * one hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * (0 B\nstored * 1 h / 20 min)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in Streaming viewers in France", "label": "Average hourly\noccurrences in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Streaming viewers in France\n=\nHourly occurrences in Streaming viewers in France hourly occurrences average\nRequest duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nhourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": -250.0, "y": 600}, {"color": "darkred", "id": "Data stored by request", "label": "Data stored by\nrequest", "shape": "dot", "size": 15, "title": "Data stored by request = 0 B stored", "x": 0.0, "y": 600}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 0.0, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Streaming viewers in France", "to": "Hourly data stored in Streaming viewers in France"}, {"arrows": "to", "from": "Data stored by request", "to": "Hourly data stored in Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data stored in Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4565,13 +4700,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_data_stored_per_usage_pattern.html' target='_blank'>link to Hourly data stored in usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_data_stored_per_usage_pattern.html' target='_blank'>link to Hourly data stored in Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_across_usage_patterns">hourly_avg_occurrences_across_usage_patterns</h3>
 <p>Total hourly count of duration-averaged job invocations summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858   </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in usage pattern</a>  </li>
+<li><a href="./#hourly_avg_occurrences_per_usage_pattern">Average hourly occurrences in Streaming viewers in France</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4607,7 +4742,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_1a428c {
+             #mynetwork_b34f6f {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4629,7 +4764,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1a428c" class="card-body"></div>
+            <div id="mynetwork_b34f6f" class="card-body"></div>
         </div>
 
 
@@ -4659,13 +4794,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1a428c');
+                  var container = document.getElementById('mynetwork_b34f6f');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in usage pattern", "label": "Average hourly\noccurrences in usage\npattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences in usage pattern\n=\nHourly occurrences in usage pattern hourly occurrences average Request duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 hourly occurrences\naverage 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": 0.0, "y": 600}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in usage pattern", "to": "Hourly average occurrences across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Streaming viewers in France\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": 0.0, "y": 750}, {"color": null, "id": "Average hourly occurrences in Streaming viewers in France", "label": "Average hourly\noccurrences in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Streaming viewers in France\n=\nHourly occurrences in Streaming viewers in France hourly occurrences average\nRequest duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nhourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": 0.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Streaming viewers in France", "to": "Hourly average occurrences across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4730,13 +4865,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_avg_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly average occurrences across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_avg_occurrences_across_usage_patterns.html' target='_blank'>link to Hourly average occurrences across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_across_usage_patterns">hourly_data_transferred_across_usage_patterns</h3>
 <p>Total hourly volume of data transferred over the network by this job, summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_data_transferred_per_usage_pattern">Hourly data transferred in usage pattern</a>  </li>
+<li><a href="./#hourly_data_transferred_per_usage_pattern">Hourly data transferred in Streaming viewers in France</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4772,7 +4907,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_07028c {
+             #mynetwork_a59160 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4794,7 +4929,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_07028c" class="card-body"></div>
+            <div id="mynetwork_a59160" class="card-body"></div>
         </div>
 
 
@@ -4824,13 +4959,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_07028c');
+                  var container = document.getElementById('mynetwork_a59160');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred across usage patterns", "label": "Hourly data\ntransferred across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly data transferred across usage patterns\n=\nHourly data transferred in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly data transferred in usage pattern", "label": "Hourly data\ntransferred in usage\npattern", "shape": "dot", "size": 15, "title": "Hourly data transferred in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data transferred * one hour /\nRequest duration)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 * (933 MB *\n1 h / 20 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB", "x": 0.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in usage pattern", "to": "Hourly data transferred across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred across usage patterns", "label": "Hourly data\ntransferred across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly data transferred across usage patterns\n=\nHourly data transferred in Streaming viewers in France\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly data transferred in Streaming viewers in France", "label": "Hourly data\ntransferred in\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Hourly data transferred in Streaming viewers in France\n=\nAverage hourly occurrences in Streaming viewers in France * (Data transferred *\none hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * (933 MB *\n1 h / 20 min)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB", "x": 0.0, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data transferred in Streaming viewers in France", "to": "Hourly data transferred across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4895,13 +5030,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_data_transferred_across_usage_patterns.html' target='_blank'>link to Hourly data transferred across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_data_transferred_across_usage_patterns.html' target='_blank'>link to Hourly data transferred across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_data_stored_across_usage_patterns">hourly_data_stored_across_usage_patterns</h3>
 <p>Total hourly net change in storage volume caused by this job, summed over every usage pattern.  </p>
-<p>Example value: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_data_stored_per_usage_pattern">Hourly data stored in usage pattern</a>  </li>
+<li><a href="./#hourly_data_stored_per_usage_pattern">Hourly data stored in Streaming viewers in France</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4937,7 +5072,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         </center>
         <style type="text/css">
 
-             #mynetwork_53aab2 {
+             #mynetwork_228145 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4959,7 +5094,7 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_53aab2" class="card-body"></div>
+            <div id="mynetwork_228145" class="card-body"></div>
         </div>
 
 
@@ -4989,13 +5124,13 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_53aab2');
+                  var container = document.getElementById('mynetwork_228145');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly data stored in usage pattern", "label": "Hourly data stored\nin usage pattern", "shape": "dot", "size": 15, "title": "Hourly data stored in usage pattern\n=\nAverage hourly occurrences in usage pattern * (Data stored by request * one hour\n/ Request duration)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 * (0 B\nstored * 1 h / 20 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored in usage pattern", "to": "Hourly data stored across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in Streaming viewers in France\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly data stored in Streaming viewers in France", "label": "Hourly data stored\nin Streaming viewers\nin France", "shape": "dot", "size": 15, "title": "Hourly data stored in Streaming viewers in France\n=\nAverage hourly occurrences in Streaming viewers in France * (Data stored by\nrequest * one hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * (0 B\nstored * 1 h / 20 min)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored in Streaming viewers in France", "to": "Hourly data stored across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5060,12 +5195,12 @@ UsagePattern usage pattern (99a0e0f7-b1e): 26298 values from 2025-01-01 00:00:00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_data_stored_across_usage_patterns.html' target='_blank'>link to Hourly data stored across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_data_stored_across_usage_patterns.html' target='_blank'>link to Hourly data stored across usage patterns’s full calculation graph</a>.</p>
 <h3 id="hourly_avg_occurrences_per_coordinate">hourly_avg_occurrences_per_coordinate</h3>
 <p>Duration-averaged hourly occurrences for one web step or one recurrent server need within one usage
 pattern.  </p>
 <p>Example value: {<br />
-usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 , <br />
+Streaming viewers in France / Streaming and upload journey / 20 min streaming: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -5109,7 +5244,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_32554f {
+             #mynetwork_48aa65 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5131,7 +5266,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_32554f" class="card-body"></div>
+            <div id="mynetwork_48aa65" class="card-body"></div>
         </div>
 
 
@@ -5161,13 +5296,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_32554f');
+                  var container = document.getElementById('mynetwork_48aa65');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern", "label": "Average hourly\noccurrences of Video\nstreaming job in 20\nmin streaming for\nusage pattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Video streaming job in 20 min streaming for usage\npattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Request duration\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1 hourly occurrences average 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26298 values from 2025-01-01 00:00:00 to 2028-01-01 18:00:00: first=1 , last=2 ,\nmean=4.98 , min=1 , max=9 , std=2.57 converted to UTC from Europe/Paris\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57", "x": -300.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -150.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 150.0, "y": 300}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 300.0, "y": 300}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Times per journey", "to": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Times per step", "to": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France", "label": "Average hourly\noccurrences of Watch\n20 minutes in 20 min\nstreaming for\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming\nviewers in France\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Request duration\n=\n(26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nshifted by no value) * 1 * 1 * 1 hourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": 0.0, "y": 450}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n26280 values from 2025-01-01 00:00:00 to 2028-01-01 00:00:00: first=2.93 k,\nlast=57.4 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k converted to UTC\nfrom Europe/Paris\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k", "x": -300.0, "y": 300}, {"color": "darkred", "id": "Journeys per pattern occurrence", "label": "Journeys per pattern\noccurrence", "shape": "dot", "size": 15, "title": "Journeys per pattern occurrence = 1", "x": -150.0, "y": 300}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 1", "x": 150.0, "y": 300}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 300.0, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Journeys per pattern occurrence", "to": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Times per journey", "to": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Times per step", "to": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5232,15 +5367,15 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_avg_occurrences_per_coordinate.html' target='_blank'>link to Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_avg_occurrences_per_coordinate.html' target='_blank'>link to Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="hourly_data_transferred_per_coordinate">hourly_data_transferred_per_coordinate</h3>
 <p>Hourly network data transferred for one web-step or recurrent-server-need occurrence coordinate.  </p>
 <p>Example value: {<br />
-usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB, <br />
+Streaming viewers in France / Streaming and upload journey / 20 min streaming: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#hourly_avg_occurrences_per_coordinate">Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern</a></li>
+<li><a href="./#hourly_avg_occurrences_per_coordinate">Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France</a></li>
 <li><a href="./#data_transferred">Data transferred</a></li>
 <li><a href="./#request_duration">Request duration</a>  </li>
 </ul>
@@ -5278,7 +5413,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_4622fb {
+             #mynetwork_884f6a {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5300,7 +5435,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_4622fb" class="card-body"></div>
+            <div id="mynetwork_884f6a" class="card-body"></div>
         </div>
 
 
@@ -5330,13 +5465,13 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_4622fb');
+                  var container = document.getElementById('mynetwork_884f6a');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred by Video streaming job in 20 min streaming for usage pattern", "label": "Hourly data\ntransferred by Video\nstreaming job in 20\nmin streaming for\nusage pattern", "shape": "dot", "size": 15, "title": "Hourly data transferred by Video streaming job in 20 min streaming for usage\npattern\n=\nAverage hourly occurrences of Video streaming job in 20 min streaming for usage\npattern * (Data transferred * one hour / Request duration)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858 * (933 MB *\n1 h / 20 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=7.46 GB, last=933 MB, mean=4.64 GB, min=933 MB, max=8.4 GB, std=2.4 GB", "x": 0.0, "y": 600}, {"color": null, "id": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern", "label": "Average hourly\noccurrences of Video\nstreaming job in 20\nmin streaming for\nusage pattern", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Video streaming job in 20 min streaming for usage\npattern\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Request duration\n=\n(26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=8 , last=1 , mean=4.98 , min=1 , max=9 , std=2.57 shifted by no value) * 1\n* 1 * 1 hourly occurrences average 20 min\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=2.67 , last=0.333 , mean=1.66 , min=0.333 , max=3 , std=0.858", "x": -350.0, "y": 450}, {"color": null, "id": "Data transferred", "label": "Data transferred", "shape": "dot", "size": 15, "title": "Data transferred\n=\nRequest duration * Dynamic bitrate\n=\n20 min * 0.778 MB/s\n=\n933 MB", "x": 0.0, "y": 450}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 150.0, "y": 300}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences of Video streaming job in 20 min streaming for usage pattern", "to": "Hourly data transferred by Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Data transferred", "to": "Hourly data transferred by Video streaming job in 20 min streaming for usage pattern"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data transferred by Video streaming job in 20 min streaming for usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming viewers in France", "label": "Hourly data\ntransferred by Watch\n20 minutes in 20 min\nstreaming for\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming\nviewers in France\n=\nAverage hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming\nviewers in France * (Data transferred * one hour / Request duration)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k * (933 MB *\n1 h / 20 min)\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.73 TB, last=2.73 TB, mean=17.1 TB, min=2.73 TB, max=53.6 TB, std=13.8 TB", "x": 0.0, "y": 600}, {"color": null, "id": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France", "label": "Average hourly\noccurrences of Watch\n20 minutes in 20 min\nstreaming for\nStreaming viewers in\nFrance", "shape": "dot", "size": 15, "title": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming\nviewers in France\n=\n(Hourly nb of pattern occurrences (UTC) shifted by no value) * Journeys per\npattern occurrence * Times per journey * Times per step hourly occurrences\naverage Request duration\n=\n(26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.93 k, last=2.93 k, mean=18.3 k, min=2.93 k, max=57.4 k, std=14.8 k\nshifted by no value) * 1 * 1 * 1 hourly occurrences average 20 min\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=975 , last=975 , mean=6.11 k, min=975 , max=19.1 k, std=4.92 k", "x": -350.0, "y": 450}, {"color": null, "id": "Data transferred", "label": "Data transferred", "shape": "dot", "size": 15, "title": "Data transferred\n=\nRequest duration * Dynamic bitrate\n=\n20 min * 0.778 MB/s\n=\n933 MB", "x": 0.0, "y": 450}, {"color": null, "id": "Request duration", "label": "Request duration", "shape": "dot", "size": 15, "title": "Request duration\n=\nduplicate (Video duration)\n=\nduplicate (20 min)\n=\n20 min", "x": 150.0, "y": 300}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences of Watch 20 minutes in 20 min streaming for Streaming viewers in France", "to": "Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Data transferred", "to": "Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming viewers in France"}, {"arrows": "to", "from": "Request duration", "to": "Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming viewers in France"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5401,7 +5536,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_hourly_data_transferred_per_coordinate.html' target='_blank'>link to Hourly data transferred by Video streaming job in 20 min streaming for usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_hourly_data_transferred_per_coordinate.html' target='_blank'>link to Hourly data transferred by Watch 20 minutes in 20 min streaming for Streaming viewers in France’s full calculation graph</a>.</p>
 <h3 id="request_duration">request_duration</h3>
 <p>Request duration of one streaming session, equal to the chosen video duration.  </p>
 <p>Example value: 20 min  </p>
@@ -5443,7 +5578,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_1399fd {
+             #mynetwork_2f1163 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5465,7 +5600,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1399fd" class="card-body"></div>
+            <div id="mynetwork_2f1163" class="card-body"></div>
         </div>
 
 
@@ -5495,7 +5630,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1399fd');
+                  var container = document.getElementById('mynetwork_2f1163');
 
 
 
@@ -5566,7 +5701,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_request_duration.html' target='_blank'>link to Request duration’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_request_duration.html' target='_blank'>link to Request duration’s full calculation graph</a>.</p>
 <h3 id="dynamic_bitrate">dynamic_bitrate</h3>
 <p>Estimated bitrate of the stream, equal to the pixel count parsed from the resolution times bits-per-pixel times refresh rate.  </p>
 <p>Example value: 0.778 MB/s  </p>
@@ -5610,7 +5745,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_36fa8e {
+             #mynetwork_25545c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5632,7 +5767,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_36fa8e" class="card-body"></div>
+            <div id="mynetwork_25545c" class="card-body"></div>
         </div>
 
 
@@ -5662,7 +5797,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_36fa8e');
+                  var container = document.getElementById('mynetwork_25545c');
 
 
 
@@ -5733,7 +5868,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_dynamic_bitrate.html' target='_blank'>link to Dynamic bitrate’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_dynamic_bitrate.html' target='_blank'>link to Dynamic bitrate’s full calculation graph</a>.</p>
 <h3 id="data_transferred">data_transferred</h3>
 <p>Data transferred per session, equal to the dynamic bitrate times the video duration.  </p>
 <p>Example value: 933 MB  </p>
@@ -5776,7 +5911,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_075494 {
+             #mynetwork_e1fab8 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5798,7 +5933,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_075494" class="card-body"></div>
+            <div id="mynetwork_e1fab8" class="card-body"></div>
         </div>
 
 
@@ -5828,7 +5963,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_075494');
+                  var container = document.getElementById('mynetwork_e1fab8');
 
 
 
@@ -5899,7 +6034,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_data_transferred.html' target='_blank'>link to Data transferred’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_data_transferred.html' target='_blank'>link to Data transferred’s full calculation graph</a>.</p>
 <h3 id="compute_needed">compute_needed</h3>
 <p>CPU consumed per session, equal to the service's per-bitrate CPU cost times the dynamic bitrate.  </p>
 <p>Example value: 0.00311 cpu core  </p>
@@ -5942,7 +6077,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_9d65f3 {
+             #mynetwork_b21aed {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5964,7 +6099,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_9d65f3" class="card-body"></div>
+            <div id="mynetwork_b21aed" class="card-body"></div>
         </div>
 
 
@@ -5994,7 +6129,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_9d65f3');
+                  var container = document.getElementById('mynetwork_b21aed');
 
 
 
@@ -6065,7 +6200,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_compute_needed.html' target='_blank'>link to CPU needed’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_compute_needed.html' target='_blank'>link to CPU needed’s full calculation graph</a>.</p>
 <h3 id="ram_needed">ram_needed</h3>
 <p>RAM consumed per session, equal to the service's per-user RAM buffer.  </p>
 <p>Example value: 50 MB ram  </p>
@@ -6107,7 +6242,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         </center>
         <style type="text/css">
 
-             #mynetwork_ea06da {
+             #mynetwork_1b262a {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6129,7 +6264,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_ea06da" class="card-body"></div>
+            <div id="mynetwork_1b262a" class="card-body"></div>
         </div>
 
 
@@ -6159,7 +6294,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_ea06da');
+                  var container = document.getElementById('mynetwork_1b262a');
 
 
 
@@ -6230,7 +6365,7 @@ usage pattern / user journey / 20 min streaming: 26298 values from 2025-01-01 00
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/Video_streaming_job_ram_needed.html' target='_blank'>link to RAM needed’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Watch_20_minutes_ram_needed.html' target='_blank'>link to RAM needed’s full calculation graph</a>.</p>
 
 
 

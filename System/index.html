@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3081,6 +3192,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3415,6 +3537,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3533,6 +3666,8 @@
 
 <h1 id="system">System</h1>
 <p>Top-level container of an e-footprint model. Aggregates one or more <a href="../UsagePattern/">UsagePattern</a>s and <a href="../EdgeUsagePattern/">EdgeUsagePattern</a>s and exposes the total manufacturing and use footprint of the modeled digital service.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>E-commerce web and database system</strong> from <a href="../tutorial/">E-commerce web and database</a>.</p>
 <h2 id="usage-from-python">Usage from Python</h2>
 <p>Construct <a href="./">System</a> last, once all <a href="../UsagePattern/">UsagePattern</a> and <a href="../EdgeUsagePattern/">EdgeUsagePattern</a> objects have been wired up. The system kicks off the calculation pipeline and is the entry point for footprint plots and serialization helpers.</p>
 <h2 id="params">Params</h2>
@@ -3543,36 +3678,25 @@
 <p>A list of <a href="../UsagePattern/">UsagePatterns</a>.</p>
 <h3 id="edge_usage_patterns">edge_usage_patterns</h3>
 <p>List of <a href="../EdgeUsagePattern/">EdgeUsagePattern</a>s describing edge-side workloads. Pass an empty list for purely web systems.</p>
-<p>A list of <a href="../EdgeUsagePattern/">EdgeUsagePatterns</a>.</p>
 <h2 id="backwards-links">Backwards links</h2>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="total_footprint">total_footprint</h3>
 <p>Total system carbon footprint as an hourly timeseries, summing manufacturing and use footprints across every category of object (servers, storages, devices, networks, edge components).  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=1.94 kg, last=55.1 kg, mean=134 t, min=792 g, max=269 t, std=77.5 t  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=509 g, last=509 g, mean=485 g, min=433 g, max=541 g, std=31.4 g  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../Server/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
-<li><a href="../GPUServer/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
-<li><a href="../Server/#use_footprint">Hourly use footprint</a></li>
-<li><a href="../GPUServer/#use_footprint">Hourly use footprint</a></li>
+<li><a href="../BoaviztaCloudServer/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
+<li><a href="../BoaviztaCloudServer/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
+<li><a href="../BoaviztaCloudServer/#use_footprint">Hourly use footprint</a></li>
+<li><a href="../BoaviztaCloudServer/#use_footprint">Hourly use footprint</a></li>
 <li><a href="../Storage/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
 <li><a href="../Storage/#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
 <li><a href="../Storage/#use_footprint">Hourly use footprint</a></li>
 <li><a href="../Storage/#use_footprint">Hourly use footprint</a></li>
-<li><a href="../EcoLogitsGenAIExternalAPIServer/#instances_manufacturing_footprint">Instances manufacturing footprint for claude-opus-4-5</a></li>
-<li><a href="../EcoLogitsVideoGenExternalAPIServer/#instances_manufacturing_footprint">Instances manufacturing footprint for sora-2-pro</a></li>
-<li><a href="../EcoLogitsGenAIExternalAPIServer/#use_footprint">Use footprint for claude-opus-4-5</a></li>
-<li><a href="../EcoLogitsVideoGenExternalAPIServer/#use_footprint">Use footprint for sora-2-pro</a></li>
 <li><a href="../Network/#use_footprint">Hourly use footprint</a></li>
 <li><a href="../Network/#instances_manufacturing_footprint">no value</a></li>
 <li><a href="../Device/#instances_manufacturing_footprint">Devices manufacturing footprint</a></li>
-<li><a href="../Device/#use_footprint">Devices use footprint</a></li>
-<li><a href="../EdgeComputer/#instances_manufacturing_footprint">Total manufacturing footprint across usage patterns</a></li>
-<li><a href="../EdgeAppliance/#instances_manufacturing_footprint">Total manufacturing footprint across usage patterns</a></li>
-<li><a href="../EdgeDevice/#instances_manufacturing_footprint">Total manufacturing footprint across usage patterns</a></li>
-<li><a href="../EdgeComputer/#use_footprint">Total use footprint across usage patterns</a></li>
-<li><a href="../EdgeAppliance/#use_footprint">Total use footprint across usage patterns</a></li>
-<li><a href="../EdgeDevice/#use_footprint">Total use footprint across usage patterns</a>  </li>
+<li><a href="../Device/#use_footprint">Devices use footprint</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -3608,7 +3732,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_647d63 {
+             #mynetwork_a5bb86 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3630,7 +3754,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_647d63" class="card-body"></div>
+            <div id="mynetwork_a5bb86" class="card-body"></div>
         </div>
 
 
@@ -3660,13 +3784,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_647d63');
+                  var container = document.getElementById('mynetwork_a5bb86');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total carbon footprint", "label": "Total carbon\nfootprint", "shape": "dot", "size": 15, "title": "Total carbon footprint\n=\nHourly instances manufacturing footprint + Hourly instances manufacturing\nfootprint + Hourly use footprint + Hourly use footprint + Hourly instances\nmanufacturing footprint + Hourly instances manufacturing footprint + + 0 (Hourly\nuse footprint) + Instances manufacturing footprint for claude-opus-4-5 +\nInstances manufacturing footprint for sora-2-pro + Use footprint for\nclaude-opus-4-5 + Use footprint for sora-2-pro + Hourly use footprint + + 0 (no\nvalue) + Devices manufacturing footprint + Devices use footprint + Total\nmanufacturing footprint across usage patterns + Total manufacturing footprint\nacross usage patterns + Total manufacturing footprint across usage patterns +\nTotal use footprint across usage patterns + Total use footprint across usage\npatterns + Total use footprint across usage patterns\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=11.4 g, last=0, mean=173 g, min=0, max=342 g, std=96.5 g + 26298 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=58.9 g,\nlast=58.9 g, mean=58.9 g, min=58.9 g, max=58.9 g, std=0.0112 mg + 105192 values\nfrom 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=6.04 g,\nlast=0, mean=530 g, min=0, max=1.06 kg, std=304 g + 26298 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=24.1 g, last=24 g, mean=24.1\ng, min=24 g, max=24.1 g, std=33.4 mg + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=3.04 g, last=55.1 kg,\nmean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg + 26298 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=3.04 g, last=3.04 g,\nmean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg + + 0 (no value) + 26298\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=1.58\ng, last=197 mg, mean=980 mg, min=197 mg, max=1.77 g, std=507 mg + 26298 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=171 g,\nlast=21.4 g, mean=107 g, min=21.4 g, max=193 g, std=55.1 g + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=15.5 g, last=1.94\ng, mean=9.64 g, min=1.94 g, max=17.4 g, std=4.98 g + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=1.57 kg, last=196\ng, mean=977 g, min=196 g, max=1.77 kg, std=505 g + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=31.8 g, last=0, mean=6.59 kg,\nmin=0, max=13.2 kg, std=3.8 kg + + 0 (no value) + 26298 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=27.1 g, last=3.39 g,\nmean=16.9 g, min=3.39 g, max=30.5 g, std=8.72 g + 26298 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=11.3 g, last=1.42 g,\nmean=7.05 g, min=1.42 g, max=12.8 g, std=3.65 g + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=16.9 t,\nmin=0, max=33.8 t, std=9.75 t + 105192 values from 2025-01-01 00:00:00+00:00 to\n2037-01-01 00:00:00+00:00: first=0, last=0, mean=8.84 t, min=0, max=17.7 t,\nstd=5.1 t + 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=0, last=0, mean=67.5 t, min=0, max=135 t, std=39 t +\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=7.41 t, min=0, max=14.8 t, std=4.28 t + 105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=15.4 t, min=0, max=30.7 t, std=8.87 t + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=18.1 t,\nmin=0, max=36.2 t, std=10.4 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1.94 kg, last=55.1 kg, mean=134 t, min=792 g, max=269 t, std=77.5 t", "x": 0.0, "y": 2100}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint manufacturing * one hour /\nLifespan\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=0, mean=15.1 , min=0, max=30 , std=8.46 * 600 kg * 1 h / 6 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=11.4 g, last=0, mean=173 g, min=0, max=342 g, std=96.5 g", "x": -3375.0, "y": 1950}, {"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nHourly idle use footprint + Hourly load use footprint\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=6 g, last=0, mean=90.9 g, min=0, max=180 g, std=50.7 g + 105192 values\nfrom 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=35.5 mg,\nlast=0, mean=439 g, min=0, max=879 g, std=254 g\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=6.04 g, last=0, mean=530 g, min=0, max=1.06 kg, std=304 g", "x": -2625.0, "y": 1950}, {"color": null, "id": "Instances manufacturing footprint for claude-opus-4-5", "label": "Instances\nmanufacturing\nfootprint for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Instances manufacturing footprint for claude-opus-4-5\n=\nHourly average occurrences across usage patterns * (Ecologits\nrequest_embodied_gwp for claude-opus-4-5 * one hour / Ecologits\ngeneration_latency for claude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(197 mg * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=1.58 g, last=197 mg, mean=980 mg, min=197 mg, max=1.77 g, std=507 mg", "x": -1875.0, "y": 1950}, {"color": null, "id": "Instances manufacturing footprint for sora-2-pro", "label": "Instances\nmanufacturing\nfootprint for\nsora-2-pro", "shape": "dot", "size": 15, "title": "Instances manufacturing footprint for sora-2-pro\n=\nHourly average occurrences across usage patterns * (Ecologits\nrequest_embodied_gwp for sora-2-pro * one hour / Ecologits generation_latency\nfor sora-2-pro)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.505 , last=0.0631 , mean=0.314 , min=0.0631 , max=0.568 , std=0.162 *\n(21.4 g * 1 h / 3.79 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=171 g, last=21.4 g, mean=107 g, min=21.4 g, max=193 g, std=55.1 g", "x": -1125.0, "y": 1950}, {"color": null, "id": "Use footprint for claude-opus-4-5", "label": "Use footprint for\nclaude-opus-4-5", "shape": "dot", "size": 15, "title": "Use footprint for claude-opus-4-5\n=\nHourly average occurrences across usage patterns * (Ecologits request_usage_gwp\nfor claude-opus-4-5 * one hour / Ecologits generation_latency for\nclaude-opus-4-5)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.084 , last=0.0105 , mean=0.0523 , min=0.0105 , max=0.0945 , std=0.027 *\n(1.94 g * 1 h / 37.8 s)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=15.5 g, last=1.94 g, mean=9.64 g, min=1.94 g, max=17.4 g, std=4.98 g", "x": -375.0, "y": 1950}, {"color": null, "id": "Use footprint for sora-2-pro", "label": "Use footprint for\nsora-2-pro", "shape": "dot", "size": 15, "title": "Use footprint for sora-2-pro\n=\nHourly average occurrences across usage patterns * (Ecologits request_usage_gwp\nfor sora-2-pro * one hour / Ecologits generation_latency for sora-2-pro)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0.505 , last=0.0631 , mean=0.314 , min=0.0631 , max=0.568 , std=0.162 *\n(196 g * 1 h / 3.79 min)\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=1.57 kg, last=196 g, mean=977 g, min=196 g, max=1.77 kg, std=505 g", "x": 375.0, "y": 1950}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": -2743.9024390243903, "y": 1050}, {"color": null, "id": "Devices manufacturing footprint", "label": "Devices\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Devices manufacturing footprint\n=\nManufacturing footprint for usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=27.1 g, last=3.39 g, mean=16.9 g, min=3.39 g, max=30.5 g, std=8.72 g\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=27.1 g, last=3.39 g, mean=16.9 g, min=3.39 g, max=30.5 g, std=8.72 g", "x": 1125.0, "y": 1950}, {"color": null, "id": "Devices use footprint", "label": "Devices use\nfootprint", "shape": "dot", "size": 15, "title": "Devices use footprint\n=\nUsage footprint for usage pattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=11.3 g, last=1.42 g, mean=7.05 g, min=1.42 g, max=12.8 g, std=3.65 g\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=11.3 g, last=1.42 g, mean=7.05 g, min=1.42 g, max=12.8 g, std=3.65 g", "x": 1875.0, "y": 1950}, {"color": null, "id": "Total manufacturing footprint across usage patterns", "label": "Total manufacturing\nfootprint across\nusage patterns", "shape": "dot", "size": 15, "title": "Total manufacturing footprint across usage patterns\n=\nHourly instances manufacturing footprint for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=16.9 t, min=0, max=33.8 t, std=9.75 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=16.9 t, min=0, max=33.8 t, std=9.75 t", "x": 2625.0, "y": 1950}, {"color": null, "id": "Total use footprint across usage patterns", "label": "Total use footprint\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total use footprint across usage patterns\n=\nUse footprint for Default edge usage pattern\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=7.41 t, min=0, max=14.8 t, std=4.28 t\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=7.41 t, min=0, max=14.8 t, std=4.28 t", "x": 3375.0, "y": 1950}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Instances manufacturing footprint for claude-opus-4-5", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Instances manufacturing footprint for sora-2-pro", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Use footprint for claude-opus-4-5", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Use footprint for sora-2-pro", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "no value", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total manufacturing footprint across usage patterns", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total manufacturing footprint across usage patterns", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total manufacturing footprint across usage patterns", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total use footprint across usage patterns", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total use footprint across usage patterns", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Total use footprint across usage patterns", "to": "Total carbon footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total carbon footprint", "label": "Total carbon\nfootprint", "shape": "dot", "size": 15, "title": "Total carbon footprint\n=\nHourly instances manufacturing footprint + Hourly instances manufacturing\nfootprint + Hourly use footprint + Hourly use footprint + Hourly instances\nmanufacturing footprint + Hourly instances manufacturing footprint + + 0 (Hourly\nuse footprint) + Hourly use footprint + + 0 (no value) + Devices manufacturing\nfootprint + Devices use footprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=6.08 g, last=6.08 g, mean=6.08 g, min=6.08 g, max=6.08 g, std=0.000931 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=2.08 mg, last=2.08 mg, mean=2.07 mg, min=1.84 mg, max=2.32 mg, std=0.138\nmg + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n+ 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n+ + 0 (no value) + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=8.45 g, last=8.45 g, mean=7.71 g, min=6.86 g, max=8.64 g,\nstd=514 mg + + 0 (no value) + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=227 g, last=227 g, mean=226 g, min=201 g,\nmax=253 g, std=15.1 g + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=260 g, last=260 g, mean=237 g, min=211 g,\nmax=266 g, std=15.8 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=509 g, last=509 g, mean=485 g, min=433 g, max=541 g, std=31.4 g", "x": 0.0, "y": 1800}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Manufacturing carbon footprint * one hour /\nLifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 80 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg", "x": -1680.0, "y": 1650}, {"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nHourly idle use footprint + Hourly load use footprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.23 mg, last=3.23 mg,\nmean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg", "x": -840.0, "y": 1650}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": -494.1176470588235, "y": 1500}, {"color": null, "id": "Devices manufacturing footprint", "label": "Devices\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Devices manufacturing footprint\n=\nManufacturing footprint for Daily shoppers in France + Manufacturing footprint\nfor Daily shoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=101 g, last=101 g, mean=113 g, min=101 g, max=127 g, std=7.53 g + 26280\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=127 g,\nlast=127 g, mean=113 g, min=101 g, max=127 g, std=7.53 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=227 g, last=227 g, mean=226 g, min=201 g, max=253 g, std=15.1 g", "x": 840.0, "y": 1650}, {"color": null, "id": "Devices use footprint", "label": "Devices use\nfootprint", "shape": "dot", "size": 15, "title": "Devices use footprint\n=\nUsage footprint for Daily shoppers in France + Usage footprint for Daily\nshoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=21.7 g, last=21.7 g, mean=24.5 g, min=21.7 g, max=27.4 g, std=1.63 g +\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=238 g, last=238 g, mean=213 g, min=189 g, max=238 g, std=14.2 g\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=260 g, last=260 g, mean=237 g, min=211 g, max=266 g, std=15.8 g", "x": 1680.0, "y": 1650}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Hourly use footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "no value", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices manufacturing footprint", "to": "Total carbon footprint"}, {"arrows": "to", "from": "Devices use footprint", "to": "Total carbon footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -3731,7 +3855,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/system_total_footprint.html' target='_blank'>link to Total carbon footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/E-commerce_web_and_database_system_total_footprint.html' target='_blank'>link to Total carbon footprint’s full calculation graph</a>.</p>
 
 
 

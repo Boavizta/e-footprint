@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -983,6 +1094,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#when-to-use-this-class" class="md-nav__link">
@@ -3738,6 +3860,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-use-this-class" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4175,6 +4308,8 @@
 
 <h1 id="boaviztacloudserver">BoaviztaCloudServer</h1>
 <p>A <a href="../Server/">Server</a> whose hardware specifications and embodied carbon are looked up automatically from the Boavizta cloud-instance API. Provider and instance type pick a reference profile; the remaining parameters mirror <a href="../Server/">Server</a>.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Web application server</strong> from <a href="../tutorial/">E-commerce web and database</a>.</p>
 <h2 id="when-to-use-this-class">When to use this class</h2>
 <p>Use <a href="./">BoaviztaCloudServer</a> for managed cloud instances available in the Boavizta catalog (AWS, Azure, GCP, Scaleway). Use <a href="../Server/">Server</a> when you have your own hardware specifications, or <a href="../GPUServer/">GPUServer</a> for GPU-bound workloads.</p>
 <h2 id="params">Params</h2>
@@ -4188,7 +4323,7 @@
 <p>For example, ent1-s.</p>
 <h3 id="server_type">server_type</h3>
 <p>Provisioning model of the server, which decides how many instances are attributed in each hour. Autoscaling rounds the hourly demand up to a whole number of instances, so an instance is billed even when it is only partially loaded. Serverless attributes only the fractional instance-hours actually used. On-premise holds a fixed number of physical instances over the whole modeling period (capacity sized to peak demand, or to <code>ServerBase.fixed_nb_of_instances</code> if set).</p>
-<p>For example, serverless.</p>
+<p>For example, autoscaling.</p>
 <h3 id="lifespan">lifespan</h3>
 <p>Expected time before the server is replaced. Embodied carbon is amortised over this duration.</p>
 <p>Unit: year.</p>
@@ -4221,10 +4356,13 @@
 <p>Unit: dimensionless.</p>
 <p><em>Fixed by BoaviztaCloudServer to <code>1.0</code> — not configurable.</em></p>
 <h2 id="backwards-links">Backwards links</h2>
+<ul>
+<li><a href="../Job/">Job</a></li>
+</ul>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="raw_nb_of_instances">raw_nb_of_instances</h3>
 <p>Hourly number of instances strictly required to serve hourly demand, taking the maximum across the RAM and compute dimensions, before rounding to whole instances.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 , std=0.0000529   </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#hour_by_hour_ram_need">Hour by hour ram need</a></li>
@@ -4266,7 +4404,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_cc1cc0 {
+             #mynetwork_dbc98b {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4288,7 +4426,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_cc1cc0" class="card-body"></div>
+            <div id="mynetwork_dbc98b" class="card-body"></div>
         </div>
 
 
@@ -4318,12 +4456,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_cc1cc0');
+                  var container = document.getElementById('mynetwork_dbc98b');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\nno value / 28.8 GB ram max compared with no value / 7.2 cpu core\n=\nno value", "x": 0.0, "y": 750}, {"color": null, "id": "Hour by hour ram need", "label": "Hour by hour ram\nneed", "shape": "dot", "size": 15, "title": "Hour by hour ram need = no value", "x": -281.25, "y": 600}, {"color": null, "id": "Available RAM per instance", "label": "Available RAM per\ninstance", "shape": "dot", "size": 15, "title": "Available RAM per instance\n=\nRAM * Utilization rate - Occupied RAM per instance including services\n=\n32 GB ram * 0.9 - 0 B ram\n=\n28.8 GB ram", "x": -93.75, "y": 600}, {"color": null, "id": "Hour by hour compute need", "label": "Hour by hour compute\nneed", "shape": "dot", "size": 15, "title": "Hour by hour compute need = no value", "x": 93.75, "y": 600}, {"color": null, "id": "Available CPU per instance", "label": "Available CPU per\ninstance", "shape": "dot", "size": 15, "title": "Available CPU per instance\n=\nCompute * Utilization rate - Occupied CPU per instance including services\n=\n8 cpu core * 0.9 - 0 cpu core\n=\n7.2 cpu core", "x": 281.25, "y": 600}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram / 24.8 GB ram max compared with 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.00558 cpu core,\nlast=0.00558 cpu core, mean=0.00556 cpu core, min=0.00494 cpu core, max=0.00622\ncpu core, std=0.00037 cpu core / 7 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529", "x": 0.0, "y": 1050}, {"color": null, "id": "Hour by hour ram need", "label": "Hour by hour ram\nneed", "shape": "dot", "size": 15, "title": "Hour by hour ram need\n=\nHourly average occurrences across usage patterns * RAM needed during job\nprocessing + Hourly average occurrences across usage patterns * RAM needed\nduring job processing + Hourly average occurrences across usage patterns * RAM\nneeded during job processing\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987 * 80 MB ram + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=0.00744 , last=0.00744 , mean=0.00741 ,\nmin=0.00659 , max=0.0083 , std=0.000494 * 40 MB ram + 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.0248 ,\nlast=0.0248 , mean=0.0247 , min=0.022 , max=0.0277 , std=0.00165 * 120 MB ram\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram", "x": -450.0, "y": 900}, {"color": null, "id": "Available RAM per instance", "label": "Available RAM per\ninstance", "shape": "dot", "size": 15, "title": "Available RAM per instance\n=\nRAM * Utilization rate - Occupied RAM per instance including services\n=\n32 GB ram * 0.9 - 4 GB ram\n=\n24.8 GB ram", "x": -150.0, "y": 900}, {"color": null, "id": "Hour by hour compute need", "label": "Hour by hour compute\nneed", "shape": "dot", "size": 15, "title": "Hour by hour compute need\n=\nHourly average occurrences across usage patterns * cpu cores needed on server\nWeb application server during job processing + Hourly average occurrences across\nusage patterns * cpu cores needed on server Web application server during job\nprocessing + Hourly average occurrences across usage patterns * cpu cores needed\non server Web application server during job processing\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987 * 0.1 cpu core + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=0.00744 , last=0.00744 , mean=0.00741 ,\nmin=0.00659 , max=0.0083 , std=0.000494 * 0.05 cpu core + 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.0248 ,\nlast=0.0248 , mean=0.0247 , min=0.022 , max=0.0277 , std=0.00165 * 0.15 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00558 cpu core, last=0.00558 cpu core, mean=0.00556 cpu core,\nmin=0.00494 cpu core, max=0.00622 cpu core, std=0.00037 cpu core", "x": 150.0, "y": 900}, {"color": null, "id": "Available CPU per instance", "label": "Available CPU per\ninstance", "shape": "dot", "size": 15, "title": "Available CPU per instance\n=\nCompute * Utilization rate - Occupied CPU per instance including services\n=\n8 cpu core * 0.9 - 0.2 cpu core\n=\n7 cpu core", "x": 450.0, "y": 900}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hour by hour ram need", "to": "Hourly raw number of instances"}, {"arrows": "to", "from": "Available RAM per instance", "to": "Hourly raw number of instances"}, {"arrows": "to", "from": "Hour by hour compute need", "to": "Hourly raw number of instances"}, {"arrows": "to", "from": "Available CPU per instance", "to": "Hourly raw number of instances"}]);
 
                   nodeColors = {};
@@ -4389,10 +4527,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_raw_nb_of_instances.html' target='_blank'>link to Hourly raw number of instances’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_raw_nb_of_instances.html' target='_blank'>link to Hourly raw number of instances’s full calculation graph</a>.</p>
 <h3 id="nb_of_instances">nb_of_instances</h3>
 <p>Hourly number of instances actually billed, computed differently per server type: ceiled to whole instances for autoscaling, mirrored from raw demand for serverless, and held flat at peak (or the user-fixed count) for on-premise.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1 , last=1 , mean=1 , min=1 , max=1 , std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a></li>
@@ -4432,7 +4570,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_4c177d {
+             #mynetwork_b6eb13 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4454,7 +4592,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_4c177d" class="card-body"></div>
+            <div id="mynetwork_b6eb13" class="card-body"></div>
         </div>
 
 
@@ -4484,12 +4622,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_4c177d');
+                  var container = document.getElementById('mynetwork_b6eb13');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\ncopy (Hourly raw number of instances) logically dependent on Server type\n=\ncopy (no value) logically dependent on serverless\n=\nno value", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\nno value / 28.8 GB ram max compared with no value / 7.2 cpu core\n=\nno value", "x": -187.5, "y": 750}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = serverless", "x": 187.5, "y": 750}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 ) logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram / 24.8 GB ram max compared with 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.00558 cpu core,\nlast=0.00558 cpu core, mean=0.00556 cpu core, min=0.00494 cpu core, max=0.00622\ncpu core, std=0.00037 cpu core / 7 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529", "x": -300.0, "y": 1050}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = autoscaling", "x": 300.0, "y": 1050}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly number of instances"}, {"arrows": "to", "from": "Server type", "to": "Hourly number of instances"}]);
 
                   nodeColors = {};
@@ -4555,17 +4693,17 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_nb_of_instances.html' target='_blank'>link to Hourly number of instances’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_nb_of_instances.html' target='_blank'>link to Hourly number of instances’s full calculation graph</a>.</p>
 <h3 id="instances_energy">instances_energy</h3>
 <p>Hourly energy consumed by all running instances, decomposed into idle baseline energy plus the extra energy drawn while serving load, with PUE applied.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=32.3 mWh, last=32.3 mWh, mean=32.1 mWh, min=28.6 mWh, max=36 mWh, std=2.14 mWh  </p>
 <p>Depends directly on:  </p>
 <ul>
+<li><a href="./#nb_of_instances">Hourly number of instances</a></li>
 <li><a href="./#idle_power">Idle power</a></li>
 <li><a href="./#power_usage_effectiveness">PUE</a></li>
-<li><a href="./#nb_of_instances">Hourly number of instances</a></li>
-<li><a href="./#power">Power</a></li>
-<li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a>  </li>
+<li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a></li>
+<li><a href="./#power">Power</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4601,7 +4739,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_4a23d3 {
+             #mynetwork_2a8972 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4623,7 +4761,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_4a23d3" class="card-body"></div>
+            <div id="mynetwork_2a8972" class="card-body"></div>
         </div>
 
 
@@ -4653,13 +4791,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_4a23d3');
+                  var container = document.getElementById('mynetwork_2a8972');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly energy consumed by instances", "label": "Hourly energy\nconsumed by\ninstances", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances\n=\nIdle power * PUE * one hour * Hourly number of instances + (Power - Idle power)\n* PUE * one hour * Hourly raw number of instances\n=\n0 mW * 1.2 * 1 h * no value + (33.7 W - 0 mW) * 1.2 * 1 h * no value\n=\nno value", "x": 0.0, "y": 1050}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": -540.0, "y": 900}, {"color": null, "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": -270.0, "y": 900}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\ncopy (Hourly raw number of instances) logically dependent on Server type\n=\ncopy (no value) logically dependent on serverless\n=\nno value", "x": 0.0, "y": 900}, {"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n33.7 W", "x": 270.0, "y": 900}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\nno value / 28.8 GB ram max compared with no value / 7.2 cpu core\n=\nno value", "x": -562.5, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Idle power", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "PUE", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Hourly number of instances", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Power", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly energy consumed by instances"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly energy consumed by instances", "label": "Hourly energy\nconsumed by\ninstances", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances\n=\nHourly number of instances * Idle power * PUE * one hour + Hourly raw number of\ninstances * (Power - Idle power) * PUE * one hour\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 0 mW * 1.2 * 1 h + 26280\nvalues from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 * (33.7 W - 0 mW) * 1.2 * 1 h\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=32.3 mWh, last=32.3 mWh, mean=32.1 mWh, min=28.6 mWh, max=36 mWh, std=2.14\nmWh", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 ) logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -840.0, "y": 1200}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": -420.0, "y": 1200}, {"color": "darkred", "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram / 24.8 GB ram max compared with 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.00558 cpu core,\nlast=0.00558 cpu core, mean=0.00556 cpu core, min=0.00494 cpu core, max=0.00622\ncpu core, std=0.00037 cpu core / 7 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529", "x": -900.0, "y": 1050}, {"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n33.7 W", "x": 840.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly number of instances", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Idle power", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "PUE", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly energy consumed by instances"}, {"arrows": "to", "from": "Power", "to": "Hourly energy consumed by instances"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4724,14 +4862,14 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_instances_energy.html' target='_blank'>link to Hourly energy consumed by instances’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_instances_energy.html' target='_blank'>link to Hourly energy consumed by instances’s full calculation graph</a>.</p>
 <h3 id="instances_manufacturing_footprint">instances_manufacturing_footprint</h3>
 <p>Hourly manufacturing-phase emissions of all instances, equal to the embodied carbon of one instance amortised over its lifespan and multiplied by the number of instances active in each hour.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#carbon_footprint_manufacturing">Manufacturing carbon footprint</a></li>
 <li><a href="./#nb_of_instances">Hourly number of instances</a></li>
+<li><a href="./#carbon_footprint_manufacturing">Manufacturing carbon footprint</a></li>
 <li><a href="./#lifespan">Lifespan</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -4768,7 +4906,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_d21b35 {
+             #mynetwork_245f8c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4790,7 +4928,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_d21b35" class="card-body"></div>
+            <div id="mynetwork_245f8c" class="card-body"></div>
         </div>
 
 
@@ -4820,13 +4958,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_d21b35');
+                  var container = document.getElementById('mynetwork_245f8c');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\none hour * Manufacturing carbon footprint * Hourly number of instances /\nLifespan\n=\n1 h * 80 kg * no value / 6 yr\n=\nno value", "x": 0.0, "y": 1050}, {"color": null, "id": "Manufacturing carbon footprint", "label": "Manufacturing carbon\nfootprint", "shape": "dot", "size": 15, "title": "Manufacturing carbon footprint\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n80 kg", "x": -250.0, "y": 900}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\ncopy (Hourly raw number of instances) logically dependent on Server type\n=\ncopy (no value) logically dependent on serverless\n=\nno value", "x": 0.0, "y": 900}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 250.0, "y": 900}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Manufacturing carbon footprint", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Manufacturing carbon footprint * one hour /\nLifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 80 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1.52 g, last=1.52 g, mean=1.52 g, min=1.52 g, max=1.52 g, std=0.000233 mg", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 ) logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -400.0, "y": 1200}, {"color": null, "id": "Manufacturing carbon footprint", "label": "Manufacturing carbon\nfootprint", "shape": "dot", "size": 15, "title": "Manufacturing carbon footprint\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n80 kg", "x": 0.0, "y": 1200}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 400.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly number of instances", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Manufacturing carbon footprint", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4891,10 +5029,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_instances_manufacturing_footprint.html' target='_blank'>link to Hourly instances manufacturing footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_instances_manufacturing_footprint.html' target='_blank'>link to Hourly instances manufacturing footprint’s full calculation graph</a>.</p>
 <h3 id="use_footprint">use_footprint</h3>
 <p>Hourly carbon emissions caused by the electricity consumed by the server, equal to the sum of its idle and load use footprints.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#idle_use_footprint">Hourly idle use footprint</a></li>
@@ -4934,7 +5072,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_202dc7 {
+             #mynetwork_bc965c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4956,7 +5094,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_202dc7" class="card-body"></div>
+            <div id="mynetwork_bc965c" class="card-body"></div>
         </div>
 
 
@@ -4986,12 +5124,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_202dc7');
+                  var container = document.getElementById('mynetwork_bc965c');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nHourly load use footprint\n=\nno value\n=\nno value", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly idle use footprint", "label": "Hourly idle use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly idle use footprint\n=\nAverage carbon intensity of electricity * Idle power * PUE * one hour * Hourly\nnumber of instances\n=\n100 g/kWh * 0 mW * 1.2 * 1 h * no value\n=\nno value", "x": -337.5, "y": 1050}, {"color": null, "id": "Hourly load use footprint", "label": "Hourly load use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly load use footprint\n=\nAverage carbon intensity of electricity * (Power - Idle power) * PUE * one hour\n* Hourly raw number of instances\n=\n100 g/kWh * (33.7 W - 0 mW) * 1.2 * 1 h * no value\n=\nno value", "x": 337.5, "y": 1050}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nHourly idle use footprint + Hourly load use footprint\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.23 mg, last=3.23 mg,\nmean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg", "x": 0.0, "y": 1500}, {"color": null, "id": "Hourly idle use footprint", "label": "Hourly idle use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly idle use footprint\n=\nHourly number of instances * Idle power * PUE * one hour * Average carbon\nintensity of electricity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 0 mW * 1.2 * 1 h * 100 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -525.0, "y": 1350}, {"color": null, "id": "Hourly load use footprint", "label": "Hourly load use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly load use footprint\n=\nHourly raw number of instances * (Power - Idle power) * PUE * one hour * Average\ncarbon intensity of electricity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 * (33.7 W - 0 mW) * 1.2 * 1 h * 100 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg", "x": 525.0, "y": 1350}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hourly idle use footprint", "to": "Hourly use footprint"}, {"arrows": "to", "from": "Hourly load use footprint", "to": "Hourly use footprint"}]);
 
                   nodeColors = {};
@@ -5057,13 +5195,18 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
 <h3 id="hour_by_hour_ram_need">hour_by_hour_ram_need</h3>
 <p>Hourly RAM demand placed on the server by all of its jobs combined.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98 MB ram, std=296 kB ram  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#ram_needed">RAM needed during job processing</a></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#ram_needed">RAM needed during job processing</a></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#ram_needed">RAM needed during job processing</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5099,7 +5242,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_1a1620 {
+             #mynetwork_569377 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5121,7 +5264,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1a1620" class="card-body"></div>
+            <div id="mynetwork_569377" class="card-body"></div>
         </div>
 
 
@@ -5151,13 +5294,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1a1620');
+                  var container = document.getElementById('mynetwork_569377');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hour by hour ram need", "label": "Hour by hour ram\nneed", "shape": "dot", "size": 15, "title": "Hour by hour ram need = no value", "x": 0.0, "y": 150}]);
-                  edges = new vis.DataSet([]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hour by hour ram need", "label": "Hour by hour ram\nneed", "shape": "dot", "size": 15, "title": "Hour by hour ram need\n=\nHourly average occurrences across usage patterns * RAM needed during job\nprocessing + Hourly average occurrences across usage patterns * RAM needed\nduring job processing + Hourly average occurrences across usage patterns * RAM\nneeded during job processing\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987 * 80 MB ram + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=0.00744 , last=0.00744 , mean=0.00741 ,\nmin=0.00659 , max=0.0083 , std=0.000494 * 40 MB ram + 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.0248 ,\nlast=0.0248 , mean=0.0247 , min=0.022 , max=0.0277 , std=0.00165 * 120 MB ram\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Daily shoppers in France + Average hourly\noccurrences in Daily shoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00659 , last=0.00659 , mean=0.00741 , min=0.00659 , max=0.0083 ,\nstd=0.000494 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0.0083 , last=0.0083 , mean=0.00741 , min=0.00659 ,\nmax=0.0083 , std=0.000494\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987", "x": -187.5, "y": 750}, {"color": "darkred", "id": "RAM needed during job processing", "label": "RAM needed during\njob processing", "shape": "dot", "size": 15, "title": "RAM needed during job processing = 80 MB ram", "x": 187.5, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "RAM needed during job processing", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "RAM needed during job processing", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour ram need"}, {"arrows": "to", "from": "RAM needed during job processing", "to": "Hour by hour ram need"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5222,13 +5365,18 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_hour_by_hour_ram_need.html' target='_blank'>link to Hour by hour ram need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_hour_by_hour_ram_need.html' target='_blank'>link to Hour by hour ram need’s full calculation graph</a>.</p>
 <h3 id="hour_by_hour_compute_need">hour_by_hour_compute_need</h3>
 <p>Hourly compute demand placed on the server by all of its jobs combined.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.00558 cpu core, last=0.00558 cpu core, mean=0.00556 cpu core, min=0.00494 cpu core, max=0.00622 cpu core, std=0.00037 cpu core  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#compute_needed">cpu cores needed on server Web application server during job processing</a></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#compute_needed">cpu cores needed on server Web application server during job processing</a></li>
+<li><a href="../Job/#hourly_avg_occurrences_across_usage_patterns">Hourly average occurrences across usage patterns</a></li>
+<li><a href="../Job/#compute_needed">cpu cores needed on server Web application server during job processing</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5264,7 +5412,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_8e491a {
+             #mynetwork_95dbdb {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5286,7 +5434,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_8e491a" class="card-body"></div>
+            <div id="mynetwork_95dbdb" class="card-body"></div>
         </div>
 
 
@@ -5316,13 +5464,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_8e491a');
+                  var container = document.getElementById('mynetwork_95dbdb');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hour by hour compute need", "label": "Hour by hour compute\nneed", "shape": "dot", "size": 15, "title": "Hour by hour compute need = no value", "x": 0.0, "y": 150}]);
-                  edges = new vis.DataSet([]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hour by hour compute need", "label": "Hour by hour compute\nneed", "shape": "dot", "size": 15, "title": "Hour by hour compute need\n=\nHourly average occurrences across usage patterns * cpu cores needed on server\nWeb application server during job processing + Hourly average occurrences across\nusage patterns * cpu cores needed on server Web application server during job\nprocessing + Hourly average occurrences across usage patterns * cpu cores needed\non server Web application server during job processing\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987 * 0.1 cpu core + 26280 values from 2025-01-01 00:00:00+00:00 to\n2028-01-01 00:00:00+00:00: first=0.00744 , last=0.00744 , mean=0.00741 ,\nmin=0.00659 , max=0.0083 , std=0.000494 * 0.05 cpu core + 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.0248 ,\nlast=0.0248 , mean=0.0247 , min=0.022 , max=0.0277 , std=0.00165 * 0.15 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00558 cpu core, last=0.00558 cpu core, mean=0.00556 cpu core,\nmin=0.00494 cpu core, max=0.00622 cpu core, std=0.00037 cpu core", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Daily shoppers in France + Average hourly\noccurrences in Daily shoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00659 , last=0.00659 , mean=0.00741 , min=0.00659 , max=0.0083 ,\nstd=0.000494 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0.0083 , last=0.0083 , mean=0.00741 , min=0.00659 ,\nmax=0.0083 , std=0.000494\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.0149 , last=0.0149 , mean=0.0148 , min=0.0132 , max=0.0166 ,\nstd=0.000987", "x": -187.5, "y": 750}, {"color": "darkred", "id": "cpu cores needed on server Web application server during job processing", "label": "cpu cores needed on\nserver Web\napplication server\nduring job\nprocessing", "shape": "dot", "size": 15, "title": "cpu cores needed on server Web application server during job processing = 0.1\ncpu core", "x": 187.5, "y": 750}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour compute need"}, {"arrows": "to", "from": "cpu cores needed on server Web application server during job processing", "to": "Hour by hour compute need"}, {"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour compute need"}, {"arrows": "to", "from": "cpu cores needed on server Web application server during job processing", "to": "Hour by hour compute need"}, {"arrows": "to", "from": "Hourly average occurrences across usage patterns", "to": "Hour by hour compute need"}, {"arrows": "to", "from": "cpu cores needed on server Web application server during job processing", "to": "Hour by hour compute need"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5387,10 +5535,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_hour_by_hour_compute_need.html' target='_blank'>link to Hour by hour compute need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_hour_by_hour_compute_need.html' target='_blank'>link to Hour by hour compute need’s full calculation graph</a>.</p>
 <h3 id="occupied_ram_per_instance">occupied_ram_per_instance</h3>
 <p>RAM that is permanently occupied on each instance, summing the server's own base consumption with the base consumption of every installed service.  </p>
-<p>Example value: 0 B ram  </p>
+<p>Example value: 4 GB ram  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#base_ram_consumption">Base RAM consumption</a>  </li>
@@ -5429,7 +5577,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_a004f3 {
+             #mynetwork_57c453 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5451,7 +5599,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_a004f3" class="card-body"></div>
+            <div id="mynetwork_57c453" class="card-body"></div>
         </div>
 
 
@@ -5481,12 +5629,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_a004f3');
+                  var container = document.getElementById('mynetwork_57c453');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Occupied RAM per instance including services", "label": "Occupied RAM per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied RAM per instance including services\n=\nBase RAM consumption\n=\n0 B ram\n=\n0 B ram", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Base RAM consumption", "label": "Base RAM consumption", "shape": "dot", "size": 15, "title": "Base RAM consumption = 0 B ram", "x": 0.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Occupied RAM per instance including services", "label": "Occupied RAM per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied RAM per instance including services\n=\nBase RAM consumption\n=\n4 GB ram\n=\n4 GB ram", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Base RAM consumption", "label": "Base RAM consumption", "shape": "dot", "size": 15, "title": "Base RAM consumption = 4 GB ram", "x": 0.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Base RAM consumption", "to": "Occupied RAM per instance including services"}]);
 
                   nodeColors = {};
@@ -5552,10 +5700,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_occupied_ram_per_instance.html' target='_blank'>link to Occupied RAM per instance including services’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_occupied_ram_per_instance.html' target='_blank'>link to Occupied RAM per instance including services’s full calculation graph</a>.</p>
 <h3 id="occupied_compute_per_instance">occupied_compute_per_instance</h3>
 <p>Compute that is permanently occupied on each instance, summing the server's own base consumption with the base consumption of every installed service.  </p>
-<p>Example value: 0 cpu core  </p>
+<p>Example value: 0.2 cpu core  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#base_compute_consumption">Base cpu core consumption</a>  </li>
@@ -5594,7 +5742,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_0e562e {
+             #mynetwork_bd5c42 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5616,7 +5764,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0e562e" class="card-body"></div>
+            <div id="mynetwork_bd5c42" class="card-body"></div>
         </div>
 
 
@@ -5646,12 +5794,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0e562e');
+                  var container = document.getElementById('mynetwork_bd5c42');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Occupied CPU per instance including services", "label": "Occupied CPU per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied CPU per instance including services\n=\nBase cpu core consumption\n=\n0 cpu core\n=\n0 cpu core", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Base cpu core consumption", "label": "Base cpu core\nconsumption", "shape": "dot", "size": 15, "title": "Base cpu core consumption = 0 cpu core", "x": 0.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Occupied CPU per instance including services", "label": "Occupied CPU per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied CPU per instance including services\n=\nBase cpu core consumption\n=\n0.2 cpu core\n=\n0.2 cpu core", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Base cpu core consumption", "label": "Base cpu core\nconsumption", "shape": "dot", "size": 15, "title": "Base cpu core consumption = 0.2 cpu core", "x": 0.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Base cpu core consumption", "to": "Occupied CPU per instance including services"}]);
 
                   nodeColors = {};
@@ -5717,10 +5865,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_occupied_compute_per_instance.html' target='_blank'>link to Occupied CPU per instance including services’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_occupied_compute_per_instance.html' target='_blank'>link to Occupied CPU per instance including services’s full calculation graph</a>.</p>
 <h3 id="available_ram_per_instance">available_ram_per_instance</h3>
 <p>RAM each instance has left for jobs after applying the utilization rate and subtracting RAM occupied by installed services.  </p>
-<p>Example value: 28.8 GB ram  </p>
+<p>Example value: 24.8 GB ram  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#ram">RAM</a></li>
@@ -5761,7 +5909,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_48196f {
+             #mynetwork_0b8fba {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5783,7 +5931,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_48196f" class="card-body"></div>
+            <div id="mynetwork_0b8fba" class="card-body"></div>
         </div>
 
 
@@ -5813,12 +5961,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_48196f');
+                  var container = document.getElementById('mynetwork_0b8fba');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Available RAM per instance", "label": "Available RAM per\ninstance", "shape": "dot", "size": 15, "title": "Available RAM per instance\n=\nRAM * Utilization rate - Occupied RAM per instance including services\n=\n32 GB ram * 0.9 - 0 B ram\n=\n28.8 GB ram", "x": 0.0, "y": 600}, {"color": null, "id": "RAM", "label": "RAM", "shape": "dot", "size": 15, "title": "RAM\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n32 GB ram", "x": -150.0, "y": 450}, {"color": null, "id": "Utilization rate", "label": "Utilization rate", "shape": "dot", "size": 15, "title": "Utilization rate = 0.9", "x": 0.0, "y": 450}, {"color": null, "id": "Occupied RAM per instance including services", "label": "Occupied RAM per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied RAM per instance including services\n=\nBase RAM consumption\n=\n0 B ram\n=\n0 B ram", "x": 150.0, "y": 450}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Available RAM per instance", "label": "Available RAM per\ninstance", "shape": "dot", "size": 15, "title": "Available RAM per instance\n=\nRAM * Utilization rate - Occupied RAM per instance including services\n=\n32 GB ram * 0.9 - 4 GB ram\n=\n24.8 GB ram", "x": 0.0, "y": 600}, {"color": null, "id": "RAM", "label": "RAM", "shape": "dot", "size": 15, "title": "RAM\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n32 GB ram", "x": -150.0, "y": 450}, {"color": "darkred", "id": "Utilization rate", "label": "Utilization rate", "shape": "dot", "size": 15, "title": "Utilization rate = 0.9", "x": 0.0, "y": 450}, {"color": null, "id": "Occupied RAM per instance including services", "label": "Occupied RAM per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied RAM per instance including services\n=\nBase RAM consumption\n=\n4 GB ram\n=\n4 GB ram", "x": 150.0, "y": 450}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "RAM", "to": "Available RAM per instance"}, {"arrows": "to", "from": "Utilization rate", "to": "Available RAM per instance"}, {"arrows": "to", "from": "Occupied RAM per instance including services", "to": "Available RAM per instance"}]);
 
                   nodeColors = {};
@@ -5884,10 +6032,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_available_ram_per_instance.html' target='_blank'>link to Available RAM per instance’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_available_ram_per_instance.html' target='_blank'>link to Available RAM per instance’s full calculation graph</a>.</p>
 <h3 id="available_compute_per_instance">available_compute_per_instance</h3>
 <p>Compute each instance has left for jobs after applying the utilization rate and subtracting compute occupied by installed services.  </p>
-<p>Example value: 7.2 cpu core  </p>
+<p>Example value: 7 cpu core  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#compute">Compute</a></li>
@@ -5928,7 +6076,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_b87468 {
+             #mynetwork_43412b {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5950,7 +6098,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_b87468" class="card-body"></div>
+            <div id="mynetwork_43412b" class="card-body"></div>
         </div>
 
 
@@ -5980,12 +6128,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_b87468');
+                  var container = document.getElementById('mynetwork_43412b');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Available CPU per instance", "label": "Available CPU per\ninstance", "shape": "dot", "size": 15, "title": "Available CPU per instance\n=\nCompute * Utilization rate - Occupied CPU per instance including services\n=\n8 cpu core * 0.9 - 0 cpu core\n=\n7.2 cpu core", "x": 0.0, "y": 600}, {"color": null, "id": "Compute", "label": "Compute", "shape": "dot", "size": 15, "title": "Compute\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n8 cpu core", "x": -150.0, "y": 450}, {"color": null, "id": "Utilization rate", "label": "Utilization rate", "shape": "dot", "size": 15, "title": "Utilization rate = 0.9", "x": 0.0, "y": 450}, {"color": null, "id": "Occupied CPU per instance including services", "label": "Occupied CPU per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied CPU per instance including services\n=\nBase cpu core consumption\n=\n0 cpu core\n=\n0 cpu core", "x": 150.0, "y": 450}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Available CPU per instance", "label": "Available CPU per\ninstance", "shape": "dot", "size": 15, "title": "Available CPU per instance\n=\nCompute * Utilization rate - Occupied CPU per instance including services\n=\n8 cpu core * 0.9 - 0.2 cpu core\n=\n7 cpu core", "x": 0.0, "y": 600}, {"color": null, "id": "Compute", "label": "Compute", "shape": "dot", "size": 15, "title": "Compute\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n8 cpu core", "x": -150.0, "y": 450}, {"color": "darkred", "id": "Utilization rate", "label": "Utilization rate", "shape": "dot", "size": 15, "title": "Utilization rate = 0.9", "x": 0.0, "y": 450}, {"color": null, "id": "Occupied CPU per instance including services", "label": "Occupied CPU per\ninstance including\nservices", "shape": "dot", "size": 15, "title": "Occupied CPU per instance including services\n=\nBase cpu core consumption\n=\n0.2 cpu core\n=\n0.2 cpu core", "x": 150.0, "y": 450}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Compute", "to": "Available CPU per instance"}, {"arrows": "to", "from": "Utilization rate", "to": "Available CPU per instance"}, {"arrows": "to", "from": "Occupied CPU per instance including services", "to": "Available CPU per instance"}]);
 
                   nodeColors = {};
@@ -6051,16 +6199,16 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_available_compute_per_instance.html' target='_blank'>link to Available CPU per instance’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_available_compute_per_instance.html' target='_blank'>link to Available CPU per instance’s full calculation graph</a>.</p>
 <h3 id="idle_use_footprint">idle_use_footprint</h3>
 <p>Hourly carbon emissions of the idle baseline energy drawn by all provisioned instances (idle power times PUE times number of instances times grid carbon intensity) — the usage-phase component that rides the provisioned attribution stream.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#average_carbon_intensity">Average carbon intensity of electricity</a></li>
+<li><a href="./#nb_of_instances">Hourly number of instances</a></li>
 <li><a href="./#idle_power">Idle power</a></li>
 <li><a href="./#power_usage_effectiveness">PUE</a></li>
-<li><a href="./#nb_of_instances">Hourly number of instances</a>  </li>
+<li><a href="./#average_carbon_intensity">Average carbon intensity of electricity</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -6096,7 +6244,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_63bfe7 {
+             #mynetwork_bbab74 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6118,7 +6266,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_63bfe7" class="card-body"></div>
+            <div id="mynetwork_bbab74" class="card-body"></div>
         </div>
 
 
@@ -6148,13 +6296,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_63bfe7');
+                  var container = document.getElementById('mynetwork_bbab74');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly idle use footprint", "label": "Hourly idle use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly idle use footprint\n=\nAverage carbon intensity of electricity * Idle power * PUE * one hour * Hourly\nnumber of instances\n=\n100 g/kWh * 0 mW * 1.2 * 1 h * no value\n=\nno value", "x": 0.0, "y": 1050}, {"color": null, "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": -281.25, "y": 900}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": -93.75, "y": 900}, {"color": null, "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": 93.75, "y": 900}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\ncopy (Hourly raw number of instances) logically dependent on Server type\n=\ncopy (no value) logically dependent on serverless\n=\nno value", "x": 281.25, "y": 900}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average carbon intensity of electricity", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "Idle power", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "PUE", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "Hourly idle use footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly idle use footprint", "label": "Hourly idle use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly idle use footprint\n=\nHourly number of instances * Idle power * PUE * one hour * Average carbon\nintensity of electricity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 0 mW * 1.2 * 1 h * 100 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 ) logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -450.0, "y": 1200}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": -150.0, "y": 1200}, {"color": "darkred", "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": 150.0, "y": 1200}, {"color": "darkred", "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": 450.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly number of instances", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "Idle power", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "PUE", "to": "Hourly idle use footprint"}, {"arrows": "to", "from": "Average carbon intensity of electricity", "to": "Hourly idle use footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -6219,17 +6367,17 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_idle_use_footprint.html' target='_blank'>link to Hourly idle use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_idle_use_footprint.html' target='_blank'>link to Hourly idle use footprint’s full calculation graph</a>.</p>
 <h3 id="load_use_footprint">load_use_footprint</h3>
 <p>Hourly carbon emissions of the extra energy drawn while serving load (power above idle times PUE times raw number of instances times grid carbon intensity) — the usage-phase component that rides the dynamic attribution stream.  </p>
-<p>Example value: no value  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#average_carbon_intensity">Average carbon intensity of electricity</a></li>
+<li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a></li>
 <li><a href="./#power">Power</a></li>
 <li><a href="./#idle_power">Idle power</a></li>
 <li><a href="./#power_usage_effectiveness">PUE</a></li>
-<li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a>  </li>
+<li><a href="./#average_carbon_intensity">Average carbon intensity of electricity</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -6265,7 +6413,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_040952 {
+             #mynetwork_a43070 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6287,7 +6435,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_040952" class="card-body"></div>
+            <div id="mynetwork_a43070" class="card-body"></div>
         </div>
 
 
@@ -6317,13 +6465,13 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_040952');
+                  var container = document.getElementById('mynetwork_a43070');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly load use footprint", "label": "Hourly load use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly load use footprint\n=\nAverage carbon intensity of electricity * (Power - Idle power) * PUE * one hour\n* Hourly raw number of instances\n=\n100 g/kWh * (33.7 W - 0 mW) * 1.2 * 1 h * no value\n=\nno value", "x": 0.0, "y": 900}, {"color": null, "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": -300.0, "y": 750}, {"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n33.7 W", "x": -150.0, "y": 750}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": 0.0, "y": 750}, {"color": null, "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": 150.0, "y": 750}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\nno value / 28.8 GB ram max compared with no value / 7.2 cpu core\n=\nno value", "x": 300.0, "y": 750}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Average carbon intensity of electricity", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Power", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Idle power", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "PUE", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly load use footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly load use footprint", "label": "Hourly load use\nfootprint", "shape": "dot", "size": 15, "title": "Hourly load use footprint\n=\nHourly raw number of instances * (Power - Idle power) * PUE * one hour * Average\ncarbon intensity of electricity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529 * (33.7 W - 0 mW) * 1.2 * 1 h * 100 g/kWh\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.23 mg, last=3.23 mg, mean=3.21 mg, min=2.86 mg, max=3.6 mg, std=0.214 mg", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nHour by hour ram need / Available RAM per instance max compared with Hour by\nhour compute need / Available CPU per instance\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=4.47 MB ram, last=4.47 MB ram, mean=4.45 MB ram, min=3.95 MB ram, max=4.98\nMB ram, std=296 kB ram / 24.8 GB ram max compared with 26280 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.00558 cpu core,\nlast=0.00558 cpu core, mean=0.00556 cpu core, min=0.00494 cpu core, max=0.00622\ncpu core, std=0.00037 cpu core / 7 cpu core\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.000798 , last=0.000798 , mean=0.000794 , min=0.000706 , max=0.000889 ,\nstd=0.0000529", "x": -600.0, "y": 1050}, {"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\ndata extraction from (API call response)\n=\ndata extraction from ({\u0027impacts\u0027: {\u0027gwp\u0027: {\u0027unit\u0027: \u0027kgCO2eq\u0027, \u0027description\u0027:\n\u0027Tota...)\n=\n33.7 W", "x": -300.0, "y": 1050}, {"color": "darkred", "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power = 0 mW", "x": 0.0, "y": 1050}, {"color": "darkred", "id": "PUE", "label": "PUE", "shape": "dot", "size": 15, "title": "PUE = 1.2", "x": 300.0, "y": 1050}, {"color": "darkred", "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": 600.0, "y": 1050}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Power", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Idle power", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "PUE", "to": "Hourly load use footprint"}, {"arrows": "to", "from": "Average carbon intensity of electricity", "to": "Hourly load use footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -6388,7 +6536,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_load_use_footprint.html' target='_blank'>link to Hourly load use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_load_use_footprint.html' target='_blank'>link to Hourly load use footprint’s full calculation graph</a>.</p>
 <h3 id="fixed_nb_of_instances_validation">fixed_nb_of_instances_validation</h3>
 <p>Validate that a fixed on-premise server fleet can accommodate its peak required instances.  </p>
 <p>Example value: no value  </p>
@@ -6431,7 +6579,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_7520d1 {
+             #mynetwork_78c010 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6453,7 +6601,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_7520d1" class="card-body"></div>
+            <div id="mynetwork_78c010" class="card-body"></div>
         </div>
 
 
@@ -6483,12 +6631,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_7520d1');
+                  var container = document.getElementById('mynetwork_78c010');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value\n=\nUser defined number of instances fixed-instance capacity applies to on-premise\nservers Server type\n=\nno value fixed-instance capacity applies to on-premise servers serverless\n=\nno value", "x": 0.0, "y": 300}, {"color": null, "id": "User defined number of instances", "label": "User defined number\nof instances", "shape": "dot", "size": 15, "title": "User defined number of instances = no value", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = serverless", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value\n=\nUser defined number of instances fixed-instance capacity applies to on-premise\nservers Server type\n=\nno value fixed-instance capacity applies to on-premise servers autoscaling\n=\nno value", "x": 0.0, "y": 300}, {"color": null, "id": "User defined number of instances", "label": "User defined number\nof instances", "shape": "dot", "size": 15, "title": "User defined number of instances = no value", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = autoscaling", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "User defined number of instances", "to": "no value"}, {"arrows": "to", "from": "Server type", "to": "no value"}]);
 
                   nodeColors = {};
@@ -6554,7 +6702,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_fixed_nb_of_instances_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_fixed_nb_of_instances_validation.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="api_call_response">api_call_response</h3>
 <p>Cached response from the Boavizta cloud-instance API for the chosen provider and instance type. Provides the impact and verbose hardware specification used by all subsequent updates.  </p>
 <p>Example value: {'impacts': {'gwp': {'unit': 'kgCO2eq', 'description': 'Tota...  </p>
@@ -6597,7 +6745,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_c9093f {
+             #mynetwork_0c243b {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6619,7 +6767,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_c9093f" class="card-body"></div>
+            <div id="mynetwork_0c243b" class="card-body"></div>
         </div>
 
 
@@ -6649,7 +6797,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_c9093f');
+                  var container = document.getElementById('mynetwork_0c243b');
 
 
 
@@ -6720,7 +6868,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_api_call_response.html' target='_blank'>link to API call response’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_api_call_response.html' target='_blank'>link to API call response’s full calculation graph</a>.</p>
 <h3 id="carbon_footprint_manufacturing">carbon_footprint_manufacturing</h3>
 <p>Embodied carbon of one instance, taken from the Boavizta API response (embedded GWP impact).  </p>
 <p>Example value: 80 kg  </p>
@@ -6762,7 +6910,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_54f910 {
+             #mynetwork_d57916 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6784,7 +6932,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_54f910" class="card-body"></div>
+            <div id="mynetwork_d57916" class="card-body"></div>
         </div>
 
 
@@ -6814,7 +6962,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_54f910');
+                  var container = document.getElementById('mynetwork_d57916');
 
 
 
@@ -6885,7 +7033,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_carbon_footprint_manufacturing.html' target='_blank'>link to Manufacturing carbon footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_carbon_footprint_manufacturing.html' target='_blank'>link to Manufacturing carbon footprint’s full calculation graph</a>.</p>
 <h3 id="power">power</h3>
 <p>Average power drawn by one instance, taken from the Boavizta API response.  </p>
 <p>Example value: 33.7 W  </p>
@@ -6927,7 +7075,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_bf14df {
+             #mynetwork_49ebf6 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -6949,7 +7097,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_bf14df" class="card-body"></div>
+            <div id="mynetwork_49ebf6" class="card-body"></div>
         </div>
 
 
@@ -6979,7 +7127,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_bf14df');
+                  var container = document.getElementById('mynetwork_49ebf6');
 
 
 
@@ -7050,7 +7198,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_power.html' target='_blank'>link to Power’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_power.html' target='_blank'>link to Power’s full calculation graph</a>.</p>
 <h3 id="ram">ram</h3>
 <p>Memory of one instance, taken from the Boavizta API response.  </p>
 <p>Example value: 32 GB ram  </p>
@@ -7092,7 +7240,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_c6a463 {
+             #mynetwork_5d833c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7114,7 +7262,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_c6a463" class="card-body"></div>
+            <div id="mynetwork_5d833c" class="card-body"></div>
         </div>
 
 
@@ -7144,7 +7292,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_c6a463');
+                  var container = document.getElementById('mynetwork_5d833c');
 
 
 
@@ -7215,7 +7363,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_ram.html' target='_blank'>link to RAM’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_ram.html' target='_blank'>link to RAM’s full calculation graph</a>.</p>
 <h3 id="compute">compute</h3>
 <p>Number of vCPU cores on one instance, taken from the Boavizta API response.  </p>
 <p>Example value: 8 cpu core  </p>
@@ -7257,7 +7405,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_0554bc {
+             #mynetwork_52ccc3 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -7279,7 +7427,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0554bc" class="card-body"></div>
+            <div id="mynetwork_52ccc3" class="card-body"></div>
         </div>
 
 
@@ -7309,7 +7457,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0554bc');
+                  var container = document.getElementById('mynetwork_52ccc3');
 
 
 
@@ -7380,7 +7528,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/serverless_cloud_functions_compute.html' target='_blank'>link to Compute’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_application_server_compute.html' target='_blank'>link to Compute’s full calculation graph</a>.</p>
 
 
 

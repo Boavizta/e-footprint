@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -2806,6 +2917,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3428,6 +3550,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#usage-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3551,6 +3684,8 @@
 
 <h1 id="recurrentedgeprocess">RecurrentEdgeProcess</h1>
 <p>A typical-week resource demand placed on an <a href="../EdgeComputer/">EdgeComputer</a>, decomposed into separate hourly RAM, compute, and storage curves. Auto-creates the matching component-level needs at construction time.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Measure temperature and vibration</strong> from <a href="../tutorial_edge/">Industrial IoT fleet</a>.</p>
 <h2 id="usage-from-python">Usage from Python</h2>
 <p>Building a <a href="./">RecurrentEdgeProcess</a> automatically creates the matching <a href="../RecurrentEdgeProcessRAMNeed/">RecurrentEdgeProcessRAMNeed</a>, <a href="../RecurrentEdgeProcessCPUNeed/">RecurrentEdgeProcessCPUNeed</a>, and <a href="../RecurrentEdgeProcessStorageNeed/">RecurrentEdgeProcessStorageNeed</a>. Updating the linked edge computer rewires those component needs to the new computer's components.</p>
 <h2 id="params">Params</h2>
@@ -3564,10 +3699,10 @@
 <p>Recurrent compute needed, in typical week of hourly timeseries data, starting on Monday at midnight. For example, 168 values: first=1 cpu core, last=1 cpu core, mean=1 cpu core, min=1 cpu core, max=1 cpu core, std=0</p>
 <h3 id="recurrent_ram_needed">recurrent_ram_needed</h3>
 <p>Hourly RAM usage over a typical week.</p>
-<p>Recurrent ram needed, in typical week of hourly timeseries data, starting on Monday at midnight. For example, 168 values: first=2 GB ram, last=2 GB ram, mean=2 GB ram, min=2 GB ram, max=2 GB ram, std=0</p>
+<p>Recurrent ram needed, in typical week of hourly timeseries data, starting on Monday at midnight. For example, 168 values: first=1 GB ram, last=1 GB ram, mean=1 GB ram, min=1 GB ram, max=1 GB ram, std=0</p>
 <h3 id="recurrent_storage_needed">recurrent_storage_needed</h3>
 <p>Hourly net storage rate over a typical week (positive = writes, negative = deletes).</p>
-<p>Recurrent storage needed, in typical week of hourly timeseries data, starting on Monday at midnight. For example, 168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200 kB stored, max=200 kB stored, std=0</p>
+<p>Recurrent storage needed, in typical week of hourly timeseries data, starting on Monday at midnight. For example, 168 values: first=0, last=0, mean=0, min=0, max=0, std=0</p>
 <h2 id="backwards-links">Backwards links</h2>
 <ul>
 <li><a href="../EdgeFunction/">EdgeFunction</a></li>

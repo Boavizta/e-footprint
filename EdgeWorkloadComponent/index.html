@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3736,10 +3847,13 @@
 <p>Number of identical units in the component.</p>
 <p>Unit: dimensionless.</p>
 <h2 id="backwards-links">Backwards links</h2>
+<ul>
+<li><a href="../EdgeDevice/">EdgeDevice</a></li>
+</ul>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="carbon_footprint_manufacturing">carbon_footprint_manufacturing</h3>
 <p>Embodied carbon of one component, equal to the per-unit manufacturing footprint times the number of units in the component.  </p>
-<p>Example value: 80 kg  </p>
+<p>Example value: 100 kg  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#carbon_footprint_manufacturing_per_unit">Carbon footprint manufacturing per unit</a></li>
@@ -3779,7 +3893,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_c3b03f {
+             #mynetwork_e0aa55 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3801,7 +3915,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_c3b03f" class="card-body"></div>
+            <div id="mynetwork_e0aa55" class="card-body"></div>
         </div>
 
 
@@ -3831,12 +3945,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_c3b03f');
+                  var container = document.getElementById('mynetwork_e0aa55');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Carbon footprint manufacturing", "label": "Carbon footprint\nmanufacturing", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing\n=\nCarbon footprint manufacturing per unit * Number of units\n=\n80 kg * 1\n=\n80 kg", "x": 0.0, "y": 300}, {"color": null, "id": "Carbon footprint manufacturing per unit", "label": "Carbon footprint\nmanufacturing per\nunit", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing per unit = 80 kg", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Carbon footprint manufacturing", "label": "Carbon footprint\nmanufacturing", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing\n=\nCarbon footprint manufacturing per unit * Number of units\n=\n100 kg * 1\n=\n100 kg", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Carbon footprint manufacturing per unit", "label": "Carbon footprint\nmanufacturing per\nunit", "shape": "dot", "size": 15, "title": "Carbon footprint manufacturing per unit = 100 kg", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Carbon footprint manufacturing per unit", "to": "Carbon footprint manufacturing"}, {"arrows": "to", "from": "Number of units", "to": "Carbon footprint manufacturing"}]);
 
                   nodeColors = {};
@@ -3902,10 +4016,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_carbon_footprint_manufacturing.html' target='_blank'>link to Carbon footprint manufacturing’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_carbon_footprint_manufacturing.html' target='_blank'>link to Carbon footprint manufacturing’s full calculation graph</a>.</p>
 <h3 id="power">power</h3>
 <p>Power drawn by one fully-loaded component, equal to per-unit power times the number of units.  </p>
-<p>Example value: 40 W  </p>
+<p>Example value: 50 W  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#power_per_unit">Power per unit</a></li>
@@ -3945,7 +4059,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_1e62c8 {
+             #mynetwork_598108 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3967,7 +4081,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_1e62c8" class="card-body"></div>
+            <div id="mynetwork_598108" class="card-body"></div>
         </div>
 
 
@@ -3997,12 +4111,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_1e62c8');
+                  var container = document.getElementById('mynetwork_598108');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\nPower per unit * Number of units\n=\n40 W * 1\n=\n40 W", "x": 0.0, "y": 300}, {"color": null, "id": "Power per unit", "label": "Power per unit", "shape": "dot", "size": 15, "title": "Power per unit = 40 W", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\nPower per unit * Number of units\n=\n50 W * 1\n=\n50 W", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Power per unit", "label": "Power per unit", "shape": "dot", "size": 15, "title": "Power per unit = 50 W", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Power per unit", "to": "Power"}, {"arrows": "to", "from": "Number of units", "to": "Power"}]);
 
                   nodeColors = {};
@@ -4068,10 +4182,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_power.html' target='_blank'>link to Power’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_power.html' target='_blank'>link to Power’s full calculation graph</a>.</p>
 <h3 id="idle_power">idle_power</h3>
 <p>Power drawn by one idle component, equal to per-unit idle power times the number of units.  </p>
-<p>Example value: 4 W  </p>
+<p>Example value: 5 W  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#idle_power_per_unit">Idle power per unit</a></li>
@@ -4111,7 +4225,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_ae3d7a {
+             #mynetwork_a15b01 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4133,7 +4247,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_ae3d7a" class="card-body"></div>
+            <div id="mynetwork_a15b01" class="card-body"></div>
         </div>
 
 
@@ -4163,12 +4277,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_ae3d7a');
+                  var container = document.getElementById('mynetwork_a15b01');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power\n=\nIdle power per unit * Number of units\n=\n4 W * 1\n=\n4 W", "x": 0.0, "y": 300}, {"color": null, "id": "Idle power per unit", "label": "Idle power per unit", "shape": "dot", "size": 15, "title": "Idle power per unit = 4 W", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power\n=\nIdle power per unit * Number of units\n=\n5 W * 1\n=\n5 W", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Idle power per unit", "label": "Idle power per unit", "shape": "dot", "size": 15, "title": "Idle power per unit = 5 W", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Idle power per unit", "to": "Idle power"}, {"arrows": "to", "from": "Number of units", "to": "Idle power"}]);
 
                   nodeColors = {};
@@ -4234,7 +4348,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_idle_power.html' target='_blank'>link to Idle power’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_idle_power.html' target='_blank'>link to Idle power’s full calculation graph</a>.</p>
 <h3 id="manufacturing_footprint_per_edge_device">manufacturing_footprint_per_edge_device</h3>
 <p>Total hourly manufacturing footprint per edge device, summed across all usage patterns this component appears in.  </p>
 <p>Example value: no value  </p>
@@ -4276,7 +4390,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_0a95e0 {
+             #mynetwork_ed95ba {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4298,7 +4412,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0a95e0" class="card-body"></div>
+            <div id="mynetwork_ed95ba" class="card-body"></div>
         </div>
 
 
@@ -4328,7 +4442,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0a95e0');
+                  var container = document.getElementById('mynetwork_ed95ba');
 
 
 
@@ -4399,7 +4513,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_manufacturing_footprint_per_edge_device.html' target='_blank'>link to Total manufacturing footprint per edge device across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_manufacturing_footprint_per_edge_device.html' target='_blank'>link to Total manufacturing footprint per edge device across usage patterns’s full calculation graph</a>.</p>
 <h3 id="energy_per_edge_device">energy_per_edge_device</h3>
 <p>Total hourly energy consumed per edge device, summed across all usage patterns.  </p>
 <p>Example value: no value  </p>
@@ -4441,7 +4555,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_2cc80e {
+             #mynetwork_afc5f9 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4463,7 +4577,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_2cc80e" class="card-body"></div>
+            <div id="mynetwork_afc5f9" class="card-body"></div>
         </div>
 
 
@@ -4493,7 +4607,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_2cc80e');
+                  var container = document.getElementById('mynetwork_afc5f9');
 
 
 
@@ -4564,7 +4678,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_energy_per_edge_device.html' target='_blank'>link to Total energy consumed per edge device across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_energy_per_edge_device.html' target='_blank'>link to Total energy consumed per edge device across usage patterns’s full calculation graph</a>.</p>
 <h3 id="use_footprint_per_edge_device">use_footprint_per_edge_device</h3>
 <p>Total hourly energy-use footprint per edge device, summed across all usage patterns.  </p>
 <p>Example value: no value  </p>
@@ -4606,7 +4720,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_631a8d {
+             #mynetwork_6b2d06 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4628,7 +4742,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_631a8d" class="card-body"></div>
+            <div id="mynetwork_6b2d06" class="card-body"></div>
         </div>
 
 
@@ -4658,7 +4772,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_631a8d');
+                  var container = document.getElementById('mynetwork_6b2d06');
 
 
 
@@ -4729,7 +4843,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_workload_component_use_footprint_per_edge_device.html' target='_blank'>link to Total use footprint per edge device across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Reference_workload_component_use_footprint_per_edge_device.html' target='_blank'>link to Total use footprint per edge device across usage patterns’s full calculation graph</a>.</p>
 
 
 

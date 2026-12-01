@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -1073,6 +1184,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#when-to-use-this-class" class="md-nav__link">
@@ -3615,6 +3737,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-use-this-class" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3931,6 +4064,8 @@
 
 <h1 id="storage">Storage</h1>
 <p>Persistent storage backing a <a href="../Server/">Server</a> (typically SSD or HDD). Capacity is sized to the cumulative volume of data jobs write, plus an optional baseline.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Web app local storage</strong> from <a href="../tutorial/">E-commerce web and database</a>.</p>
 <h2 id="when-to-use-this-class">When to use this class</h2>
 <p>Storage is allocated per-server through <a href="../Server/#storage">Server.storage</a>. Use the archetype helpers (<code>Storage.ssd()</code>, <code>Storage.hdd()</code>) for sensible defaults, then override fields as needed.</p>
 <h2 id="common-pitfalls">Common pitfalls</h2>
@@ -3952,7 +4087,7 @@
 <p>Unit: hour.</p>
 <h3 id="base_storage_need">base_storage_need</h3>
 <p>Physical storage required at t=0, before any job has written data — replicas included if the baseline data is replicated in reality. Added on top of the cumulative job-driven storage need; unlike that one, it is not multiplied by <a href="./#data_replication_factor">Storage.data_replication_factor</a>.</p>
-<p>Unit: terabyte_stored.</p>
+<p>Unit: gigabyte_stored.</p>
 <h3 id="lifespan">lifespan</h3>
 <p>Expected time before a storage instance is replaced. Embodied carbon is amortised over this duration.</p>
 <p>Unit: year.</p>
@@ -3969,12 +4104,12 @@
 <p><em>Fixed by Storage to <code>1.0</code> — not configurable.</em></p>
 <h2 id="backwards-links">Backwards links</h2>
 <ul>
-<li><a href="../Server/">Server</a></li>
+<li><a href="../BoaviztaCloudServer/">BoaviztaCloudServer</a></li>
 </ul>
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="raw_nb_of_instances">raw_nb_of_instances</h3>
 <p>Hourly storage instances strictly required to hold the cumulative storage need, before rounding.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4 k  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#full_cumulative_storage_need">Full cumulative storage need</a></li>
@@ -4014,7 +4149,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_56a6b8 {
+             #mynetwork_2193a6 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4036,7 +4171,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_56a6b8" class="card-body"></div>
+            <div id="mynetwork_2193a6" class="card-body"></div>
         </div>
 
 
@@ -4066,12 +4201,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_56a6b8');
+                  var container = document.getElementById('mynetwork_2193a6');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nFull cumulative storage need / Storage capacity\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored / 1 TB stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk", "x": 0.0, "y": 1650}, {"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Manually defined job + Cumulative storage need for\nVideo streaming job + Initial storage need\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0,\nmin=0, max=0, std=0 + 0 B stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": -262.5, "y": 1500}, {"color": null, "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": 262.5, "y": 1500}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nFull cumulative storage need / Storage capacity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB\nstored, std=0 / 1 TB stored\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0", "x": 0.0, "y": 1350}, {"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Serve catalog page + Cumulative storage need for\nUpdate cart + Cumulative storage need for Submit order + Initial storage need\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0 + 1 GB stored\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB\nstored, std=0", "x": -187.5, "y": 1200}, {"color": "darkred", "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": 187.5, "y": 1200}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Full cumulative storage need", "to": "Hourly raw number of instances"}, {"arrows": "to", "from": "Storage capacity", "to": "Hourly raw number of instances"}]);
 
                   nodeColors = {};
@@ -4137,15 +4272,15 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_raw_nb_of_instances.html' target='_blank'>link to Hourly raw number of instances’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_raw_nb_of_instances.html' target='_blank'>link to Hourly raw number of instances’s full calculation graph</a>.</p>
 <h3 id="nb_of_instances">nb_of_instances</h3>
 <p>Hourly storage instances actually attributed: fractional for serverless backends (only used capacity is billed), held to the user-fixed count if set, otherwise ceiled to whole instances.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1 , last=1 , mean=1 , min=1 , max=1 , std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#raw_nb_of_instances">Hourly raw number of instances</a></li>
 <li><a href="./#fixed_nb_of_instances">User defined number of instances</a></li>
-<li><a href="../Server/#server_type">Server type</a>  </li>
+<li><a href="../BoaviztaCloudServer/#server_type">Server type</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4181,7 +4316,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_fefc0f {
+             #mynetwork_bee930 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4203,7 +4338,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_fefc0f" class="card-body"></div>
+            <div id="mynetwork_bee930" class="card-body"></div>
         </div>
 
 
@@ -4233,12 +4368,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_fefc0f');
+                  var container = document.getElementById('mynetwork_bee930');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk) logically dependent on no value logically dependent on autoscaling\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k", "x": 0.0, "y": 1800}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nFull cumulative storage need / Storage capacity\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored / 1 TB stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk", "x": -350.0, "y": 1650}, {"color": null, "id": "User defined number of instances", "label": "User defined number\nof instances", "shape": "dot", "size": 15, "title": "User defined number of instances = no value", "x": 0.0, "y": 1650}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = autoscaling", "x": 350.0, "y": 1650}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": 0.0, "y": 1500}, {"color": null, "id": "Hourly raw number of instances", "label": "Hourly raw number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly raw number of instances\n=\nFull cumulative storage need / Storage capacity\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB\nstored, std=0 / 1 TB stored\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0", "x": -250.0, "y": 1350}, {"color": null, "id": "User defined number of instances", "label": "User defined number\nof instances", "shape": "dot", "size": 15, "title": "User defined number of instances = no value", "x": 0.0, "y": 1350}, {"color": "darkred", "id": "Server type", "label": "Server type", "shape": "dot", "size": 15, "title": "Server type = autoscaling", "x": 250.0, "y": 1350}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hourly raw number of instances", "to": "Hourly number of instances"}, {"arrows": "to", "from": "User defined number of instances", "to": "Hourly number of instances"}, {"arrows": "to", "from": "Server type", "to": "Hourly number of instances"}]);
 
                   nodeColors = {};
@@ -4304,7 +4439,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_nb_of_instances.html' target='_blank'>link to Hourly number of instances’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_nb_of_instances.html' target='_blank'>link to Hourly number of instances’s full calculation graph</a>.</p>
 <h3 id="instances_energy">instances_energy</h3>
 <p>Hourly energy consumed by storage instances. Currently always empty: storage operating energy is folded into the hosting server's use footprint rather than tracked separately.  </p>
 <p>Example value: no value  </p>
@@ -4346,7 +4481,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_10f22f {
+             #mynetwork_ced8e4 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4368,7 +4503,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_10f22f" class="card-body"></div>
+            <div id="mynetwork_ced8e4" class="card-body"></div>
         </div>
 
 
@@ -4398,7 +4533,7 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_10f22f');
+                  var container = document.getElementById('mynetwork_ced8e4');
 
 
 
@@ -4469,10 +4604,10 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_instances_energy.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_instances_energy.html' target='_blank'>link to no value’s full calculation graph</a>.</p>
 <h3 id="instances_manufacturing_footprint">instances_manufacturing_footprint</h3>
 <p>Hourly manufacturing-phase emissions of all instances, equal to the embodied carbon of one instance amortised over its lifespan and multiplied by the number of instances active in each hour.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#nb_of_instances">Hourly number of instances</a></li>
@@ -4513,7 +4648,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_966662 {
+             #mynetwork_5f1063 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4535,7 +4670,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_966662" class="card-body"></div>
+            <div id="mynetwork_5f1063" class="card-body"></div>
         </div>
 
 
@@ -4565,12 +4700,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_966662');
+                  var container = document.getElementById('mynetwork_5f1063');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 160 kg * 1\nh / 6 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg", "x": 0.0, "y": 1950}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk) logically dependent on no value logically dependent on autoscaling\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k", "x": -350.0, "y": 1800}, {"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 1800}, {"color": null, "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 350.0, "y": 1800}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 160 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": 0.0, "y": 1650}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -250.0, "y": 1500}, {"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 1500}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 250.0, "y": 1500}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hourly number of instances", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Carbon footprint", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint"}]);
 
                   nodeColors = {};
@@ -4636,13 +4771,13 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_instances_manufacturing_footprint.html' target='_blank'>link to Hourly instances manufacturing footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_instances_manufacturing_footprint.html' target='_blank'>link to Hourly instances manufacturing footprint’s full calculation graph</a>.</p>
 <h3 id="use_footprint">use_footprint</h3>
 <p>Hourly carbon emissions caused by the electricity consumed by this hardware, equal to its hourly energy use times the local grid carbon intensity.  </p>
 <p>Example value: no value  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="../Server/#average_carbon_intensity">Average carbon intensity of electricity</a></li>
+<li><a href="../BoaviztaCloudServer/#average_carbon_intensity">Average carbon intensity of electricity</a></li>
 <li><a href="./#instances_energy">no value</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -4679,7 +4814,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_fdf16b {
+             #mynetwork_6f8a91 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4701,7 +4836,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_fdf16b" class="card-body"></div>
+            <div id="mynetwork_6f8a91" class="card-body"></div>
         </div>
 
 
@@ -4731,12 +4866,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_fdf16b');
+                  var container = document.getElementById('mynetwork_6f8a91');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nAverage carbon intensity of electricity * no value\n=\n100 g/kWh * no value\n=\nno value", "x": 0.0, "y": 300}, {"color": null, "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": -75.0, "y": 150}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly use footprint", "label": "Hourly use footprint", "shape": "dot", "size": 15, "title": "Hourly use footprint\n=\nAverage carbon intensity of electricity * no value\n=\n100 g/kWh * no value\n=\nno value", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Average carbon intensity of electricity", "label": "Average carbon\nintensity of\nelectricity", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity = 100 g/kWh", "x": -75.0, "y": 150}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Average carbon intensity of electricity", "to": "Hourly use footprint"}, {"arrows": "to", "from": "no value", "to": "Hourly use footprint"}]);
 
                   nodeColors = {};
@@ -4802,7 +4937,7 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_use_footprint.html' target='_blank'>link to Hourly use footprint’s full calculation graph</a>.</p>
 <h3 id="carbon_footprint_manufacturing">carbon_footprint_manufacturing</h3>
 <p>Embodied carbon of one storage instance, equal to the per-capacity manufacturing footprint times the instance's capacity.  </p>
 <p>Example value: 160 kg  </p>
@@ -4845,7 +4980,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_0b4b58 {
+             #mynetwork_ef17fa {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4867,7 +5002,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_0b4b58" class="card-body"></div>
+            <div id="mynetwork_ef17fa" class="card-body"></div>
         </div>
 
 
@@ -4897,12 +5032,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_0b4b58');
+                  var container = document.getElementById('mynetwork_ef17fa');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 300}, {"color": null, "id": "Manufacturing carbon footprint per storage capacity", "label": "Manufacturing carbon\nfootprint per\nstorage capacity", "shape": "dot", "size": 15, "title": "Manufacturing carbon footprint per storage capacity = 160 kg/TB stored", "x": -75.0, "y": 150}, {"color": null, "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": 75.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Manufacturing carbon footprint per storage capacity", "label": "Manufacturing carbon\nfootprint per\nstorage capacity", "shape": "dot", "size": 15, "title": "Manufacturing carbon footprint per storage capacity = 160 kg/TB stored", "x": -75.0, "y": 150}, {"color": "darkred", "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": 75.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Manufacturing carbon footprint per storage capacity", "to": "Carbon footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "Carbon footprint"}]);
 
                   nodeColors = {};
@@ -4968,12 +5103,13 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_carbon_footprint_manufacturing.html' target='_blank'>link to Carbon footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_carbon_footprint_manufacturing.html' target='_blank'>link to Carbon footprint’s full calculation graph</a>.</p>
 <h3 id="full_cumulative_storage_need_per_job">full_cumulative_storage_need_per_job</h3>
 <p>Per-job cumulative volume of stored data over time, applying the replication factor and dropping data older than <a href="./#data_storage_duration">Storage.data_storage_duration</a>.  </p>
 <p>Example value: {<br />
-Job Manually defined job (61377aba-c48): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB stored, max=99,618 TB stored, std=31,354 TB stored, <br />
-VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
+Job Serve catalog page (Serve-catalog-page): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
+Job Update cart (Update-cart): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
+Job Submit order (Submit-order): 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -5015,7 +5151,7 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
         </center>
         <style type="text/css">
 
-             #mynetwork_adc8d7 {
+             #mynetwork_a4ca69 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5037,7 +5173,7 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_adc8d7" class="card-body"></div>
+            <div id="mynetwork_a4ca69" class="card-body"></div>
         </div>
 
 
@@ -5067,13 +5203,13 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_adc8d7');
+                  var container = document.getElementById('mynetwork_a4ca69');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Cumulative storage need for Manually defined job", "label": "Cumulative storage\nneed for Manually\ndefined job", "shape": "dot", "size": 15, "title": "Cumulative storage need for Manually defined job\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1.6 MB stored, last=0, mean=1.03 TB stored, min=0, max=2.07 TB stored,\nstd=596 GB stored * 3 cumulative sum with automatic dumps 2 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in usage pattern + Hourly data stored in Default edge usage\npattern\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=1.6 MB stored, last=200 kB stored, mean=995 kB stored, min=200 kB stored,\nmax=1.8 MB stored, std=515 kB stored + 105192 values from 2025-01-01\n00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=1.03 TB\nstored, min=0, max=2.07 TB stored, std=596 GB stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1.6 MB stored, last=0, mean=1.03 TB stored, min=0, max=2.07 TB stored,\nstd=596 GB stored", "x": -300.0, "y": 1200}, {"color": null, "id": "Data replication factor", "label": "Data replication\nfactor", "shape": "dot", "size": 15, "title": "Data replication factor = 3", "x": 0.0, "y": 1200}, {"color": null, "id": "Data storage duration", "label": "Data storage\nduration", "shape": "dot", "size": 15, "title": "Data storage duration = 2 yr", "x": 300.0, "y": 1200}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored across usage patterns", "to": "Cumulative storage need for Manually defined job"}, {"arrows": "to", "from": "Data replication factor", "to": "Cumulative storage need for Manually defined job"}, {"arrows": "to", "from": "Data storage duration", "to": "Cumulative storage need for Manually defined job"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Cumulative storage need for Serve catalog page", "label": "Cumulative storage\nneed for Serve\ncatalog page", "shape": "dot", "size": 15, "title": "Cumulative storage need for Serve catalog page\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly data stored across usage patterns", "label": "Hourly data stored\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Hourly data stored across usage patterns\n=\nHourly data stored in Daily shoppers in France + Hourly data stored in Daily\nshoppers in the US\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -200.0, "y": 900}, {"color": "darkred", "id": "Data replication factor", "label": "Data replication\nfactor", "shape": "dot", "size": 15, "title": "Data replication factor = 3", "x": 0.0, "y": 900}, {"color": "darkred", "id": "Data storage duration", "label": "Data storage\nduration", "shape": "dot", "size": 15, "title": "Data storage duration = 5 yr", "x": 200.0, "y": 900}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly data stored across usage patterns", "to": "Cumulative storage need for Serve catalog page"}, {"arrows": "to", "from": "Data replication factor", "to": "Cumulative storage need for Serve catalog page"}, {"arrows": "to", "from": "Data storage duration", "to": "Cumulative storage need for Serve catalog page"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5138,14 +5274,15 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_full_cumulative_storage_need_per_job.html' target='_blank'>link to Cumulative storage need for Manually defined job’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_full_cumulative_storage_need_per_job.html' target='_blank'>link to Cumulative storage need for Serve catalog page’s full calculation graph</a>.</p>
 <h3 id="full_cumulative_storage_need">full_cumulative_storage_need</h3>
 <p>Total cumulative storage volume held by this storage at each hour, summing per-job cumulative needs and adding the base storage need.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB stored, max=99,618 TB stored, std=31,354 TB stored  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB stored, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Manually defined job</a></li>
-<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Video streaming job</a></li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Serve catalog page</a></li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Update cart</a></li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Submit order</a></li>
 <li><a href="./#base_storage_need">Initial storage need</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -5182,7 +5319,7 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
         </center>
         <style type="text/css">
 
-             #mynetwork_271de9 {
+             #mynetwork_d4729c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5204,7 +5341,7 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_271de9" class="card-body"></div>
+            <div id="mynetwork_d4729c" class="card-body"></div>
         </div>
 
 
@@ -5234,13 +5371,13 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_271de9');
+                  var container = document.getElementById('mynetwork_d4729c');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Manually defined job + Cumulative storage need for\nVideo streaming job + Initial storage need\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0,\nmin=0, max=0, std=0 + 0 B stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": 0.0, "y": 1500}, {"color": null, "id": "Cumulative storage need for Manually defined job", "label": "Cumulative storage\nneed for Manually\ndefined job", "shape": "dot", "size": 15, "title": "Cumulative storage need for Manually defined job\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1.6 MB stored, last=0, mean=1.03 TB stored, min=0, max=2.07 TB stored,\nstd=596 GB stored * 3 cumulative sum with automatic dumps 2 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": -350.0, "y": 1350}, {"color": null, "id": "Cumulative storage need for Video streaming job", "label": "Cumulative storage\nneed for Video\nstreaming job", "shape": "dot", "size": 15, "title": "Cumulative storage need for Video streaming job\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 2 yr\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1350}, {"color": null, "id": "Initial storage need", "label": "Initial storage need", "shape": "dot", "size": 15, "title": "Initial storage need = 0 B stored", "x": 350.0, "y": 1350}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative storage need for Manually defined job", "to": "Full cumulative storage need"}, {"arrows": "to", "from": "Cumulative storage need for Video streaming job", "to": "Full cumulative storage need"}, {"arrows": "to", "from": "Initial storage need", "to": "Full cumulative storage need"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Serve catalog page + Cumulative storage need for\nUpdate cart + Cumulative storage need for Submit order + Initial storage need\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0 + 1 GB stored\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB\nstored, std=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Cumulative storage need for Serve catalog page", "label": "Cumulative storage\nneed for Serve\ncatalog page", "shape": "dot", "size": 15, "title": "Cumulative storage need for Serve catalog page\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -281.25, "y": 1050}, {"color": null, "id": "Cumulative storage need for Update cart", "label": "Cumulative storage\nneed for Update cart", "shape": "dot", "size": 15, "title": "Cumulative storage need for Update cart\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -93.75, "y": 1050}, {"color": null, "id": "Cumulative storage need for Submit order", "label": "Cumulative storage\nneed for Submit\norder", "shape": "dot", "size": 15, "title": "Cumulative storage need for Submit order\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 93.75, "y": 1050}, {"color": "darkred", "id": "Initial storage need", "label": "Initial storage need", "shape": "dot", "size": 15, "title": "Initial storage need = 1 GB stored", "x": 281.25, "y": 1050}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative storage need for Serve catalog page", "to": "Full cumulative storage need"}, {"arrows": "to", "from": "Cumulative storage need for Update cart", "to": "Full cumulative storage need"}, {"arrows": "to", "from": "Cumulative storage need for Submit order", "to": "Full cumulative storage need"}, {"arrows": "to", "from": "Initial storage need", "to": "Full cumulative storage need"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5305,16 +5442,17 @@ VideoStreamingJob Video streaming job (2c1322ec-291): 26298 values from 2025-01-
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_full_cumulative_storage_need.html' target='_blank'>link to Full cumulative storage need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_full_cumulative_storage_need.html' target='_blank'>link to Full cumulative storage need’s full calculation graph</a>.</p>
 <h3 id="job_written_cumulative_storage_need">job_written_cumulative_storage_need</h3>
 <p>N — the job-written cumulative storage volume held over time, excluding base_storage_need: the sum
 of full_cumulative_storage_need_per_job over the storage's jobs. The retention stream's driver and the
 denominator of its per-cell attribution weights.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB stored, max=99,618 TB stored, std=31,354 TB stored  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Manually defined job</a></li>
-<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Video streaming job</a>  </li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Serve catalog page</a></li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Update cart</a></li>
+<li><a href="./#full_cumulative_storage_need_per_job">Cumulative storage need for Submit order</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -5350,7 +5488,7 @@ denominator of its per-cell attribution weights.  </p>
         </center>
         <style type="text/css">
 
-             #mynetwork_d0b4af {
+             #mynetwork_d21984 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5372,7 +5510,7 @@ denominator of its per-cell attribution weights.  </p>
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_d0b4af" class="card-body"></div>
+            <div id="mynetwork_d21984" class="card-body"></div>
         </div>
 
 
@@ -5402,13 +5540,13 @@ denominator of its per-cell attribution weights.  </p>
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_d0b4af');
+                  var container = document.getElementById('mynetwork_d21984');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Job-written cumulative storage need of storage", "label": "Job-written\ncumulative storage\nneed of storage", "shape": "dot", "size": 15, "title": "Job-written cumulative storage need of storage\n=\nCumulative storage need for Manually defined job + Cumulative storage need for\nVideo streaming job\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0,\nmin=0, max=0, std=0\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": 0.0, "y": 1500}, {"color": null, "id": "Cumulative storage need for Manually defined job", "label": "Cumulative storage\nneed for Manually\ndefined job", "shape": "dot", "size": 15, "title": "Cumulative storage need for Manually defined job\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1.6 MB stored, last=0, mean=1.03 TB stored, min=0, max=2.07 TB stored,\nstd=596 GB stored * 3 cumulative sum with automatic dumps 2 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": -262.5, "y": 1350}, {"color": null, "id": "Cumulative storage need for Video streaming job", "label": "Cumulative storage\nneed for Video\nstreaming job", "shape": "dot", "size": 15, "title": "Cumulative storage need for Video streaming job\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 2 yr\n=\n26298 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 262.5, "y": 1350}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative storage need for Manually defined job", "to": "Job-written cumulative storage need of storage"}, {"arrows": "to", "from": "Cumulative storage need for Video streaming job", "to": "Job-written cumulative storage need of storage"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Job-written cumulative storage need of Web app local storage", "label": "Job-written\ncumulative storage\nneed of Web app\nlocal storage", "shape": "dot", "size": 15, "title": "Job-written cumulative storage need of Web app local storage\n=\nCumulative storage need for Serve catalog page + Cumulative storage need for\nUpdate cart + Cumulative storage need for Submit order\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Cumulative storage need for Serve catalog page", "label": "Cumulative storage\nneed for Serve\ncatalog page", "shape": "dot", "size": 15, "title": "Cumulative storage need for Serve catalog page\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -250.0, "y": 1050}, {"color": null, "id": "Cumulative storage need for Update cart", "label": "Cumulative storage\nneed for Update cart", "shape": "dot", "size": 15, "title": "Cumulative storage need for Update cart\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1050}, {"color": null, "id": "Cumulative storage need for Submit order", "label": "Cumulative storage\nneed for Submit\norder", "shape": "dot", "size": 15, "title": "Cumulative storage need for Submit order\n=\nHourly data stored across usage patterns * Data replication factor cumulative\nsum with automatic dumps Data storage duration\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 3 cumulative sum with automatic\ndumps 5 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 250.0, "y": 1050}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative storage need for Serve catalog page", "to": "Job-written cumulative storage need of Web app local storage"}, {"arrows": "to", "from": "Cumulative storage need for Update cart", "to": "Job-written cumulative storage need of Web app local storage"}, {"arrows": "to", "from": "Cumulative storage need for Submit order", "to": "Job-written cumulative storage need of Web app local storage"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5473,16 +5611,16 @@ denominator of its per-cell attribution weights.  </p>
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_job_written_cumulative_storage_need.html' target='_blank'>link to Job-written cumulative storage need of storage’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_job_written_cumulative_storage_need.html' target='_blank'>link to Job-written cumulative storage need of Web app local storage’s full calculation graph</a>.</p>
 <h3 id="storage_retention_manufacturing_footprint">storage_retention_manufacturing_footprint</h3>
 <p>Retention stream — the share of the manufacturing footprint driven by job-written data:
 F × N / provisioned_capacity, with provisioned_capacity = nb_of_instances × storage_capacity.
 divide_or_fallback(fallback=0) is exact: zero provisioned capacity at an hour implies N == 0 there.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0.0146 mg, last=55.1 kg, mean=162 kg, min=0.0146 mg, max=303 kg, std=95.4 kg  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
-<li><a href="./#job_written_cumulative_storage_need">Job-written cumulative storage need of storage</a></li>
+<li><a href="./#job_written_cumulative_storage_need">Job-written cumulative storage need of Web app local storage</a></li>
 <li><a href="./#nb_of_instances">Hourly number of instances</a></li>
 <li><a href="./#storage_capacity">Storage capacity</a>  </li>
 </ul>
@@ -5520,7 +5658,7 @@ divide_or_fallback(fallback=0) is exact: zero provisioned capacity at an hour im
         </center>
         <style type="text/css">
 
-             #mynetwork_9b5d50 {
+             #mynetwork_763a00 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5542,7 +5680,7 @@ divide_or_fallback(fallback=0) is exact: zero provisioned capacity at an hour im
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_9b5d50" class="card-body"></div>
+            <div id="mynetwork_763a00" class="card-body"></div>
         </div>
 
 
@@ -5572,13 +5710,13 @@ divide_or_fallback(fallback=0) is exact: zero provisioned capacity at an hour im
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_9b5d50');
+                  var container = document.getElementById('mynetwork_763a00');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "storage retention manufacturing footprint", "label": "storage retention\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "storage retention manufacturing footprint\n=\nHourly instances manufacturing footprint * (Job-written cumulative storage need\nof storage / (Hourly number of instances * Storage capacity))\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg *\n(105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored / (105192 values from\n2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=1 , last=18.1 k,\nmean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 1 TB stored))\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0146 mg, last=55.1 kg, mean=162 kg, min=0.0146 mg, max=303 kg, std=95.4\nkg", "x": 0.0, "y": 2100}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 160 kg * 1\nh / 6 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg", "x": -675.0, "y": 1950}, {"color": null, "id": "Job-written cumulative storage need of storage", "label": "Job-written\ncumulative storage\nneed of storage", "shape": "dot", "size": 15, "title": "Job-written cumulative storage need of storage\n=\nCumulative storage need for Manually defined job + Cumulative storage need for\nVideo streaming job\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0,\nmin=0, max=0, std=0\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": -225.0, "y": 1950}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk) logically dependent on no value logically dependent on autoscaling\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k", "x": -750.0, "y": 1800}, {"color": null, "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": -360.0, "y": 1500}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "storage retention manufacturing footprint"}, {"arrows": "to", "from": "Job-written cumulative storage need of storage", "to": "storage retention manufacturing footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "storage retention manufacturing footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "storage retention manufacturing footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Web app local storage retention manufacturing footprint", "label": "Web app local\nstorage retention\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Web app local storage retention manufacturing footprint\n=\nHourly instances manufacturing footprint * (Job-written cumulative storage need\nof Web app local storage / (Hourly number of instances * Storage capacity))\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n* (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 / (26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1 , last=1 , mean=1 , min=1 ,\nmax=1 , std=0 * 1 TB stored))\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 1800}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 160 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": -450.0, "y": 1650}, {"color": null, "id": "Job-written cumulative storage need of Web app local storage", "label": "Job-written\ncumulative storage\nneed of Web app\nlocal storage", "shape": "dot", "size": 15, "title": "Job-written cumulative storage need of Web app local storage\n=\nCumulative storage need for Serve catalog page + Cumulative storage need for\nUpdate cart + Cumulative storage need for Submit order\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -150.0, "y": 1650}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -499.99999999999994, "y": 1500}, {"color": "darkred", "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": -300.0, "y": 1200}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Web app local storage retention manufacturing footprint"}, {"arrows": "to", "from": "Job-written cumulative storage need of Web app local storage", "to": "Web app local storage retention manufacturing footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "Web app local storage retention manufacturing footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "Web app local storage retention manufacturing footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5643,12 +5781,12 @@ divide_or_fallback(fallback=0) is exact: zero provisioned capacity at an hour im
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_storage_retention_manufacturing_footprint.html' target='_blank'>link to storage retention manufacturing footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_storage_retention_manufacturing_footprint.html' target='_blank'>link to Web app local storage retention manufacturing footprint’s full calculation graph</a>.</p>
 <h3 id="storage_baseline_manufacturing_footprint">storage_baseline_manufacturing_footprint</h3>
 <p>Baseline stream — the rest of the manufacturing footprint: F × (unused_storage + base_storage_need)
 / provisioned_capacity. Since provisioned_capacity = N + unused + base, the two streams sum to F
 exactly (nb_of_instances cancels in each).  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=3.04 g, last=2.13 g, mean=1.51 g, min=0, max=3.04 g, std=879 mg  </p>
+<p>Example value: 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#instances_manufacturing_footprint">Hourly instances manufacturing footprint</a></li>
@@ -5691,7 +5829,7 @@ exactly (nb_of_instances cancels in each).  </p>
         </center>
         <style type="text/css">
 
-             #mynetwork_c6362b {
+             #mynetwork_6e20b3 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -5713,7 +5851,7 @@ exactly (nb_of_instances cancels in each).  </p>
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_c6362b" class="card-body"></div>
+            <div id="mynetwork_6e20b3" class="card-body"></div>
         </div>
 
 
@@ -5743,13 +5881,13 @@ exactly (nb_of_instances cancels in each).  </p>
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_c6362b');
+                  var container = document.getElementById('mynetwork_6e20b3');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "storage baseline manufacturing footprint", "label": "storage baseline\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "storage baseline manufacturing footprint\n=\nHourly instances manufacturing footprint * ((Hourly number of instances *\nStorage capacity - Full cumulative storage need + Initial storage need) /\n(Hourly number of instances * Storage capacity))\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg *\n((105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 1 TB stored\n- 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 0 B stored) / (105192\nvalues from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=1 ,\nlast=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 1 TB stored))\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=2.13 g, mean=1.51 g, min=0, max=3.04 g, std=879 mg", "x": 0.0, "y": 2100}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k * 160 kg * 1\nh / 6 yr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=3.04 g, last=55.1 kg, mean=162 kg, min=3.04 g, max=303 kg, std=95.4 kg", "x": -780.0, "y": 1950}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0.0000048 , last=18.1 k, mean=53.3 k, min=0.0000048 , max=99.6 k, std=31.4\nk) logically dependent on no value logically dependent on autoscaling\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=1 , last=18.1 k, mean=53.3 k, min=1 , max=99.6 k, std=31.4 k", "x": -866.6666666666666, "y": 1800}, {"color": null, "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": -557.1428571428571, "y": 1500}, {"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Manually defined job + Cumulative storage need for\nVideo streaming job + Initial storage need\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored + 26298 values from\n2025-01-01 00:00:00+00:00 to 2028-01-01 18:00:00+00:00: first=0, last=0, mean=0,\nmin=0, max=0, std=0 + 0 B stored\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=4.8 MB stored, last=18,107 TB stored, mean=53,333 TB stored, min=4.8 MB\nstored, max=99,618 TB stored, std=31,354 TB stored", "x": -835.7142857142857, "y": 1500}, {"color": null, "id": "Initial storage need", "label": "Initial storage need", "shape": "dot", "size": 15, "title": "Initial storage need = 0 B stored", "x": -487.5, "y": 1350}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Full cumulative storage need", "to": "storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Initial storage need", "to": "storage baseline manufacturing footprint"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Web app local storage baseline manufacturing footprint", "label": "Web app local\nstorage baseline\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Web app local storage baseline manufacturing footprint\n=\nHourly instances manufacturing footprint * ((Hourly number of instances *\nStorage capacity - Full cumulative storage need + Initial storage need) /\n(Hourly number of instances * Storage capacity))\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg\n* ((26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 1 TB stored - 26280 values\nfrom 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=1 GB stored,\nlast=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB stored, std=0 + 1\nGB stored) / (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 1 TB\nstored))\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": 0.0, "y": 1800}, {"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 160 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": -660.0, "y": 1650}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -742.5, "y": 1500}, {"color": "darkred", "id": "Storage capacity", "label": "Storage capacity", "shape": "dot", "size": 15, "title": "Storage capacity = 1 TB stored", "x": -515.625, "y": 1200}, {"color": null, "id": "Full cumulative storage need", "label": "Full cumulative\nstorage need", "shape": "dot", "size": 15, "title": "Full cumulative storage need\n=\nCumulative storage need for Serve catalog page + Cumulative storage need for\nUpdate cart + Cumulative storage need for Submit order + Initial storage need\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 + 26280 values from 2025-01-01\n00:00:00+00:00 to 2028-01-01 00:00:00+00:00: first=0, last=0, mean=0, min=0,\nmax=0, std=0 + 26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01\n00:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0 + 1 GB stored\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 GB stored, last=1 GB stored, mean=1 GB stored, min=1 GB stored, max=1 GB\nstored, std=0", "x": -721.875, "y": 1200}, {"color": "darkred", "id": "Initial storage need", "label": "Initial storage need", "shape": "dot", "size": 15, "title": "Initial storage need = 1 GB stored", "x": -300.0, "y": 1050}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly instances manufacturing footprint", "to": "Web app local storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Hourly number of instances", "to": "Web app local storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Storage capacity", "to": "Web app local storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Full cumulative storage need", "to": "Web app local storage baseline manufacturing footprint"}, {"arrows": "to", "from": "Initial storage need", "to": "Web app local storage baseline manufacturing footprint"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -5814,7 +5952,7 @@ exactly (nb_of_instances cancels in each).  </p>
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/storage_storage_baseline_manufacturing_footprint.html' target='_blank'>link to storage baseline manufacturing footprint’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Web_app_local_storage_storage_baseline_manufacturing_footprint.html' target='_blank'>link to Web app local storage baseline manufacturing footprint’s full calculation graph</a>.</p>
 
 
 

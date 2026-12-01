@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -555,6 +638,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -2890,6 +3001,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3445,6 +3567,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#example-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#params" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3585,6 +3718,8 @@
 
 <h1 id="recurrentedgeprocessstorageneed">RecurrentEdgeProcessStorageNeed</h1>
 <p>Internal <a href="../RecurrentEdgeStorageNeed/">RecurrentEdgeStorageNeed</a> created automatically by a <a href="../RecurrentEdgeProcess/">RecurrentEdgeProcess</a>, mirroring its storage need on the parent <a href="../EdgeComputer/">EdgeComputer</a>'s storage.</p>
+<h2 id="example-context">Example context</h2>
+<p>This page uses <strong>Measure temperature and vibration storage need</strong> from <a href="../tutorial_edge/">Industrial IoT fleet</a>.</p>
 <h2 id="params">Params</h2>
 <h3 id="name">name</h3>
 <p>A human readable description of the object.</p>
@@ -3598,7 +3733,7 @@
 <h2 id="calculated-attributes">Calculated attributes</h2>
 <h3 id="recurrent_need_validation">recurrent_need_validation</h3>
 <p>Validates that the recurrent need uses a unit compatible with its target component, and (for workload-style needs) that values stay between 0 and 1.  </p>
-<p>Example value: 168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200 kB stored, max=200 kB stored, std=0  </p>
+<p>Example value: 168 values: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="./#recurrent_need">Recurrent need</a>  </li>
@@ -3637,7 +3772,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_4f2b68 {
+             #mynetwork_13af8c {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3659,7 +3794,7 @@
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_4f2b68" class="card-body"></div>
+            <div id="mynetwork_13af8c" class="card-body"></div>
         </div>
 
 
@@ -3689,12 +3824,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_4f2b68');
+                  var container = document.getElementById('mynetwork_13af8c');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Validated recurrent need", "label": "Validated recurrent\nneed", "shape": "dot", "size": 15, "title": "Validated recurrent need\n=\nduplicate (Recurrent need)\n=\nduplicate (168 values: first=200 kB stored, last=200 kB stored, mean=200 kB\nstored, min=200 kB stored, max=200 kB stored, std=0)\n=\n168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200\nkB stored, max=200 kB stored, std=0", "x": 0.0, "y": 450}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=200 kB stored, last=200 kB stored, mean=200 kB\nstored, min=200 kB stored, max=200 kB stored, std=0)\n=\n168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200\nkB stored, max=200 kB stored, std=0", "x": 0.0, "y": 300}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Validated recurrent need", "label": "Validated recurrent\nneed", "shape": "dot", "size": 15, "title": "Validated recurrent need\n=\nduplicate (Recurrent need)\n=\nduplicate (168 values: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n168 values: first=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 450}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n168 values: first=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 300}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Validated recurrent need"}]);
 
                   nodeColors = {};
@@ -3760,11 +3895,11 @@
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_process_storage_need_recurrent_need_validation.html' target='_blank'>link to Validated recurrent need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Measure_temperature_and_vibration_storage_need_recurrent_need_validation.html' target='_blank'>link to Validated recurrent need’s full calculation graph</a>.</p>
 <h3 id="unitary_hourly_need_per_usage_pattern">unitary_hourly_need_per_usage_pattern</h3>
 <p>Hourly resource demand for one edge device, generated by replaying the typical week over the deployment calendar and scaled by the need's containment-path count across selected edge usage journeys.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=200 kB stored, mean=200 kB stored, min=0, max=200 kB stored, std=6.75 kB stored, <br />
+EdgeUsagePattern Factory sites starting up (Factory-sites-starting-up): 53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
@@ -3806,7 +3941,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_650ae6 {
+             #mynetwork_0d5d7d {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3828,7 +3963,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_650ae6" class="card-body"></div>
+            <div id="mynetwork_0d5d7d" class="card-body"></div>
         </div>
 
 
@@ -3858,13 +3993,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_650ae6');
+                  var container = document.getElementById('mynetwork_0d5d7d');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Unitary hourly need for Default edge usage pattern", "label": "Unitary hourly need\nfor Default edge\nusage pattern", "shape": "dot", "size": 15, "title": "Unitary hourly need for Default edge usage pattern\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Default edge usage pattern\n=\n(168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored,\nmin=200 kB stored, max=200 kB stored, std=0 expanded over timespan 105192 values\nfrom 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=10.3 M, min=0, max=20.7 M, std=5.96 M converted to UTC from Europe/Paris) *\n1\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=200 kB stored, mean=200 kB stored, min=0, max=200 kB stored,\nstd=6.75 kB stored", "x": 0.0, "y": 600}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=200 kB stored, last=200 kB stored, mean=200 kB\nstored, min=200 kB stored, max=200 kB stored, std=0)\n=\n168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200\nkB stored, max=200 kB stored, std=0", "x": -150.0, "y": 450}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n52597 values from 2025-01-01 00:00:00+00:00 to 2031-01-01 13:00:00+00:00:\nfirst=0, last=0, mean=393 , min=0, max=1 k, std=488 hourly occurrences average 6\nyr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M", "x": 0.0, "y": 450}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 112.5, "y": 150}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Default edge usage pattern"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Default edge usage pattern"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Unitary hourly need for Factory sites starting up", "label": "Unitary hourly need\nfor Factory sites\nstarting up", "shape": "dot", "size": 15, "title": "Unitary hourly need for Factory sites starting up\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Factory sites starting up\n=\n(168 values: first=0, last=0, mean=0, min=0, max=0, std=0 expanded over timespan\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41\nconverted to UTC from Europe/Paris) * 1\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 600}, {"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n168 values: first=0, last=0, mean=0, min=0, max=0, std=0", "x": -150.0, "y": 450}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n720 values from 2025-01-01 00:00:00+00:00 to 2025-01-31 00:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=0.0208 , min=0.0208 , max=0.0208 ,\nstd=0.00000000373 hourly occurrences average 6 yr\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41", "x": 0.0, "y": 450}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 112.5, "y": 150}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Factory sites starting up"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Factory sites starting up"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Factory sites starting up"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -3929,13 +4064,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_process_storage_need_unitary_hourly_need_per_usage_pattern.html' target='_blank'>link to Unitary hourly need for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Measure_temperature_and_vibration_storage_need_unitary_hourly_need_per_usage_pattern.html' target='_blank'>link to Unitary hourly need for Factory sites starting up’s full calculation graph</a>.</p>
 <h3 id="total_hourly_need_across_usage_patterns">total_hourly_need_across_usage_patterns</h3>
 <p>Total hourly storage volume held across the deployed fleet, summing per-device cumulative storage weighted by the hourly count of edge devices in deployment.  </p>
-<p>Example value: 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0, mean=108,417 TB stored, min=0, max=216,897 TB stored, std=74,122 TB stored  </p>
+<p>Example value: 53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#cumulative_unitary_storage_need_per_usage_pattern">Cumulative unitary storage need for Default edge usage pattern</a></li>
+<li><a href="./#cumulative_unitary_storage_need_per_usage_pattern">Cumulative unitary storage need for Factory sites starting up</a></li>
 <li><a href="../EdgeUsagePattern/#nb_deployments_in_parallel">Hourly nb of deployments in parallel</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
@@ -3972,7 +4107,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_739b15 {
+             #mynetwork_6ecbfc {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -3994,7 +4129,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_739b15" class="card-body"></div>
+            <div id="mynetwork_6ecbfc" class="card-body"></div>
         </div>
 
 
@@ -4024,13 +4159,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_739b15');
+                  var container = document.getElementById('mynetwork_6ecbfc');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Total hourly need across usage patterns", "label": "Total hourly need\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total hourly need across usage patterns\n=\nCumulative unitary storage need for Default edge usage pattern * Hourly nb of\ndeployments in parallel\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=21 GB stored, mean=10.5 GB stored, min=0, max=21 GB stored,\nstd=6.07 GB stored * 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=108,417 TB stored, min=0, max=216,897 TB stored,\nstd=74,122 TB stored", "x": 0.0, "y": 900}, {"color": null, "id": "Cumulative unitary storage need for Default edge usage pattern", "label": "Cumulative unitary\nstorage need for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Cumulative unitary storage need for Default edge usage pattern\n=\ncumulative sum (Unitary hourly need for Default edge usage pattern)\n=\ncumulative sum (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=0, last=200 kB stored, mean=200 kB stored, min=0, max=200\nkB stored, std=6.75 kB stored)\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=21 GB stored, mean=10.5 GB stored, min=0, max=21 GB stored,\nstd=6.07 GB stored", "x": -150.0, "y": 750}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n52597 values from 2025-01-01 00:00:00+00:00 to 2031-01-01 13:00:00+00:00:\nfirst=0, last=0, mean=393 , min=0, max=1 k, std=488 hourly occurrences average 6\nyr\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=0, mean=10.3 M, min=0, max=20.7 M, std=5.96 M", "x": -75.0, "y": 450}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative unitary storage need for Default edge usage pattern", "to": "Total hourly need across usage patterns"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Total hourly need across usage patterns"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Total hourly need across usage patterns", "label": "Total hourly need\nacross usage\npatterns", "shape": "dot", "size": 15, "title": "Total hourly need across usage patterns\n=\nCumulative unitary storage need for Factory sites starting up * Hourly nb of\ndeployments in parallel\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0 * 53315 values from 2025-01-01\n00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0.0208 , last=0.0208 ,\nmean=14.8 , min=0.0208 , max=15 , std=1.41\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 900}, {"color": null, "id": "Cumulative unitary storage need for Factory sites starting up", "label": "Cumulative unitary\nstorage need for\nFactory sites\nstarting up", "shape": "dot", "size": 15, "title": "Cumulative unitary storage need for Factory sites starting up\n=\ncumulative sum (Unitary hourly need for Factory sites starting up)\n=\ncumulative sum (53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31\n11:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": -150.0, "y": 750}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n720 values from 2025-01-01 00:00:00+00:00 to 2025-01-31 00:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=0.0208 , min=0.0208 , max=0.0208 ,\nstd=0.00000000373 hourly occurrences average 6 yr\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41", "x": -75.0, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Cumulative unitary storage need for Factory sites starting up", "to": "Total hourly need across usage patterns"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Total hourly need across usage patterns"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4095,15 +4230,15 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_process_storage_need_total_hourly_need_across_usage_patterns.html' target='_blank'>link to Total hourly need across usage patterns’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Measure_temperature_and_vibration_storage_need_total_hourly_need_across_usage_patterns.html' target='_blank'>link to Total hourly need across usage patterns’s full calculation graph</a>.</p>
 <h3 id="cumulative_unitary_storage_need_per_usage_pattern">cumulative_unitary_storage_need_per_usage_pattern</h3>
 <p>Hourly cumulative storage held by one edge device, integrating the net storage rate from the start of the modeling period.  </p>
 <p>Example value: {<br />
-EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=21 GB stored, mean=10.5 GB stored, min=0, max=21 GB stored, std=6.07 GB stored, <br />
+EdgeUsagePattern Factory sites starting up (Factory-sites-starting-up): 53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0, <br />
 }  </p>
 <p>Depends directly on:  </p>
 <ul>
-<li><a href="./#unitary_hourly_need_per_usage_pattern">Unitary hourly need for Default edge usage pattern</a>  </li>
+<li><a href="./#unitary_hourly_need_per_usage_pattern">Unitary hourly need for Factory sites starting up</a>  </li>
 </ul>
 <p>through the following calculations:  </p>
 <html>
@@ -4139,7 +4274,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_89cbc6 {
+             #mynetwork_64baa8 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4161,7 +4296,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_89cbc6" class="card-body"></div>
+            <div id="mynetwork_64baa8" class="card-body"></div>
         </div>
 
 
@@ -4191,13 +4326,13 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_89cbc6');
+                  var container = document.getElementById('mynetwork_64baa8');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Cumulative unitary storage need for Default edge usage pattern", "label": "Cumulative unitary\nstorage need for\nDefault edge usage\npattern", "shape": "dot", "size": 15, "title": "Cumulative unitary storage need for Default edge usage pattern\n=\ncumulative sum (Unitary hourly need for Default edge usage pattern)\n=\ncumulative sum (105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01\n00:00:00+00:00: first=0, last=200 kB stored, mean=200 kB stored, min=0, max=200\nkB stored, std=6.75 kB stored)\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=21 GB stored, mean=10.5 GB stored, min=0, max=21 GB stored,\nstd=6.07 GB stored", "x": 0.0, "y": 750}, {"color": null, "id": "Unitary hourly need for Default edge usage pattern", "label": "Unitary hourly need\nfor Default edge\nusage pattern", "shape": "dot", "size": 15, "title": "Unitary hourly need for Default edge usage pattern\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Default edge usage pattern\n=\n(168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored,\nmin=200 kB stored, max=200 kB stored, std=0 expanded over timespan 105192 values\nfrom 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00: first=0, last=0,\nmean=10.3 M, min=0, max=20.7 M, std=5.96 M converted to UTC from Europe/Paris) *\n1\n=\n105192 values from 2025-01-01 00:00:00+00:00 to 2037-01-01 00:00:00+00:00:\nfirst=0, last=200 kB stored, mean=200 kB stored, min=0, max=200 kB stored,\nstd=6.75 kB stored", "x": 0.0, "y": 600}]);
-                  edges = new vis.DataSet([{"arrows": "to", "from": "Unitary hourly need for Default edge usage pattern", "to": "Cumulative unitary storage need for Default edge usage pattern"}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Cumulative unitary storage need for Factory sites starting up", "label": "Cumulative unitary\nstorage need for\nFactory sites\nstarting up", "shape": "dot", "size": 15, "title": "Cumulative unitary storage need for Factory sites starting up\n=\ncumulative sum (Unitary hourly need for Factory sites starting up)\n=\ncumulative sum (53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31\n11:00:00+00:00: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 750}, {"color": null, "id": "Unitary hourly need for Factory sites starting up", "label": "Unitary hourly need\nfor Factory sites\nstarting up", "shape": "dot", "size": 15, "title": "Unitary hourly need for Factory sites starting up\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Factory sites starting up\n=\n(168 values: first=0, last=0, mean=0, min=0, max=0, std=0 expanded over timespan\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0.0208 , last=0.0208 , mean=14.8 , min=0.0208 , max=15 , std=1.41\nconverted to UTC from Europe/Paris) * 1\n=\n53315 values from 2025-01-01 00:00:00+00:00 to 2031-01-31 11:00:00+00:00:\nfirst=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 600}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Unitary hourly need for Factory sites starting up", "to": "Cumulative unitary storage need for Factory sites starting up"}]);
 
                   nodeColors = {};
                   allNodes = nodes.get({ returnType: "Object" });
@@ -4262,10 +4397,10 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_process_storage_need_cumulative_unitary_storage_need_per_usage_pattern.html' target='_blank'>link to Cumulative unitary storage need for Default edge usage pattern’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Measure_temperature_and_vibration_storage_need_cumulative_unitary_storage_need_per_usage_pattern.html' target='_blank'>link to Cumulative unitary storage need for Factory sites starting up’s full calculation graph</a>.</p>
 <h3 id="recurrent_need">recurrent_need</h3>
 <p>Recurrent storage need, copied from the parent <a href="../RecurrentEdgeProcess/">RecurrentEdgeProcess</a>'s storage profile.  </p>
-<p>Example value: 168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200 kB stored, max=200 kB stored, std=0  </p>
+<p>Example value: 168 values: first=0, last=0, mean=0, min=0, max=0, std=0  </p>
 <p>Depends directly on:  </p>
 <ul>
 <li><a href="../RecurrentEdgeProcess/#recurrent_storage_needed">Recurrent storage needed</a>  </li>
@@ -4304,7 +4439,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         </center>
         <style type="text/css">
 
-             #mynetwork_e3f048 {
+             #mynetwork_45c949 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -4326,7 +4461,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
         <div class="card" style="width: 100%">
 
 
-            <div id="mynetwork_e3f048" class="card-body"></div>
+            <div id="mynetwork_45c949" class="card-body"></div>
         </div>
 
 
@@ -4356,12 +4491,12 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_e3f048');
+                  var container = document.getElementById('mynetwork_45c949');
 
 
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=200 kB stored, last=200 kB stored, mean=200 kB\nstored, min=200 kB stored, max=200 kB stored, std=0)\n=\n168 values: first=200 kB stored, last=200 kB stored, mean=200 kB stored, min=200\nkB stored, max=200 kB stored, std=0", "x": 0.0, "y": 300}, {"color": null, "id": "Recurrent storage needed", "label": "Recurrent storage\nneeded", "shape": "dot", "size": 15, "title": "Recurrent storage needed = 168 values: first=200 kB stored, last=200 kB stored,\nmean=200 kB stored, min=200 kB stored, max=200 kB stored, std=0", "x": 0.0, "y": 150}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need\n=\nduplicate (Recurrent storage needed)\n=\nduplicate (168 values: first=0, last=0, mean=0, min=0, max=0, std=0)\n=\n168 values: first=0, last=0, mean=0, min=0, max=0, std=0", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Recurrent storage needed", "label": "Recurrent storage\nneeded", "shape": "dot", "size": 15, "title": "Recurrent storage needed = 168 values: first=0, last=0, mean=0, min=0, max=0,\nstd=0", "x": 0.0, "y": 150}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Recurrent storage needed", "to": "Recurrent need"}]);
 
                   nodeColors = {};
@@ -4427,7 +4562,7 @@ EdgeUsagePattern Default edge usage pattern (5f4ee663-935): 105192 values from 2
     </body>
 </html>
 
-<p>You can also visit the <a href='../calculus_graphs/edge_process_storage_need_recurrent_need.html' target='_blank'>link to Recurrent need’s full calculation graph</a>.</p>
+<p>You can also visit the <a href='../calculus_graphs/Measure_temperature_and_vibration_storage_need_recurrent_need.html' target='_blank'>link to Recurrent need’s full calculation graph</a>.</p>
 
 
 

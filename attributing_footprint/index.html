@@ -222,6 +222,53 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../tutorial/" class="md-nav__link">
         
@@ -230,7 +277,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorial
+    E-commerce
   
 
     
@@ -239,6 +286,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial_edge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Industrial IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -557,6 +640,34 @@
     
   
     How to model a machine learning workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../video_streaming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to model a streaming service
   
 
     
@@ -3409,9 +3520,10 @@
 
 
 
+<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
+
 <h1 id="how-to-read-a-footprint-per-tenant-or-per-provider">How to read a footprint per tenant or per provider</h1>
-<p>A loaded system's total footprint can be sliced two ways that are easy to
-confuse:</p>
+<p>A system's footprint can answer two different questions:</p>
 <ul>
 <li><strong>Per tenant</strong> — <em>who caused the impact?</em> Demand-side: attribute the
   footprint to the end users (a customer, a business unit, a country) who
@@ -3420,13 +3532,11 @@ confuse:</p>
   infrastructure (servers and their storage) by the cloud or hosting
   provider that operates it.</li>
 </ul>
-<p>The first is built into e-footprint; the second is a few lines of your
-own grouping code.</p>
+<p>Use attributed footprints for the first question and group infrastructure
+for the second.</p>
 <h2 id="per-tenant-demand-side">Per tenant (demand-side)</h2>
-<p>Model <strong>one <a href="../UsagePattern/">UsagePattern</a> per tenant</strong>. Each usage pattern already
-carries its own attributed footprint across <em>all</em> tiers — end-user
-devices, network, server, and storage — so there is nothing to assemble
-by hand: you just read it.</p>
+<p>Model <strong>one <a href="../UsagePattern/">UsagePattern</a> per tenant</strong> to attribute impact across
+end-user devices, network, servers and storage.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.constants.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">u</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.attribution</span><span class="w"> </span><span class="kn">import</span> <span class="n">attributed_footprint</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.lifecycle_phases</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifeCyclePhases</span>
@@ -3436,18 +3546,12 @@ by hand: you just read it.</p>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">for</span> <span class="n">tenant</span> <span class="ow">in</span> <span class="n">system</span><span class="o">.</span><span class="n">usage_patterns</span><span class="p">:</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">phase</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">tenant</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">attributed_footprint</span><span class="p">(</span><span class="n">tenant</span><span class="p">,</span> <span class="n">phase</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">kg</span><span class="p">))</span>
 </span></code></pre></div>
-<p><code>attributed_footprint(tenant, phase)</code> returns that tenant's hourly
-footprint, with every tier's contribution — end-user devices, network,
-server, and storage — already attributed to the usage pattern that drove
-it. Sum it over the modeling period with <code>.sum()</code> to get a single number.</p>
+<p>Sum the hourly attributed footprint with <code>.sum()</code> for a period total.</p>
 <h2 id="per-provider-supply-side">Per provider (supply-side)</h2>
-<p>Cloud servers modeled as <a href="../BoaviztaCloudServer/">BoaviztaCloudServer</a> carry a <code>provider</code>
-attribute whose value is the provider key (e.g. <code>aws</code>, <code>gcp</code>,
-<code>scaleway</code>), so you can bucket them straight off the model — no
-hand-maintained mapping. Each server's attached <a href="../Storage/">Storage</a> rides
-along with it. Each infrastructure object's total attributed footprint,
-across every job and tenant that uses it, is given by
-<code>attributed_footprint</code>:</p>
+<p>Group <a href="../BoaviztaCloudServer/">BoaviztaCloudServer</a> objects by their <code>provider</code> key and include
+their attached <a href="../Storage/">Storage</a>. This key identifies the hardware profile's
+provider. When a profile is only a sizing proxy for on-premise hardware,
+use your own operator labels for a hosting-provider breakdown.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.abstract_modeling_classes.empty_explainable_object</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyExplainableObject</span>
@@ -3470,21 +3574,13 @@ across every job and tenant that uses it, is given by
 </span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">start</span><span class="o">=</span><span class="n">EmptyExplainableObject</span><span class="p">())</span>
 </span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">provider</span><span class="p">,</span> <span class="n">total</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">kg</span><span class="p">))</span>
 </span></code></pre></div>
-<p>Each provider total here combines both life-cycle phases (manufacturing
-and usage) into one figure — unlike the per-tenant read above, which
-keeps the phases separate. Drop the <code>for phase in LifeCyclePhases</code> loop
-to break a provider down per phase too.</p>
+<p>These totals combine manufacturing and use. Keep separate totals per phase
+to distinguish their contributions.</p>
 <h3 id="boundary">Boundary</h3>
-<p>The <code>provider</code> attribute lives on <a href="../BoaviztaCloudServer/">BoaviztaCloudServer</a>, the
-cloud-instance server type. A plain on-premise <a href="../Server/">Server</a> (and its
-<a href="../Storage/">Storage</a>) has no provider — it is hardware you operate yourself —
-so the loop above skips it; group those under your own label if you want
-them in the breakdown. Network and end-user <strong>device</strong> impacts carry no
-provider either: a request crosses networks and runs on devices that no
-single provider owns, and modeling that allocation would be substantial
-work not prioritized for now. Per-provider totals therefore cover the cloud
-server and storage tiers only; the per-tenant view above remains the way
-to see the full, all-tier footprint.</p>
+<p>A plain <a href="../Server/">Server</a> has no <code>provider</code> attribute and is skipped by this
+grouping. Add your own labels to include it and its storage. Network and
+end-user devices are also outside this breakdown; use the per-tenant view
+for the full footprint across all tiers.</p>
 
 
 
