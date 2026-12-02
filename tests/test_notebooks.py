@@ -17,6 +17,8 @@ from tests.optional_dependencies import needs_viz
 from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP
 
 
+# For the smart-building summary, check all three device counts and both footprint phases in each format.
+
 # @planned edge-hardware-guide#smart-building Verify the smart-building footprint summary appears in both published execution formats.
 
 @needs_viz

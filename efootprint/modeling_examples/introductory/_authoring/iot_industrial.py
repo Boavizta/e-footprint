@@ -1,3 +1,11 @@
+# ---
+# jupyter:
+#   jupytext:
+#     # @planned edge-hardware-guide#find-the-guide Link from “One site contains fifty sensors” in the IoT authoring source to smart_building.md and reconvert its reading and downloads.
+#     notebook_metadata_filter: -all  # Preserve the default filters while the @planned marker is present.
+#     cell_metadata_filter: tags,-all
+# ---
+
 # %% [markdown]
 # # Model an Industrial IoT fleet
 #

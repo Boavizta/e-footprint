@@ -64,7 +64,8 @@ def test_reference_examples_cover_each_expected_class_once():
     assert len(actual_classes) == len(expected_classes)
 
 
-# Extend and retitle the coverage case above with the concrete-class registry and each example's scenario origin. No case is added.
+# Extend and retitle the coverage case above. Compare exact object types with the concrete-class registry,
+# and check that each selected object is present in the packaged model identified by its origin. No case is added.
 @planned_test("edge-hardware-guide#catalogue-references: Every registered concrete class has exactly one reference example from a packaged scenario [every-class-in-a-scenario]")
 def test_packaged_reference_examples_cover_all_concrete_classes():
     pass
@@ -114,7 +115,8 @@ def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
     assert rendered == list(examples)
 
 
-# Extend and retitle the reference links case above with all eleven smart-building links, keeping its other destinations and page-generation coverage. No case is added.
+# Extend and retitle the reference links case above with all eleven smart-building links.
+# Keep the existing tutorial destinations for shared classes and the page-generation coverage. No case is added.
 @planned_test("edge-hardware-guide#catalogue-references: Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes")
 def test_reference_pages_link_to_packaged_scenario_guides():
     pass

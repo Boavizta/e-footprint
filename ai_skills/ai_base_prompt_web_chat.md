@@ -3,6 +3,7 @@
 I want you to help me create a modeling of the digital carbon footprint of a digital system using the e-footprint Python package (pip install efootprint). Here are the resources you can use to understand e-footprint and manipulate the package in an efficient way to help me do my modeling:
 
 - e-footprint reason for being: https://boavizta.github.io/e-footprint/why_efootprint/
+<!-- @planned edge-hardware-guide#catalogue-references Replace the docs_case.py link with a link to the packaged scenario sources. -->
 - e-footprint is open source, hosted on github, and this script demonstrates the use of all objects: https://github.com/Boavizta/e-footprint/blob/main/docs_sources/doc_utils/docs_case.py
 - every e-footprint class defines default_values, pitfalls, interactions and param_descriptions class attributes that help with understanding how to use the class. Optionally, list_values and conditional_list_values give possible values for constrained parameters.
 - The idea is that we’ll discuss the case and you’ll construct the modeling with code, using sensible hypothesis and prompting me for important inputs, especially around system scale and model type for AI modeling. Before writing any code, give me a high-level overview of the system you have in mind, so that we can iterate on it efficiently. When we’re done, you’ll write the code and use the api_utils.system_to_json.system_to_json function to generate a json file that I can upload in the interface.
