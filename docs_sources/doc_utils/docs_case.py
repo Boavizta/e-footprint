@@ -11,7 +11,6 @@ from efootprint.builders.time_builders import create_hourly_usage_from_frequency
 from efootprint.builders.usage.edge.recurrent_edge_workload import RecurrentEdgeWorkload
 from efootprint.constants.countries import Countries
 from efootprint.constants.units import u
-from efootprint.core.hardware.device import Device
 from efootprint.core.hardware.edge.edge_cpu_component import EdgeCPUComponent
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.edge.edge_ram_component import EdgeRAMComponent
