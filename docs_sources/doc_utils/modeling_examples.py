@@ -63,17 +63,22 @@ def _presentation_notebook(example, *, website_links: bool = False):
     if not website_links:
         built("library-owned-examples#downloaded-links:any-page")
         def public_page_link(match):
-            label, destination = match.groups()
-            url = urlsplit(destination)
+            destination = match["destination"]
+            angle_delimited = destination.startswith("<")
+            url = urlsplit(destination[1:-1] if angle_delimited else destination)
             if url.scheme or url.netloc or not url.path.endswith(".md"):
                 return match.group(0)
             public_url = urlunsplit(("https", "boavizta.github.io",
                                      f"/e-footprint/{url.path[:-3]}/", url.query, url.fragment))
-            return f"[{label}]({public_url}"
+            public_destination = f"<{public_url}>" if angle_delimited else public_url
+            return f'{match["prefix"]}{public_destination}'
 
         for cell in notebook.cells:
             if cell.cell_type == "markdown":
-                cell.source = re.sub(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)", public_page_link, cell.source)
+                cell.source = re.sub(
+                    r"(?P<prefix>(?<!!)\[[^\]]*\]\([ \t]*|^[ \t]{0,3}\[[^\]]+\]:[ \t]*)"
+                    r"(?P<destination><[^>\n]*>|[^)\s]+)",
+                    public_page_link, cell.source, flags=re.MULTILINE)
     return notebook
 
 

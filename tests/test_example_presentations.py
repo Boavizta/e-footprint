@@ -162,6 +162,10 @@ def test_downloaded_presentations_resolve_relative_page_links(tmp_path):
 # [Class page](AnyClass.md#details) and [tutorial](guides/topic.md?mode=full#section).
 # [External](https://example.com/guide.md) and [same page](#current-section).
 # [Other file](data.json) and ![diagram](diagram.md) stay as authored.
+# [Angle](<AnyClass.md#details>) and [reference][page] and [angle reference][angle-page].
+#
+# [page]: AnyClass.md#details "Page title"
+# [angle-page]: <guides/topic.md?mode=full#section>
 ''')
     example = SimpleNamespace(id="example", source_path=source)
 
@@ -174,6 +178,10 @@ def test_downloaded_presentations_resolve_relative_page_links(tmp_path):
     assert "[same page](#current-section)" in prose
     assert "[Other file](data.json)" in prose
     assert "![diagram](diagram.md)" in prose
+    assert "[Angle](<https://boavizta.github.io/e-footprint/AnyClass/#details>)" in prose
+    assert "[reference][page] and [angle reference][angle-page]" in prose
+    assert '[page]: https://boavizta.github.io/e-footprint/AnyClass/#details "Page title"' in prose
+    assert "[angle-page]: <https://boavizta.github.io/e-footprint/guides/topic/?mode=full#section>" in prose
 
 
 @titled("Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")
