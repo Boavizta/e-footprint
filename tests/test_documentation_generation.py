@@ -63,8 +63,6 @@ def test_scenario_reference_examples_preserve_documented_classes():
     assert len(actual_classes) == len(expected_classes)
 
 
-# @planned library-owned-examples#reference-examples Check that all three text-generation reference pages link to ai_chatbot.md and all three video-generation reference pages link to genai_video.md.
-
 @needs_viz
 @titled("Reference pages name their example and link its tutorial or how-to, omitting the context block for supplements")
 def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
