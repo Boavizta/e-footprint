@@ -8,11 +8,9 @@ questions in [`modeling_logic_roadmap.md`](modeling_logic_roadmap.md).
 
 ## agent-guidance
 
-- 1 [library-owned-examples](features/library-owned-examples/)
 - 2.1 [edge-hardware-guide](features/edge-hardware-guide/)
-- 2.2 **e-footprint-interface** library-owned-examples — lands before the interface releases
-  against this library version
-- 3 [agent-guidance](features/agent-guidance/) — waits for 1 and 2.1 alone
+- 2.2 **e-footprint-interface** library-owned-examples — [release gate](backlog/interface-example-catalogue/)
+- 3 [agent-guidance](features/agent-guidance/) — waits for 2.1 alone
 
 ## Alone
 

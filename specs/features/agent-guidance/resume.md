@@ -27,11 +27,10 @@ What grounding the revision found, for the same plan:
 - The database and server-to-server guides are composed from sections of the e-commerce source
   with their own framing prose, and their readings stand outside the package.
 - Conversion carries this feature's `@planned` comments over onto regenerated readings.
-- The website class reference already reuses the packaged scenarios, with minimal supplements for
-  the classes none of them builds: the EcoLogits APIs and the custom edge hardware.
-- No packaged scenario builds a call to a hosted generative-AI model yet.
-  [Library-owned examples](../library-owned-examples/spec.md) packages two, and is delivered
-  before this plan is revised: read its scenarios with the others.
+- The website class reference reuses the packaged scenarios, including the AI chatbot and GenAI
+  marketing video for the EcoLogits API classes. The custom edge hardware still uses supplements.
+- Read the packaged AI chatbot and GenAI marketing video with the other scenarios when revising
+  the plan for hosted generative-AI calls.
 
 ## Reconcile the existing pieces
 

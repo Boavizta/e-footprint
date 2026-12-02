@@ -22,8 +22,6 @@ It is a how-to, not a tutorial, under its current id, which the interface's link
 jobs puts both sides on one basis: each job carries its servers, storage and network, and the
 user's laptop stays out. Comparing servers alone would leave the web application's network out.
 
-Changed: **Track the chatbot model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `ai_chatbot.json`, copied from the interface, and `ai_chatbot.md`, generated from the guide source, as files added by this piece → code ai_chatbot.json; code ai_chatbot.md; commit 2c16f312
-
 ## #video-guide
 
 Package the GenAI marketing video as a how-to scenario whose guide teaches clip generation, repeated jobs, a step with no job and a third party's server.
@@ -34,12 +32,6 @@ from 10.2 to 40.0 kg. The prose says so.
 
 Confirmed: **Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes.**
 
-Changed: **Track the video model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `genai_video.json`, copied from the interface with the approved comment edit, and `genai_video.md`, generated from the guide source, as files added by this piece → code genai_video.json; code genai_video.md; commit e5f854de
-
-Changed: **Title the model comparison for the whole catalogue.** The existing case keeps its assertions and owns `same-models`. Its title describes the comparison against the packaged models for every registered example → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "with and without plots"; commit e5f854de; commit 3253c772
-
-Changed: **Check both guides’ summaries in the existing notebook and Python execution test.** The approved source steps print the period total and the named activity groups. The execution test now checks their order so a missing summary fails even when the scenario still runs and builds the same model → affects #chatbot-guide "Print the period total"; affects #video-guide "Print the period total"; commit 35e1106d
-
 ## #find-the-guides
 
 Link the two guides from the site's navigation and home page, and the chatbot guide from the machine-learning guide.
@@ -48,8 +40,6 @@ The machine-learning change is marked at its registry entry: every comment in a 
 source is published, and marking the source would change its committed notebooks. Its source,
 reading and notebooks change together, through conversion. The new sources can hold their marks
 because nothing converts them until they are registered.
-
-Changed: **Record the machine-learning source and generated reading as changed files.** The approved change was marked at the registry entry to keep planning text out of the published guide. The link lives in the guide’s source, and conversion carries it into the packaged reading → code machine_learning_workflow.py; code machine_learning_workflow.md; commit 7aa4ce3b
 
 ## #guide-copies
 
@@ -69,8 +59,6 @@ Take the reference examples of the six EcoLogits classes from the two scenarios,
 The catalogue already comes before the supplements, so registering the scenarios makes the API
 supplements unused. The six reference pages then show a real model and link to its guide: the
 chatbot's for text generation, the video's for video.
-
-Changed: **Title the reference coverage test for the expected classes.** The same assertions require one example object per expected class → test "Scenario objects and explicit supplements preserve every currently documented class"; affects #reference-examples "cover each expected reference class exactly once"; commit 7c0f078a
 
 ## The interface's files are the reference
 

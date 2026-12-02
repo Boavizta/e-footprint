@@ -163,8 +163,7 @@ documentation or class reference, reused by the guide.
   [tutorials and how-to scenarios](../../architecture/layers-and-modeling.html#core) are its worked
   examples, as the documentation and the interface use them.
 - A new scenario, or a rewrite of an existing one. An explanation a tutorial lacks is added to it.
-  The generative-AI examples reach the package through
-  [library-owned examples](../library-owned-examples/spec.md), and the guide lists them from there.
+  The guide lists the packaged AI chatbot and GenAI marketing video from the scenario catalogue.
   The custom edge hardware the scenarios leave out reaches it through
   [edge hardware guide](../edge-hardware-guide/spec.md).
 - The Industrial IoT tutorial inside the default guide. It is one command away, and half of it

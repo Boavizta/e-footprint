@@ -1,6 +1,6 @@
 {
   "feature": "library-owned-examples",
-  "base": "725810ba65d3d4b61bc0d76d2e775b27e0e0852e",
+  "base": "97959717e1e0662d5cb8f8a0d06a497cf9f5ab86",
   "approvedOn": "2026-12-02",
   "units": [
     {
@@ -44,6 +44,71 @@
         ],
         "comments": [
           "changes tests/test_documentation_generation.py — Check that all three text-generation reference pages link to ai_chatbot.md and all three video-generation reference pages link to genai_video.md."
+        ],
+        "tests": [
+          "unit tests/test_documentation_generation.py — Scenario objects and supplements cover each expected reference class exactly once"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#video-guide",
+      "facets": {
+        "statement": [
+          "Package the GenAI marketing video as a how-to scenario whose guide teaches clip generation, repeated jobs, a step with no job and a third party's server."
+        ],
+        "reason": [
+          "The id stays, as for the chatbot. The CDN's small share comes from its `serverless` type: switched to autoscaling, the model counts one whole server and one whole storage unit, and its total goes from 10.2 to 40.0 kg. The prose says so.",
+          "Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Open on a team with no web service of its own, with the link that loads the scenario in the interface.",
+          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Create the prompt-writing API and the two video providers, then the draft and final jobs, explaining resolution, duration and audio.",
+          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Explain that a step's job weight repeats the job within it, and that the editing step has user time and no job.",
+          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Explain that a serverless CDN counts only the fraction of server and storage used, where autoscaling counts whole instances.",
+          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Print the period total, then the footprint attributed to the draft, final and upload jobs, both phases added; close on pitfalls.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Register genai_video after ai_chatbot, in the same way.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model generative video\" at genai_video.md, the whole genai_video scenario.",
+          "changes tests/test_example_presentations.py — Cover the video in the same freshness test and check its first-cell interface link.",
+          "changes tests/test_modeling_examples.py — Add the video to the expected installed examples and count its guide."
+        ],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Example sources regenerate the packaged models, and full runs preserve their inputs with and without plots [same-models]"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#chatbot-guide",
+      "facets": {
+        "statement": [
+          "Package the AI chatbot as a how-to scenario whose guide teaches calls to a hosted language model and compares their footprint with the web application's."
+        ],
+        "reason": [
+          "It is a how-to, not a tutorial, under its current id, which the interface's links use. Comparing jobs puts both sides on one basis: each job carries its servers, storage and network, and the user's laptop stays out. Comparing servers alone would leave the web application's network out."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Open on the choice between a hosted API and a self-hosted model, with the link that loads the scenario in the interface.",
+          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Create the web application's server and its three jobs, then the two APIs, explaining that the provider chosen limits the models offered.",
+          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Create the three AI jobs, explaining that output tokens size a call and prompt tokens are no input.",
+          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Put the small model's routing call and the large model's answer in one step, beside the web job that prepares them.",
+          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Print the period total, then the footprint attributed to the AI jobs and to the web jobs, both phases added; close on pitfalls.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Register ai_chatbot, named as the interface names it, with its source, its reading and the model file copied from the interface.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model calls to a hosted language model\" at ai_chatbot.md, the whole ai_chatbot scenario.",
+          "changes tests/test_documentation_generation.py — Use EdgeWorkloadComponent for the unlinked-page assertion because registering the chatbot gives EcoLogitsGenAIExternalAPI a guide.",
+          "changes tests/test_example_presentations.py — Check the chatbot’s first-cell interface link and scope the tutorial-fragment assertion to presentations that belong to a tutorial.",
+          "changes tests/test_modeling_examples.py — Add the chatbot to the expected installed examples and count its guide, keeping the passive artifact checks.",
+          "changes tests/test_modeling_examples.py — Supply a fixed Boavizta response for Scaleway dev1-s in the shared setup for model and presentation execution."
         ],
         "tests": [],
         "reproductions": [],
@@ -95,69 +160,6 @@
           "removes docs_sources/mkdocs_sourcefiles/video_streaming.md — The packaged reading how_to/video_streaming.md holds this text, and the site build writes the page from the scenario."
         ],
         "tests": [],
-        "reproductions": [],
-        "helpers": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#chatbot-guide",
-      "facets": {
-        "statement": [
-          "Package the AI chatbot as a how-to scenario whose guide teaches calls to a hosted language model and compares their footprint with the web application's."
-        ],
-        "reason": [
-          "It is a how-to, not a tutorial, under its current id, which the interface's links use. Comparing jobs puts both sides on one basis: each job carries its servers, storage and network, and the user's laptop stays out. Comparing servers alone would leave the web application's network out."
-        ],
-        "sites": [],
-        "comments": [
-          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Open on the choice between a hosted API and a self-hosted model, with the link that loads the scenario in the interface.",
-          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Create the web application's server and its three jobs, then the two APIs, explaining that the provider chosen limits the models offered.",
-          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Create the three AI jobs, explaining that output tokens size a call and prompt tokens are no input.",
-          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Put the small model's routing call and the large model's answer in one step, beside the web job that prepares them.",
-          "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Print the period total, then the footprint attributed to the AI jobs and to the web jobs, both phases added; close on pitfalls.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Register ai_chatbot, named as the interface names it, with its source, its reading and the model file copied from the interface.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model calls to a hosted language model\" at ai_chatbot.md, the whole ai_chatbot scenario.",
-          "changes tests/test_documentation_generation.py — Use EdgeWorkloadComponent for the unlinked-page assertion because registering the chatbot gives EcoLogitsGenAIExternalAPI a guide.",
-          "changes tests/test_example_presentations.py — Check the chatbot’s first-cell interface link and scope the tutorial-fragment assertion to presentations that belong to a tutorial.",
-          "changes tests/test_modeling_examples.py — Add the chatbot to the expected installed examples and count its guide, keeping the passive artifact checks.",
-          "changes tests/test_modeling_examples.py — Supply a fixed Boavizta response for Scaleway dev1-s in the shared setup for model and presentation execution."
-        ],
-        "tests": [],
-        "reproductions": [],
-        "helpers": [],
-        "question": [],
-        "notes": []
-      }
-    },
-    {
-      "kind": "piece",
-      "name": "#video-guide",
-      "facets": {
-        "statement": [
-          "Package the GenAI marketing video as a how-to scenario whose guide teaches clip generation, repeated jobs, a step with no job and a third party's server."
-        ],
-        "reason": [
-          "The id stays, as for the chatbot. The CDN's small share comes from its `serverless` type: switched to autoscaling, the model counts one whole server and one whole storage unit, and its total goes from 10.2 to 40.0 kg. The prose says so.",
-          "Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes."
-        ],
-        "sites": [],
-        "comments": [
-          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Open on a team with no web service of its own, with the link that loads the scenario in the interface.",
-          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Create the prompt-writing API and the two video providers, then the draft and final jobs, explaining resolution, duration and audio.",
-          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Explain that a step's job weight repeats the job within it, and that the editing step has user time and no job.",
-          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Explain that a serverless CDN counts only the fraction of server and storage used, where autoscaling counts whole instances.",
-          "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Print the period total, then the footprint attributed to the draft, final and upload jobs, both phases added; close on pitfalls.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Register genai_video after ai_chatbot, in the same way.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model generative video\" at genai_video.md, the whole genai_video scenario.",
-          "changes tests/test_example_presentations.py — Cover the video in the same freshness test and check its first-cell interface link.",
-          "changes tests/test_modeling_examples.py — Add the video to the expected installed examples and count its guide."
-        ],
-        "tests": [
-          "unit tests/test_modeling_examples.py — Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]"
-        ],
         "reproductions": [],
         "helpers": [],
         "question": [],
