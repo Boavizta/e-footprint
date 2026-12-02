@@ -25,25 +25,26 @@ The supervisor ran on GPT-6.2 Sol with high reasoning effort. The implementer-ha
 - Full pytest passed with 1,881 passed and 25 skipped.
 - The documentation generator completed with a live Boavizta request, and the strict MkDocs build passed. The two new guides contain their activity summaries. The generated site also contains both guides whose handwritten copies were removed. The generator logged one non-fatal warning about an empty documentation attribute.
 - The feature plan check passed with all three lots marked delivered. The local delivery page was regenerated.
+- A final whitespace-only cleanup regenerated the chatbot notebooks and scripts. All seven presentation tests, conversion freshness and the full commit range's diff check passed after the cleanup.
 
 ## Spend
 
 ```text
-Usage snapshot: 518 requests · USD API-equivalent (tokens only) · rates 2026-12-01
-Known subtotal: 5.3137; unpriced: 60; unattributed: 0
-Known tokens: input 1,405,662; cached 51,768,960; write 0; output 95,806
-Coverage: 0 source errors; 0 registered intervals missing measurements. Standard mode assumed for 518 requests.
+Usage snapshot: 537 requests · USD API-equivalent (tokens only) · rates 2026-12-01
+Known subtotal: 5.5450; unpriced: 65; unattributed: 0
+Known tokens: input 1,430,995; cached 53,828,096; write 0; output 99,657
+Coverage: 0 source errors; 0 registered intervals missing measurements. Standard mode assumed for 537 requests.
   gate-full: 0.0252 (follow-up 0.0000); 19 requests; gpt-6-luna; effort medium
-  implementer: 1.2305 (follow-up 0.0000); 60 requests; gpt-6.1-sol; effort medium
+  implementer: 1.3347 (follow-up 0.1042); 66 requests; gpt-6.1-sol; effort medium
   implementer-easy: 0.2190 (follow-up 0.0000); 141 requests; gpt-6-luna; effort high
   light: 0.0127 (follow-up 0.0000); 2 requests; gpt-6-luna; effort medium
   reviewer: 1.4931 (follow-up 0.5778); 59 requests; gpt-6.1-sol; effort high
   reviewer-global: 0.5750 (follow-up 0.0000); 17 requests; gpt-6.1-sol; effort high
-  subagent: 0.0000 (follow-up 0.0000); 60 requests; codex-auto-review; effort low
-  supervisor: 1.7583 (follow-up 0.0000); 160 requests; gpt-6.2-sol; effort high
+  subagent: 0.0000 (follow-up 0.0000); 65 requests; codex-auto-review; effort low
+  supervisor: 1.8854 (follow-up 0.0000); 168 requests; gpt-6.2-sol; effort high
   e-footprint/library-owned-examples run A task 1: 0.4194; attempts 1; active 10.3 min
-  e-footprint/library-owned-examples run A task 2: 1.9749; attempts 1; active 13.5 min
+  e-footprint/library-owned-examples run A task 2: 2.0790; attempts 1; active 14.1 min
   e-footprint/library-owned-examples run A task 3: 0.5483; attempts 1; active 13.7 min
-Unassigned-to-task overhead: 2.3712. No inference about completed-task quality or subscription limits.
-  Unpriced: codex-auto-review: unknown model (60 requests)
+Unassigned-to-task overhead: 2.4983. No inference about completed-task quality or subscription limits.
+  Unpriced: codex-auto-review: unknown model (65 requests)
 ```
