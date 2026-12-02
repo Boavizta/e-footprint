@@ -10,7 +10,7 @@ pytest.importorskip("jupytext")
 pytest.importorskip("nbclient")
 pytest.importorskip("nbconvert")
 
-from comprehension_harness.python.declare import titled
+from comprehension_harness.python.declare import planned_test, titled
 from docs_sources.doc_utils import modeling_examples
 from docs_sources.doc_utils.modeling_examples import (
     build_example_documentation, read_example_notebook, regenerate_example, select_example_cells, write_example_presentations,
@@ -69,6 +69,12 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
             modeling_examples.main()
         assert error.value.code == 2
 
+
+# @planned library-owned-examples#chatbot-guide Check the chatbot’s first-cell interface link and scope the tutorial-fragment assertion to presentations that belong to a tutorial.
+
+# @planned library-owned-examples#video-guide Cover the video in the same freshness test and check its first-cell interface link.
+
+# @planned library-owned-examples#find-the-guides Check the machine-learning guide’s chatbot link uses a relative URL on the website and a public URL in each downloaded artifact.
 
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
 def test_generated_example_presentations_are_current(monkeypatch):
@@ -147,6 +153,11 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert "](VideoStreaming.md)" not in contents and "](VideoStreamingJob.md)" not in contents
             for unsupported in ("{{ config.extra.interface_base_url }}", "](tutorial.md", "](tutorial_edge.md"):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
+
+
+@planned_test("library-owned-examples#downloaded-links: Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact")
+def test_downloaded_presentations_resolve_relative_page_links():
+    pass
 
 
 @titled("Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")

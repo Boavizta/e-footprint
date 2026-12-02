@@ -80,3 +80,9 @@ That plan lists each example once and loads every model from the library, Indust
 It keeps each card's name, description, icon and concept chips. Its three model files, its build
 script and its scenario scripts go. One of those scripts, the e-commerce one, already imports a
 function the library no longer has.
+
+## Delivery
+
+- **presentation-links** (easy) #downloaded-links — The new guides use page names outside the existing list. The link test checks those destinations and the conversion freshness test checks that the six current presentations still match their committed artifacts.
+- **package-the-scenarios** #chatbot-guide #video-guide — The model comparison takes both registrations and is retitled with the video. The interface release on this library version waits for the companion delivery to remove duplicate cards.
+- **publish-and-cross-link** (easy) #guide-copies #find-the-guides #reference-examples — Remove the handwritten copies before editing the machine-learning guide to avoid a stale copy. The reference-page test checks the guide destinations for all six EcoLogits classes.

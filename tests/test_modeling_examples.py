@@ -244,6 +244,10 @@ def test_packaged_models_include_the_interface_models():
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
+# @planned library-owned-examples#chatbot-guide Add the chatbot to the expected installed examples and count its guide, keeping the passive artifact checks.
+
+# @planned library-owned-examples#video-guide Add the video to the expected installed examples and count its guide.
+
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
     import subprocess
@@ -426,6 +430,8 @@ assert inference_pattern.hourly_occurrences.value.magnitude[-1] > inference_patt
 def _ecommerce_presentation():
     return _scenario_presentation("ecommerce")
 
+
+# @planned library-owned-examples#chatbot-guide Supply a fixed Boavizta response for Scaleway dev1-s in the shared setup for model and presentation execution.
 
 _ECOMMERCE_API_SETUP = """
 import efootprint.builders.hardware.boavizta_cloud_server as cloud

@@ -18,7 +18,7 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Library-owned examples — plan in review
+### Library-owned examples — delivery in review
 
 [`features/library-owned-examples/`](features/library-owned-examples/spec.md): the AI chatbot and
 GenAI marketing video examples move from the interface into the library's packaged scenarios, each
