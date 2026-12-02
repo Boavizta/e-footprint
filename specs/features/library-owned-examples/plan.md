@@ -30,7 +30,7 @@ The id stays, as for the chatbot. The CDN's small share comes from its `serverle
 to autoscaling, the model counts one whole server and one whole storage unit, and its total goes
 from 10.2 to 40.0 kg. The prose says so.
 
-To confirm: **Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes.** Today it credits sharing by occupancy, which autoscaling also does while counting a whole server. The guide would show that comment beside prose saying otherwise. Objects, names and input values stay the same. Alternatively keep the comment word for word, as decided before planning, and let the prose alone give the cause.
+Confirmed: **Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes.**
 
 ## #find-the-guides
 
