@@ -14,8 +14,36 @@ The supervisor ran on GPT-6.2 Sol with high reasoning effort. The implementer-ha
 
 ## Leads for the global review
 
-- `presentation-links` — check that the new guides use public links in downloaded artifacts and relative links on the website. Both outputs go through `docs_sources/doc_utils/modeling_examples.py`.
-- `package-the-scenarios` — verify that supplement removal keeps all six EcoLogits references on their intended guides in `docs_sources/doc_utils/docs_case.py`.
-- `package-the-scenarios` — verify that both new guides execute during site generation in `docs_sources/doc_utils/modeling_examples.py`.
-- `publish-and-cross-link` — verify that a clean `docs_sources/doc_utils/main.py` run recreates the machine-learning and streaming pages and generates both new guides.
-- `publish-and-cross-link` — verify that `docs_sources/doc_utils/docs_case.py` can render all references after removal of the web supplement.
+- ~~`presentation-links` — check website and download destinations in `docs_sources/doc_utils/modeling_examples.py`.~~ Global review checked all eight presentations. Website links stay relative and downloads use public addresses.
+- ~~`package-the-scenarios` — check the six EcoLogits reference destinations in `docs_sources/doc_utils/docs_case.py`.~~ All six resolved to their intended guide in the global review's scratch build.
+- ~~`package-the-scenarios` — trace both new guides through site generation in `docs_sources/doc_utils/modeling_examples.py`.~~ The publishing loop executes both registered presentations. The end-of-run build exercises the loop.
+- ~~`publish-and-cross-link` — trace recreation of the machine-learning and streaming pages and generation of both new guides in `docs_sources/doc_utils/main.py`.~~ The publishing loop writes the pages after the handwritten sources are copied. The end-of-run build checks the output.
+- ~~`publish-and-cross-link` — check reference rendering after removing the web supplement in `docs_sources/doc_utils/docs_case.py`.~~ The scratch build rendered all 45 reference pages and retained all 11 edge supplements.
+
+## End-of-run gate
+
+- Full pytest passed with 1,881 passed and 25 skipped.
+- The documentation generator completed with a live Boavizta request, and the strict MkDocs build passed. The two new guides contain their activity summaries. The generated site also contains both guides whose handwritten copies were removed. The generator logged one non-fatal warning about an empty documentation attribute.
+- The feature plan check passed with all three lots marked delivered. The local delivery page was regenerated.
+
+## Spend
+
+```text
+Usage snapshot: 518 requests · USD API-equivalent (tokens only) · rates 2026-12-01
+Known subtotal: 5.3137; unpriced: 60; unattributed: 0
+Known tokens: input 1,405,662; cached 51,768,960; write 0; output 95,806
+Coverage: 0 source errors; 0 registered intervals missing measurements. Standard mode assumed for 518 requests.
+  gate-full: 0.0252 (follow-up 0.0000); 19 requests; gpt-6-luna; effort medium
+  implementer: 1.2305 (follow-up 0.0000); 60 requests; gpt-6.1-sol; effort medium
+  implementer-easy: 0.2190 (follow-up 0.0000); 141 requests; gpt-6-luna; effort high
+  light: 0.0127 (follow-up 0.0000); 2 requests; gpt-6-luna; effort medium
+  reviewer: 1.4931 (follow-up 0.5778); 59 requests; gpt-6.1-sol; effort high
+  reviewer-global: 0.5750 (follow-up 0.0000); 17 requests; gpt-6.1-sol; effort high
+  subagent: 0.0000 (follow-up 0.0000); 60 requests; codex-auto-review; effort low
+  supervisor: 1.7583 (follow-up 0.0000); 160 requests; gpt-6.2-sol; effort high
+  e-footprint/library-owned-examples run A task 1: 0.4194; attempts 1; active 10.3 min
+  e-footprint/library-owned-examples run A task 2: 1.9749; attempts 1; active 13.5 min
+  e-footprint/library-owned-examples run A task 3: 0.5483; attempts 1; active 13.7 min
+Unassigned-to-task overhead: 2.3712. No inference about completed-task quality or subscription limits.
+  Unpriced: codex-auto-review: unknown model (60 requests)
+```

@@ -18,13 +18,13 @@ as they are touched. The first read of a computed value sits in the reactive cor
 code: its narrative waits for a measure against the performance baselines. A feature in flight on
 `plan.html` and `tasks.md` (`edge-networks`, `workflow-improvements`) is finished by hand.
 
-### Library-owned examples — delivery in review
+### Library-owned examples — library implemented, interface plan pending
 
-[`features/library-owned-examples/`](features/library-owned-examples/spec.md): the AI chatbot and
-GenAI marketing video examples move from the interface into the library's packaged scenarios, each
-with a how-to page, and the interface loads every example, Industrial IoT included, from the
-library. Library-led: [`plan.md`](features/library-owned-examples/plan.md) covers the library, and the
-interface's companion plan is written next, in a session there.
+The AI chatbot and GenAI marketing video are packaged scenarios, each with a how-to page.
+The [library delivery](features/library-owned-examples/plan.md) is implemented and reviewed.
+The [companion interface change](features/library-owned-examples/spec.md) will load every example,
+including Industrial IoT, from the library. It must land before the interface releases against
+this library version.
 
 ### Edge hardware guide — spec approved, plan next
 
