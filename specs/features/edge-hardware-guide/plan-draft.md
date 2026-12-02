@@ -13,6 +13,29 @@
   `EdgeStorage` and an `EdgeWorkloadComponent` for the radio module; thermostats and cameras are
   `EdgeAppliance`s with `RecurrentEdgeWorkload`; groups nest two levels (building → floor →
   devices) through `EdgeDeviceGroup`.
+- The scenario's inputs, illustrative and agreed with the user. Office hours are weekdays
+  7:00–19:00; recurrent inputs use `ExplainableRecurrentQuantitiesFromWeeklyPattern` or
+  `ExplainableRecurrentQuantitiesFromConstant`, deployment starts
+  `ExplainableHourlyQuantitiesFromFormInputs`, so the interface can edit them all.
+  - Deployment: 20 office buildings a year for 2 years from 2026-01-01, 8 years in service each,
+    in Germany, on `Network.wifi_network()`. A building is 1 gateway and 6 floors; a floor is 10
+    thermostats and 4 cameras: 40 gateways, 2,400 thermostats, 960 cameras.
+  - Every lifespan is 8 years, equal to the usage span, so the partial-allocation pitfall stays out.
+  - Gateway structure 15 kg. CPU 10 kg, 8 W max, 2 W idle, 2 cores, 0.2 core base consumption.
+    RAM 8 kg, 3 W max, 1 W idle, 4 GB, 1 GB base consumption. SSD from `EdgeStorage.ssd` with its
+    default carbon per capacity, 256 GB, 16 GB base need. Radio module 5 kg, 4 W max, 1 W idle.
+  - "Run building automation": CPU 1.2 cores in office hours, 0.3 otherwise; RAM 2 GB constant;
+    radio 0.6 concurrent in office hours, 0.2 otherwise. "Keep event logs": 2 MB stored per hour,
+    about 156 GB of the 256 GB after 8 years.
+  - Thermostat 3 kg, 1.5 W max, 0.5 W idle, workload 0.4 in office hours, 0.1 otherwise. Camera
+    12 kg, 7 W max, 4 W idle, workload 0.5 by day and 1 from 20:00 to 7:00 (infrared lighting).
+  - A prototype of these inputs gave 215 t CO2e: cameras 11.5 t manufacturing and 143 t use,
+    thermostats 7.2 t and 41 t, gateways 3.2 t and 8.7 t. Its SSD is 1.8 t of the gateways'
+    manufacturing. The guide's reading of results can rest on both: the many appliances outweigh
+    the hand-built gateway, and the SSD dominates the gateway's manufacturing.
+  - Kept apart from agent-guidance's edge trial brief (500 building kits a year, a 4-core, 8 GB
+    gateway, 40 wired sensors, cloud uploads), so a rerun of that trial measures guidance, not
+    copying: change none of these inputs towards it.
 - With the scenario registered, `_supplementary_examples()` in `docs_sources/doc_utils/docs_case.py`
   has nothing left (library-owned-examples removes its API half): it goes. `build_documentation_examples`,
   which then reads the catalogue alone, moves into `generate_object_reference.py`, its only caller,
