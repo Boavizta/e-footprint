@@ -170,10 +170,11 @@ They are written for any project. What a project is to them is the three things 
    where the map logs each call, on this machine only.
 
 6. **`.agents/repository.md`**, which the skills and the roles read. They point at these
-   sections by name: "Documents", "The stack" (how this stack spells a `planned` call, a shell,
-   a planned test, a narrative, a journey; a test's tier; the product's folders), "Commands",
-   "Gates", "Planning checks", "Lots", "Review surfaces", "Autonomy", "Sub-agents and the ledger",
-   "Archive".
+   sections by name: "Feature shaping", "Branches and checkouts", "The stack" (how this stack
+   spells a `planned` call, a shell, a planned test, a narrative, a journey; a test's tier; the
+   product's folders), "Commands", "Gates", "Planning checks", "Lots", "Review surfaces",
+   "Autonomy", "Sub-agents and the ledger", "Archive". Where the project's documents are is its
+   entry file's to say, not this one's.
 
 7. **The runtime's adapters.** For Claude Code: `.claude/skills` is a link to `../.agents/skills`,
    and each role has a `.claude/agents/<role>.md` holding its description, its model and its
@@ -220,8 +221,8 @@ What the project writes to use it, the same in every project:
   `template_call` of its copy of the calls, with the template's file and the tag's line. The source
   index reads the tags `narrate`, `event`, `planned`, `evidence` and `built` in the `.html` files of the source
   folders. For Django it is some forty lines: `model_builder/templatetags/narrate.py` of the reference.
-- `comprehension_harness/python/tests` among the paths its pytest run collects. A run that collects from
-  the root takes them without a word, and leaves the tools' fixtures alone.
+- Its pytest run leaves `comprehension_harness/python/tests` out (`testpaths`): the stack's tests run
+  apart, when it changes. A run of `comprehension_harness` leaves the tools' fixtures alone.
 
 What a project writes to draw journeys, on top of that:
 

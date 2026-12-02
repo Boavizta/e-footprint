@@ -34,8 +34,9 @@ skills, which your sub-agents follow. `map …` is the map's command (`code-map`
    lot named, the run takes every lot that still owes something, in the order of the delivery
    (`map plan <feature>`). A lot named is the only one delivered. Ask only when the feature
    itself is unclear.
-2. **The plan is approved with its delivery, and `map check <feature>` is clean.** Otherwise there
-   is nothing to implement: say what is missing and stop.
+2. **The plan is approved with its delivery, and `map check <feature>` is clean.** Every feature
+   that `specs/current.md` numbers before this one is merged. Otherwise there is nothing to
+   implement: say what is missing and stop.
 3. **Read the plan through the map**, not the files: `map plan <feature>` for the whole,
    `map brief <feature>/<lot>` for each lot as you reach it, with the notes earlier lots left.
 4. **Sort each lot's user-held gates**, from its reason, its pieces and the bugs they fix:

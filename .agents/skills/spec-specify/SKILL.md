@@ -10,7 +10,7 @@ delivers it is the plan's. You write `specs/features/<feature>/spec.md` and, whe
 are configured, the planned screens and the cases to write in its journey tests. You never write
 product code.
 
-Read `.agents/repository.md` first: where this project's rules and documents are, how its stack
+Read `.agents/repository.md` first: how this project shapes a feature, how its stack
 spells a journey, a planned screen and a case, and its commands. The forms are in
 [`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "`spec.md`"; this skill does
 not restate them. `map …` below is the map's command (`code-map` skill).
@@ -38,7 +38,7 @@ was reached.
 ## Feature shaping
 
 Before a rule or a mockup makes a convenience look mandatory, hold the scope against the project's
-priorities (`repository.md` § "Documents"). For each interaction with a real complexity trade-off:
+priorities (`repository.md` § "Feature shaping"). For each interaction with a real complexity trade-off:
 
 - **Frequency and value.** Who benefits, how often, by how much? Keep evidence apart from
   assumptions, and never invent a usage figure.
@@ -64,10 +64,17 @@ feature keeps the primary surface and what it cannot ship without; a follow-up t
 extensions, and then starts from a shipped core. Name which interactions stay and which move, say
 why, and ask. If the user prefers one spec, write one.
 
+Where no part is the core, the origin becomes an umbrella and each part a feature
+([`workflow.md` § "Several features for one aim"](../../../specs/workflow.md#several-features-for-one-aim)).
+With the cut, propose the order: which features wait for which, and which can be built side by
+side. Cut only what is committed to, six features in flight at most; a later idea is a line of
+the umbrella's brief.
+
 ## Process
 
-1. **Confirm the feature's name** (kebab-case). If `specs/features/<feature>/` exists, ask before
-   touching it. Create the folder as the repository's file conventions ask (`repository.md`).
+1. **Confirm the feature's name** (kebab-case). A feature cut or spawned from another is named
+   `<origin>-<name>`. If `specs/features/<feature>/` exists, ask before touching it. Create the
+   folder.
 2. **Read the project's mission and its rules** before drafting. A feature out of scope, or
    against a rule, is said before anything is written.
 3. **Keep the technical decisions the conversation already holds.** A decision about files,
@@ -78,6 +85,10 @@ why, and ask. If the user prefers one spec, write one.
    when the conversation held no such decision, and tell the user when you did.
 4. **Shape the scope**, and settle a split, as above. A follow-up gets its own folder holding a
    `spec.md` with the problem and the moved interactions; the core lists them under "Not doing".
+   An umbrella gets its `brief.md`. **Write the order in `specs/current.md`**
+   (`workflow-formats.md` § "`current.md`, and a feature that comes from another"): a numbered
+   line for each feature cut, under their origin's heading, or one line under `## Alone` for a
+   feature that comes from no other.
 5. **Write `spec.md`.** Ask the user any open question about audience, outcome or scope; never
    invent the answer, and never ask a design question here.
    - **The Behavioral requirements section is optional.** Keep only distinct observable
@@ -118,7 +129,8 @@ why, and ask. If the user prefers one spec, write one.
    the implementation changes, and more than an unchanged existing guarantee or a paraphrase?
    Each case: is it a screen worth seeing? Do the rules and the
    mockups reflect the trade-offs chosen, or bring back a convenience that shaping left out?
-9. **Run the gate of a doc edit** (`repository.md` § "Gates") and commit the spec's files by name.
+9. **Run the gate of a doc edit** (`repository.md` § "Gates") and commit the spec's files by name,
+   `specs/current.md` with them.
 
 ## After writing
 

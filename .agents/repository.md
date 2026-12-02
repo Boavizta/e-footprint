@@ -2,17 +2,13 @@
 
 This file is this repository's own: no synchronization writes it. The skills under
 `.agents/skills/` and the roles under `.agents/roles/` are written for any project and read what
-is particular to this one here. `AGENTS.md` stays the entry point and wins where the two differ.
+is particular to this one here. `AGENTS.md` stays the entry point and wins where the two differ:
+its § "Read this first" and § "Where things live" say where the rules, the architecture, the
+mission, the features in flight and the parked work are, and none of it is repeated here.
 
-## Documents
+## Feature shaping
 
-- **Rules**: `specs/constitution.md` (§1 the engineering principles, §2 the quality gates, §3 the
-  agent-facing rules), `specs/conventions.md`, `specs/testing.md`. They are authoritative; no
-  skill weakens a gate.
-- **Architecture**: start at `specs/architecture/index.html`. Its relationship to narratives is
-  defined in `specs/workflow.md` § "Documentation ownership". Read the index, then only
-  the owning pages; never invent a documentation path.
-- **Feature shaping**: apply
+- Apply
   [the mission's eco-design and feature priorities](../specs/mission.md#eco-design-and-feature-choices)
   before fixing scope. Prefer lean capabilities and negligible extra user effort over complex
   convenience machinery; preserve modeling correctness, and assess runtime and resource costs
@@ -20,12 +16,16 @@ is particular to this one here. `AGENTS.md` stays the entry point and wins where
 - **Modeling truth lives here.** Preserve units, explainability, dependency invalidation,
   transaction rollback and the serialization contracts. No compatibility branch for a
   hypothetical consumer (constitution §1.2).
-- **A feature folder** is `specs/features/<feature>/`. What is in flight: `specs/roadmap.md`
-  § "Active streams", which names each folder and its stage. Re-touch its entry at each stage.
-- **Parked work**: a topic folder under `specs/backlog/`, or a horizon of `specs/roadmap.md`;
-  a modeling-method question goes to `specs/modeling_logic_roadmap.md`.
-- **Tooling**: `specs/agent-tooling.md` (the shared files and their synchronization, the roles'
-  adapters, the usage ledger).
+
+## Branches and checkouts
+
+- **The integration branch** is `dev`.
+- **A checkout of its own**, for a feature built beside another, is a worktree that stands next
+  to this checkout, so that `../e-footprint-interface` resolves from it (`repositories` of
+  `comprehension.config.json`).
+- **The interface imports this checkout**, from each of its worktrees, when its `dev` carries
+  the path dependency. Work here that two interface features built side by side rely on is
+  merged to `dev` before both.
 
 ## The stack
 
@@ -198,9 +198,9 @@ publication to PyPI or of the documentation), a force push, a branch deletion or
   committed: the link is written by the page's path, as `specs/architecture/persistence.html`
   does.
 - **What the strip leaves outside the code** is settled before the folder goes: a link into the
-  folder from a reference doc, an entry of `specs/roadmap.md`.
-- **`CHANGELOG.md` and the roadmap stay accurate**: the feature leaves `specs/roadmap.md`
-  § "Active streams".
-- **Unfinished work** goes to a topic folder of `specs/backlog/` or to a horizon of the roadmap.
+  folder from a reference doc, the feature's line of `specs/current.md`.
+- **`CHANGELOG.md` and `specs/current.md` stay accurate**: the feature's line goes.
+- **Unfinished work** goes to a topic folder of `specs/backlog/`; a modeling-method question
+  goes to `specs/modeling_logic_roadmap.md`.
 - **Never retired with a feature**: a test of a serialization upgrade handler.
 - A feature that changed both repositories is archived in each, its plan with its code.

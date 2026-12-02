@@ -74,7 +74,7 @@ Define membership as the connected component of the `System` over all relationsh
   exists today in another form.
 - A user-authored journey whose pattern was removed stays connected through its jobs and is kept in the file;
   today the save silently drops it.
-- `System.fork()` and the timeline item in `specs/roadmap.md` get a well-defined primitive: copy a component.
+- `System.fork()` and the timeline topic of `specs/backlog/system-timeline/` get a well-defined primitive: copy a component.
 
 Open: keep the pattern lists as the system's own edges into the graph (minimal change, interface unchanged) or
 drop them and derive the interface's pattern list from the component (honest version; changes the

@@ -335,6 +335,55 @@ keeps its own words, and a "Yes, as proposed" leaves the proposal as read, in a 
 own, so no one rewords an approved line afterwards. The approval holds a confirmed point as a line
 of the reason: taking one back asks a `Changed:`, as taking back a reason does.
 
+## `current.md`, and a feature that comes from another
+
+`specs/current.md` is the order of what is in flight in a repository
+([`workflow.md` § "Several features for one aim"](workflow.md#several-features-for-one-aim)). It
+is written by hand, on the integration branch, and no tool reads it.
+
+```markdown
+# In flight
+
+## gift-cards — brief: features/gift-cards/brief.md
+
+- 1 [gift-cards-balance](features/gift-cards-balance/)
+- 2.1 [gift-cards-checkout](features/gift-cards-checkout/)
+- 2.2 gift-cards-refunds — waits for 1 alone
+- 3 **the-other-repository** gift-cards-export
+
+## Alone
+
+- [order-search](features/order-search/)
+```
+
+- **A heading an origin**: the feature the others were cut or spawned from. An umbrella's heading
+  names its brief. An origin that is a feature itself has a line under its own heading, where it
+  stands in the order.
+- **A line a feature**: its number, its name, then twenty words at most where the number does not
+  say enough, such as what it waits for when that is less than every smaller number. The name is
+  a link once its folder exists.
+- **A number** is a whole number, with a second one after a dot for the features that can be
+  built side by side. A feature starts once every smaller whole number is merged. Reordering
+  renumbers the lines, and touches nothing else.
+- **`## Alone`**, last: the features that come from no other and that none came from. They have
+  no number.
+- **A line of another repository** opens with that repository in bold, as a pointer of
+  `## Planned elsewhere` does. In that repository's own file the feature is a line of `## Alone`
+  that ends with `— part of **<repository>** <origin>`: the order is not copied there.
+- **A line that is no feature** is a step in plain words: one in a repository with no checkout
+  here, or one only a person does. It is rare, and a release that the repository's own process
+  already orders is never one.
+- **Nothing else**: no stage, no status, no date. A line is added when its feature is cut or
+  spawned and leaves with the archive's first commit.
+
+**A feature that comes from another is named `<origin>-<name>`**, kebab-case, and its folder
+stands beside the origin's. Its number is in `current.md` only.
+
+**An umbrella's folder** is `specs/features/<origin>/`, and holds `brief.md`: the aim its
+features share, the decisions that span them, a line each, and the ideas not cut yet. It holds no
+`spec.md` and no `plan.md`, which the tools would read as a feature's. When its last feature is
+archived, what is not cut is parked and the folder goes.
+
 ## A feature that changes two repositories
 
 **A plan is local to the changes of its repository.** Each repository holds a plan of the feature,
@@ -348,6 +397,8 @@ which of its pieces stand on it, in 40 words at most.
 
 - A pointer is no piece: it has no place, no test and no commit here, and no lot delivers it. A
   section names it as `#slug`; a lot says in its reason what it waits for.
+- A pointer links a piece to a piece. The order of whole features across the two repositories is
+  `current.md`'s.
 - The plan page puts the pointers first, each with the statement its own plan gives the piece
   and whether that plan is approved. They are read from the other checkout's files, where the
   configuration names it (`repositories`); nothing of the other repository is run.

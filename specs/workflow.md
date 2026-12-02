@@ -97,6 +97,49 @@ in pieces with a section a bug and its delivery, it has no tasks stage, and stag
 Nothing here authorises a deployment, a publication, a destructive operation or a paid external
 action beyond what the user granted.
 
+## Several features for one aim
+
+**A feature is what one approval covers: one spec, one plan, one delivery, one archive, in one
+folder.** Work that asks an approval of its own is a feature of its own, in a folder beside the
+others. No folder holds a second spec or plan, and none stands inside another.
+
+A feature comes from another in two ways:
+
+- **A spec that has grown is cut**, at the specify stage, into features that each ship alone.
+- **A prerequisite or a refactoring is spawned** when planning finds one. It is a feature when it
+  ships alone, or when the plan has to be written against its result. Otherwise it stays a piece
+  of the plan, marked `Kind: refactoring`, with a lot of its own.
+
+Either way it is named after the one it came from, then by a short name of its own. The name
+says where it comes from and never its place in the order: it is written at every site, in the
+approval and in the commits, and the order moves.
+
+**An origin that keeps no scope of its own is an umbrella.** Its folder holds a brief: what its
+features share, and what is not cut yet. It has no spec and no plan, and it goes when the last
+of its features is archived.
+
+**The order is `specs/current.md`, and nowhere else**
+([its form](workflow-formats.md#currentmd-and-a-feature-that-comes-from-another)): a line a
+feature in flight, those of one origin under one heading, each with a number. A feature that
+comes from no other, and that none came from, has a line and no number.
+
+- **A feature starts once every smaller whole number is merged.** Those that share one (`2.1`,
+  `2.2`) can be built side by side.
+- **A number says whose result a plan is written against**, for a need or for shared ground: two
+  plans that land in the same function or the same step. Shared ground shows at the plan stage,
+  when the later plan meets the other's sites; which of the two goes first is then a choice.
+- **Only what is cut and committed to has a line**: six under a heading at most. A later idea
+  stays in the brief, unnumbered. More than six is an umbrella to cut in two.
+- **No stage, no status, no date.** A feature's stage is read from its folder and its plan page.
+  The file changes when a feature starts, is cut, spawned, reordered or archived.
+- **Work in another repository is a line like another**, the repository named. The list is
+  written once, in the repository that drives the aim; the other one points at it.
+
+**Features of one number are built in checkouts of their own.** A plan reaches the integration
+branch at each of its approvals, before its implementation starts anywhere: a later plan can only
+see the sites that are in its checkout. The feature merged second is rebased on the first, and
+whatever that moves under its approved plan is a `Changed:`.
+
 ## 1. Specify — `spec-specify`
 
 Writes `spec.md`: the problem, the change, any additional behavioral requirements, what is left
@@ -106,7 +149,8 @@ visually are declared in journey tests: changed screens with a mockup, and cases
 criteria are not repeated in the spec. Without journeys, the spec stands alone, including any
 visible changes in its prose; no browser run or captures are required. Local commands and
 verification surfaces belong in repository settings. The scope is shaped against the project's
-priorities first, and split when it has grown. No product code.
+priorities first, and cut into several features when it has grown
+(§ "Several features for one aim"). No product code.
 
 **Gate:** the user approves the spec. Planning starts in a fresh session, from the committed spec.
 
@@ -124,7 +168,8 @@ How a plan is reviewed:
   before pieces rely on them; a brief overview can establish context first. They ask in the
   session that holds the plan; each answer is an edit in place and a commit.
 - A simplification of the underlying code found on the way is made in another session, and the
-  plan is then rewritten against it.
+  plan is then rewritten against it. One that asks an approval of its own is spawned as a
+  feature, numbered before this one.
 - **The plan is approved when no question is left and the reviewer says so.** The session then
   runs the approval command, and the file it writes is committed as the approval. An agent never
   runs it on its own judgement.
@@ -190,7 +235,8 @@ kind is written only when it is load-bearing: someone reading the code would be 
 it, and nothing would stop them. Reference prose that tells the steps of a narrative the feature
 landed in goes, a link to the narrative standing in its place.
 
-Unfinished work is parked where it will be picked up. Last, one command strips the feature's
+Unfinished work is parked where it will be picked up, and the feature's line leaves
+`specs/current.md`. Last, one command strips the feature's
 marks off the code (the `built` calls, the tags of the test titles, the planned screens) and the
 feature folder is deleted: until then the plan page still shows the delivery. Git history is the
 archive: no per-feature summary is ever written.

@@ -45,8 +45,8 @@ in evidence.
 
 ## Out of scope (today, by deliberate choice)
 
-- Other environmental impact categories (water, rare earth metals, etc.) — planned via Boavizta API integration; tracked in `roadmap.md`.
-- Transportation and end-of-life lifecycle phases — currently considered negligible.
+- Other environmental impact categories (water, rare earth metals, etc.) — planned via Boavizta API integration; parked in `specs/backlog/boavizta-api-multi-impact/`.
+- Transportation and end-of-life lifecycle phases — currently considered negligible; reopen if Boavizta data appears.
 - i18n; English only.
 - Alternative serialization formats (XML, YAML, protobuf).
 

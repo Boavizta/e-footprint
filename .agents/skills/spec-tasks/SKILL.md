@@ -149,5 +149,6 @@ paragraph or the check fails.
    the answers with `map feedback <feature>`, act on what is not approved, and turn each answered
    question into a statement.
 4. **The delivery is approved by the reviewer**, as the plan was: on their word, run the approval
-   command and commit `plan.approved.json`. Implementation starts in a fresh session, with
+   command and commit `plan.approved.json`. The approved delivery reaches the integration branch
+   (`repository.md` § "Branches and checkouts"), then implementation starts in a fresh session, with
    `feature-implement`.

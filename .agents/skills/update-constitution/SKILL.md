@@ -25,5 +25,5 @@ You are about to amend the constitution. Constitution changes are deliberate and
 ## Constraints
 
 - Don't add a rule that contradicts existing rules without resolving the contradiction.
-- Don't add aspirational rules that are routinely broken — those belong in `conventions.md` (strong preference) or `roadmap.md` (planned).
+- Don't add aspirational rules that are routinely broken — those belong in `conventions.md` (strong preference) or the project's backlog (planned).
 - The constitution is hard rules only. If a "rule" comes with caveats and exceptions, it isn't constitutional.

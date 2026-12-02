@@ -59,6 +59,11 @@ format. Port an older plan to the current format before delivery resumes.
 - **Trace the real code and tests** along every path the feature touches: success, error,
   cancellation, retry, rendering, persistence. A document is no evidence of what a function does
   today.
+- **Read `specs/current.md` for what this plan stands on.** A feature numbered before this one
+  and not merged is a result the plan cannot be written against: say so and stop. Then look, in
+  the code the change lands in, for another feature's `planned` sites. That is shared ground:
+  put it to the user with the order you would give the two, and the later one takes the next
+  number ([`workflow.md` § "Several features for one aim"](../../../specs/workflow.md#several-features-for-one-aim)).
 - **Look for the existing mechanism** before proposing a new one. For each interaction, make the
   checks of `repository.md` § "Planning checks" and say which it touches.
 - A feature that lands in no code that runs today has shells that never run, so its pieces have no
@@ -207,7 +212,11 @@ calls for. Plan rule owners in any appropriate tier here; additional unit covera
   point to confirm under it on the served page (`npm run comprehension`). Read those answers with
   `map feedback <feature>`; each answer is an edit in place and a commit.
 - A simplification of the underlying code found on the way is made in another session, and the
-  plan is then rewritten against it.
+  plan is then rewritten against it. Propose it as a feature of its own when it ships alone or
+  asks an approval of its own: named `<origin>-<name>`, with a line of `specs/current.md`
+  numbered before this one. A smaller one is a piece marked `Kind: refactoring`.
 - **The plan is approved when no question is left and the reviewer says so.** Then, and only
   then, run the approval command and commit `plan.approved.json`. An agent never approves on its
-  own judgement. The next stage is `spec-tasks`, in a fresh session.
+  own judgement. The approved plan reaches the integration branch (`repository.md`
+  § "Branches and checkouts") before anything is built on it: another feature's plan sees only the sites in
+  its checkout. The next stage is `spec-tasks`, in a fresh session.

@@ -95,8 +95,12 @@ precondition 1 does not apply to it.
    (`git show <commit>:<path>`): that is the commit before the deletion, known once step 8's
    first commit is made. Check that the command resolves.
 
-4. **Sync the roadmap and the design record** as `repository.md` § "Archive" says. A roadmap that
-   still lists shipped work as next is the drift this stage exists to prevent.
+4. **Take the feature's line off `specs/current.md`, and sync the design record** as
+   `repository.md` § "Archive" says. A list that still shows shipped work as in flight is the
+   drift this stage exists to prevent. When the line was the last under an umbrella's heading,
+   the heading goes and the umbrella's folder is archived with this one: its brief is read as
+   step 3 reads a gates file, each idea not cut parked or dropped with its reason, then the
+   folder is deleted in step 7.
 
 5. **Retire what the project retires with a feature** (`repository.md` § "Archive"): promote
    first, then delete. Never retire a migration or an upgrade test merely because its feature is
@@ -126,7 +130,7 @@ precondition 1 does not apply to it.
    feature's plan pages go with its plan.
 
 8. **Commit twice.** First, before step 6, the promotions, the prose taken off, the parking and
-   the roadmap, whatever their size: the folder is still there, and this commit is the one a
+   `specs/current.md`, whatever their size: the folder is still there, and this commit is the one a
    parked item names to read it back. Then, with the repository's removal prefix,
    `<feature>: archive shipped feature spec`: the strip, the lines it left that you settled, and
    the deletion. It changes nothing the product does.
