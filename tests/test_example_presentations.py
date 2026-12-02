@@ -70,8 +70,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
         assert error.value.code == 2
 
 
-# @planned library-owned-examples#find-the-guides Check the machine-learning guide’s chatbot link uses a relative URL on the website and a public URL in each downloaded artifact.
-
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
 def test_generated_example_presentations_are_current(monkeypatch):
     import sys
@@ -119,6 +117,7 @@ def test_generated_example_presentations_are_current(monkeypatch):
         if presentation.id == "machine_learning_workflow":
             assert "## Pitfalls" in website.cells[-1].source
             assert "](GPUServer.md)" in website_prose and "](EcoLogitsGenAIExternalAPI.md)" in website_prose
+            assert "[how to model calls to a hosted language model](ai_chatbot.md)" in " ".join(website_prose.split())
         if presentation.id == "video_streaming":
             assert "## Pitfalls" in website.cells[-1].source
             assert "](VideoStreaming.md)" in website_prose and "](VideoStreamingJob.md)" in website_prose
@@ -146,6 +145,7 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert "## Pitfalls" in contents
                 assert "https://boavizta.github.io/e-footprint/GPUServer/" in contents
                 assert "](GPUServer.md)" not in contents and "](EcoLogitsGenAIExternalAPI.md)" not in contents
+                assert "[how to model calls to a hosted language model](https://boavizta.github.io/e-footprint/ai_chatbot/)" in " ".join(contents.split())
             if presentation.id == "video_streaming":
                 assert "## Pitfalls" in contents
                 assert "https://boavizta.github.io/e-footprint/VideoStreaming/" in contents

@@ -24,7 +24,8 @@
 #   [EcoLogitsGenAIExternalAPI](EcoLogitsGenAIExternalAPI.md) and its
 #   [request job](EcoLogitsGenAIExternalAPIJob.md). That integration estimates
 #   API-request impacts from provider/model data; inspect its assumptions and
-#   coverage before interpreting the result.
+#   coverage before interpreting the result. For a worked example, see
+#   [how to model calls to a hosted language model](ai_chatbot.md).
 #
 # Choose the approach from the activity and infrastructure you are assessing.
 # An estimate of your API calls is not an assessment of all training performed

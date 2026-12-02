@@ -12,6 +12,7 @@ Two decoupled concepts:
 """
 from dataclasses import dataclass
 from pathlib import Path
+from efootprint.narrate import built
 
 HERE = Path(__file__).parent
 
@@ -73,8 +74,6 @@ class HowToGuide:
 
 HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
 
-    # @planned library-owned-examples#find-the-guides In this guide's source, end the item on third-party generative-AI APIs with a link to the chatbot guide.
-
     HowToGuide(
         id="machine_learning_workflow",
         name="How to model a machine learning workflow",
@@ -103,3 +102,5 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     HowToGuide(id="genai_video", name="How to model generative video",
                doc_path="genai_video.md", example_id="genai_video"),
 )
+
+built("library-owned-examples#find-the-guides:chatbot-reference")
