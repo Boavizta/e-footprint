@@ -106,9 +106,6 @@ same way.
 Routine fixes and successful test results are omitted from review artifacts and reports; required
 checks still run, and unresolved failures remain visible. No separate judgement or gate journals.
 
-The retired Astra/Sol shadow-review comparison and its early-stop decision are recorded in the
-library's `specs/features/workflow-improvements/shadow-review.md`.
-
 ## Local usage collection
 
 ```sh

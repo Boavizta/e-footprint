@@ -1,6 +1,6 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "3f37cb515e99160246f8c3e988fa74f70477f69d",
+  "commit": "54b7cb41d4acdf2eb2d909cf258f6f5df5daa090",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
@@ -119,6 +119,6 @@
     "ai-usage/pricing.py": "64028e839be465d4bdf57cef8f42d2fd7fe9abbccc027edb837278c5c9c64b55",
     "ai-usage/tests/test_usage.py": "dec7ff91564fc050f1f12fe7816389ca393c4e5b5ba95a5bb878718e5ccc6dde",
     "ai-usage/usage.py": "9d1b5adff636f87fa62864bb988c8307e670a48c4d292488f13a6ca81982c60a",
-    "specs/agent-tooling.md": "2e0d5f17611571859382a8bbe161ff01568d9c73b38597e0415e41fd475ce3fe"
+    "specs/agent-tooling.md": "f995b795b2aed4dd3caaeb27907bc1d874280099254bf51477e083cf86484948"
   }
 }
