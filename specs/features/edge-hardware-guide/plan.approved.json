@@ -1,6 +1,6 @@
 {
   "feature": "edge-hardware-guide",
-  "base": "a84d04c05cd3de1074f6904ac12c60f3a686dc15",
+  "base": "4a57af52c53377efa68b411379fc2a2d4091f406",
   "approvedOn": "2026-12-02",
   "units": [
     {
@@ -20,6 +20,7 @@
           "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Load reference objects from the packaged catalogue here, retaining the first exact-class example and its tutorial or guide."
         ],
         "comments": [
+          "changes ai_skills/ai_base_prompt_web_chat.md — Replace the docs_case.py link with a link to the packaged scenario sources.",
           "removes tests/test_documentation_generation.py — The planned concrete-class coverage title below takes over this case and checks the origin of each example.",
           "removes tests/test_documentation_generation.py — The planned reference links title below takes over this case and checks all eleven smart-building reference pages."
         ],
@@ -46,7 +47,7 @@
         "sites": [],
         "comments": [
           "changes docs_sources/mkdocs_sourcefiles/hardware_edge_index.md — Point readers choosing the computer builder, hand assembly or a sealed appliance to the guide’s opening comparison.",
-          "changes efootprint/modeling_examples/introductory/registry.py — Link from “One site contains fifty sensors” in the IoT authoring source to smart_building.md and reconvert its reading and downloads.",
+          "changes efootprint/modeling_examples/introductory/_authoring/iot_industrial.py — Link from “One site contains fifty sensors” in the IoT authoring source to smart_building.md and reconvert its reading and downloads.",
           "changes mkdocs.yml — Add the registered edge hardware guide to the how-to navigation.",
           "changes tests/test_example_presentations.py — Check the tutorial’s guide link resolves on the website and uses the public address in downloaded presentations."
         ],
@@ -100,6 +101,16 @@
         "helpers": [],
         "question": [],
         "notes": []
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "publish-guide #smart-building #find-the-guide — Publish the guide before adding its backlinks. The installed-catalogue case checks the scenario and guide together. Run the strict documentation build after both pieces. Public picker availability waits for the [interface catalogue release gate](../../backlog/interface-example-catalogue/README.md).",
+          "switch-class-references #catalogue-references — The reference links case can check all eleven new origins once the packaged model exists. Switch the selector, remove the supplements, update the prompt link and retitle both reference cases in one commit."
+        ]
       }
     }
   ],

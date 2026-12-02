@@ -14,8 +14,6 @@ Publish the guide in the how-to navigation and link to it from the edge hardware
 
 The explanation helps readers choose a model, and the tutorial reaches readers who have just learned the computer builder. An ordinary Markdown link lets MkDocs check the generated guide destination. The topic registry’s tests expect files in the handwritten source directory.
 
-Changed: **Track the tutorial link in its authoring file.** The approved plan marked the Industrial IoT registry entry. Move the marker to the tutorial source header so the delivery check sees the source edit. The marker stays out of the generated reading and downloads → affects #find-the-guide "One site contains fifty sensors"
-
 ## #catalogue-references
 
 Generate the class reference from packaged scenarios alone, using the smart-building guide as the example context for the eleven newly covered classes.
@@ -23,8 +21,6 @@ Generate the class reference from packaged scenarios alone, using the smart-buil
 Each reference can now show a deployed model with a guide. Fold the catalogue loop into the reference generator’s existing selector, which also supplies the documented class names. Agent-guidance can revise its overlapping reference and example-discovery plans against the resulting catalogue.
 
 Confirmed: **Point the legacy web-chat prompt at the packaged scenarios when `docs_case.py` is removed.**
-
-Changed: **Track the prompt link in the same commit that removes its target.** The approved plan confirmed the redirect. Mark the existing link in the prompt so the reference migration includes replacing it with a pointer to the packaged scenario sources → affects #catalogue-references "Replace the docs_case.py link"
 
 ## Delivery
 
