@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 ### Added
 
 - Packaged the AI chatbot and GenAI marketing video examples with model files and how-to guides for hosted language models and generative video. The EcoLogits API references use these examples, and downloaded guides link to the public documentation.
+- Added a smart-building example and guide for modeling a gateway assembled from components, sealed appliances, and staged fleet deployment. Class reference pages now use examples from the packaged scenario catalogue.
 
 ## [V27.2.0] - 2026-12-01
 
