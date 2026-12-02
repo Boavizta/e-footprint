@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/)
 
+## [Unreleased]
+
+### Added
+
+- Packaged the AI chatbot and GenAI marketing video examples with model files and how-to guides for hosted language models and generative video. The EcoLogits API references use these examples, and downloaded guides link to the public documentation.
+
 ## [V27.2.0] - 2026-12-01
 
 ### Added

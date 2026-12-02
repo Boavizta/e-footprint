@@ -49,6 +49,8 @@ source is published, and marking the source would change its committed notebooks
 reading and notebooks change together, through conversion. The new sources can hold their marks
 because nothing converts them until they are registered.
 
+Changed: **Record the machine-learning source and generated reading as changed files.** The approved change was marked at the registry entry to keep planning text out of the published guide. The link lives in the guide’s source, and conversion carries it into the packaged reading → code machine_learning_workflow.py; code machine_learning_workflow.md; commit cb3ac837
+
 ## #guide-copies
 
 Kind: refactoring
