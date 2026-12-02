@@ -26,6 +26,14 @@ with a how-to page, and the interface loads every example, Industrial IoT includ
 library. Library-led: [`plan.md`](features/library-owned-examples/plan.md) covers the library, and the
 interface's companion plan is written next, in a session there.
 
+### Edge hardware guide — spec in review
+
+[`features/edge-hardware-guide/`](features/edge-hardware-guide/spec.md): a how-to scenario of a smart building
+shows the edge hardware the computer builder does not fit, a device assembled from components and
+sealed appliances, so that every concrete class is built by a packaged scenario and the reference
+models written only for the reference go. Library-only. Lands after the library-owned examples and
+before agent guidance resumes.
+
 ### Agent guidance — revised spec in review, resumes after the examples
 
 [`features/agent-guidance/`](features/agent-guidance/spec.md): a guide for coding agents ships in
@@ -33,7 +41,7 @@ the package, and `python -m efootprint.agent_guide` prints it, a class's referen
 how-to topic or the list of examples. The guide holds the e-commerce tutorial whole; the how-to
 pages move into the package, the earlier web-chat prompt and kit leave the repository, and the
 defects three trial runs met are fixed. Library-only. It waits for the library-owned examples,
-which give it a worked generative-AI model. Then follow
+which give it a worked generative-AI model, and for the edge hardware guide. Then follow
 [`resume.md`](features/agent-guidance/resume.md) to revise the plan, its source annotations and
 the preview around the delivered scenario sources before seeking approval again.
 
