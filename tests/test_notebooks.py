@@ -22,6 +22,10 @@ from tests.test_modeling_examples import _ECOMMERCE_API_SETUP
 def test_published_sequences_execute_from_fresh_sessions(tmp_path):
     repository = Path(__file__).resolve().parents[1]
     for presentation in registered_presentations():
+        expected_summary_labels = {
+            "ai_chatbot": ("Period total", "AI jobs footprint", "Web jobs footprint"),
+            "genai_video": ("Period total", "Draft jobs footprint", "Final jobs footprint", "Upload job footprint"),
+        }.get(presentation.id, ())
         for without_plots in (False, True):
             stem = presentation.id + ("_without_plots" if without_plots else "")
             notebook_work = tmp_path / f"{stem}-notebook"
@@ -31,18 +35,25 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                                          setup="%matplotlib inline\n" + _ECOMMERCE_API_SETUP)
             assert all(output.output_type != "error" for cell in executed.cells
                        for output in cell.get("outputs", ()))
+            printed = "\n".join(output.text for cell in executed.cells
+                                for output in cell.get("outputs", ()) if output.output_type == "stream")
             if presentation.id in {"machine_learning_workflow", "video_streaming"}:
                 assert not (notebook_work / f"{presentation.id}_outputs").exists()
             if presentation.id == "machine_learning_workflow":
-                printed = "\n".join(output.text for cell in executed.cells
-                                    for output in cell.get("outputs", ()) if output.output_type == "stream")
                 assert "Training footprint:" in printed and "Inference footprint:" in printed
             python_work = tmp_path / f"{stem}-python"
             python_work.mkdir()
             script = repository / "notebooks" / f"{stem}.py"
-            subprocess.run([sys.executable, "-c", _ECOMMERCE_API_SETUP +
-                            f"\nimport runpy\nrunpy.run_path({str(script)!r}, run_name='__main__')"],
-                           cwd=python_work, env={**os.environ, "MPLBACKEND": "Agg"},
-                           check=True, capture_output=True, text=True, timeout=120)
+            python_result = subprocess.run(
+                [sys.executable, "-c", _ECOMMERCE_API_SETUP +
+                 f"\nimport runpy\nrunpy.run_path({str(script)!r}, run_name='__main__')"],
+                cwd=python_work, env={**os.environ, "MPLBACKEND": "Agg"},
+                check=True, capture_output=True, text=True, timeout=120)
+            if expected_summary_labels:
+                for output in (printed, python_result.stdout):
+                    observed_labels = tuple(
+                        label for line in output.splitlines() for label in expected_summary_labels
+                        if line.strip().startswith(label))
+                    assert observed_labels == expected_summary_labels
             if presentation.id in {"machine_learning_workflow", "video_streaming"}:
                 assert not (python_work / f"{presentation.id}_outputs").exists()
