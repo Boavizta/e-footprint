@@ -1,0 +1,720 @@
+{
+    "efootprint_version": "27.2.0",
+    "Sources": {
+        "Dirty-secret-of-SSDs3a-embodied-carbon": {
+            "id": "Dirty-secret-of-SSDs3a-embodied-carbon",
+            "name": "Dirty secret of SSDs: embodied carbon",
+            "link": "https://arxiv.org/pdf/2207.10793.pdf"
+        },
+        "Our-world-in-data-28202429": {
+            "id": "Our-world-in-data-28202429",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "Traficom-study": {
+            "id": "Traficom-study",
+            "name": "Traficom study",
+            "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        },
+        "user_data": {
+            "id": "user_data",
+            "name": "user data",
+            "link": null
+        }
+    },
+    "System": {
+        "Smart-office-buildings": {
+            "name": "Smart office buildings",
+            "id": "Smart-office-buildings",
+            "usage_patterns": [],
+            "edge_usage_patterns": [
+                "Office-building-rollout"
+            ]
+        }
+    },
+    "EdgeUsagePattern": {
+        "Office-building-rollout": {
+            "name": "Office building rollout",
+            "id": "Office-building-rollout",
+            "hourly_deployment_starts": {
+                "form_inputs": {
+                    "start_date": "2026-01-01",
+                    "modeling_duration_value": 2,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 20,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 0,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of deployment starts",
+                "source": "hypothesis"
+            },
+            "edge_usage_journeys": [
+                "Smart-building-working-week"
+            ],
+            "usage_span": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Usage span",
+                "source": "hypothesis"
+            },
+            "network": "Default-wifi-network",
+            "country": "Germany"
+        }
+    },
+    "EdgeUsageJourney": {
+        "Smart-building-working-week": {
+            "name": "Smart building working week",
+            "id": "Smart-building-working-week",
+            "edge_functions": [
+                "Building-control-and-logs",
+                "Room-comfort",
+                "Building-security"
+            ]
+        }
+    },
+    "EdgeFunction": {
+        "Building-control-and-logs": {
+            "name": "Building control and logs",
+            "id": "Building-control-and-logs",
+            "recurrent_edge_device_needs": [
+                "Building-automation",
+                "Keep-event-logs"
+            ],
+            "recurrent_server_needs": []
+        },
+        "Room-comfort": {
+            "name": "Room comfort",
+            "id": "Room-comfort",
+            "recurrent_edge_device_needs": [
+                "Regulate-room-temperature"
+            ],
+            "recurrent_server_needs": []
+        },
+        "Building-security": {
+            "name": "Building security",
+            "id": "Building-security",
+            "recurrent_edge_device_needs": [
+                "Monitor-building"
+            ],
+            "recurrent_server_needs": []
+        }
+    },
+    "RecurrentEdgeDeviceNeed": {
+        "Building-automation": {
+            "name": "Building automation",
+            "id": "Building-automation",
+            "edge_device": "Building-gateway",
+            "recurrent_edge_component_needs": [
+                "Automation-CPU",
+                "Automation-RAM",
+                "Automation-radio"
+            ]
+        },
+        "Keep-event-logs": {
+            "name": "Keep event logs",
+            "id": "Keep-event-logs",
+            "edge_device": "Building-gateway",
+            "recurrent_edge_component_needs": [
+                "Event-log-writes"
+            ]
+        }
+    },
+    "EdgeDevice": {
+        "Building-gateway": {
+            "name": "Building gateway",
+            "id": "Building-gateway",
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "structure_carbon_footprint_manufacturing": {
+                "value": 15.0,
+                "unit": "kilogram",
+                "label": "Structure manufacturing carbon footprint",
+                "source": "hypothesis"
+            },
+            "components": [
+                "Gateway-CPU",
+                "Gateway-RAM",
+                "Gateway-SSD",
+                "Gateway-radio"
+            ]
+        }
+    },
+    "EdgeCPUComponent": {
+        "Gateway-CPU": {
+            "name": "Gateway CPU",
+            "id": "Gateway-CPU",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 10.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 8.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 2.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            },
+            "compute_per_unit": {
+                "value": 2.0,
+                "unit": "cpu_core",
+                "label": "Compute per unit",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.2,
+                "unit": "cpu_core",
+                "label": "Base compute consumption",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeRAMComponent": {
+        "Gateway-RAM": {
+            "name": "Gateway RAM",
+            "id": "Gateway-RAM",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 8.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 3.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 1.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            },
+            "ram_per_unit": {
+                "value": 4.0,
+                "unit": "gigabyte_ram",
+                "label": "RAM per unit",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 1.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeStorage": {
+        "Gateway-SSD": {
+            "name": "Gateway SSD",
+            "id": "Gateway-SSD",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per unit per storage capacity",
+                "source": "Dirty-secret-of-SSDs3a-embodied-carbon"
+            },
+            "storage_capacity_per_unit": {
+                "value": 256.0,
+                "unit": "gigabyte_stored",
+                "label": "Storage capacity per unit",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 16.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeWorkloadComponent": {
+        "Gateway-radio": {
+            "name": "Gateway radio",
+            "id": "Gateway-radio",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 5.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 4.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 1.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "RecurrentEdgeComponentNeed": {
+        "Automation-CPU": {
+            "name": "Automation CPU",
+            "id": "Automation-CPU",
+            "edge_component": "Gateway-CPU",
+            "recurrent_need": {
+                "form_inputs": {
+                    "unit": "cpu_core",
+                    "profiles": [
+                        {
+                            "name": "Weekdays",
+                            "days": [
+                                0,
+                                1,
+                                2,
+                                3,
+                                4
+                            ],
+                            "baseline": 0.3,
+                            "ranges": [
+                                {
+                                    "start": 7,
+                                    "end": 19,
+                                    "value": 1.2
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Weekend",
+                            "days": [
+                                5,
+                                6
+                            ],
+                            "baseline": 0.3,
+                            "ranges": []
+                        }
+                    ]
+                },
+                "label": "Recurrent need",
+                "source": "hypothesis"
+            }
+        },
+        "Automation-RAM": {
+            "name": "Automation RAM",
+            "id": "Automation-RAM",
+            "edge_component": "Gateway-RAM",
+            "recurrent_need": {
+                "form_inputs": {
+                    "constant_value": 2,
+                    "constant_unit": "GB_ram"
+                },
+                "label": "Recurrent need",
+                "source": "hypothesis"
+            }
+        },
+        "Automation-radio": {
+            "name": "Automation radio",
+            "id": "Automation-radio",
+            "edge_component": "Gateway-radio",
+            "recurrent_need": {
+                "form_inputs": {
+                    "unit": "concurrent",
+                    "profiles": [
+                        {
+                            "name": "Weekdays",
+                            "days": [
+                                0,
+                                1,
+                                2,
+                                3,
+                                4
+                            ],
+                            "baseline": 0.2,
+                            "ranges": [
+                                {
+                                    "start": 7,
+                                    "end": 19,
+                                    "value": 0.6
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Weekend",
+                            "days": [
+                                5,
+                                6
+                            ],
+                            "baseline": 0.2,
+                            "ranges": []
+                        }
+                    ]
+                },
+                "label": "Recurrent need",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "RecurrentEdgeStorageNeed": {
+        "Event-log-writes": {
+            "name": "Event log writes",
+            "id": "Event-log-writes",
+            "edge_component": "Gateway-SSD",
+            "recurrent_need": {
+                "form_inputs": {
+                    "constant_value": 2,
+                    "constant_unit": "MB_stored"
+                },
+                "label": "Recurrent need",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "RecurrentEdgeWorkload": {
+        "Regulate-room-temperature": {
+            "name": "Regulate room temperature",
+            "id": "Regulate-room-temperature",
+            "edge_device": "Thermostat",
+            "recurrent_edge_component_needs": [
+                "Regulate-room-temperature-workload-need"
+            ],
+            "recurrent_workload": {
+                "form_inputs": {
+                    "unit": "concurrent",
+                    "profiles": [
+                        {
+                            "name": "Weekdays",
+                            "days": [
+                                0,
+                                1,
+                                2,
+                                3,
+                                4
+                            ],
+                            "baseline": 0.1,
+                            "ranges": [
+                                {
+                                    "start": 7,
+                                    "end": 19,
+                                    "value": 0.4
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Weekend",
+                            "days": [
+                                5,
+                                6
+                            ],
+                            "baseline": 0.1,
+                            "ranges": []
+                        }
+                    ]
+                },
+                "label": "Recurrent workload",
+                "source": "hypothesis"
+            }
+        },
+        "Monitor-building": {
+            "name": "Monitor building",
+            "id": "Monitor-building",
+            "edge_device": "Security-camera",
+            "recurrent_edge_component_needs": [
+                "Monitor-building-workload-need"
+            ],
+            "recurrent_workload": {
+                "form_inputs": {
+                    "unit": "concurrent",
+                    "profiles": [
+                        {
+                            "name": "Every day",
+                            "days": [
+                                0,
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6
+                            ],
+                            "baseline": 0.5,
+                            "ranges": [
+                                {
+                                    "start": 0,
+                                    "end": 7,
+                                    "value": 1
+                                },
+                                {
+                                    "start": 20,
+                                    "end": 24,
+                                    "value": 1
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "label": "Recurrent workload",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeAppliance": {
+        "Thermostat": {
+            "name": "Thermostat",
+            "id": "Thermostat",
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "components": [
+                "Thermostat-appliance"
+            ],
+            "carbon_footprint_manufacturing": {
+                "value": 3.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "hypothesis"
+            },
+            "power": {
+                "value": 1.5,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 0.5,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            }
+        },
+        "Security-camera": {
+            "name": "Security camera",
+            "id": "Security-camera",
+            "lifespan": {
+                "value": 8.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "components": [
+                "Security-camera-appliance"
+            ],
+            "carbon_footprint_manufacturing": {
+                "value": 12.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "hypothesis"
+            },
+            "power": {
+                "value": 7.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 4.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeApplianceComponent": {
+        "Thermostat-appliance": {
+            "name": "Thermostat appliance",
+            "id": "Thermostat-appliance",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        },
+        "Security-camera-appliance": {
+            "name": "Security camera appliance",
+            "id": "Security-camera-appliance",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "RecurrentEdgeWorkloadNeed": {
+        "Regulate-room-temperature-workload-need": {
+            "name": "Regulate room temperature workload need",
+            "id": "Regulate-room-temperature-workload-need",
+            "edge_component": "Thermostat-appliance"
+        },
+        "Monitor-building-workload-need": {
+            "name": "Monitor building workload need",
+            "id": "Monitor-building-workload-need",
+            "edge_component": "Security-camera-appliance"
+        }
+    },
+    "Network": {
+        "Default-wifi-network": {
+            "name": "Default wifi network",
+            "id": "Default-wifi-network",
+            "bandwidth_energy_intensity": {
+                "value": 0.05,
+                "unit": "kilowatt_hour / gigabyte",
+                "label": "bandwith energy intensity",
+                "source": "Traficom-study"
+            }
+        }
+    },
+    "Country": {
+        "Germany": {
+            "name": "Germany",
+            "id": "Germany",
+            "short_name": "DEU",
+            "average_carbon_intensity": {
+                "value": 344.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "Our-world-in-data-28202429",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "Europe/Berlin",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        }
+    },
+    "EdgeDeviceGroup": {
+        "Office-building": {
+            "name": "Office building",
+            "id": "Office-building",
+            "sub_group_counts": {
+                "Office-floor": {
+                    "value": 6.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            },
+            "edge_device_counts": {
+                "Building-gateway": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Office-floor": {
+            "name": "Office floor",
+            "id": "Office-floor",
+            "sub_group_counts": {},
+            "edge_device_counts": {
+                "Thermostat": {
+                    "value": 10.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                },
+                "Security-camera": {
+                    "value": 4.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    }
+}

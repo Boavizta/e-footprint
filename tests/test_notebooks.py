@@ -17,16 +17,13 @@ from tests.optional_dependencies import needs_viz
 from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP
 
 
-# For the smart-building summary, check all three device counts and both footprint phases in each format.
-
-# @planned edge-hardware-guide#smart-building Verify the smart-building footprint summary appears in both published execution formats.
-
 @needs_viz
 @titled("Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots")
 def test_published_sequences_execute_from_fresh_sessions(tmp_path):
     repository = Path(__file__).resolve().parents[1]
     for presentation in registered_presentations():
         expected_summary_labels = {
+            "smart_building": ("Building gateway", "Thermostat", "Security camera", "Fleet total", "Gateway SSD manufacturing"),
             "ai_chatbot": ("Period total", "AI jobs footprint", "Web jobs footprint"),
             "genai_video": ("Period total", "Draft jobs footprint", "Final jobs footprint", "Upload job footprint"),
         }.get(presentation.id, ())
@@ -59,5 +56,13 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                         label for line in output.splitlines() for label in expected_summary_labels
                         if line.strip().startswith(label))
                     assert observed_labels == expected_summary_labels
+            if presentation.id == "smart_building":
+                for output in (printed, python_result.stdout):
+                    for summary in (
+                        "Building gateway: 40 units; manufacturing 3.2 t CO₂e; use 8.7 t CO₂e",
+                        "Thermostat: 2,400 units; manufacturing 7.2 t CO₂e; use 40.9 t CO₂e",
+                        "Security camera: 960 units; manufacturing 11.5 t CO₂e; use 143.3 t CO₂e",
+                    ):
+                        assert summary in output
             if presentation.id in {"machine_learning_workflow", "video_streaming"}:
                 assert not (python_work / f"{presentation.id}_outputs").exists()

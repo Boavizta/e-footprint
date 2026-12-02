@@ -71,8 +71,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
 
 
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
-# @planned edge-hardware-guide#smart-building Check the smart-building interface link in the opening of its published and downloaded presentations.
-
 # @planned edge-hardware-guide#find-the-guide Check the tutorial’s guide link resolves on the website and uses the public address in downloaded presentations.
 
 def test_generated_example_presentations_are_current(monkeypatch):
@@ -86,12 +84,13 @@ def test_generated_example_presentations_are_current(monkeypatch):
         website = modeling_examples._presentation_notebook(presentation, website_links=True)
         website_prose = "\n".join(cell.source for cell in website.cells if cell.cell_type == "markdown")
         assert "https://boavizta.github.io/e-footprint/tutorial/" not in website_prose
-        scenario_id = presentation.id if presentation.id in {"ai_chatbot", "genai_video"} else "ecommerce"
+        scenario_id = presentation.id if presentation.id in {"ai_chatbot", "genai_video", "smart_building"} else "ecommerce"
         scenario_url = f"https://e-footprint.boavizta.org/example/{scenario_id}/"
         scenario_label = {
             "ecommerce": "Load this scenario in the interface",
             "ai_chatbot": "Load the scenario in the interface",
             "genai_video": "Load the scenario in the interface",
+            "smart_building": "Load the scenario in the interface",
             "database_modeling": "Load the full e-commerce scenario",
             "server_to_server_interaction": "Load the full e-commerce scenario",
         }.get(presentation.id)
