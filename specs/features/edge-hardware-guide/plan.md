@@ -8,15 +8,11 @@ Package a worked example that assembles a gateway, models two sealed appliances,
 
 The scenario gives each hardware choice an activity and a result the reader can inspect. Matching hardware lifespans to the service span keeps interpretation focused on hardware. The illustrative inputs stay distinct from agent-guidance’s wired-sensor and cloud-upload trial so its rerun can measure what the guidance teaches.
 
-Changed: **Commit the generated reading and model as package files.** The registry place specified both assets. Their generated Markdown and inputs-only JSON must also be tracked so an installed wheel can read and load the scenario → code smart_building.md; code smart_building.json; commit 3db089ce; commit 64618d3d
-
 ## #find-the-guide
 
 Publish the guide in the how-to navigation and link to it from the edge hardware explanation and the Industrial IoT tutorial.
 
 The explanation helps readers choose a model, and the tutorial reaches readers who have just learned the computer builder. An ordinary Markdown link lets MkDocs check the generated guide destination. The topic registry’s tests expect files in the handwritten source directory.
-
-Changed: **Regenerate the tutorial reading in the package.** The approved backlink belongs in the IoT authoring source and its converted outputs. The packaged Markdown reading also contains that backlink, so it is regenerated alongside the downloads → code iot_industrial.md; commit cf4befcd
 
 ## #catalogue-references
 

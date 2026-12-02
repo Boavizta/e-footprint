@@ -27,17 +27,19 @@ What grounding the revision found, for the same plan:
 - The database and server-to-server guides are composed from sections of the e-commerce source
   with their own framing prose, and their readings stand outside the package.
 - Conversion carries this feature's `@planned` comments over onto regenerated readings.
-- The website class reference reuses the packaged scenarios, including the AI chatbot and GenAI
-  marketing video for the EcoLogits API classes. The custom edge hardware still uses supplements.
+- The website class reference uses packaged scenarios for every concrete class. The AI chatbot
+  and GenAI marketing video cover the EcoLogits API classes. The smart-building scenario covers
+  custom edge hardware.
 - Read the packaged AI chatbot and GenAI marketing video with the other scenarios when revising
   the plan for hosted generative-AI calls.
 
 ## Reconcile the existing pieces
 
 - `#canonical-example` and `#executable-doc-examples`: reuse delivered scenario code, runnable
-  selections and documentation excerpts. Remove or replace the obsolete reference-system shells,
-  source annotations and planned tests when the plan is revised. Do not port `docs_case` into
-  another broad model or exclude Boavizta-backed examples to avoid their modeling requests.
+  selections and documentation excerpts, including the Boavizta-backed examples. The former
+  `docs_case.py` and its planned site are gone. Reconcile the remaining annotation on
+  `_get_mod_objs_to_document` with the packaged selector and remove or replace the obsolete
+  reference-system shells and planned tests when the plan is revised.
 - `#python-guidance` and `#modeling-workflow`: inventory what the tutorials now teach about units,
   sources, builders, countries, volumes, editability, public reads/updates and exports. Reuse that
   content; author only remaining explanations in their canonical homes. Keep class/input semantics
@@ -52,12 +54,10 @@ What grounding the revision found, for the same plan:
 - `#example-discovery`: consume the delivered catalogue and its actual source, JSON and
   documentation paths, including IoT. Do not register a second reference example or introduce
   another catalogue for the same scenarios. Describe regeneration and user exports accurately.
-- `#class-reference`: reuse the delivered example set and supplements for website completeness.
-  Retain metadata-only command lookups; neither lookup printing nor class completeness requires
-  every tutorial to contain every concrete class. Once [edge hardware guide](../edge-hardware-guide/spec.md) is
-  delivered, the packaged scenarios build every concrete class and the supplements go; read its
-  scenario with the others. Class lookups and `examples` read the model files' class names
-  (plan § "Examples by class"): plan their source annotations and tests at the revision.
+- `#class-reference`: use the packaged scenario catalogue for website completeness and retain
+  metadata-only command lookups. Read the smart-building scenario with the other examples. Class
+  lookups and `examples` read the model files' class names (plan § "Examples by class"). Plan
+  their source annotations and tests at the revision.
 - `#command`: retain the bare-core, installed-version lookup contract. Printing guidance must not
   import notebook tooling, execute examples or contact external services. Running an example may
   make documented API requests and use documented extras; these are separate operations.

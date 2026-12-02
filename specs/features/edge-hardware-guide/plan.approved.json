@@ -1,6 +1,6 @@
 {
   "feature": "edge-hardware-guide",
-  "base": "4a57af52c53377efa68b411379fc2a2d4091f406",
+  "base": "63e5de18138a5e76de1fe317d45feb37510e68a3",
   "approvedOn": "2026-12-02",
   "units": [
     {
@@ -31,7 +31,10 @@
         "reproductions": [],
         "helpers": [],
         "question": [],
-        "notes": []
+        "notes": [
+          "**The guide already supplies a reference example.** With the guide installed, the existing selector gives `EdgeWorkloadComponent` a packaged origin. The old reference test expects no origin. Its planned replacement lets the full suite verify both lots together.",
+          "**Agent-guidance now starts from packaged scenarios.** Deleting `docs_case.py` removes the planned place for porting that script. Revisit the canonical example and reference selection when resuming agent-guidance. Its remaining reference selector annotation still describes the former source."
+        ]
       }
     },
     {
@@ -108,7 +111,7 @@
       "name": "Delivery",
       "facets": {
         "lots": [
-          "publish-guide #smart-building #find-the-guide — Publish the guide before adding its backlinks. The installed-catalogue case checks the scenario and guide together. Run the strict documentation build after both pieces. Public picker availability waits for the [interface catalogue release gate](../../backlog/interface-example-catalogue/README.md).",
+          "publish-guide #smart-building #find-the-guide — Build and link the guide, then run strict MkDocs. The full suite waits for the reference test update in switch-class-references. Public picker availability follows the [interface catalogue release gate](../../backlog/interface-example-catalogue/README.md).",
           "switch-class-references #catalogue-references — The reference links case can check all eleven new origins once the packaged model exists. Switch the selector, remove the supplements, update the prompt link and retitle both reference cases in one commit."
         ]
       }

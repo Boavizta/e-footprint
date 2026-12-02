@@ -19,7 +19,7 @@ could tell what the interface opens: with or without saved values, one file or t
 comparison.
 
 Since those runs the package holds what they lacked: two tutorials, an e-commerce web service and
-an industrial sensor fleet, and two how-to scenarios, each as a script, a reading and a model file.
+an industrial sensor fleet, and how-to scenarios, each as a script, a reading and a model file.
 Each builds a model step by step, reads its results, and the tutorials compare a variant and export
 both for the interface. Nothing tells an agent that they are there, which one fits its case, or
 where the reference of a class is. And where a reading points further, it points at the
@@ -164,8 +164,8 @@ documentation or class reference, reused by the guide.
   examples, as the documentation and the interface use them.
 - A new scenario, or a rewrite of an existing one. An explanation a tutorial lacks is added to it.
   The guide lists the packaged AI chatbot and GenAI marketing video from the scenario catalogue.
-  The custom edge hardware the scenarios leave out reaches it through
-  [edge hardware guide](../edge-hardware-guide/spec.md).
+  The packaged [smart-building scenario](../../../efootprint/modeling_examples/how_to/_authoring/smart_building.py)
+  covers custom edge hardware.
 - The Industrial IoT tutorial inside the default guide. It is one command away, and half of it
   repeats what the e-commerce tutorial teaches.
 - The interface's entry for starting from a conversation with an AI agent: `start-from-ai-agent`,
