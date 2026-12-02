@@ -191,4 +191,3 @@ for activity, jobs in (
 #   Include every call your actual request makes.
 # - **Equating output tokens with prompt length.** The builder takes generated output
 #   tokens. It offers no prompt-token input.
-

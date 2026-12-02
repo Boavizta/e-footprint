@@ -101,4 +101,3 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     HowToGuide(id="genai_video", name="How to model generative video",
                doc_path="genai_video.md", example_id="genai_video"),
 )
-
