@@ -22,3 +22,14 @@ export const lineTitles: TitleReader = {
     return { tests, stands, journeyCases: [] };
   },
 };
+
+/** The same reader for a stack that hashes: a written test's `body` is its own line, and a line
+ *  `const basket = …;` of the file, when it has one, is the one helper each of its tests rests on. */
+export const hashingTitles: TitleReader = {
+  read(file, text) {
+    const lines = text.split('\n');
+    const basket = lines.find((line) => line.startsWith('const basket = '));
+    const answer = lineTitles.read(file, text);
+    return { ...answer, tests: answer.tests.map((t) => (t.planned ? t : { ...t, body: lines[t.line - 1].trim(), helpers: basket ? [{ name: 'basket', hash: basket }] : [] })) };
+  },
+};

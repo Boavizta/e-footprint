@@ -20,7 +20,7 @@ import {
 } from '../plan';
 import * as plan from '../plan';
 import { LAYOUT } from './layout';
-import { lineTitles } from './titles';
+import { hashingTitles, lineTitles } from './titles';
 
 const TAG = `@${'planned'}`;
 
@@ -75,6 +75,15 @@ describe('scanPlannedComments', () => {
     expect(scanPlannedComments('src/a.ts', `const doc = '${TAG} demo#cut';\nconst sql = '-- ${TAG} demo#cut';\nconst s = '//${TAG} demo#cut';`)).toEqual([]);
     expect(scanPlannedComments('src/a.ts', `/** The word ${TAG} in a sentence is no tag. */`)).toEqual([]);
     expect(scanPlannedComments('tests/a.json', `{ "x": "// ${TAG} demo#cut" }`)).toEqual([]);
+  });
+
+  it('reads the place a tag names, as a call\'s tag names one, and refuses one on what goes', () => {
+    const [hook, doc, typed] = scanPlannedComments('src/hooks.py', `# ${TAG} demo#cut:can-delete-hook a can_delete hook names the holders that block\n\n# ${TAG} demo#cut a line of a doc\n\n# ${TAG} demo#cut: joins the type`);
+    expect([hook.place, hook.slug, hook.text]).toEqual(['can-delete-hook', 'cut', 'a can_delete hook names the holders that block']);
+    // A tag that names none reads as it did, a colon after it included.
+    expect([doc.place, typed.place, typed.text]).toEqual([undefined, undefined, 'joins the type']);
+    expect(() => scanPlannedComments('src/hooks.py', `# ${TAG}.remove demo#cut:the-hook held elsewhere`)).toThrow(/src\/hooks\.py:1 — "demo#cut:the-hook" names a place, and what goes has none: a removal is tagged "demo#cut"/);
+    expect(() => scanPlannedComments('src/hooks.py', `# ${TAG} demo#cut:The_Hook a hook`)).toThrow(/src\/hooks\.py:1 — "demo#cut:The_Hook" is not <feature>#<slug>/);
   });
 
   it('throws on a malformed tag with the file and the line', () => {
@@ -549,6 +558,14 @@ describe('a bug', () => {
     expect([...lines]).toEqual([]);
   });
 
+  it('reads a built place as its clause: what its call expected went with the call', () => {
+    const clause = { change: 'changed', file: 'src/a.ts', fn: 'fn', clause: 'cut happens.' };
+    expect(plan.builtPlaceOf("changed src/a.ts in fn — cut happens. ⇒ {'due': total - card} ⇒ distinct id")).toEqual(clause);
+    expect(plan.builtPlaceOf(plan.siteLineOf({ ...evidence(null), change: 'changed' }))).toEqual(clause);
+    expect(plan.builtPlaceOf(plan.siteLineOf({ ...evidence(null, null), change: 'changed', distinct: ['id'] }))).toEqual(clause);
+    expect(plan.builtPlaceOf(plan.siteLineOf({ ...evidence(null, null), change: 'changed' }))).toEqual(clause);
+  });
+
   it('holds a reproduction to the body it was approved with, once it passes too: one edited since says why', () => {
     const MD = '# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n';
     const failing = { ...reproduction(), body: 'aaa111' };
@@ -571,6 +588,54 @@ describe('a bug', () => {
     expect(now([fixed, { ...todo('cut', 'tests/x.test.ts', 12), title: 'the rest is tested', written: true, body: 'ccc333' }]).delta!.flatMap((d) => d.facets.map((f) => f.facet))).toEqual(['tests']);
   });
 
+  it('holds what a reproduction rests on in its own file beside its body, where the approval holds it', () => {
+    const MD = '# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n';
+    const helpers = (basket: string) => [{ name: 'basket', hash: basket }, { name: 'RATES', hash: 'r1' }];
+    const failing = { ...reproduction(), body: 'aaa111', helpers: helpers('b1') };
+    const approved: PlanBaseline = { feature: 'demo', base: 'abc12345', approvedOn: '2026-11-30', ...approvalOf(assemble({ todos: [failing], docs: docs(MD, null) })[0]) };
+    const line = (name: string, hash: string) => `tests/x.test.ts — cut is tested ⇒ ${name} ⇒ ${hash}`;
+    expect(approved.units.find((u) => u.name === '#cut')!.facets.helpers).toEqual([line('basket', 'b1'), line('RATES', 'r1')]);
+    const fix: PieceCommit = { sha: '1111111122', subject: 'cut lands', pieces: ['cut'], sinceApproval: true, files: [], untagged: [], deleted: [], planned: [] };
+    const now = (todos: PlanTodo[], baseline = approved, md = MD) => assemble({ todos, docs: (feature) => ({ ...docs(md, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline }, commits: { list: [fix], baseKnown: true, history: [] } }) })[0];
+    const fixed = { ...failing, reproduction: false };
+    expect(now([fixed]).delta).toEqual([]);
+    // A fixture edited under a test whose own lines did not move: a line of the delta, which names the fixture.
+    const under = [{ ...fixed, helpers: helpers('b2') }];
+    expect(now(under).delta).toMatchObject([{ name: '#cut', reason: 'needed', facets: [{ facet: 'helpers', added: [line('basket', 'b2')], removed: [line('basket', 'b1')] }] }]);
+    expect(findings(now(under)).failures).toEqual([expect.stringContaining('#cut is not as approved (specs/features/demo/plan.approved.json: helpers +1 −1)')]);
+    const told = now(under, approved, MD.replace('Cuts.\n', 'Cuts.\n\nChanged: **The basket holds a second book.** No test held two. → test basket\n\nChanged: **Cuts twice.** Once was not enough. → statement Cuts\n').replace('Cuts.\n', 'Cuts twice.\n'));
+    expect(findings(told).failures).toEqual([]);
+    expect(told.delta![0].edits[0].lines.map((l) => `${l.sign} ${l.facet}`)).toEqual(['− helpers', '+ helpers']);
+    // An approval made before a reproduction's helpers were held says nothing of them, until the plan is approved again.
+    const older = { ...approved, units: approved.units.map((u) => ({ ...u, facets: Object.fromEntries(Object.entries(u.facets).filter(([facet]) => facet !== 'helpers')) })) };
+    expect(now(under, older).delta).toEqual([]);
+    expect(now(under, older).snapshot.units.find((u) => u.name === '#cut')!.facets.helpers).toEqual([line('basket', 'b2'), line('RATES', 'r1')]);
+  });
+
+  it('answers for a reproduction edited since the approval a commit at a time: a later edit rides under no earlier paragraph', () => {
+    const MD = '# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n';
+    const failing = { ...reproduction(), body: 'aaa111', helpers: [{ name: 'basket', hash: 'b1' }] };
+    const approved: PlanBaseline = { feature: 'demo', base: 'abc12345', approvedOn: '2026-11-30', ...approvalOf(assemble({ todos: [failing], docs: docs(MD, null) })[0]) };
+    const edits = (sha: string, helper: string | null = null): PieceCommit => ({ sha, subject: 'a fix', pieces: ['cut'], sinceApproval: true, files: [], untagged: [], deleted: [], planned: [], edited: [{ slug: 'cut', key: 'tests/x.test.ts — cut is tested', helper }] });
+    // The section holds one paragraph, about its statement, which names what it names.
+    const failures = (todo: PlanTodo, list: PieceCommit[], names = '') => findings(assemble({ todos: [todo], docs: (feature) => ({
+      ...docs(MD.replace('Cuts.\n', `Cuts twice.\n\nChanged: **Cuts twice.** Once was not enough. → statement Cuts${names}\n`), null)(feature),
+      approved: { file: 'specs/features/demo/plan.approved.json', baseline: approved }, commits: { list, baseKnown: true, history: [] },
+    }) })[0]).failures;
+    const fixed = { ...failing, reproduction: false };
+    const edited = { ...fixed, body: 'bbb222' };
+    // A commit then edits the reproduction: the paragraph that stood there does not answer for it.
+    expect(failures(edited, [edits('2222222233')])).toEqual([expect.stringContaining('#cut — the commit 22222222 edited the reproduction "cut is tested" (its own lines) and no "Changed:" of its section names it')]);
+    expect(failures(edited, [edits('2222222233')], '; commit 2222222')).toEqual([]);
+    // Named, it answers for itself alone: a second commit that edits the test again is asked for in turn.
+    expect(failures(edited, [edits('2222222233'), edits('3333333344')], '; commit 2222222')).toEqual([expect.stringContaining('the commit 33333333 edited the reproduction')]);
+    // So is a commit that edited a helper the approval holds, under a test whose own lines did not move.
+    expect(failures({ ...fixed, helpers: [{ name: 'basket', hash: 'b2' }] }, [edits('4444444455', 'basket')])).toEqual([expect.stringContaining('the commit 44444444 edited the reproduction "cut is tested" (its helper basket)')]);
+    // An edit a later commit undid stands on no difference; a commit made before the approval is covered by it.
+    expect(failures(fixed, [edits('2222222233'), edits('3333333344')])).toEqual([]);
+    expect(failures(edited, [{ ...edits('2222222233'), sinceApproval: false }])).toEqual([]);
+  });
+
   it('freezes what each reproduction tells at the approval, and keeps it once the test is one like another', () => {
     const MD = '# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n';
     const failure = { message: 'assert 5 == 6', file: 'tests/x.test.ts', line: 7 };
@@ -589,6 +654,19 @@ describe('a bug', () => {
     expect(chainsToFreeze(fixed)).toEqual(chains);
     // A reproduction no run has told freezes nothing.
     expect(chainsToFreeze(assemble({ todos: [reproduction()], docs: docs(MD, null) })[0].pieces[0])).toEqual([]);
+  });
+
+  it('reads a frozen failure without the colours of the run it was approved on, the last one cut with the message', () => {
+    const MD = '# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n';
+    const coloured = "assert \x1b[0m{\x1b[33m'\x1b[39;49;00m\x1b[33mdue\x1b[39;49;00m\x1b[33m'\x1b[39;49;00m: \x1b[94m5\x1b[39;49;00m}\x1b[90m\x1b[39;49;00m == {'due': 6}\x1b[39;4…";
+    const chain = (message: string) => ({ file: 'tests/x.test.ts', title: 'cut is tested', failure: { message, file: 'tests/x.test.ts', line: 7 }, crossed: [] });
+    const fixed = { ...reproduction(), reproduction: false };
+    const approved: PlanBaseline = { feature: 'demo', base: 'abc12345', approvedOn: '2026-11-23', ...approvalOf(assemble({ todos: [fixed], docs: docs(MD, null) })[0]), chains: { cut: [chain(coloured), { ...chain(''), title: 'no run told how', failure: null }] } };
+    const [piece] = assemble({ todos: [fixed], docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: approved } }) })[0].pieces;
+    expect(fixedChains(piece).map((c) => c.failure?.message ?? null)).toEqual(["assert {'due': 5} == {'due': 6}…", null]);
+    // The file is as it was approved; the next approval freezes the text.
+    expect(approved.chains!.cut[0].failure!.message).toBe(coloured);
+    expect(chainsToFreeze(piece)).toEqual(fixedChains(piece));
   });
 
   it('reads a bug as a section of plan.md, and the pieces whose sections stand under it as what fixes it', () => {
@@ -672,7 +750,7 @@ describe('what a comment site stands on', () => {
 
 describe('the id of a place', () => {
   const unnamed = (slug: string, file: string, line: number, change: PlanSite['change'] = 'changed'): PlanSite => { const { place: _place, ...rest } = site(slug, file, line, [], change); return rest; };
-  const failuresOf = (sites: PlanSite[]) => findings(assemble({ sites, docs: docs(null, null) })[0]).failures;
+  const failuresOf = (sites: PlanSite[], statics: StaticSite[] = []) => findings(assemble({ sites, statics, docs: docs(null, null) })[0]).failures;
 
   it('is asked of a place that becomes code, and of no function that goes and no place a bug shows', () => {
     expect(failuresOf([unnamed('cut', 'src/a.ts', 1)])).toEqual(["planned: src/a.ts:1 names no place — planned('demo#cut:<place>', …): the id of the place within #cut, which its `built` call carries once it is code"]);
@@ -698,6 +776,25 @@ describe('the id of a place', () => {
     expect(findings(renamed).failures).toEqual(['planned: src/a.ts:1 the id "first-cut" is not in the approval (specs/features/demo/plan.approved.json) — an id is kept by the approval: approve again before the place is built, or its `built` call names nothing']);
     // Approved again, the new name is the one kept.
     expect(approvalOf(renamed).ids).toEqual({ cut: { 'first-cut': 'changed src/a.ts in fn — cut happens.' } });
+  });
+
+  it('is a comment\'s too where it announces code: asked of none, its own within the piece, and kept by the approval', () => {
+    const MD = '# P\n\n## #cut\n\nThe reader cuts.\n';
+    const note = comment('cut', 'src/hooks.py', 7);
+    const hook = { ...note, place: 'the-hook' };
+    // A comment that names no place announces no code: a line of a doc, a note on a test. Nothing is asked of it.
+    expect(failuresOf([], [note])).toEqual([]);
+    expect(failuresOf([{ ...site('cut', 'src/a.ts', 1), place: 'the-hook' }], [hook])).toEqual(['planned: src/hooks.py:7 is the second place of #cut named "the-hook" — a place has its own id']);
+    const approvedAs = (statics: StaticSite[]) => { const approved = assemble({ statics, docs: docs(MD, null) })[0]; return { feature: 'demo', base: 'abc12345', approvedOn: '2026-12-01', ...approvalOf(approved) }; };
+    const now = (statics: StaticSite[], baseline: PlanBaseline) => assemble({ statics, docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline } }) })[0];
+    expect(approvedAs([hook]).ids).toEqual({ cut: { 'the-hook': 'changes src/hooks.py — cut in a comment' } });
+    expect(findings(now([hook], approvedAs([hook]))).failures).toEqual([]);
+    // An approval that holds the comment with no id reads as it did, and the id written since is approved again.
+    expect(approvedAs([note]).ids).toEqual({});
+    expect(findings(now([note], approvedAs([note]))).failures).toEqual([]);
+    const named = now([hook], approvedAs([note]));
+    expect(named.delta).toEqual([]);
+    expect(findings(named).failures).toEqual(['planned: src/hooks.py:7 the id "the-hook" is not in the approval (specs/features/demo/plan.approved.json) — an id is kept by the approval: approve again before the place is built, or its `built` call names nothing']);
   });
 });
 
@@ -1474,6 +1571,32 @@ describe('a plan being implemented', () => {
         expect(findings(marked([mark('the-cut'), { ...mark('the-cut'), line: 170 }])).failures).toEqual(["planned: src/reader.ts:170 built('demo#cut:the-cut') is the second call of that place — one call stands for a place"]);
       });
 
+      it('holds the place a comment named to its call the same way: the comment gone, the call stands in the code it announced', () => {
+        const hook: StaticSite = { ...comment('cut', 'src/hooks.py', 7), place: 'the-hook' };
+        const HOOK = 'changes src/hooks.py — cut in a comment';
+        const approval: PlanBaseline = { ...BASELINE, ...approvalOf(assemble({ ...planned, statics: [goes, hook], docs: docs(MD, null) })[0]) };
+        expect(approval.ids!.cut).toEqual({ 'at-151': LINE, 'the-hook': HOOK });
+        const read = (sites: PlanSite[], statics: StaticSite[] = [], md = MD) => assemble({
+          ...planned, ...built, sites: [save, cutCall, ...sites], statics,
+          docs: (feature) => ({ ...docs(md, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: approval }, commits: { list: [commit('1111111122', ['cut'])], baseKnown: true, history: [] } }),
+        })[0];
+        const hookCall: PlanSite = { ...site('cut', 'src/hooks.py', 9, [], 'built'), fn: 'Member.can_delete', place: 'the-hook', sentence: '' };
+        const plan = read([hookCall]);
+        expect(cutOf(plan).built.comments).toContain(HOOK);
+        expect(plan.delta).toEqual([]);
+        expect(findings(plan).failures).toEqual([]);
+        // The call is where the pages and the brief find the place: a comment's line holds no function.
+        expect(markOf(cutOf(plan), HOOK)).toMatchObject({ file: 'src/hooks.py', line: 9, fn: 'Member.can_delete' });
+        expect(idsToKeep(cutOf(plan))).toEqual({ 'at-151': LINE, 'the-hook': HOOK });
+        expect(findings(read([])).failures).toEqual(["planned: #cut — the place \"the-hook\" (src/hooks.py) is code and no built('demo#cut:the-hook') stands for it — the commit that takes the comment off writes the `built` call of its place where the change is; a place that was not built is taken back by a \"Changed:\" (→ unbuilt …)"]);
+        expect(findings(read([hookCall], [hook])).failures).toEqual(["planned: src/hooks.py:9 built('demo#cut:the-hook') stands for a place that is not built — its comment is still there, or a \"Changed:\" took the place back"]);
+        // Taken back, it asks for no call, and the next approval drops its id.
+        const undone = read([], [], MD.replace('The reader cuts.\n', 'The reader cuts.\n\nChanged: **No hook is written.** The generic check holds. → unbuilt src/hooks.py\n'));
+        expect(cutOf(undone).takenBack.comments).toEqual([HOOK]);
+        expect(findings(undone).failures).toEqual([]);
+        expect(idsToKeep(cutOf(undone))).toEqual({ 'at-151': LINE });
+      });
+
       it('passes the archive gate with its call standing, for the strip, and keeps at an approval the ids of the places the plan still holds', () => {
         const plan = marked([mark('the-cut')], { 'the-cut': LINE, gone: 'changed src/reader.ts in fn — a clause the plan dropped.' });
         // The gate is what the strip waits for: a mark it failed on could never be taken off.
@@ -1620,6 +1743,50 @@ describe('a plan being implemented', () => {
     expect(read(MD, [{ ...wrote, sinceApproval: false }]).delta).toEqual([]);
   });
 
+  it('reads the function a comment\'s built call stands in as one its place names: the method it announced is not listed', () => {
+    const hook: StaticSite = { ...comment('cut', 'src/hooks.py', 7), place: 'the-hook' };
+    const approval: PlanBaseline = { ...BASELINE, ...approvalOf(assemble({ ...planned, statics: [goes, hook], docs: docs(MD, null) })[0]) };
+    const hookCall: PlanSite = { ...site('cut', 'src/hooks.py', 9, [], 'built'), fn: 'Member.can_delete', place: 'the-hook', sentence: '' };
+    const wrote = commit('1111111122', ['cut'], { files: [{ file: 'src/hooks.py', added: 6, removed: 2, line: 7 }] });
+    const namedIn = (sites: PlanSite[]) => {
+      const asked: string[] = [];
+      assemble({
+        ...planned, ...built, sites: [save, cutCall, ...sites],
+        docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: approval }, commits: { list: [wrote], baseKnown: true, history: [] }, away: (file, named) => { asked.push(`${file} [${[...named].join(' ')}]`); return []; } }),
+      });
+      return asked;
+    };
+    expect(namedIn([hookCall])).toEqual(['src/hooks.py [Member.can_delete]']);
+    // With no call, the file's comment names no function: whatever changed there is listed.
+    expect(namedIn([])).toEqual(['src/hooks.py []']);
+  });
+
+  it('gives what a lot changed at no place to the piece its commits name, and claims it for none where they name several', () => {
+    const reader = { file: 'src/reader.ts', added: 6, removed: 1, line: 151 };
+    const away: FeatureDocs['away'] = (file) => [`function ${file} in helper — changed, and no place of the plan names it`];
+    const beside = (commits: PieceCommit[], changedBy: FeatureDocs['changedBy'], input: Partial<PlanInput> = built) => Object.fromEntries(assemble({
+      ...planned, ...input,
+      docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: BASELINE }, commits: { list: commits, baseKnown: true, history: [] }, away, changedBy }),
+    })[0].delta!.flatMap((d) => d.facets.filter((f) => f.facet === 'beside').map((f) => [d.name, f.added])));
+    const listed = 'function src/reader.ts in helper — changed, and no place of the plan names it';
+    // One commit closes the lot and names both pieces, the other first: the helper is of the piece that has a
+    // place in its file.
+    const both = commit('3333333344', ['save', 'cut'], { files: [reader] });
+    expect(beside([both], () => ['3333333344'])).toEqual({ '#cut': [listed] });
+    // The commits that changed the function tell, not those that changed its file.
+    const first = commit('1111111122', ['cut'], { files: [reader] });
+    const then = commit('2222222233', ['save'], { files: [reader] });
+    expect(beside([first, then], () => ['2222222233'])).toEqual({ '#save': [listed] });
+    // Where git cannot tell which, those of the file do: of the two pieces, one has a place there.
+    expect(beside([first, then], () => null)).toEqual({ '#cut': [listed] });
+    // Both have a place in the file: it is listed once, and says so.
+    const shared: Partial<PlanInput> = { ...built, sites: [...built.sites, site('save', 'src/reader.ts', 200)] };
+    expect(beside([both], () => ['3333333344'], shared)).toEqual({ '#save': [`${listed}; its commits name #save and #cut`] });
+    expect(beside([first, then], () => null, shared)).toEqual({ '#cut': [`${listed}; the commits of its file name #cut and #save`] });
+    // A function no commit of a piece changed is other work's.
+    expect(beside([first], () => ['9999999999'])).toEqual({});
+  });
+
   it('takes back a built place a "Changed:" names: the piece loses it, and so does the next approval', () => {
     const undone = MD.replace('The reader cuts.\n', 'The reader cuts.\n\nChanged: **The reader no longer cuts.** A page keeps its whole. → unbuilt src/reader.ts\n');
     const plan = now({ ...built, sites: [save] }, [commit('1111111122', ['cut'])], undone);
@@ -1675,9 +1842,9 @@ describe('a plan being implemented', () => {
 describe('what a file changed at no place of the plan', () => {
   const wrote = (from: number, to: number, added: string[] = []): Hunk => ({ was: null, now: [from, to], at: { old: from - 1, now: from }, removed: [], added });
   const took = (oldFrom: number, oldTo: number, after: number, removed: string[] = []): Hunk => ({ was: [oldFrom, oldTo], now: null, at: { old: oldFrom, now: after }, removed, added: [] });
-  // Three functions: a decorator stands on the second, and the third is new.
+  // Three functions: a decorator stands on the second, and the third is new: the approval's commit held two.
   const FUNCTIONS: FunctionLines[] = [{ fn: 'read', from: 10, line: 10, endLine: 20 }, { fn: 'Cart.save', from: 23, line: 24, endLine: 30 }, { fn: 'whole_lines', from: 33, line: 33, endLine: 36 }];
-  const away = (hunks: Hunk[], named: string[] = ['read']) => changedAway('src/reader.py', hunks, 'demo', new Set(named), FUNCTIONS);
+  const away = (hunks: Hunk[], named: string[] = ['read'], was = FUNCTIONS.slice(0, 2)) => changedAway('src/reader.py', hunks, 'demo', new Set(named), FUNCTIONS, was);
 
   it('reads a change by its function: one no place names is listed, one a place names is not', () => {
     expect(away([wrote(12, 13)])).toEqual([]);
@@ -1689,8 +1856,10 @@ describe('what a file changed at no place of the plan', () => {
     expect(away([took(27, 28, 26)])).toEqual(['function src/reader.py in Cart.save — changed, and no place of the plan names it']);
     // A function inside another is the one a line of it is read into: the place names it, not what holds it.
     const nested: FunctionLines[] = [{ fn: 'guard', from: 40, line: 40, endLine: 46 }, { fn: 'guard.<locals>.wrapper', from: 41, line: 41, endLine: 45 }];
-    expect(changedAway('src/reader.py', [wrote(45, 45)], 'demo', new Set(['guard.<locals>.wrapper']), nested)).toEqual([]);
-    expect(changedAway('src/reader.py', [wrote(46, 46)], 'demo', new Set(['guard.<locals>.wrapper']), nested)).toEqual(['function src/reader.py in guard — changed, and no place of the plan names it']);
+    expect(changedAway('src/reader.py', [wrote(45, 45)], 'demo', new Set(['guard.<locals>.wrapper']), nested, nested)).toEqual([]);
+    expect(changedAway('src/reader.py', [wrote(46, 46)], 'demo', new Set(['guard.<locals>.wrapper']), nested, nested)).toEqual(['function src/reader.py in guard — changed, and no place of the plan names it']);
+    // What is nested in the function a place names is the place's: the fix can stand in an inner function.
+    expect(changedAway('src/reader.py', [wrote(45, 45)], 'demo', new Set(['guard']), nested, nested)).toEqual([]);
   });
 
   it('reads a change of a function named on the line of the one that returns it as the one a place names', () => {
@@ -1698,14 +1867,15 @@ describe('what a file changed at no place of the plan', () => {
     const returned: FunctionLines[] = [{ fn: 'stepper', from: 50, line: 50, endLine: 56 }, { fn: 'moveFigure', from: 50, line: 50, endLine: 56 }];
     const resigned: Hunk = { was: [50, 50], now: [50, 50], at: { old: 50, now: 50 }, removed: ['const stepper = (field) => function moveFigure(next: number) {'], added: ['const stepper = (field) => function moveFigure(next: number | null) {'] };
     const change = [resigned, wrote(53, 54)];
-    expect(changedAway('src/card.tsx', change, 'demo', new Set(['moveFigure']), returned)).toEqual([]);
-    expect(changedAway('src/card.tsx', change, 'demo', new Set(['stepper']), returned)).toEqual([]);
+    expect(changedAway('src/card.tsx', change, 'demo', new Set(['moveFigure']), returned, returned)).toEqual([]);
+    expect(changedAway('src/card.tsx', change, 'demo', new Set(['stepper']), returned, returned)).toEqual([]);
     // No place names either: listed once, under the inner one.
-    expect(changedAway('src/card.tsx', change, 'demo', new Set(), returned)).toEqual(['function src/card.tsx in moveFigure — changed, and no place of the plan names it']);
+    expect(changedAway('src/card.tsx', change, 'demo', new Set(), returned, returned)).toEqual(['function src/card.tsx in moveFigure — changed, and no place of the plan names it']);
     // An outer function that goes on after the one it holds is told apart by its last line.
     const longer: FunctionLines[] = [{ fn: 'outer', from: 50, line: 50, endLine: 58 }, { fn: 'inner', from: 50, line: 50, endLine: 56 }];
-    expect(changedAway('src/card.tsx', [wrote(53, 53)], 'demo', new Set(['outer']), longer)).toEqual(['function src/card.tsx in inner — changed, and no place of the plan names it']);
-    expect(changedAway('src/card.tsx', [wrote(57, 57)], 'demo', new Set(['inner']), longer)).toEqual(['function src/card.tsx in outer — changed, and no place of the plan names it']);
+    expect(changedAway('src/card.tsx', [wrote(53, 53)], 'demo', new Set(), longer, longer)).toEqual(['function src/card.tsx in inner — changed, and no place of the plan names it']);
+    expect(changedAway('src/card.tsx', [wrote(53, 53)], 'demo', new Set(['outer']), longer, longer)).toEqual([]);
+    expect(changedAway('src/card.tsx', [wrote(57, 57)], 'demo', new Set(['inner']), longer, longer)).toEqual(['function src/card.tsx in outer — changed, and no place of the plan names it']);
   });
 
   it('leaves out a line in no function, and the helper of a place: a new function its function now names', () => {
@@ -1714,16 +1884,31 @@ describe('what a file changed at no place of the plan', () => {
     expect(away([wrote(12, 12, ['    return whole_lines(text)']), helper])).toEqual([]);
     // A helper's helper is one too: found from the helper.
     const second: FunctionLines = { fn: 'strip', from: 38, line: 38, endLine: 39 };
-    expect(changedAway('src/reader.py', [wrote(12, 12, ['    return whole_lines(text)']), wrote(33, 36, ['def whole_lines(text):', '    return strip(text)', '', '']), wrote(38, 39, ['def strip(text):', '    return text'])], 'demo', new Set(['read']), [...FUNCTIONS, second])).toEqual([]);
+    expect(changedAway('src/reader.py', [wrote(12, 12, ['    return whole_lines(text)']), wrote(33, 36, ['def whole_lines(text):', '    return strip(text)', '', '']), wrote(38, 39, ['def strip(text):', '    return text'])], 'demo', new Set(['read']), [...FUNCTIONS, second], FUNCTIONS.slice(0, 2))).toEqual([]);
     // No function a place names calls it: it is listed, as new — named by a line in no function, or by a
     // function no place names, which is listed with it.
     const listed = 'function src/reader.py in whole_lines — new, and no place of the plan names it';
     expect(away([wrote(12, 12, ['    return text']), helper])).toEqual([listed]);
     expect(away([wrote(3, 3, ['READERS = [whole_lines]']), helper])).toEqual([listed]);
     expect(away([wrote(26, 26, ['    return whole_lines(text)']), helper])).toEqual(['function src/reader.py in Cart.save — changed, and no place of the plan names it', listed]);
-    // A function whose signature changed is no new function: a line taken off held its name.
+    // A function whose signature changed is no new function: the approval's commit held one of its name.
     const resigned: Hunk = { was: [33, 33], now: [33, 33], at: { old: 33, now: 33 }, removed: ['def whole_lines(text):'], added: ['def whole_lines(text, width):'] };
-    expect(away([wrote(12, 12, ['    return whole_lines(text, 3)']), resigned])).toEqual(['function src/reader.py in whole_lines — changed, and no place of the plan names it']);
+    expect(away([wrote(12, 12, ['    return whole_lines(text, 3)']), resigned], ['read'], FUNCTIONS)).toEqual(['function src/reader.py in whole_lines — changed, and no place of the plan names it']);
+  });
+
+  it('reads a line taken off into the function that held it when the plan was approved', () => {
+    // The approval's commit held `Cart.total` above `Cart.save`, a decorator on each and a blank line between.
+    const was: FunctionLines[] = [FUNCTIONS[0], { fn: 'Cart.total', from: 23, line: 24, endLine: 28 }, { fn: 'Cart.save', from: 30, line: 31, endLine: 37 }];
+    // It went whole, with the blank line under it: `Cart.save` now stands right under where its lines were.
+    const removal = took(23, 29, 22);
+    expect(away([removal], ['read'], was)).toEqual(['function src/reader.py in Cart.total — removed, and no place of the plan names it']);
+    // The place that removes a function names it.
+    expect(away([removal], ['read', 'Cart.total'], was)).toEqual([]);
+    // A line that went between two functions was neither's.
+    expect(away([took(29, 29, 22)], ['read'], was)).toEqual([]);
+    // The last lines of a function that still stands were its own, though no line of it stands under them.
+    const longer: FunctionLines[] = [FUNCTIONS[0], { fn: 'Cart.save', from: 23, line: 24, endLine: 32 }];
+    expect(away([took(31, 32, 30)], ['read'], longer)).toEqual(['function src/reader.py in Cart.save — changed, and no place of the plan names it']);
   });
 
   it('where the file has no function, lists what changed above its first place, and nothing it cannot tell', () => {
@@ -1761,6 +1946,21 @@ describe('the tests a commit added and deleted', () => {
     const before = wrap(`it('saves three figures', () => {});`, `// ${TAG} demo#cut the test above, extended: no case is added`, `it.todo('demo#cut: saves four figures');`);
     const after = wrap(`it('demo#cut: saves four figures', () => {});`);
     expect(testChanges('demo', file, before, after)).toMatchObject({ planned: [], deleted: [], untagged: [] });
+  });
+
+  it('tells the written tests of the feature a commit edited: their own lines, or a helper they rest on', () => {
+    const text = (basket: number, cut: string) => `const basket = ${basket};\n${wrap(`it('demo#cut: lists two', () => { ${cut} });`, `it('other#cut: lists two', () => { ${cut} });`, `it('lists none', () => { ${cut} });`)}`;
+    const edited = (before: string, after: string) => plan.testChanges('demo', file, before, after, hashingTitles).edited;
+    const lists = (helper: string | null) => ({ slug: 'cut', key: `${file} — lists two`, helper });
+    expect(edited(text(1, 'a'), text(1, 'a'))).toEqual([]);
+    expect(edited(text(1, 'a'), text(1, 'b'))).toEqual([lists(null)]);
+    expect(edited(text(1, 'a'), text(2, 'a'))).toEqual([lists('basket')]);
+    expect(edited(text(1, 'a'), text(2, 'b'))).toEqual([lists(null), lists('basket')]);
+    // A helper it no longer rests on, or newly does, is a change of what it runs on.
+    expect(edited(text(1, 'a'), text(1, 'a').replace('const basket = 1;\n', ''))).toEqual([lists('basket')]);
+    // A test the commit wrote was not edited by it; nor is one of a stack that hashes none.
+    expect(edited(wrap(`it.todo('demo#cut: lists two');`), text(1, 'a'))).toEqual([]);
+    expect(testChanges('demo', file, text(1, 'a'), text(2, 'b')).edited).toEqual([]);
   });
 });
 

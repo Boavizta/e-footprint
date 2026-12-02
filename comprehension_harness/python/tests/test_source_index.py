@@ -4,6 +4,7 @@ The example it conforms to is the index the tools' own tests read, written by ha
 (`comprehension_harness/tests/fixtures/shop/`). The rest is what that example does not show.
 """
 import json
+import textwrap
 
 import pytest
 
@@ -101,6 +102,24 @@ def test_a_function_is_named_as_its_frames_are_and_a_site_says_its_kind_and_its_
         ("step", 21, 9, "Engine.later", "The engine is **tried again** later.")]
     assert engine["sites"][2]["planned"] == {
         "feature": "quiet-stop", "slug": "drop-stop", "change": "removed", "signature": None}
+
+
+def test_the_functions_of_a_text_are_those_of_its_file_and_none_of_its_calls_is_refused(project):
+    """The lot check reads a file as the commit of an approval held it: a text the checkout does not hold."""
+    engine = textwrap.dedent(ENGINE).lstrip("\n")
+    done = run_stack("source_index", "--functions", "app/engine.py", stdin=engine)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == indexed(project(PROJECT))["files"]["app/engine.py"]["functions"]
+
+    # A tag the index refuses today stood in the file then: the text is read for its functions alone.
+    older = engine.replace("quiet-stop#drop-stop", "Quiet stop")
+    assert source_index(project({**PROJECT, "app/engine.py": older})).returncode == 1
+    done = run_stack("source_index", "--functions", "app/engine.py", stdin=older)
+    assert done.returncode == 0, done.stderr
+    assert [f["fn"] for f in json.loads(done.stdout)][-2:] == ["Engine.later", "run"]
+
+    done = run_stack("source_index", "--functions", "app/engine.py", stdin="def run(:\n")
+    assert done.returncode == 1 and "app/engine.py:1 — the Python parser refuses the file" in done.stderr
 
 
 def test_an_evidence_site_says_what_the_place_should_see_as_it_is_written(project):

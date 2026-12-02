@@ -1,7 +1,9 @@
 {
-  "as_of": "2026-09-30",
+  "as_of": "2026-12-01",
   "sources": {
     "openai_api": "https://developers.openai.com/api/docs/pricing",
+    "gpt-6.2-sol": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "gpt-6.2-sol_credits": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing",
     "gpt-6.1-sol": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
     "gpt-6-luna": "https://developers.openai.com/api/docs/models/gpt-6-luna",
     "gpt-5.6-luna": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
@@ -19,6 +21,17 @@
       "credits_input": 2.5,
       "credits_cached": 0.25,
       "credits_output": 12.5,
+      "credits_fast_multiplier": 2,
+      "fast_multiplier": 2
+    },
+    "gpt-6.2-sol": {
+      "input": 2,
+      "cached": 0.1,
+      "write": 2.5,
+      "output": 10,
+      "credits_input": 50,
+      "credits_cached": 2.5,
+      "credits_output": 250,
       "credits_fast_multiplier": 2,
       "fast_multiplier": 2
     },

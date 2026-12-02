@@ -62,7 +62,7 @@ def test_a_test_is_titled_by_its_name_or_its_decorator_and_planned_when_it_has_n
     assert answer["tests"] == [
         {"title": "test_plain", "line": 11, "column": 5, "planned": False},
         {"title": "gift-cards#deduct-the-card: the amount due loses the card's balance [card-first]",
-         "line": 18, "column": 5, "planned": False, "body": answer["tests"][1]["body"]},
+         "line": 18, "column": 5, "planned": False, "body": answer["tests"][1]["body"], "helpers": []},
         {"title": "gift-cards#refund-to-card: a refund goes back to the card first",
          "line": 27, "column": 9, "planned": True},
         {"title": "test_async", "line": 30, "column": 15, "planned": False},
@@ -85,7 +85,7 @@ def test_a_reproduction_is_a_written_test_declared_to_fail_today():
 
     assert answer["tests"] == [{"title": "gift-cards#deduct-the-card: a card of zero is charged nothing",
                                 "line": 5, "column": 5, "planned": False, "reproduction": True,
-                                "body": answer["tests"][0]["body"]}]
+                                "body": answer["tests"][0]["body"], "helpers": []}]
 
 
 def test_a_declared_test_carries_its_body_which_its_declaration_and_its_place_do_not_move():
@@ -116,6 +116,66 @@ def test_a_declared_test_carries_its_body_which_its_declaration_and_its_place_do
         def test_zero_card():
             assert charge(0) >= 0
     ''')
+
+
+RESTING_FILE = textwrap.dedent('''
+    import pytest
+    from shop import build, charge
+
+    RATES = {"book": 5}
+    UNUSED = 1
+
+
+    def priced(basket):
+        return [RATES[item] for item in basket]
+
+
+    @pytest.fixture
+    def basket():
+        def counts(*items):
+            return list(items)
+        return priced(counts("book"))
+
+
+    @pytest.fixture
+    def page():
+        return build()
+
+
+    @titled("gift-cards#deduct-the-card: a card of zero is charged nothing")
+    def test_zero_card(client, basket, total):
+        page = build()
+        assert charge(basket, total) == 0
+''').lstrip("\n")
+
+
+def test_a_declared_test_carries_what_it_rests_on_in_its_own_file_each_by_its_name_and_its_lines():
+    def read_test(text: str) -> tuple[str, dict]:
+        [answer] = read(("tests/test_pay.py", text))
+        return answer["tests"][-1]["body"], {held["name"]: held["hash"] for held in answer["tests"][-1]["helpers"]}
+
+    def moved(text: str) -> list[str]:
+        return [name for name, lines in read_test(text)[1].items() if held.get(name) != lines]
+
+    # The fixture it asks for, then what that names in turn. Not what another file fills or declares (`client`,
+    # `total`, `charge`), nor a name it binds itself (`page` in the test, `counts` and `basket` in the helpers),
+    # nor what it does not name (`UNUSED`).
+    body, held = read_test(RESTING_FILE)
+    assert sorted(held) == ["RATES", "basket", "priced"]
+
+    # A fixture changed under the test moves the fixture's lines, and not the test's own.
+    emptied = RESTING_FILE.replace('counts("book")', "counts()")
+    assert (read_test(emptied)[0], moved(emptied)) == (body, ["basket"])
+    # So does its declaration: a fixture is what its decorator makes it.
+    scoped = RESTING_FILE.replace("@pytest.fixture\ndef basket", '@pytest.fixture(scope="module")\ndef basket')
+    assert moved(scoped) == ["basket"]
+    # Moved down the file, a declaration is the same.
+    rates = 'RATES = {"book": 5}\n'
+    lower = RESTING_FILE.replace(rates, "").replace("UNUSED = 1\n", f"UNUSED = 1\n{rates}")
+    assert lower != RESTING_FILE and moved(lower) == []
+    # A parameter fills from a fixture alone: one named as a plain function of the file asks for nothing of it.
+    plain = RESTING_FILE.replace("client, basket, total", "priced").replace("charge(basket, total)", "charge(priced)")
+    assert read_test(plain)[1] == {}
 
 
 def test_a_stand_is_the_line_that_opens_a_test_a_class_or_a_declaration():

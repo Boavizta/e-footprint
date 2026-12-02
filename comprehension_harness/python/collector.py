@@ -46,6 +46,8 @@ MAX_HITS_PER_SITE = 50
 # What a story keeps of the message a test failed with: an assertion's own lines, not the values it prints after.
 MAX_FAILURE_CHARS = 1200
 PYTEST_HINT = re.compile(r"^\s*(?:Use -v+ to get more diff|Omitting \d+ identical items, use -v+ to show)\s*$")
+# The colours a run gives its terminal, which pytest writes into the message of a comparison that fails.
+TERMINAL_SEQUENCE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 KINDS = ("product", "mechanism")
 # The environment of a run that writes no story: a debug run of one test would leave its file's stories with one.
 STORIES_SWITCH = "COMPREHENSION_STORIES"
@@ -295,8 +297,9 @@ class StoryRecorder:
         crash = getattr(getattr(report, "longrepr", None), "reprcrash", None)
         if crash is None or report.outcome == "passed":
             return None
-        # What pytest adds for whoever reads a terminal is no part of how the test failed.
-        said = "\n".join(line for line in crash.message.split("\n") if not PYTEST_HINT.search(line))
+        # What pytest adds for whoever reads a terminal is no part of how the test failed: its colours, its hints.
+        lines = TERMINAL_SEQUENCE.sub("", crash.message).split("\n")
+        said = "\n".join(line for line in lines if not PYTEST_HINT.search(line))
         message = said if len(said) <= MAX_FAILURE_CHARS else f"{said[:MAX_FAILURE_CHARS]}…"
         return {"message": message, "file": self.relative(str(crash.path)), "line": crash.lineno}
 

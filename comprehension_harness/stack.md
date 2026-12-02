@@ -18,7 +18,10 @@ stack with a command that prints a JSON document, which a reader of this folder 
 same interface. Where each one lives is the project's configuration (`config.ts`).
 
 `plan.md`, the `@planned` comments, the approval, the answers and the commits need nothing from a
-stack: the comment scanner reads each file's own comment syntax, `#` included.
+stack: the comment scanner reads each file's own comment syntax, `#` included. A comment that
+announces code names its place as a `planned` call's tag does, `@planned <feature>#<slug>:<place>`.
+The `built` call that stands for it once it is code is the stack's, read as any other: the function
+it stands in is the place's.
 
 A parser without a type checker gives names, not identities. A link from a symbol of a sentence
 to its declaration, and "Open call", are then found by name through the file's imports; two
@@ -61,7 +64,7 @@ crossed by the narrative. A collector that records the test body alone omits the
 | `state`, `durationMs` | Shown on the page, never judged. `xfailed` for a failure the run expected |
 | `hits` | The calls crossed, in order |
 | `reproduction` | Optional. The test is declared to fail today, for a bug its piece fixes: it has a story whatever it crossed |
-| `failure` | Optional. How the test failed, of a failure the run expected too: `{ message, file, line }` |
+| `failure` | Optional. How the test failed, of a failure the run expected too: `{ message, file, line }`. The message is text for a page: none of the colours a run gives its terminal |
 | `capped` | Optional. `[{ file, line, phase?, kept, omitted }]`: a site keeps its first hits per phase, up to a cap the stack sets, and counts the rest. A `built` call keeps its first hit per phase and counts nothing: one crossing tells where the place lands. Without phases, the limits apply to the test |
 
 A hit:
@@ -157,7 +160,7 @@ row.
 | The same with no site | For a name `plan.md`, a test title or a page of rules gives: in the files named beside it, else unique across the source, else nearest to the piece's places | Same |
 | Where a function uses a symbol | The first line of a function (by `file` and `fn`) referring to the symbol declared at a place: "Open call" | Same |
 | What a declared name is shaped like | A pattern: a token of a sentence, or of a page of rules, that has that shape and resolves to nothing is flagged | The language's own styles |
-| The functions of a file | Each with the line its name is on and its last line. Optional: without it a place of a plan, and a change a lot made, are read by their file, not by their function | From `functions` |
+| The functions of a file | Each with the line its name is on and its last line. Optional: without it a place of a plan, and a change a lot made, are read by their file, not by their function. Asked too of a text that is not the checkout's, the file as the commit of an approval held it: a line a lot took off is read into the function that held it then | From `functions` |
 | The function around a site | The nearest named function, its first and last line, who refers to it and what it calls, each marked as holding a `narrate` or not (`map step`, `map around`) | Candidates in both |
 
 Symbol resolution and the static "Open call" lookup accept a source context (`SymbolContext`:
@@ -219,7 +222,9 @@ source by the test.
 - A site of a template has `"fn": "(template)"`, in a story too, and its file lists nothing but
   its sites.
 - `functions`: every named function, with the line its name is on. A site or a local belongs to
-  the functions whose lines hold it.
+  the functions whose lines hold it. Given `--functions <file>` and a text on its input, the
+  command prints this table alone, for that text: an older commit's file, held to no rule of
+  the calls.
 - `declarations` are the top-level ones; `locals` every other one (a parameter, a variable, an
   inner function, a method, a field).
 - `imports` and `uses` give the declaration a name refers to, as far as the stack can tell; a
@@ -236,7 +241,7 @@ a commit. The answer:
 
 | Field | Holds |
 |---|---|
-| `tests` | Every test in file order: `{ title, line, column, planned }`. `planned` is a test declared with no body: `it.todo` in vitest, a function under a marker that carries the title in pytest. `reproduction: true` is added for a written test declared to fail today, for a bug to fix. `body` is optional: a short hash of a written test's own lines, its declaration left out, so that it is the same once a reproduction is declared a test like another. An approval holds it for each reproduction, and the check lists one edited since |
+| `tests` | Every test in file order: `{ title, line, column, planned }`. `planned` is a test declared with no body: `it.todo` in vitest, a function under a marker that carries the title in pytest. `reproduction: true` is added for a written test declared to fail today, for a bug to fix. `body` is optional: a short hash of a written test's own lines, its declaration left out, so that it is the same once a reproduction is declared a test like another. An approval holds it for each reproduction, and the check lists one edited since. `helpers` is optional too: what such a test rests on in its own file, `[{ name, hash }]`, a fixture it asks for, a function it calls or a constant it reads, each with a short hash of its lines. The approval holds them beside `body`, and the check lists a helper edited under a test whose own lines did not move |
 | `stands` | For each declaration that opens a test, a group of tests or another declaration: `{ line, label, test }`. `line` is its opening line; optional `definitionLine` ends its decorator header. A `@planned` comment binds across blank/comment lines and from within that header, stopping at intervening statements. `label` is what the pages print; `test` is the title when the declaration opens one test |
 | `journeyCases` | The cases a feature will add to a journey, declared in a journey test: `{ feature, journey, screen, title, line, column }` |
 
@@ -309,3 +314,8 @@ the tools say as it is.
 The local app (`dev.ts`) starts the configuration's `commands.watch` with the narrative test
 files after it, and stops when that command exits. A runner with a watch mode is named there as
 it is; for one without, the stack brings a small loop that runs the files again at each save.
+
+A story of another test file can be older than the source too: one that crossed a `planned` call
+a delivery has since built. The app then runs that file once with the command that runs it
+(`commands.tests`, or its folder's in `commands.testsUnder`), **beside** the watch command. The two
+never run the same file, but they run at the same time, so they must not need the same database.

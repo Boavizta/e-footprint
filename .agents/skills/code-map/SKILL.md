@@ -72,8 +72,10 @@ With screen journeys disabled, `spec` reads the current `spec.md` directly. Othe
 read from a snapshot. When a file it was read from has moved, the command rebuilds
 it first and says so on stderr: 4 to 5 s. A step whose line moved is found again by its sentence; the
 answer then ends with a note naming the test to run if you need the narrative observed again (after a
-change of behaviour, not after adding a comment or a `planned` call). Two cases it will not fix by
-itself, and says how to:
+change of behaviour, not after adding a comment or a `planned` call). A story that crossed a call
+now gone, a `planned` call taken off to build its place for one, is recorded again first: the
+command runs its test file, named on stderr, and the wait is that run's. Two cases it will not fix
+by itself, and says how to:
 
 - a journey test newer than its captures: run the journeys (the answer names the command), then ask again;
 - a narrative test that fails: fix it first — a failing narrative has no steps to report.

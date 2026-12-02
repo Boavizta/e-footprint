@@ -58,9 +58,17 @@
   .step { display: grid; grid-template-columns: 2rem 1fr 1fr; gap: 0 .9rem; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .92rem; align-items: start; }
   .step:last-of-type { border-bottom: 0; }
   .within { font-size: .8rem; color: var(--muted); padding: .5rem 0 .2rem 2.9rem; border-bottom: 1px solid var(--line); }
-  .step.nested { padding-left: 1.2rem; border-left: 2px solid var(--adp-bg); }
+  .step.nested, .step-revisit.nested { padding-left: 1.2rem; border-left: 2px solid var(--adp-bg); }
   .step > b { color: var(--faint); font-weight: 700; }
   .step.without-watch > div { grid-column: 2 / -1; }
+  .step-revisit { border-bottom: 1px solid var(--line); }
+  .step-revisit > summary { margin: 0; padding: .3rem 0; }
+  .revisit-summary { display: inline-flex; align-items: baseline; gap: .45rem; width: calc(100% - 1.25em); vertical-align: middle; }
+  .revisit-summary > b { color: var(--faint); }
+  .revisit-summary > .node { margin-right: 0; white-space: nowrap; }
+  .revisit-description { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .revisit-number { flex: none; white-space: nowrap; }
+  .step-revisit-body > div:first-child { grid-column-start: 2; }
   .step .test { display: inline-block; margin-top: .25rem; font-size: .74rem; color: var(--muted); }
   .step .test .none { font-weight: 700; color: #b45309; }
   .watch { font-size: .86rem; color: #374151; background: #fafafa; border-left: 2px solid var(--line); padding: .15rem .6rem; }

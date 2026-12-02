@@ -77,13 +77,15 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
       const came: Read['came'] = [];
       const gone: Read['gone'] = [];
       const planned: PieceCommit['planned'] = [];
+      const edited: NonNullable<PieceCommit['edited']> = [];
       for (const file of [...files.keys()].filter((f) => layout.isTestFile(f))) {
         const did = testChanges(feature, file, tried('show', `${sha}^:${file}`) ?? '', tried('show', `${sha}:${file}`) ?? '', titles);
         came.push(...did.came.map((title) => ({ file, title })));
         gone.push(...did.gone.map((title) => ({ file, title })));
         planned.push(...did.planned.map((p) => ({ file, ...p })));
+        edited.push(...did.edited);
       }
-      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, came, gone };
+      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, came, gone, edited };
       read.set(key, commit);
     }
     return commit;
@@ -110,6 +112,15 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
     baseKnown,
     history,
   };
+}
+
+/** A file's text as `commit` held it; null where it held no such file, and where git cannot read that commit. */
+export function textAt(commit: string, file: string, cwd: string): string | null {
+  try {
+    return execFileSync('git', ['show', `${commit}:${file}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  }
 }
 
 /** A file's difference from the commit of an approval to the working tree; null where git cannot read that commit. */

@@ -44,7 +44,9 @@ to do differently goes in your report.
    (`repository.md` § "The stack" has the spelling; your brief gives each place's line). Put it
    on the line where the change is, where the code runs whenever the change does: the reviewer's
    page opens there, and the stories read off it which step the place lands in. A new function
-   holds it as its first line. A function that goes and an evidence call leave none. The check
+   holds it as its first line. A comment whose tag names a place (`…:<place>`) leaves the
+   `built` call of that tag in the code it announced; one that names none leaves nothing.
+   A function that goes and an evidence call leave none. The check
    fails a place whose `planned` call you took off with no `built` call of the same tag.
    **Read each place against what the piece's reason leaves as it is.** A reason that says what
    stays (a kind of view, a file, a case) rules places out, and a clause repeated over many
@@ -64,13 +66,16 @@ to do differently goes in your report.
    for the lot's last commit.
 5. **Docs the change makes stale are updated in the same commit.**
 6. **Commit the piece**: its files staged by name, the repository's message convention, and a
-   last line `Piece: <feature>#<slug>`. A fix of an earlier piece is a commit of that piece. A
+   last line `Piece: <feature>#<slug>`. A line the runtime asks for at the end of a message (an
+   attribution) stands above it: the piece's line closes the message.
+   A fix of an earlier piece is a commit of that piece. A
    piece that cannot pass its gate alone lands with the piece it needs, in one commit naming both.
-7. **The commit passes a piece's gate** (`repository.md` § "Gates"): the types, and the piece's
+7. **The commit passes a piece's gate** (`repository.md` § "Gates"): the static checks named
+   there (the types, a linter), none where none is named, and the piece's
    own test files, which the brief names: those it writes, changes or deletes a test in, and
    those `map reach` lists at its places. Not every test the changed files' imports lead to, and
    not the whole suite: the wide net is the lot's gate.
-   **While working, run the tests alone.** The types are checked once, before the commit, beside
+   **While working, run the tests alone.** The static checks run once, before the commit, beside
    the last test run and not in front of each one.
 
 ## A piece that fixes a bug
@@ -78,15 +83,18 @@ to do differently goes in your report.
 Its brief shows it: a reproduction reads "FAILS TODAY", and evidence "goes with the fix"
 (`specs/workflow-formats.md` § "A bug"). It is built as any piece, and:
 
-1. **See each reproduction fail first**, the way the brief says it fails. One that passes, or
+1. **See each reproduction fail first**, the way the brief says it fails. A run expects the
+   failure and does not print it: `repository.md` § "The stack" says how one is run to show it.
+   One that passes, or
    fails for another reason, is a diagnosis that no longer holds: stop at the piece and report it.
 2. **Each evidence call goes, with nothing written in its place**, and so do the `expect` and the
    `distinct` of the piece's other calls. An import or a load line that served only the calls that
    went goes with them.
 3. **Each reproduction passes, and is then declared a written test under the same title**
-   (`repository.md` § "The stack" says how). Its body is not touched: a reproduction is never
-   weakened to pass, and one that should assert more is a doubt you report, not an edit you make.
-   The approval holds its lines, and the check lists one that changed.
+   (`repository.md` § "The stack" says how). Its body is not touched, nor the helpers it rests
+   on in its file: a reproduction is never weakened to pass, and one that should assert more is a
+   doubt you report, not an edit you make. The approval holds their lines, and the check lists
+   one that changed.
 
 The reproductions are the piece's tests. Nothing else is written (rule 3 of "A piece").
 
@@ -106,6 +114,8 @@ The reproductions are the piece's tests. Nothing else is written (rule 3 of "A p
   a changelog entry, where it asks one): the lot's part of it, said for whoever uses the product.
 - Its message names every piece it tells of, a `Piece:` line each. A lot with no step, no case and
   no such entry has no last commit.
+- **A lot of one piece has one commit**: the piece's is the lot's last. It holds the steps, the
+  cases and the entry beside the code they tell, and the gate that runs before it is the lot's.
 - **The lot's gate** runs before it (`repository.md` § "Gates"), unless your brief says the
   end-of-run gate stands for it: the last lot of a supervised delivery. The pieces' gates and
   the journey cases you wrote still run.

@@ -54,6 +54,9 @@ collects. After the word ``distinct`` it names keys of its watch: ``{% planned "
 Options, for a tree that is not this repository (the stack's own tests): ``--root``, ``--config`` and
 ``--declare``, the module the declarations are imported from.
 
+``--functions <file>`` prints instead the ``functions`` table of that file's text, read on the input: the lot
+check asks it of a file as the commit of an approval held it.
+
 Standard library only.
 """
 import argparse
@@ -746,13 +749,25 @@ def build(root: Path, settings: dict, declare: str = DECLARE_MODULE) -> dict:
     return {"looksDeclared": LOOKS_DECLARED, "narratives": narratives, "files": files}
 
 
+def functions_of(file: str, text: str) -> list[dict]:
+    """The ``functions`` table of one file's text, which need not be the checkout's: the lot check reads a file
+    as the commit of an approval held it. No call of the text is read as a site, so none is refused: an older
+    text is held to no rule of today."""
+    module = Module(file, text)
+    return FileIndex(module, Source({file: module}), calls="", declare="", is_test=False).tables()["functions"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Print the source index of the Python stack as JSON.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2], help="the repository root")
     parser.add_argument("--config", type=Path, help=f"the configuration, {CONFIG_FILE} of the root by default")
     parser.add_argument("--declare", default=DECLARE_MODULE, help="the module narrative is imported from")
+    parser.add_argument("--functions", metavar="FILE", help="print the functions of FILE's text, read on the input")
     asked = parser.parse_args()
     try:
+        if asked.functions:
+            json.dump(functions_of(asked.functions, sys.stdin.read()), sys.stdout)
+            return 0
         config = asked.config or asked.root / CONFIG_FILE
         try:
             settings = json.loads(config.read_text())

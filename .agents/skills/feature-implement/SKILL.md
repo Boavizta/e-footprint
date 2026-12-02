@@ -104,7 +104,9 @@ lists is a decision, and you settle it now:
 
 - a test under no planned title is tagged and explained, or dropped;
 - a deleted test nobody planned, a product file no place names, a place taken off with nothing
-  written, a planned test not written: explained, or undone.
+  written, a planned test not written: explained, or undone;
+- a reproduction a commit edited, or a helper it rests on: explained by a paragraph that names
+  that commit, or undone. A paragraph the section already held does not answer for it.
 
 What the check lists as changed "at no place of the plan" fails nothing: it is shown to the
 reviewer with the piece. Write a `Changed:` for one only when it is a decision, not a ripple.
@@ -145,6 +147,10 @@ holds), a **change of the plan**, or **quality**, classed `EVIDENT-FIX` or
 - **A call on thin ground** (the plan is silent and it leans on the user's intent) is made the
   most reversible way and asked as a `To confirm:` in its piece. Only a call that cannot be made
   reversibly parks the lot.
+- **A defect outside the plan is not fixed in the lot.** Code that no place names, wrong before
+  the lot or widened by it, goes to the gates file under "Found on the way". It is
+  a `To confirm:` only where the lot's own places are in question. A regression the lot itself
+  introduces, on a path that worked, is the lot's to fix.
 - Anything that would cross `repository.md` § "Autonomy" becomes a post-run operation in the
   gates file.
 
@@ -172,10 +178,13 @@ The plan is the only record of a decision. No callout, no list in a report.
 - **A paragraph names its commits.** A `Changed:` that a commit made, and a `To confirm:` built
   the proposed way, end with `→ commit <hash>` for each commit that did it, whatever piece its
   message names (`workflow-formats.md` § "`plan.md`"). The reviewer then reads the decision
-  with what it changed under it, and opens the commit from the page.
+  with what it changed under it, and opens the commit from the page. The check holds it for a
+  reproduction: each commit that edited one, or a helper of it, is named in its piece's section.
 - **`Note:`** for a choice that changes no line and that what follows stands on, taken from the
   implementer's deviations and the reviewer's remarks for the next lot. The next lot's brief
   prints it. A choice nobody builds on is no note: it is the code's, and its commit's.
+  **What a reviewer says to later work is a note too, never a lead**: a lot the plan does not
+  hold yet, a bug still to plan. Whoever plans next reads the plan, not the gates file.
 - Nothing for an evident fix, a review depth, a passing check, or a regression the lot made and
   repaired.
 
@@ -188,7 +197,7 @@ reviewer goes straight to the code.
    lot passes the check alone: its gate is the end-of-run gate.
 2. Append to the gates file what the lot produced: checks, operations, evidence slots, and the
    reviewer's **leads for the global review** (what the lot added, introduced, deferred, and any
-   overlap it suspects with another lot).
+   overlap it suspects with another lot), each with its file.
 3. Commit `plan.md` and the gates file, by name.
 4. Go on to the next lot that owes something. A decision the plan now holds is not waited on:
    the reviewer answers it after the run, and a lot that would be built on an answer nobody gave
@@ -231,7 +240,8 @@ session reads verdicts from it. It is committed with the run and leaves with the
 ## Evidence              ← per evidence gate: which reading the next work needs, and a slot to paste it
 ## Watch in normal use   ← the trigger moment and what to observe; no planned effort
 ## Parked                ← a lot, what was tried, what a person must decide or supply
-## Leads for the global review   ← per lot, from its reviewer
+## Found on the way      ← a defect outside the plan: what was seen, how it was confirmed (run or read), what the lot changed of it. It goes to `bug-fixes` or to the backlog on the user's word
+## Leads for the global review   ← per lot, from its reviewer, each with its file; struck once settled, with the commit or the reason
 ## End-of-run gate       ← the full suite and the build; a red suite's diagnosis
 ## Spend                 ← the ledger's summary, verbatim, and two sentences at most
 ```
@@ -251,9 +261,13 @@ session reads verdicts from it. It is committed with the run and leaves with the
 
 1. **Global review.** Spawn `reviewer-global` over the delivery's whole range: seams between lots,
    near-duplicate helpers, early code a later lot half-superseded, dead code, documentation no
-   single lot made stale, tests that overlap. It starts from the gates file's leads and the
-   range's diff statistics, and does not re-argue a lot's review. Triage as in step 4; its fixes
-   are commits of their pieces.
+   single lot made stale, tests that overlap. It starts from the files two or more pieces
+   changed, the gates file's leads and the range's diff statistics, and does not re-argue a
+   lot's review. Triage as in step 4; its fixes are commits of their pieces, a fix at a seam of
+   the piece whose lot came later (`task-review` § "The global review"). Then run the lot check
+   again and write what was decided as in step 5: a fix that edits a reproduction takes its
+   `Changed:` from you, as a lot's fix does. Strike each lead the review settled, with its
+   commit or the reason nothing was done.
 2. **The final gate.** Spawn `light` to run the end-of-run gate (`repository.md` § "Gates") and
    report, per red suite, the failing files and the first failing assertion of each. It never
    edits code. An obvious, scoped cause goes to an `implementer`; anything else is recorded under

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as commits from '../commits';
 import { LAYOUT } from './layout';
-import { lineTitles } from './titles';
+import { hashingTitles, lineTitles } from './titles';
 
 // The commits' test files are read by this folder's own title reader.
 const readPieceCommits = (feature: string, base: string | null, cwd: string) => commits.readPieceCommits(feature, base, cwd, lineTitles, LAYOUT);
@@ -114,6 +114,21 @@ describe('readPieceCommits', () => {
     const since = readPieceCommits('demo', approved, repo).list.filter((c) => c.sinceApproval);
     expect(since.map((c) => [c.untagged, c.deleted])).toEqual([[[], []], [[], []]]);
   });
+
+  it('tells which commit edited a written test of the feature, and which the helper it rests on', () => {
+    const held = 'tests/z.test.ts';
+    const text = (basket: number, cut: string) => `const basket = ${basket};\n${tests(`it('demo#cut: holds the cap', () => { ${cut} });`)}`;
+    write(held, text(1, 'a'));
+    commit('the test is written\n\nPiece: demo#cut');
+    write(held, text(1, 'b'));
+    commit('a fix asserts more\n\nPiece: demo#cut');
+    write(held, text(2, 'b'));
+    commit('another fills its basket\n\nPiece: demo#save');
+    // Read by a stack that hashes a test's lines and its helpers'.
+    const [written, fix, basket] = commits.readPieceCommits('demo', base, repo, hashingTitles, LAYOUT).list.slice(-3);
+    const edited = (helper: string | null) => [{ slug: 'cut', key: `${held} — holds the cap`, helper }];
+    expect([written.edited, fix.edited, basket.edited]).toEqual([[], edited(null), edited('basket')]);
+  });
 });
 
 describe('hunkReader', () => {
@@ -149,5 +164,8 @@ describe('hunkReader', () => {
     write('zero', 'one', 'cap', 'three');
     expect(commits.hunkReader(base, repo)(FILE)![1]).toEqual({ was: [2, 2], now: [3, 3], at: { old: 2, now: 3 }, removed: ['two'], added: ['cap'] });
     expect(commits.hunkReader('0000000000000000000000000000000000000000', repo)(FILE)).toBeNull();
+    // The file as the approval's commit held it, which a line taken off is read into; none where it held none.
+    expect(commits.textAt(base, FILE, repo)).toBe('one\ntwo\nthree\n');
+    expect(commits.textAt(base, 'nowhere.ts', repo)).toBeNull();
   });
 });

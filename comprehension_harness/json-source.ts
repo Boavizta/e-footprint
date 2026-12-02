@@ -61,14 +61,21 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
 }
 
 /** A reader over what `command` prints, run again by `fresh()`. `isSource` tells the product's source files from
- *  the test files the document lists for their narratives. */
-export function openJsonSource(command: readonly string[], cwd: string, isSource: (file: string) => boolean): SourceReader {
+ *  the test files the document lists for their narratives. The functions of a text that is not the checkout's
+ *  are the command's too: given `--functions <file>` and the text on its input, it prints that table alone.
+ *  An answer is kept by the text (`texts`), through every `fresh()`: an older commit's file does not change. */
+export function openJsonSource(command: readonly string[], cwd: string, isSource: (file: string) => boolean, texts = new Map<string, SourceFileIndex['functions']>()): SourceReader {
   const [program, ...args] = command;
   const printed = execFileSync(program, args, { cwd, encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024 });
   const named = `what \`${command.join(' ')}\` printed`;
   let document: unknown;
   try { document = JSON.parse(printed); } catch (error) { throw new Error(`comprehension-source: ${named} is not JSON — ${(error as Error).message}`); }
-  return new JsonSource(checkSourceIndex(document, named), isSource, () => openJsonSource(command, cwd, isSource));
+  const ofText = (file: string, text: string) => {
+    const key = `${file}\n${text}`;
+    if (!texts.has(key)) texts.set(key, JSON.parse(execFileSync(program, [...args, '--functions', file], { cwd, input: text, encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024 })) as SourceFileIndex['functions']);
+    return texts.get(key)!;
+  };
+  return new JsonSource(checkSourceIndex(document, named), isSource, () => openJsonSource(command, cwd, isSource, texts), ofText);
 }
 
 export class JsonSource implements SourceReader {
@@ -80,6 +87,7 @@ export class JsonSource implements SourceReader {
     private readonly document: SourceIndexDocument,
     private readonly isSource: (file: string) => boolean,
     private readonly reopen: () => SourceReader = () => this,
+    private readonly ofText: (file: string, text: string) => SourceFileIndex['functions'] = () => [],
   ) {
     this.looksDeclared = new RegExp(document.looksDeclared);
   }
@@ -208,8 +216,8 @@ export class JsonSource implements SourceReader {
     return named.length === 1 ? this.firstUse({ ...named[0], file }, name, at) : null;
   }
 
-  functions(file: string): Array<{ fn: string; line: number; endLine: number }> {
-    return (this.document.files[file]?.functions ?? []).map(({ fn, line, endLine }) => ({ fn, line, endLine }));
+  functions(file: string, text?: string): Array<{ fn: string; line: number; endLine: number }> {
+    return (text === undefined ? this.document.files[file]?.functions ?? [] : this.ofText(file, text)).map(({ fn, line, endLine }) => ({ fn, line, endLine }));
   }
 
   sourceFile(token: string): string | null {

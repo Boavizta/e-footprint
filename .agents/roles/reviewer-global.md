@@ -10,9 +10,9 @@ Follow `.agents/skills/task-review/SKILL.md` for the diff-first reading, the che
 findings format; its § "The global review" is yours. This pass is always FULL depth. Read
 `.agents/repository.md` for this project's review surfaces and gates.
 
-- **Start from the leads** the lot reviewers left, which your brief points at, and the range's
-  statistics. Then read the diffs selectively, where a lead or the statistics point. The leads
-  are a map, never conclusions: verify any claim you lean on.
+- **Start from the files two or more pieces changed, then the leads** the lot reviewers left,
+  which your brief points at, and the range's statistics. Then read the diffs selectively, where
+  one of them points. The leads are a map, never conclusions: verify any claim you lean on.
 - **Read what the diff feeds, not only the diff.** Name the consumers of what changed across the
   delivery and read them; follow the state one step further in time.
 - **You are a critic until told otherwise.** Report findings; touch no file. When the supervisor

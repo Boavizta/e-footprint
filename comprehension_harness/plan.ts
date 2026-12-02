@@ -14,7 +14,9 @@
  *  - a comment that opens with the word `@planned` and the tag, where there is no runtime line — a type, the
  *    database's schema, a SQL file, a doc made stale (`scanPlannedComments`). The comment syntax is the file's own:
  *    `//` and block comments in TypeScript and CSS, `--` in SQL, an HTML comment in markdown and HTML, `#`
- *    elsewhere. A mention of the word in prose or in a string is not a comment and is not a site.
+ *    elsewhere. A mention of the word in prose or in a string is not a comment and is not a site. A comment
+ *    that announces code no shell can (a hook found by its name, an override) names its place as a call does,
+ *    `@planned <feature>#<slug>:<place>`, and is then held to its `built` call as a call's place is.
  *
  * Each fact has one home. A site says what changes at its place, in one clause. A test title says the behaviour
  * and its case. `specs/features/<feature>/plan.md` holds the rest: a title, a lead, then one `## #slug` section
@@ -38,7 +40,7 @@
  */
 import { sluggedItems, type Intent, type MdBlock, type MdSection } from './intent-md';
 import type { Layout, Tier } from './layout';
-import type { NarrativeKind, PlannedChange, Stand, StoryFailure, TitleReader } from './stack';
+import type { NarrativeKind, PlannedChange, Stand, StoryFailure, TestTitle, TitleReader } from './stack';
 
 /** The piece of a plan a site belongs to: `<feature>#<slug>`, both kebab-case. */
 export interface PlannedTag {
@@ -101,6 +103,10 @@ export interface Crossing {
 
 /** A `@planned` comment: a site with no runtime line. */
 export interface StaticSite extends PlannedTag, At {
+  /** The place's id within its piece, where the comment announces code and its tag names one
+   *  (`<feature>#<slug>:<place>`): kept by the approval and carried by the `built` call, as a call's is
+   *  (`PlanSite.place`). A comment with none announces nothing a `built` call stands for. */
+  place?: string;
   /** What follows the tag, with the comment lines that continue it. */
   text: string;
   /** `@planned.remove`: what stands under the comment goes — an existing test a planned case now holds, a type.
@@ -136,6 +142,9 @@ export interface PlanTodo extends PlannedTag, At {
   /** The test as written, hashed by the stack (`TestTitle.body`); null for a test to write, and where the stack
    *  gives none. What the approval holds of a reproduction: the fix makes it pass, and does not edit it. */
   body: string | null;
+  /** What the test rests on in its own file, each hashed by the stack (`TestTitle.helpers`): held by the
+   *  approval beside `body`, since a fixture changed under a reproduction changes what it runs on. */
+  helpers?: Array<{ name: string; hash: string }>;
 }
 
 /** A test of a plan that is still owed: one to write, or a reproduction that still fails. */
@@ -213,6 +222,12 @@ export function chainsToFreeze(piece: Pick<PlanPiece, 'sites' | 'todos' | 'froze
  *  any more. */
 export const fixedChains = (piece: Pick<PlanPiece, 'todos' | 'frozen'>) => piece.frozen.filter((chain) => !piece.todos.some((t) => t.reproduction && isChainOf(chain, t)));
 
+/** A terminal's control sequence, and one the cap of a failure's message cut short. */
+const TERMINAL_SEQUENCE = /\x1b(?:\[[0-?]*[ -/]*[@-~]?)?/g;
+/** A chain as an approval holds it, its failure as text. A story's failure holds no colour of its run
+ *  (`stack.md` § 1), and an approval given on one that did is never rewritten: it is read without them. */
+const chainAsText = (chain: FrozenChain): FrozenChain => (chain.failure ? { ...chain, failure: { ...chain.failure, message: chain.failure.message.replace(TERMINAL_SEQUENCE, '') } } : chain);
+
 /** Evidence that went was no place to build: it is not counted as one, and never taken back. */
 export const isBuiltPlace = (line: string) => !line.startsWith('evidence ');
 
@@ -260,11 +275,20 @@ export function markOf(piece: Pick<PlanPiece, 'marks' | 'ids'>, line: string): P
   return id === undefined ? undefined : piece.marks.find((mark) => mark.place === id);
 }
 
-/** What an approval keeps of a piece's place ids: those the planned places give themselves, as they stand, and
- *  those an earlier approval kept for the places that are code now. */
-export function idsToKeep(piece: Pick<PlanPiece, 'sites' | 'built' | 'ids'>): Record<string, string> {
-  const built = Object.entries(piece.ids).filter(([, line]) => piece.built.sites.includes(line));
-  const planned = piece.sites.flatMap((site) => (site.place === undefined ? [] : [[site.place, siteLineOf(site)] as const]));
+/** A planned place as the line the approval holds of it: a call's, or a comment's. */
+const placeLineOf = (x: PlanSite | StaticSite) => ('sentence' in x ? siteLineOf(x) : commentLineOf(x));
+
+/** The file of a comment, read off its line as approved: `changes <file> — <text>`. */
+const fileOfComment = (line: string) => /^\S+ (\S+) — /.exec(line)?.[1] ?? '';
+
+/** Whether a line the approval holds is code now: a call's, or a comment's. */
+const isBuilt = (piece: Pick<PlanPiece, 'built'>, line: string) => piece.built.sites.includes(line) || piece.built.comments.includes(line);
+
+/** What an approval keeps of a piece's place ids: those the planned places give themselves, calls and comments,
+ *  as they stand, and those an earlier approval kept for the places that are code now. */
+export function idsToKeep(piece: Pick<PlanPiece, 'sites' | 'statics' | 'built' | 'ids'>): Record<string, string> {
+  const built = Object.entries(piece.ids).filter(([, line]) => isBuilt(piece, line));
+  const planned = [...piece.sites, ...piece.statics].flatMap((x) => (x.place === undefined ? [] : [[x.place, placeLineOf(x)] as const]));
   return Object.fromEntries([...built, ...planned]);
 }
 
@@ -273,9 +297,10 @@ export function idsToKeep(piece: Pick<PlanPiece, 'sites' | 'built' | 'ids'>): Re
 export const takesAnId = (site: Pick<PlanSite, 'change'>) => site.change === 'changed' || site.change === 'added';
 
 /** A built place, read off its line as approved: `<change> <file> in <function> — <clause>`. Null for a line
- *  of another form. */
+ *  of another form. What the line holds after the clause (`siteLineOf`) is no part of the place: its `planned`
+ *  call expected it of a watch that went with the call, and the frozen chain tells it against what was seen. */
 export function builtPlaceOf(line: string): { change: 'changed' | 'added' | 'removed'; file: string; fn: string; clause: string } | null {
-  const m = /^(changed|added|removed) (\S+) in (\S+) — (.*)$/.exec(line);
+  const m = /^(changed|added|removed) (\S+) in (\S+) — (.*?)(?: ⇒ .*)?$/.exec(line);
   return m ? { change: m[1] as 'changed' | 'added' | 'removed', file: m[2], fn: m[3], clause: m[4] } : null;
 }
 
@@ -576,7 +601,7 @@ export interface PlanPiece {
   ids: Record<string, string>;
   /** The planned places whose line the approval holds and whose id it does not: an id written or changed
    *  since. Built before the next approval, such a place could not be told from its `built` call. */
-  unkept: PlanSite[];
+  unkept: Array<PlanSite | StaticSite>;
   /** The commits that deliver the piece, oldest first: those whose message names it (`PieceCommit`). */
   commits: PieceCommit[];
 }
@@ -619,6 +644,10 @@ export interface PieceCommit {
   deleted: Array<{ file: string; title: string }>;
   /** Tests it deleted or changed as a comment of the plan said: the test, and the comment's words. */
   planned: Array<{ file: string; title: string; removes: boolean; text: string }>;
+  /** The written tests of the feature it edited (`testsEdited`), a line a thing it changed: the test by its
+   *  piece and its key (`reproductionKeyOf`), and the helper whose lines moved, null for the test's own. What a
+   *  `Changed:` answers for, a commit at a time, where the approval holds the test as a reproduction. */
+  edited?: Array<{ slug: string; key: string; helper: string | null }>;
 }
 
 /** The commits of a feature whose hash opens with `hash`: one, when a paragraph names a commit rightly. */
@@ -980,6 +1009,8 @@ export function approvalRefusal(plan: Plan): string | null {
 
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const PLANNED_TAG = new RegExp(`^(${KEBAB})#(${KEBAB})$`);
+/** A tag that names the place of its piece its site is: `<feature>#<slug>:<place>`. */
+const PLACE_TAG = new RegExp(`^(${KEBAB}#${KEBAB}):(${KEBAB})$`);
 
 /** `<feature>#<slug>` or a loud error naming where it was written. */
 export function parseTag(tag: string, where: string): PlannedTag {
@@ -1020,8 +1051,8 @@ function standUnder(markers: readonly Marker[], lines: string[], from: number, s
   return stands.find((s) => s.line <= k + 1 && k + 1 <= (s.definitionLine ?? s.line)) ?? null;
 }
 
-/** Every `@planned <feature>#<slug> <text>` comment of one file, and every `@planned.remove` one. A malformed
- *  tag throws with the file and line. */
+/** Every `@planned <feature>#<slug> <text>` comment of one file, and every `@planned.remove` one. A tag may name
+ *  its place, `<feature>#<slug>:<place>`; a removal's may not. A malformed tag throws with the file and line. */
 export function scanPlannedComments(file: string, text: string, titles: TitleReader): StaticSite[] {
   return plannedComments(file, text, titles).map((c) => c.site);
 }
@@ -1044,7 +1075,9 @@ function plannedComments(file: string, text: string, titles: TitleReader): Array
     const cut = (s: string) => (closer && s.includes(closer) ? s.slice(0, s.indexOf(closer)) : s).trim();
     const rest = cut(m[4]);
     const token = /^\S*/.exec(rest)![0].replace(/[:.,;]+$/, '');
-    const tag = parseTag(token, `${file}:${i + 1}`);
+    const placed = PLACE_TAG.exec(token);
+    const tag = parseTag(placed ? placed[1] : token, `${file}:${i + 1}`);
+    if (placed && m[3] !== undefined) throw new Error(`comprehension-plan: ${file}:${i + 1} — "${token}" names a place, and what goes has none: a removal is tagged "${placed[1]}"`);
     const words = [rest.slice(/^\S*/.exec(rest)![0].length).replace(/^\s*[—–-]\s*/, '').trim()];
     // The comment lines that continue it: the same line comment, the rest of a block.
     const closedHere = closer !== undefined && m[4].includes(closer);
@@ -1067,7 +1100,7 @@ function plannedComments(file: string, text: string, titles: TitleReader): Array
       }
     }
     const stand = standUnder(allowed, lines, i + 1, read.stands);
-    out.push({ site: { ...tag, file, line: i + 1, column: raw.indexOf('@planned') + 1, text: words.filter(Boolean).join(' '), removes: m[3] !== undefined, on: stand?.label ?? null }, stand });
+    out.push({ site: { ...tag, ...(placed ? { place: placed[2] } : {}), file, line: i + 1, column: raw.indexOf('@planned') + 1, text: words.filter(Boolean).join(' '), removes: m[3] !== undefined, on: stand?.label ?? null }, stand });
   });
   return out;
 }
@@ -1103,7 +1136,7 @@ export function scanTodos(file: string, text: string, titles: TitleReader): Arra
   for (const t of titles.read(file, text).tests) {
     if (!t.planned && !TODO_TAG.test(t.title)) continue;
     const parsed = parseTodoTitle(t.title, `${file}:${t.line}`);
-    if (parsed) out.push({ ...parsed, file, line: t.line, column: t.column, written: !t.planned, reproduction: t.reproduction === true, run: null, body: t.planned ? null : t.body ?? null });
+    if (parsed) out.push({ ...parsed, file, line: t.line, column: t.column, written: !t.planned, reproduction: t.reproduction === true, run: null, body: t.planned ? null : t.body ?? null, helpers: t.helpers });
   }
   return out;
 }
@@ -1138,8 +1171,9 @@ export function scanTitles(file: string, text: string, titles: TitleReader): str
  *    planned, it was a todo; not planned, it is a line of the piece's delta.
  *
  * `came` and `gone` are every title that arrived and left, with no judgement: which commit moved a title.
+ * `edited` is every written test of the feature it left under its title and edited (`testsEdited`).
  */
-export function testChanges(feature: string, file: string, before: string, after: string, titles: TitleReader): { untagged: string[]; deleted: string[]; planned: Array<{ title: string; removes: boolean; text: string }>; came: string[]; gone: string[] } {
+export function testChanges(feature: string, file: string, before: string, after: string, titles: TitleReader): { untagged: string[]; deleted: string[]; planned: Array<{ title: string; removes: boolean; text: string }>; came: string[]; gone: string[]; edited: NonNullable<PieceCommit['edited']> } {
   const was = scanTitles(file, before, titles);
   const now = scanTitles(file, after, titles);
   const gone = linesOver(was, now);
@@ -1156,7 +1190,24 @@ export function testChanges(feature: string, file: string, before: string, after
   const retitled = onTest.filter((c) => !c.removes && gone.includes(c.title)).length;
   const deleted = linesOver(gone, onTest.map((c) => c.title));
   const untagged = came.filter((title) => !TODO_TAG.test(title));
-  return { planned: onTest, deleted: deleted.length <= extended ? [] : deleted, untagged: untagged.length <= retitled ? [] : untagged, came, gone };
+  return { planned: onTest, deleted: deleted.length <= extended ? [] : deleted, untagged: untagged.length <= retitled ? [] : untagged, came, gone, edited: testsEdited(feature, file, before, after, titles) };
+}
+
+/**
+ * The written tests of `feature` that one commit edited in one file, a line a thing it changed: a test titled
+ * the same on both sides of it whose own lines moved (`helper` null), or the lines of a helper it rests on, or
+ * whether it rests on it (`TestTitle.helpers`). A test the commit only declares otherwise, as a reproduction
+ * made a written test, is not edited: its declaration is no line of it. None where the stack hashes no test.
+ */
+function testsEdited(feature: string, file: string, before: string, after: string, titles: TitleReader): NonNullable<PieceCommit['edited']> {
+  const written = (text: string) => titles.read(file, text).tests.filter((t) => t.body !== undefined && TODO_TAG.test(t.title));
+  const hashes = (t: TestTitle) => new Map<string | null, string>([[null, t.body!], ...(t.helpers ?? []).map((h) => [h.name, h.hash] as [string, string])]);
+  const was = new Map(written(before).map((t) => [t.title, hashes(t)]));
+  return written(after).flatMap((t) => {
+    const [then, now, tag] = [was.get(t.title), hashes(t), parseTodoTitle(t.title, file)!];
+    if (!then || tag.feature !== feature) return [];
+    return [...new Set([...then.keys(), ...now.keys()])].filter((name) => then.get(name) !== now.get(name)).map((helper) => ({ slug: tag.slug, key: reproductionKeyOf({ file, ...tag }), helper }));
+  });
 }
 
 // ── `plan.md` and the rules of `spec.md` ───────────────────────────────────────
@@ -1410,9 +1461,16 @@ export const REPRODUCTIONS = 'reproductions';
 /** A reproduction by what does not move when it is fixed: its file and its title. */
 export const reproductionKeyOf = (t: Pick<PlanTodo, 'file' | 'title' | 'rule'>) => `${t.file} — ${t.title}${t.rule ? ` [${t.rule}]` : ''}`;
 const BODY = ' ⇒ ';
-const reproductionLineOf = (t: PlanTodo) => `${reproductionKeyOf(t)}${BODY}${t.body}`;
+export const reproductionLineOf = (t: PlanTodo) => `${reproductionKeyOf(t)}${BODY}${t.body}`;
 /** The key of a line of the facet: the line without its hash. */
 const reproductionOfLine = (line: string) => line.slice(0, line.lastIndexOf(BODY));
+/** The facet of a piece that holds what its reproductions rest on in their own file (`PlanTodo.helpers`): a line
+ *  a helper, after its test's key, its lines' hash last. An approval that holds no such facet for a piece says
+ *  nothing of its helpers (`diffSnapshots`). */
+export const HELPERS = 'helpers';
+export const helperLinesOf = (t: PlanTodo) => (t.helpers ?? []).map((h) => `${reproductionKeyOf(t)}${BODY}${h.name}${BODY}${h.hash}`);
+/** The tests a piece's approval holds as written: its reproductions, and those it held as such, now fixed. */
+const heldAsWritten = (piece: Pick<PlanPiece, 'todos' | 'reproduced'>) => piece.todos.filter((t) => t.body !== null && (t.reproduction || piece.reproduced.includes(reproductionKeyOf(t))));
 
 const blockTexts = (blocks: MdBlock[]) => blocks.flatMap((b) => (b.kind === 'p' ? [b.text] : b.items.map((i) => `- ${i.slug ? `**${i.slug}** ` : ''}${i.text}`)));
 
@@ -1433,7 +1491,9 @@ export function snapshotOf(plan: Pick<Plan, 'pieces' | 'doc' | 'journeyCases'> &
       tests: piece.todos.map(testLineOf),
       // A reproduction as written, and still as written once it passes: a body edited since the approval is a
       // line of the delta. A test the approval did not hold as one is no line, written or not.
-      [REPRODUCTIONS]: piece.todos.filter((t) => t.body !== null && (t.reproduction || piece.reproduced.includes(reproductionKeyOf(t)))).map(reproductionLineOf),
+      [REPRODUCTIONS]: heldAsWritten(piece).map(reproductionLineOf),
+      // What each rests on in its own file: a fixture edited under a test whose lines did not move is a line too.
+      [HELPERS]: heldAsWritten(piece).flatMap(helperLinesOf),
       // An approved plan holds none: a question a later stage raises is a line of the delta.
       question: piece.doc?.ask ? [askLine(piece.doc.ask)] : [],
       // What it was built with, told for whoever builds on it: listed when new, and asks nothing.
@@ -1470,7 +1530,7 @@ const ASKS_NOTHING = ['question', NOTES];
 /** A line of the unit tier: a unit title to write, or a comment on a test file that is neither a narrative's nor
  *  a journey's. It touches neither the product's code nor what a narrative tells. */
 export const isUnitTestLine = (facet: string, line: string, layout: Layout) => (facet === 'tests' ? line.startsWith('unit ')
-  : facet === REPRODUCTIONS ? layout.isUnitTest(/^(\S*)/.exec(line)?.[1] ?? '')
+  : facet === REPRODUCTIONS || facet === HELPERS ? layout.isUnitTest(/^(\S*)/.exec(line)?.[1] ?? '')
     : facet === 'comments' && layout.isUnitTest(/^\S+ (\S*)/.exec(line)?.[1] ?? ''));
 
 /** The lines of `now` that `was` does not hold, each as many times as it is over. */
@@ -1508,6 +1568,8 @@ export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explain
   ].filter((u) => !(tasksOpen && u.kind === 'delivery')).map((u) => ({
     ...u,
     facets: [...new Set([...Object.keys(u.after?.facets ?? {}), ...Object.keys(u.before?.facets ?? {})])]
+      // An approval that holds no helper of the piece says nothing of them: they are compared once it is given again.
+      .filter((facet) => !(facet === HELPERS && u.before && u.before.facets[HELPERS] === undefined))
       .map((facet) => ({ facet, added: linesOver(u.after?.facets[facet] ?? [], u.before?.facets[facet] ?? []), removed: linesOver(u.before?.facets[facet] ?? [], u.after?.facets[facet] ?? []) })),
   }));
   // A line one piece lost and another gained, word for word, moved: the same thing is planned, by another piece.
@@ -1550,8 +1612,8 @@ export function placeOfLine(line: DeltaLine): string {
   if (line.facet === UNPLANNED || line.facet === BESIDE) return `${line.facet} ${line.text}`;
   const site = /^(?:changed|added|removed|evidence) (\S+) in (\S+) — /.exec(line.facet === 'sites' ? line.text : '');
   if (site) return `sites ${site[1]} ${site[2]}`;
-  // A reproduction is its own place: its body as approved and its body now are one rewording.
-  if (line.facet === REPRODUCTIONS) return `${REPRODUCTIONS} ${reproductionOfLine(line.text)}`;
+  // A reproduction is its own place: its body as approved and its body now are one rewording. So is each helper.
+  if (line.facet === REPRODUCTIONS || line.facet === HELPERS) return `${line.facet} ${reproductionOfLine(line.text)}`;
   const filed = /^\S+ (\S+) — /.exec(line.facet === 'comments' || line.facet === 'tests' ? line.text : '');
   return filed ? `${line.facet} ${filed[1]}` : line.facet;
 }
@@ -1559,7 +1621,7 @@ export function placeOfLine(line: DeltaLine): string {
 /** The kind a claim names a line by. */
 export function kindOfLine(line: DeltaLine): string {
   if (line.facet === 'sites') return 'code';
-  if (line.facet === 'tests' || line.facet === REPRODUCTIONS) return 'test';
+  if (line.facet === 'tests' || line.facet === REPRODUCTIONS || line.facet === HELPERS) return 'test';
   if (line.facet === 'comments') return /^\S+ tests\//.test(line.text) ? 'test' : 'code';
   if (line.facet === UNPLANNED) return line.text.startsWith('test ') ? 'test' : 'code';
   if (line.facet === BESIDE) return 'code';
@@ -1603,16 +1665,19 @@ export interface FunctionLines {
  * What a file's difference since the approval changed at no place of the plan, as lines of `BESIDE`.
  *
  * Where the stack gives the file's functions, a change is read by its function: one that changed and that no
- * place names is listed. A line in no function is not (an import, a constant: what a place brings with it). Nor
- * is the helper of a place: a new function that a line written in a function a place names, or in another such
- * helper, names. A function is new when its name's line was written and no line taken off held its name: one
- * whose signature changed is not.
+ * place names is listed. A line written is read into the function that holds it as the code stands
+ * (`functions`), a line taken off into the one that held it when the plan was approved (`was`): what a removed
+ * function loses is its own, never the loss of the one under it. A function that no longer stands is listed
+ * as removed, unless a place names it, as the place that removes it does. A function nested in one a place
+ * names is that place's, and is not listed. Nor is a line in no function (an import, a constant: what a place
+ * brings with it), nor the helper of a place: a new function that a line written in a function a place names,
+ * or in another such helper, names. A function is new when the file held none of its name at the approval.
  *
  * Where it gives none (a template, a stylesheet), a place has no extent to read a change into: its tag stands
  * above what it changes, and nothing says how far down that goes. So only what is certain is listed: a change
  * above the first place of the file. A file that held no tag of the feature at the approval lists nothing.
  */
-export function changedAway(file: string, hunks: Hunk[], feature: string, named: ReadonlySet<string>, functions: FunctionLines[]): string[] {
+export function changedAway(file: string, hunks: Hunk[], feature: string, named: ReadonlySet<string>, functions: FunctionLines[], was: FunctionLines[]): string[] {
   if (functions.length === 0) {
     const tagged = hunks.flatMap((h) => h.removed.flatMap((text, i) => (text.includes(`${feature}#`) ? [h.was![0] + i] : [])));
     if (tagged.length === 0) return [];
@@ -1623,67 +1688,88 @@ export function changedAway(file: string, hunks: Hunk[], feature: string, named:
   }
   // The innermost function that holds a line: the one whose name comes last and, of two named on one line,
   // the one that ends first. Two with one name line and one last line no line tells apart (a function that
-  // returns a function, `const stepper = (field) => function moveFigure() {…}`): the one a place names is
-  // taken, so a change of the function a place names is never listed under the other's name.
-  const holder = (line: number) => {
-    const holding = functions.filter((f) => f.from <= line && line <= f.endLine);
+  // returns a function, `const stepper = (field) => function moveFigure() {…}`): the last listed is taken.
+  const holder = (among: FunctionLines[], line: number) => {
+    const holding = among.filter((f) => f.from <= line && line <= f.endLine);
     const innermost = holding.filter((f) => !holding.some((g) => g.line > f.line || (g.line === f.line && g.endLine < f.endLine)));
-    return innermost.find((f) => named.has(f.fn)) ?? innermost[innermost.length - 1] ?? null;
+    return innermost[innermost.length - 1] ?? null;
   };
-  const touched = new Map<FunctionLines, Hunk[]>();
-  for (const h of hunks) {
-    const lines = h.now ? Array.from({ length: h.now[1] - h.now[0] + 1 }, (_, i) => h.now![0] + i) : [h.at.now, h.at.now + 1];
-    const holders = new Set(lines.map(holder).filter((f): f is FunctionLines => f !== null));
-    // Lines that went between two functions belong to neither.
-    if (h.now === null && holders.size > 1) continue;
-    for (const f of holders) touched.set(f, [...(touched.get(f) ?? []), h]);
+  const holders = (among: FunctionLines[], stretch: [number, number] | null) => (stretch ? Array.from({ length: stretch[1] - stretch[0] + 1 }, (_, i) => holder(among, stretch[0] + i)) : []).filter((f): f is FunctionLines => f !== null);
+  // A place's function is the place's with what is nested in it, as it is when the place is read as built.
+  const ofAPlace = (among: FunctionLines[], f: FunctionLines) => among.some((g) => named.has(g.fn) && g.from <= f.from && f.endLine <= g.endLine);
+  // A function that lost lines changed if one of its name still stands, and went if none does.
+  const touched = new Set(hunks.flatMap((h) => holders(functions, h.now)));
+  const gone = new Set<FunctionLines>();
+  for (const f of hunks.flatMap((h) => holders(was, h.was))) {
+    const stands = functions.find((g) => g.fn === f.fn);
+    if (stands) touched.add(stands);
+    else gone.add(f);
   }
   const names = (f: FunctionLines) => new RegExp(`\\b${f.fn.split('.').pop()!.replace(/[^A-Za-z0-9_]/g, '\\$&')}\\b`);
-  const isNew = (f: FunctionLines) => hunks.some((h) => h.now !== null && h.now[0] <= f.line && f.line <= h.now[1]) && !hunks.some((h) => h.removed.some((text) => names(f).test(text)));
+  const isNew = (f: FunctionLines) => !was.some((g) => g.fn === f.fn);
   // The lines written, each with the function it was written in.
-  const written = hunks.flatMap((h) => h.added.map((text, i) => ({ text, in: holder(h.now![0] + i) })));
+  const written = hunks.flatMap((h) => h.added.map((text, i) => ({ text, in: holder(functions, h.now![0] + i) })));
   // The helpers of the places: found from the functions the places name, then from the helpers found.
-  const others = [...touched.keys()].filter((f) => !named.has(f.fn));
+  const others = [...touched].filter((f) => !ofAPlace(functions, f));
   const helpers = new Set<FunctionLines>();
   for (let found = true; found;) {
     found = false;
     for (const f of others) {
       if (helpers.has(f) || !isNew(f)) continue;
-      if (!written.some((w) => w.in !== null && w.in !== f && (named.has(w.in.fn) || helpers.has(w.in)) && names(f).test(w.text))) continue;
+      if (!written.some((w) => w.in !== null && w.in !== f && (ofAPlace(functions, w.in) || helpers.has(w.in)) && names(f).test(w.text))) continue;
       helpers.add(f);
       found = true;
     }
   }
-  return others.filter((f) => !helpers.has(f)).sort((a, b) => a.line - b.line).map((f) => `function ${file} in ${f.fn} — ${isNew(f) ? 'new' : 'changed'}, and no place of the plan names it`);
+  const told = (list: FunctionLines[], how: (f: FunctionLines) => string) => [...list].sort((a, b) => a.line - b.line).map((f) => `function ${file} in ${f.fn} — ${how(f)}, and no place of the plan names it`);
+  return [...told(others.filter((f) => !helpers.has(f)), (f) => (isNew(f) ? 'new' : 'changed')), ...told([...gone].filter((f) => !ofAPlace(was, f)), () => 'removed')];
 }
 
-/** The functions the places of a plan name in each file: those still planned, those built, those taken back. */
+/** The functions the places of a plan name in each file: those still planned, those built, those taken back,
+ *  and the one the `built` call of a comment's place stands in. */
 export function functionsNamed(pieces: PlanPiece[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   for (const piece of pieces) for (const line of [...piece.sites.map(siteLineOf), ...piece.built.sites, ...piece.takenBack.sites]) {
     const m = /^\S+ (\S+) in (\S+) — /.exec(line);
     if (m) out.set(m[1], (out.get(m[1]) ?? new Set<string>()).add(m[2].replace(/#\d+$/, '')));
   }
+  // The place a comment named is in no function until it is code: its `built` call says which it names.
+  for (const piece of pieces) for (const mark of piece.marks) {
+    if (mark.place !== undefined && piece.built.comments.includes(piece.ids[mark.place])) out.set(mark.file, (out.get(mark.file) ?? new Set<string>()).add(mark.fn.replace(/#\d+$/, '')));
+  }
   return out;
 }
 
 /**
  * What the commits made since the approval changed at no place of the plan, by piece: each file of the
- * product's code they touched and the plan names, read once (`away`, which `changedAway` answers from git), and
- * given to the first piece whose commit touched it. A file no place names is `unplannedLines`': it fails.
+ * product's code they touched and the plan names, read once (`away`, which `changedAway` answers from git).
+ *
+ * A line goes to the piece its commits name: the commits that changed the function it tells of (`changedBy`),
+ * and where git cannot tell which (a function that went, a file edited since its last commit, lines of a
+ * template), those that touched the file. Where they name several pieces, it goes to those of them that have a
+ * place in the file. Where that leaves several, it is listed once, under the first, and says which pieces its
+ * commits name: it is claimed for none of them. A function that no commit naming a piece changed is other
+ * work's, and is not listed. A file no place names is `unplannedLines`': it fails.
  */
-export function besideLines(commits: PieceCommit[], named: ReadonlySet<string>, layout: Layout, pieces: PlanPiece[], away: FeatureDocs['away']): Map<string, string[]> {
+export function besideLines(commits: PieceCommit[], named: ReadonlySet<string>, layout: Layout, pieces: PlanPiece[], away: FeatureDocs['away'], changedBy: FeatureDocs['changedBy'] = undefined): Map<string, string[]> {
   const out = new Map<string, string[]>();
   if (!away) return out;
   const fns = functionsNamed(pieces);
-  const read = new Set<string>();
-  for (const c of commits) {
-    if (!c.sinceApproval || c.pieces.length === 0) continue;
-    for (const f of c.files) {
-      if (read.has(f.file) || f.line === null || !layout.isProduct(f.file) || !named.has(f.file)) continue;
-      read.add(f.file);
-      const lines = away(f.file, fns.get(f.file) ?? new Set());
-      if (lines.length) out.set(c.pieces[0], [...(out.get(c.pieces[0]) ?? []), ...lines]);
+  const since = commits.filter((c) => c.sinceApproval && c.pieces.length > 0);
+  // The files each piece has a place in: a site or a comment, planned, built or taken back.
+  const placed = new Map(pieces.map((piece) => [piece.slug, new Set([...piece.sites.map(siteLineOf), ...piece.built.sites, ...piece.takenBack.sites, ...piece.statics.map(commentLineOf), ...piece.built.comments, ...piece.takenBack.comments].map((line) => line.split(' ')[1]))]));
+  for (const file of new Set(since.flatMap((c) => c.files.filter((f) => f.line !== null && layout.isProduct(f.file) && named.has(f.file)).map((f) => f.file)))) {
+    const touched = since.filter((c) => c.files.some((f) => f.file === file));
+    for (const line of away(file, fns.get(file) ?? new Set())) {
+      const fn = /^function \S+ in (\S+) — /.exec(line)?.[1];
+      const shas = fn === undefined ? null : changedBy?.(file, fn) ?? null;
+      const of = [...new Set((shas === null ? touched : since.filter((c) => shas.includes(c.sha))).flatMap((c) => c.pieces))];
+      const there = of.filter((slug) => placed.get(slug)?.has(file));
+      const home = there.length ? there : of;
+      if (home.length === 0) continue;
+      const names = home.map((slug) => `#${slug}`);
+      const several = home.length > 1 ? `; ${shas === null ? 'the commits of its file name' : 'its commits name'} ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : '';
+      out.set(home[0], [...(out.get(home[0]) ?? []), `${line}${several}`]);
     }
   }
   return out;
@@ -1954,6 +2040,10 @@ export interface FeatureDocs {
   /** What `file` changed at no place of the plan since the commit of the approval, as lines of `BESIDE`, given
    *  the functions the plan's places name in it (`changedAway`). */
   away?: (file: string, named: ReadonlySet<string>) => string[];
+  /** The commits that changed the function `fn` of `file` since the commit of the approval, by their hash; null
+   *  when the file holds no single function of that name, when it was edited since its last commit, and where
+   *  git cannot tell. What gives a line of `BESIDE` to a piece (`besideLines`). */
+  changedBy?: (file: string, fn: string) => string[] | null;
   /** How many lines the function `fn` of `file` holds that it did not hold at the commit of the approval, the
    *  lines that stand directly on it counted with it; null when no such function can be placed, or no such
    *  commit read. What tells a place built from a place skipped or undone (`unplannedLines`). */
@@ -2000,7 +2090,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
           built: { sites: [], comments: [] },
           takenBack: { sites: [], comments: [] },
           reproduced: [],
-          frozen: docs.approved?.baseline.chains?.[slug] ?? [],
+          frozen: (docs.approved?.baseline.chains?.[slug] ?? []).map(chainAsText),
           landed: docs.approved?.baseline.landings?.[slug] ?? [],
           lands: [],
           marks: [],
@@ -2032,7 +2122,8 @@ export function assemblePlans(input: PlanInput): Plan[] {
       const piece = bySlug.get(unit.name.slice(1));
       if (!piece) continue;
       piece.reproduced = (unit.facets[REPRODUCTIONS] ?? []).map(reproductionOfLine);
-      piece.unkept = piece.sites.filter((site) => site.place !== undefined && (unit.facets.sites ?? []).includes(siteLineOf(site)) && piece.ids[site.place] !== siteLineOf(site));
+      const held = [...(unit.facets.sites ?? []), ...(unit.facets.comments ?? [])];
+      piece.unkept = [...piece.sites, ...piece.statics].filter((x) => x.place !== undefined && held.includes(placeLineOf(x)) && piece.ids[x.place] !== placeLineOf(x));
     }
     if (implementing) {
       const heldBy = new Map<string, string>();
@@ -2142,7 +2233,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
         d.reason = explained('piece', name) ? 'given' : 'needed';
       }
       // What they changed at no place, in a file the plan names: listed with the piece, and asks nothing.
-      for (const [slug, lines] of besideLines(commits, new Set([...filesNamed(approved!.baseline), ...filesNamed(snapshot)]), input.layout, [...bySlug.values()], docs.away)) {
+      for (const [slug, lines] of besideLines(commits, new Set([...filesNamed(approved!.baseline), ...filesNamed(snapshot)]), input.layout, [...bySlug.values()], docs.away, docs.changedBy)) {
         if (!bySlug.has(slug)) continue;
         const name = `#${slug}`;
         let d = diffed.delta.find((x) => x.kind === 'piece' && x.name === name);
@@ -2321,25 +2412,36 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
     for (const e of d.edits) for (const claim of e.unmatched) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} claims ${claim}, and no line of its delta is of that kind and holds that fragment`);
     const loose = d.edits.length > 1 ? d.unclaimed.filter((l) => !asksNoEdit(l.facet)) : [];
     if (loose.length) failures.push(`planned: ${where} holds ${d.edits.length} "Changed:" and ${loose.length} line${loose.length === 1 ? '' : 's'} of its delta that none of them names — an edit ends ' → kind "fragment"; …' naming its lines:${loose.map((l) => `\n      ${l.sign} ${kindOfLine(l)}: ${l.text}`).join('')}`);
+    // A reproduction edited since the approval is answered for a commit at a time, or a later edit would ride
+    // under the paragraph an earlier difference took. Asked where the difference stands, and a paragraph with it.
+    const moved = (facet: string, key: string) => d.facets.some((f) => f.facet === facet && f.removed.some((line) => reproductionOfLine(line) === key));
+    for (const c of d.edits.length ? plan.commits : []) {
+      if (!c.sinceApproval || d.edits.some((e) => e.change.commits.some((hash) => c.sha.startsWith(hash)))) continue;
+      const did = (c.edited ?? []).filter((e) => `#${e.slug}` === d.name && (e.helper === null ? moved(REPRODUCTIONS, e.key) : moved(HELPERS, `${e.key}${BODY}${e.helper}`)));
+      for (const key of new Set(did.map((e) => e.key))) failures.push(`planned: ${where} — the commit ${c.sha.slice(0, 8)} edited the reproduction "${key.slice(key.indexOf(' — ') + 3)}" (${did.filter((e) => e.key === key).map((e) => (e.helper === null ? 'its own lines' : `its helper ${e.helper}`)).join(', ')}) and no "Changed:" of its section names it — a reproduction is held as written, and each commit that edits it is answered for: the paragraph that says why ends ' → test "<its title>"; ${COMMIT} ${c.sha.slice(0, 8)}'`);
+    }
   }
   // A place that becomes code names itself, once in its piece, and the approval holds the name before the
   // place is built: its `built` call is read by it.
   for (const piece of plan.pieces) {
     const tag = `${plan.feature}#${piece.slug}`;
-    const named = piece.sites.filter(takesAnId);
+    // A comment that announces code names its place the same way; one that names none announces none.
+    const named: Array<PlanSite | StaticSite> = [...piece.sites.filter(takesAnId), ...piece.statics.filter((x) => x.place !== undefined)];
     for (const site of named) {
       if (site.place === undefined) failures.push(`planned: ${at(site)} names no place — planned('${tag}:<place>', …): the id of the place within #${piece.slug}, which its \`built\` call carries once it is code`);
       else if (named.find((other) => other.place === site.place) !== site) failures.push(`planned: ${at(site)} is the second place of #${piece.slug} named "${site.place}" — a place has its own id`);
-      else if (piece.ids[site.place] !== undefined && piece.ids[site.place] !== siteLineOf(site) && piece.built.sites.includes(piece.ids[site.place])) failures.push(`planned: ${at(site)} takes the id "${site.place}", which a built place of #${piece.slug} holds — a place has its own id`);
+      else if (piece.ids[site.place] !== undefined && piece.ids[site.place] !== placeLineOf(site) && isBuilt(piece, piece.ids[site.place])) failures.push(`planned: ${at(site)} takes the id "${site.place}", which a built place of #${piece.slug} holds — a place has its own id`);
     }
     for (const site of piece.unkept) failures.push(`planned: ${at(site)} the id "${site.place}" is not in the approval (${plan.approved?.file}) — an id is kept by the approval: approve again before the place is built, or its \`built\` call names nothing`);
-    // A place that is code keeps a call: the commit that took its `planned` off wrote it.
+    // A place that is code keeps a call: the commit that took its `planned` off wrote it. So does the place a
+    // comment named: the commit that took the comment off wrote the call in the code it announced.
     for (const [place, line] of Object.entries(piece.ids)) {
       if (piece.sites.some((site) => site.place === place)) continue;
-      if (!piece.built.sites.includes(line) || piece.marks.some((mark) => mark.place === place)) continue;
+      if (!isBuilt(piece, line) || piece.marks.some((mark) => mark.place === place)) continue;
       const read = builtPlaceOf(line);
-      if (read === null || read.change === 'removed') continue;
-      failures.push(`planned: #${piece.slug} — the place "${place}" (${read.file} in ${read.fn}) is code and no built('${plan.feature}#${piece.slug}:${place}') stands for it — the commit that takes a \`planned\` call off writes the \`built\` call of its place where the change is; a place that was not built is taken back by a "Changed:" (→ unbuilt …)`);
+      const where = read ? (read.change === 'removed' ? null : `${read.file} in ${read.fn}`) : piece.built.comments.includes(line) ? fileOfComment(line) : null;
+      if (where === null) continue;
+      failures.push(`planned: #${piece.slug} — the place "${place}" (${where}) is code and no built('${plan.feature}#${piece.slug}:${place}') stands for it — the commit that takes ${read ? 'a `planned` call' : 'the comment'} off writes the \`built\` call of its place where the change is; a place that was not built is taken back by a "Changed:" (→ unbuilt …)`);
     }
   }
   // A `built` call names a place the approval holds as built, and one call a place.
@@ -2348,7 +2450,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
       const line = mark.place === undefined ? undefined : piece.ids[mark.place];
       const where = `planned: ${at(mark)} built('${plan.feature}#${piece.slug}:${mark.place}')`;
       if (line === undefined) failures.push(`${where} names a place the approval does not hold — the places of #${piece.slug} with an id: ${Object.keys(piece.ids).join(', ') || 'none'}`);
-      else if (!piece.built.sites.includes(line)) failures.push(`${where} stands for a place that is not built — its \`planned\` call is still there, or a "Changed:" took the place back`);
+      else if (!isBuilt(piece, line)) failures.push(`${where} stands for a place that is not built — its ${builtPlaceOf(line) ? '`planned` call' : 'comment'} is still there, or a "Changed:" took the place back`);
       else if (piece.marks.find((other) => other.place === mark.place) !== mark) failures.push(`${where} is the second call of that place — one call stands for a place`);
     }
   }

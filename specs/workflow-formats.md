@@ -104,12 +104,21 @@ One of three, each carrying `<feature>#<slug>`:
   comment goes, and names what holds it instead. The comment is in the file's own syntax. Its text
   runs over the comment lines directly under it, and all of it counts in the clause's budget: leave
   a blank line before any comment that was there already, the one the tag is about included.
+  **A comment that announces code names its place, as a call does**:
+  `@planned <feature>#<slug>:<place>`, and what is said of a call's id holds for its own. Its
+  `built` call then stands in the code written, and the check holds the place to it as it holds
+  a call's. A comment that names no place announces no code: a line of a doc, a note on a test,
+  a type. One that says what goes names none.
 
 On code that runs, a site is a call, never a comment: no test crosses a comment. A new function
 is named, in backticks, by the clause of the site that will call it, so the check can connect it
 to its caller. An entry point that nothing in the repository calls is named by the title of a
 planned test that calls it, as the test stands for its caller. A shell named by neither fails
 the check; its caller need not be in a narrative.
+
+One exception: new code that cannot be a shell, because the product would reach the shell and
+fail. A hook found by its name is one, an override of a method that exists another. It is a
+comment that names its place, where the code will stand.
 
 An existing test that changes carries an `@planned` comment. One a planned case now holds carries
 an `@planned.remove` comment naming the holder, and says "planned" when the holder is not written
@@ -136,15 +145,22 @@ in run order with the values it saw at each, then how it failed.
   everything it has to and asserts once, at its end: a story stops where its test fails. It is
   one test, which reads its cases itself: one run a case at a time is refused. A bug whose chain
   crosses a process has one reproduction per process, joined by the piece.
-  **The approval holds it as written.** The fix makes it pass and changes its declaration, not
-  its lines: one edited since, to pass or to assert more, is a line of the piece's difference
-  and takes a `Changed:` (`→ test "<its title>"`).
+  **The approval holds it as written, with what it rests on in its own file**: its **helpers**,
+  each fixture it asks for and each function, class or constant of the file it names, then what
+  those name in turn. The fix makes it pass and changes its declaration, not its lines nor
+  theirs: a reproduction or a helper edited since, to pass or to assert more, is a line of the
+  piece's difference, the helper under its name, and takes a `Changed:`
+  (`→ test "<its title>"`, `→ test <the helper>`) that names the commit which edited it
+  (§ "`plan.md`"). What another file gives the test is not held: an import, a fixture of a
+  shared file. An approval written before helpers were held says nothing of them: they are
+  compared once the plan is approved again.
 - **Evidence** is a call on a line the bug shows at, with a watch: what is seen there today. It
   marks no change, so it stands where the cause is even when the fix is elsewhere.
 - **`expect`**, on evidence or on a `planned` call, gives the value a key of the watch should
-  have. The page sets it against what the reproduction saw, in red where it differs. It is said
-  once for the place, or computed at each crossing where the right value depends on it: a line
-  crossed for every row, each with its own.
+  have where the piece's reproductions cross the place: it says nothing of the other tests that
+  cross the line. The page sets it against what the reproduction saw, in red where it differs. It
+  is said once for the place, or computed at each crossing where the right value depends on it: a
+  line the reproduction crosses for every row, each with its own.
 - **`distinct`**, on the same calls, names keys of the watch that each crossing should see a value
   of its own for. It is for a bug no crossing shows alone: one value written at several, as an id
   three rows share. The page draws those crossings together, the shared value once and in red,
@@ -247,8 +263,8 @@ origin from similar prose. Changes to either proposed scope invalidate the split
 answer. Ordinary additions without this relation continue to show their new wording alone.
 
 **Link a change to its concrete planned work with `affects`.** After the same arrow, write
-`affects #piece:place` for an existing planned-call id. For a test, removal or comment without an id,
-write `affects #piece "unique fragment"`, choosing a fragment of its annotation, function, test title
+`affects #piece:place` for an existing planned-call id. For a test, a removal or a comment, with an id
+or without, write `affects #piece "unique fragment"`, choosing a fragment of its annotation, function, test title
 or file that identifies one annotation. References stay within the feature, can name either the
 approved or current piece, and are separated by semicolons alongside ordinary claims and commits.
 
@@ -280,6 +296,13 @@ commit changed; its hash opens the commit in the editor, every file in one diff
 (`tools/vscode-plan-review-links`, the `commit` route). The commit is named whatever piece its
 message names: a fix is often a commit of another piece. The check fails a hash that no commit
 of the feature has, or that two open with.
+
+**A reproduction's edit is answered for a commit at a time.** Each commit of the feature made
+since the approval that changed a reproduction's lines, or those of a helper the approval holds,
+is named by a `Changed:` of the piece's section, and the check fails on one that none names. So
+an edit made after a paragraph was written does not ride under it, whatever the paragraph is
+about, and a section with one paragraph still names the commits of this one difference. The
+check asks while the difference stands: an edit a later commit undid owes nothing.
 
 **A claim takes back a built place.** Once a place is code, nothing in the source marks it: the
 plan alone can say that the code does not do what its clause said, because a review undid it or
@@ -358,7 +381,8 @@ From then on the check lists every unit that is not as approved, and fails:
 
 - a piece that gained a line, or lost one of its statement, its reason or its tests, and a
   decision that is new or reads differently, while its section holds no `Changed:`;
-- a reproduction whose lines are not those approved, the same way (§ "A bug");
+- a reproduction whose lines, or a helper's, are not those approved, the same way (§ "A bug");
+- a commit that edited one, and that no `Changed:` of the piece's section names (§ "`plan.md`");
 - a `Changed:` that stands on no difference.
 
 What asks nothing:
@@ -371,6 +395,8 @@ What asks nothing:
   titles and the comments on unit tests.
 - **A site that became code**, once the approval holds a delivery: the piece keeps its line, as
   approved, and reads as built, until a `Changed:` takes it back (§ "`plan.md`").
+- **A lot edited once the approval holds the delivery**: its reason, its pieces, its place in the
+  order. It is listed, and drawn as it was and as it is: its own reason says why.
 
 The reviewer answers on the served pages: under each edit and each question, approve, or say what
 should change. A question is answered where it is stated, on the plan page and the delivery page,
@@ -417,10 +443,21 @@ the code.
 **What a lot changed at no place of the plan, in a file the plan names, is listed and asks
 nothing.** A ripple and a small extraction are common and sound: the reviewer is shown them, with
 the piece, and an edit names one (`→ code <fragment>`) only when it is a decision. In code it is a
-function that changed and that no place names; a line in no function, as an import, and a new
-function that a line written elsewhere names are left out. A file with no function, as a
-template, lists only what is certain: a change above its first place, since a tag stands above
-what it changes and nothing says how far down that goes.
+function that no place names, and that changed, is new or was removed. A line written is read
+into the function that holds it, a line taken off into the one that held it when the plan was
+approved: a function that goes, as one a `planned.remove` names, takes its own lines, and the
+function under it lost nothing. What is nested in a place's function is that place's, and the
+function a comment's `built` call stands in is one its place names; a line in no function, as an
+import, and a new function that a line written elsewhere names are left out. A file with no
+function, as a template, lists only what is certain: a change above its first place, since a tag
+stands above what it changes and nothing says how far down that goes.
+
+Each is listed with the piece its commits name: those that changed the function, or where git
+cannot tell which (a function that went, a file edited since its last commit, a template's
+lines), those that changed the file. Where they name several pieces, as a lot's closing commit
+does, it goes to the one that has a place in the file. Where several have one, or none has, it
+is listed once, under the first, and its line says which pieces its commits name: it is claimed
+for none. A function that no commit naming a piece changed is other work's, and is not listed.
 
 ## Implementing a piece
 
@@ -430,8 +467,10 @@ what it changes and nothing says how far down that goes.
   the `planned` call off. A new function holds it as its first line. It is inert, as the other
   calls are, and stays until the archive. A story that crosses it tells which step the built
   place lands in, and the plan page draws the clause approved there, linked to that line.
+  A comment that named its place leaves its `built` call the same way, in the code it announced:
+  its line of the piece opens there, and it is drawn on no flow.
 - **The check holds a built place to its call.** A place the approval holds with an id, whose
-  `planned` call is gone and that no `built` call names, fails; so do a call that names no place
+  `planned` call or comment is gone and that no `built` call names, fails; so do a call that names no place
   of the approval, a second call of one place, and a call left at a place a `Changed:` took back:
   taking a place back is taking its call off.
 - Each planned test becomes a test under the same title, tag and `[rule]` kept until the archive.

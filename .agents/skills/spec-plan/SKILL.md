@@ -115,6 +115,9 @@ This audits your reasoning. It is no section of `plan.md`.
   calls it. A shell named by neither fails the check.
 - **On code that runs, a site is a call.** A comment is for a type, a schema, a migration, a doc.
   No test crosses a comment, so no narrative shows it and no test reaches it.
+  One exception: new code the product would reach were it a shell (a hook found by its name, an
+  override of a method that exists) is a comment where the code will stand, and names its place
+  as a call does, `@planned <feature>#<slug>:<place>`: its `built` call then stands in the code.
 - **A mechanical ripple is stated once, at its cause.** When one site makes twenty literals or
   assertions change the same way, its clause says so, and the twenty carry no tag. A place is
   tagged when its change is a decision.

@@ -12,6 +12,12 @@ user sends back a list of approved fixes, you apply exactly those.
 Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is the map's command
 (`code-map` skill).
 
+**Run what no test reaches.** A probe written in a scratch folder, outside the repository's tree,
+is no edit of it, and neither is what a test run writes of its own. The database and the server
+a probe needs are its own, never the developer's: `repository.md` § "Review surfaces" says how.
+A page drawn by hand (a design page, a mockup) is read rendered, not as markup: what is right
+as markup can be cut off on screen.
+
 ## Process
 
 1. **Get the diff before anything else.** The lot's commits are those whose message holds a
@@ -23,13 +29,18 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
 
    | Tier | When | What you read |
    |---|---|---|
-   | **FULL** | The diff touches a surface `repository.md` lists as FULL · the lot is `hard` · it introduces a pattern other code will copy (a port, a gateway, a convention, a helper meant for reuse) · more than about 1,000 changed source lines or 25 source files · no implementer's report | The plan and the spec; the project's rules in full; the callers and consumers of every changed export; each invariant traced to the earliest layer that should assert it |
+   | **FULL** | The diff touches a surface `repository.md` lists as FULL · the lot is `hard` · it introduces a pattern other code will copy (a port, a gateway, a convention, a helper meant for reuse) · more than about 1,000 changed source lines or 25 source files · no implementer's report | The plan and the spec, or the diagnostics where the plan is of bugs; the project's rules in full; the callers and consumers of every changed export; each invariant traced to the earliest layer that should assert it |
    | **STANDARD** | Neither FULL nor LIGHT | The lot's pieces; the rules the diff touches; adjacent code where the report and the brief point |
-   | **LIGHT** | All of: at most about 120 changed source lines and 5 source files · only the surfaces `repository.md` opens to LIGHT · no new export, dependency or state | The diff, the pieces and the report. The checklist limited to correctness, conventions, test quality and scope |
+   | **LIGHT** | All of: at most about 120 changed source lines and 5 source files · only the surfaces `repository.md` opens to LIGHT · no new export, dependency or state | The diff, the pieces and the report. The checklist limited to correctness, conventions, test quality and scope, and to what the diff feeds where it holds an input, an id or a name something else reads |
 
    Count source only, as `repository.md` says. Size alone is a weak reason for FULL: where a
    change lands is what makes it dangerous. A lot's difficulty says how hard it was to write; it
    never lowers your tier. You may raise the tier on judgement and say why, never lower it.
+
+   **A few lines on a FULL surface are FULL.** The tier sets what is read around them, and their
+   number takes none of it off: the plan, the callers, the consumers, each invariant. The rules
+   read in full are those that own what the diff touches, a page each, not every page of the
+   project.
 
 3. **Read the plan the lot was built from**: `map brief <feature>/<lot>`, which prints each built
    place with its clause as approved, and each test written under its title. Then the implementer's
@@ -42,6 +53,9 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
    - **Does the code at each built place do what its clause says?** Its `built` call says where
      the implementer put the change: is that the line the clause speaks of, on a path that runs
      whenever the change does?
+   - **A clause that states an order, a format or a wording a user sees**: say which test fails
+     when the clause is undone. Where none does, it is a **gap**: a clause is held by whoever reads
+     the code, a title by a test.
    - **A file with several places**: was one skipped?
    - **Does each test assert what its title says**, or less? A moved assertion is compared with
      the one it replaces by value, not by title.
@@ -55,11 +69,13 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
      one that went hold a reason found nowhere else (`narrative-write` § 4)? Keep this review
      within the narrative touched by the change.
    - **A piece that fixes a bug** (`specs/workflow-formats.md` § "A bug"): the check holds that
-     each reproduction is declared a written test and reads as approved. Its pre-fix failure
+     each reproduction is declared a written test and reads as approved, with the helpers of its
+     own file. A fixture another file gives it is held by nothing. Its pre-fix failure
      for the diagnosed reason has already been checked upstream. Review whether its assertions
      capture the bug and whether the fix addresses the cause. Recheck against earlier code only
      when a concrete concern warrants it. Is an evidence call left, or something written where
-     one stood? A reproduction you would have assert more is a finding, and a change of the plan.
+     one stood? A reproduction you would have assert more is a **gap**, and a change of the plan:
+     the approval holds its lines.
    - **What the next lot stands on**: a choice made here that no line of the plan says.
 
 5. **Then the checklist**, at your tier's depth:
@@ -72,7 +88,8 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
      the layer that owns the invariant. A test that assigns an impossible state is no evidence.
      No supported path: flag for removal. Another component produces it: fix that component.
    - **Missed invariant**: assumed downstream, not asserted at the earliest layer.
-   - **What the diff feeds** (STANDARD and FULL): the consumers of what changed, and the state
+   - **What the diff feeds** (STANDARD and FULL; LIGHT where the diff holds an input, an id or a
+     name something else reads): the consumers of what changed, and the state
      one step later in time. Name what renders a value the diff produces, what reads a row it
      writes, the fixture that produces its input, the docs that quote a changed line, and read
      them. Most weighty misses sit one step outside the hunks.
@@ -100,7 +117,8 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
       Options (STRUCTURING only, 2 to 4, the recommended one first): <label> — <the trade-off>
    ```
 
-   A **defect** is wrong behaviour; a **gap** a behaviour nobody holds; **plan** a place where the
+   A **defect** is wrong behaviour; a **gap** a behaviour nobody holds, which
+   includes what a reproduction should assert and does not; **plan** a place where the
    code and the approved plan differ; **quality** the rest. "Add a test" is a finding only when it
    names the behaviour no planned title holds. `EVIDENT-FIX` is what any careful reviewer would
    just do; `STRUCTURING-DECISION` is where reasonable choices diverge, with options that are
@@ -109,10 +127,13 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
 
    Close with **what the next lot stands on** and, under a supervisor, your **leads for the
    global review**: what the lot added (exports, helpers, test helpers), introduced (names,
-   patterns), deferred, and any overlap you suspect with another lot.
+   patterns), deferred, and any overlap you suspect with another lot. Each lead names its file.
+   What later work will stand on is said with the first, a lot the plan does not hold yet
+   included: a lead is for the global review alone.
 
 7. **Wait.** When fixes are approved, apply exactly those. **A fix is a commit of its piece**:
-   the piece's `Piece:` line, files staged by name, verified as `repository.md` says a
+   the piece's `Piece:` line, last in its message (`task-implement` § "A piece", 6),
+   files staged by name, verified as `repository.md` says a
    reviewer's fix is. A fix that makes a line of the docs or of the lot's changelog entry false
    corrects that line in the same commit. Report tersely what you committed.
 
@@ -121,5 +142,10 @@ Read `.agents/repository.md` § "Review surfaces" and § "Gates". `map …` is t
 Always FULL, over the whole delivery's range, and about what no lot's reviewer could see: seams
 between lots, near-duplicate helpers, early code a later lot half-superseded, dead code the
 sequence left, documentation no single lot made stale, tests that overlap or leave a hole. Start
-from the leads the lot reviewers left and the range's statistics; read the diffs where a lead or
-the statistics point. Do not re-argue a lot's review.
+from the files two or more pieces changed, which git gives
+(`git log --name-only --grep='Piece: <feature>#'`: each commit's files under its pieces), then
+the leads the lot reviewers left and the range's statistics; read the diffs where one of the
+three points. Do not re-argue a lot's review.
+
+**A fix at a seam is a commit of the piece whose lot came later**: the earlier one held when it
+landed. Where the fix holds lines of both pieces, its message names both.

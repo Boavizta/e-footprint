@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PlanFeedback } from '../plan';
 import { reviewHtml } from '../review-answers';
-import { oneAtATime } from '../dev';
+import { oneAtATime, staleRuns } from '../dev';
 import { OUTDATED_NOTE, pagesServer, type PagesApp } from '../serve';
 
 // The local app's server over a temporary folder, its render and its answers file in memory; then what keeps
@@ -186,6 +186,31 @@ it('renders once more for all that was saved during a render, with the last reas
   renders.done();
   renders.ask('a commit');
   expect(started).toEqual(['start', 'another save', 'a commit']);
+});
+
+it('runs a stale test file the watcher does not run, a batch at a time, and once until a save', () => {
+  const runs = staleRuns((file) => !file.startsWith('tests/e2e/'));
+  const watched = new Set(['tests/test_narrative.py']);
+  const stale = ['tests/e2e/test_browser.py', 'tests/test_a.py', 'tests/test_narrative.py'];
+  expect(runs.sort(stale, watched)).toEqual({ awaited: ['tests/test_narrative.py'], again: ['tests/test_a.py'], left: ['tests/e2e/test_browser.py'] });
+
+  // Its run changes the stories, which asks for a render: the file is waited for, and so is one stale since.
+  const ended = runs.start(['tests/test_a.py']);
+  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'], watched)).toEqual({ awaited: ['tests/test_a.py', 'tests/test_b.py'], again: [], left: [] });
+
+  ended();
+  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'], watched)).toEqual({ awaited: [], again: ['tests/test_b.py'], left: ['tests/test_a.py'] });
+
+  runs.saved();
+  expect(runs.sort(['tests/test_a.py'], watched).again).toEqual(['tests/test_a.py']);
+});
+
+it('runs a stale test file again when a save came during its run', () => {
+  const runs = staleRuns(() => true);
+  const ended = runs.start(['tests/test_a.py']);
+  runs.saved();
+  ended();
+  expect(runs.sort(['tests/test_a.py'], new Set())).toEqual({ awaited: [], again: ['tests/test_a.py'], left: [] });
 });
 
 it('waits for the approval of a plan, which the app answers later, and says a refusal with its reason', async () => {

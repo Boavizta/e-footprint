@@ -206,11 +206,14 @@ The 2026-09-30 OpenAI rate card includes [GPT-6.1 Sol](https://developers.openai
 [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna),
 and [GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna), including recorded automatic approval-review usage,
 using [API pricing](https://developers.openai.com/api/docs/pricing) and
-[Codex credits](https://learn.chatgpt.com/docs/pricing). Earlier model IDs retain separate rates
+[Codex credits](https://learn.chatgpt.com/docs/pricing). The 2026-12-01 update adds GPT-6.2 Sol using its
+[API model pricing](https://developers.openai.com/api/docs/models/gpt-6.2-sol) and the
+[Codex credit rate card](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing).
+Earlier model IDs retain separate rates
 for recorded usage. API-equivalent token pricing applies context bands (>272K), cache writes and
-Fast/Batch/Flex multipliers. Codex credits have no separate cache-write charge. Their Fast multiplier
-is 2× for purchased credits and Enterprise pay-as-you-go; the 2.5× included-subscription usage
-multiplier is not a credit rate. Fast multipliers are stored separately for each pricing surface.
+Fast/Batch/Flex multipliers. Codex credits have no separate cache-write charge. The ledger applies the
+published 2× Fast rate for credits. Plan promotions and included-subscription usage follow their plan rates.
+Fast multipliers are stored separately for each pricing surface.
 When processing mode is absent, reports
 assume Standard and count those assumptions explicitly; the observed Codex logs do not expose
 this setting. Known unsupported regional conditions remain unpriced. API-equivalent reports omit

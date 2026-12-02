@@ -100,6 +100,13 @@ export class SourceIndex {
     return moved;
   }
 
+  /** The test files a story of which crossed a call that is gone (`siteNow` finds none): each is older than the
+   *  source, and a run of the file records it again. */
+  olderThanSource(stories: Story[]): string[] {
+    const gone = (story: Story) => story.hits.some((hit) => !this.siteNow(hit.site.file, hit.site.line, hit.kind, hit.sentence));
+    return [...new Set(stories.filter(gone).map((story) => story.file))].sort();
+  }
+
   /** The derived identity of a story's call site. Loud when the story is stale. */
   identity(site: StoryFrame): SourceSite {
     const found = this.sites(site.file).get(site.line);
@@ -133,9 +140,10 @@ export class SourceIndex {
   sourceFile(token: string): string | null { return this.reader.sourceFile(token); }
   around(site: RawSite): Around | null { return this.reader.around(site); }
 
-  /** The named functions of a file, by the line of their name; none where the stack gives none. */
-  functions(file: string): Array<{ fn: string; line: number; endLine: number }> {
-    return [...(this.reader.functions?.(file) ?? [])].sort((a, b) => a.line - b.line);
+  /** The named functions of a file, by the line of their name; none where the stack gives none. With `text`,
+   *  those of that text: the file as an older commit held it. */
+  functions(file: string, text?: string): Array<{ fn: string; line: number; endLine: number }> {
+    return [...(this.reader.functions?.(file, text) ?? [])].sort((a, b) => a.line - b.line);
   }
 
   /** The line the name of the function `fn` of `file` is on, and its last line; null when the file holds no

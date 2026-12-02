@@ -82,11 +82,14 @@ alternatives, in a clause each.
   lands at. In a template it is a tag; where no line runs, a comment. Its tag names the place,
   `<feature>#<slug>:<place>`, a short name of its own within the piece
   (`workflow-formats.md` § "A site"): the fix leaves a `built` call of that tag there. An
-  evidence call names none.
+  evidence call names none. New code that cannot be a shell, because the product would reach it
+  (a hook found by its name, an override of a method that exists), is a comment where the code
+  will stand, which names its place the same way.
 - **Each line the bug shows at and the fix does not change is an evidence call**: what is seen
   there today, with its watch. It marks no change, so it
   stands where the cause is even when the fix is elsewhere, and it goes with the fix.
-- **`expect` says what a place should see**, on evidence or on a `planned` call: once for the
+- **`expect` says what a place should see where the piece's reproductions cross it**, on evidence
+  or on a `planned` call, and nothing of the other tests that cross the line: once for the
   place, or computed at each crossing where the right value depends on it. **`distinct`** names
   the keys each crossing should see its own value for, for a bug no crossing shows alone. `repository.md` § "The stack"
   spells both.
@@ -96,6 +99,9 @@ alternatives, in a clause each.
   nothing under the first.
 - **A place is written or it is not.** A plan leaves nothing "optional" to the implementer: what
   the diagnostic left open is decided here, or asked.
+- **What binds the implementer is in a place's clause or in the piece's reason**, a "do not" of
+  the diagnostic included. The brief prints the plan and never the diagnostic, which stays the
+  record of the investigation.
 - **Read each place against the piece's own reason.** A clause repeated over many places hides
   the one it does not fit: a reason that says what stays as it is (a full page, a download) rules
   places out, and one of
@@ -110,6 +116,9 @@ Then make the reproductions tell it:
 - **One reproduction a piece**, under the piece's tag. Split one that spans two pieces, each half
   failing for its own reason; rewrite one that stops at its first assertion, or that runs a case
   at a time, to observe, then assert once. The body you leave is the one the approval holds.
+- **A clause that states an order, a format or a wording a user sees is held by a case of the
+  reproduction**, which fails when the clause is undone. A clause no test holds is held by
+  whoever reads the code.
 - **Run the check and read the chain** on the plan page: each reproduction, the places it crossed
   in run order with the values it saw, then how it failed. The check fails on a place whose
   reproductions saw only what it expects: the bug does not show there, and the diagnosis or the
@@ -137,6 +146,8 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
 - **A lot is one subject for one reviewer**: the bugs of one surface, the pieces that share a
   file or a test file. A piece that another piece's fix makes show something goes after it, in
   the same lot or a later one; the reason says so.
+- **An order that rests on what another lot makes reachable names its case**, a case of the
+  reproduction of the lot that makes it reachable (`spec-tasks` § "Cutting the lots").
 - **The order of the lots is the order of the bugs**: what loses data first, refactors last
   (a behaviour-preserving extraction only after every lot editing those files).
 - **A gate only the user can pass** is named in the reason of the lot it follows, with what
@@ -153,7 +164,8 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
 - `map check <feature>` in a screen, then the whole check once before the commit: it runs the
   reproductions itself, and fails on one that passes.
 - **Read each lot as its implementer will**: `map brief <feature>/<lot>`. A place that reads
-  wrong there, or a test under the wrong piece, is corrected now.
+  wrong there, or a test under the wrong piece, is corrected now. So is a lot's reason that
+  names what none of its places shows (`spec-tasks` § "Cutting the lots").
 - **Apply each proposed change of the database** with the repository's command (`repository.md`
   § "Commands") and read what differs: it is what the reviewer will read on the card, so it holds
   the change and nothing beside it. The check does not apply one, and the render only warns when
@@ -162,7 +174,8 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
   commit, and any diagnosed bug the plan holds no piece for, with the reason. The reviewer reads
   the bugs, their pieces and the points to confirm on the page; do not restate them.
 - **The plan is approved with its delivery**, on the reviewer's word and by the approval command
-  alone. The approval keeps each reproduction as written and what it saw that day. The next
+  alone. The approval keeps each reproduction as written, with what it rests on in its own file,
+  and what it saw that day. The next
   stage is `feature-implement`, in a fresh session.
 
 ## Guardrails

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { parseIntent } from '../intent-md';
 import { deriveNarratives, renderDeliveryPage, renderPlanPage } from '../render';
-import { assemblePlans, idsToKeep, type PlanSite } from '../plan';
+import { assemblePlans, idsToKeep, UNPLANNED, type PlanSite, type PlanTodo, type StaticSite } from '../plan';
 import { SourceIndex } from '../source-index';
 import type { SourceIndexDocument, Story } from '../stack';
 import { LAYOUT } from './layout';
@@ -280,6 +280,133 @@ describe('explicit piece splits on review pages', () => {
   });
 });
 
+describe('a piece that is new since the approval', () => {
+  const TESTS = 'tests/test_checkout.py';
+  const REPRODUCED = 'a refund reaches the card';
+  const TO_WRITE = 'a refund is refused twice';
+
+  /** The approval holds `#deduct-the-card`, and not `#refund-to-card`: a reproduction, a test to write, a test
+   *  that goes, a comment on the reproduction, a document. `changed` is what its section says after its reason. */
+  function joined({ changed = '', bug = true } = {}) {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites).map((s) => ({ ...s, sentence: s.slug === 'refund-to-card' ? 'Return the amount.' : 'Deduct the amount.' }));
+    const tag = { feature: 'gift-cards', slug: 'refund-to-card', column: 1 };
+    const todo: PlanTodo = { ...tag, file: TESTS, line: 4, title: REPRODUCED, rule: null, tier: 'unit', written: true, reproduction: true, body: 'abcdef123456', run: null };
+    const todos: PlanTodo[] = [todo, { ...todo, line: 9, title: TO_WRITE, written: false, reproduction: false, body: null }];
+    const statics: StaticSite[] = [
+      { ...tag, file: TESTS, line: 20, text: 'The override goes.', removes: true, on: 'test "an old refund"' },
+      { ...tag, file: TESTS, line: 3, text: 'It also reads the balance.', removes: false, on: `test "gift-cards#refund-to-card: ${REPRODUCED}"` },
+      { ...tag, file: 'docs/refunds.md', line: 1, text: 'The page tells the refund.', removes: false, on: null },
+    ];
+    const deduct = '# Gift cards\n\n## #deduct-the-card\n\nDeduct the balance.\n';
+    const build = (all: boolean, md: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites: all ? sites : sites.filter((s) => s.slug === 'deduct-the-card'), statics: all ? statics : [], todos: all ? todos : [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const lots = (slugs: string) => `\n## Delivery\n\n- **cards** ${slugs} — together\n`;
+    const before = build(false, `${deduct}${lots('#deduct-the-card')}`);
+    const section = `## #refund-to-card\n\nReturn the amount to the card.\n\nThe customer keeps one balance.\n\n${changed}`;
+    const plan = build(true, `${deduct}\n${bug ? '## Bug: A refund is lost\n\nThe card stays empty.\n\nChanged: **The refund bug joins the plan.** It was found on the way.\n\n' : ''}${section}${lots('#deduct-the-card #refund-to-card')}`, before);
+    const delta = plan.delta!.find((d) => d.name === '#refund-to-card')!;
+    expect(delta.state).toBe('new');
+    return { plan, index, delta };
+  }
+
+  const card = (html: string) => /<section[^>]*id="piece-refund-to-card"[\s\S]*?<\/section>/.exec(html)![0];
+  const rows = (html: string) => [...html.matchAll(/<div class="dl \w+"><span class="sign">[^<]*<\/span><span class="facet">([^<]*)<\/span>/g)].map((m) => m[1]);
+
+  it('prints no second copy of its card on the plan page', () => {
+    const { plan, index } = joined();
+    const html = card(renderPlanPage(plan, [], [], index));
+    expect(html).toContain('new since your approval</a>');
+    expect(html).not.toContain('class="pfold since"');
+    for (const text of ['Return the amount to the card.', 'The customer keeps one balance.', REPRODUCED, TO_WRITE, 'The override goes.', 'The page tells the refund.']) expect(html).toContain(text);
+  });
+
+  it('keeps its own edit and the answer to it on the plan page, without the lines of the card', () => {
+    const { plan, index } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked.\n' });
+    const html = card(renderPlanPage(plan, [], [], index));
+    const since = html.slice(html.indexOf('class="pfold since"'));
+    expect(since).toContain('Refunds join the plan');
+    expect(since).toContain('class="verdict"');
+    expect(since).not.toContain('class="plan-update"');
+    expect(since).not.toContain('class="legend"');
+    expect(rows(since)).toEqual([]);
+  });
+
+  it('says on both pages that a Changed: is owed', () => {
+    const { plan, index } = joined({ bug: false });
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) expect(card(html)).toContain('says no <code>Changed:</code>');
+  });
+
+  it('keeps on both pages what its commits did beyond the plan', () => {
+    const { plan, index, delta } = joined();
+    delta.unclaimed.push({ facet: UNPLANNED, sign: '+', text: 'file shop/other.py — changed, and no place of the plan names it' });
+    expect(rows(card(renderPlanPage(plan, [], [], index)))).toEqual(['file']);
+    expect(rows(card(renderDeliveryPage(plan, [], index)))).toContain('file');
+  });
+
+  it('keeps on both pages the lines that several edits leave unnamed', () => {
+    const { plan, index, delta } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked. → code "Return the amount"\n\nChanged: **One balance is kept.** Two confused them. → reason "keeps one balance"\n' });
+    expect(delta.edits).toHaveLength(2);
+    expect(delta.unclaimed.length).toBeGreaterThan(0);
+    for (const page of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      const flagged = card(page).split('Lines no edit names:')[1];
+      expect(rows(flagged)).toHaveLength(delta.unclaimed.length);
+    }
+  });
+
+  it('leaves its statement and the tests its lot lists out of its delivery rows', () => {
+    const { plan, index } = joined();
+    const html = renderDeliveryPage(plan, [], index);
+    const piece = card(html);
+    expect(piece.split('Return the amount to the card.')).toHaveLength(2);
+    expect(piece).toContain('The customer keeps one balance.');
+    expect(piece).toContain('Return the amount.');
+    expect(piece).toContain('The page tells the refund.');
+    const ledger = html.slice(html.indexOf('class="pbox ledger"'), html.indexOf('<section', html.indexOf('class="pbox ledger"')));
+    for (const text of [REPRODUCED, TO_WRITE, 'The override goes.']) expect(ledger).toContain(text);
+    for (const text of [TO_WRITE, 'The override goes.']) expect(piece).not.toContain(text);
+    // The lot draws no comment that stands on a reproduction: the piece keeps it, with the reproduction's title.
+    const kinds = rows(piece);
+    expect(kinds.filter((k) => ['statement', 'reproduction', 'test written', 'test to write', 'test goes'].includes(k))).toEqual([]);
+    expect(kinds.filter((k) => k === 'test changes')).toHaveLength(1);
+    expect(ledger).not.toContain('It also reads the balance.');
+    expect(piece).toContain('It also reads the balance.');
+  });
+
+  it('keeps the lines of its own edit beside the answer on the delivery page', () => {
+    const { plan, index } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked.\n' });
+    const piece = card(renderDeliveryPage(plan, [], index));
+    const edit = piece.slice(piece.indexOf('class="edit"'), piece.indexOf('class="verdict"'));
+    for (const text of [REPRODUCED, TO_WRITE, 'The override goes.']) expect(edit).toContain(text);
+  });
+});
+
+describe('a reproduction whose fixture was edited since the approval', () => {
+  it('draws on the delivery page the helper as approved and as it stands, under the edit that says why', () => {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites);
+    const reproduction = (basket: string): PlanTodo => ({ feature: 'gift-cards', slug: 'refund-to-card', column: 1, file: 'tests/test_checkout.py', line: 4, title: 'a refund reaches the card', rule: null, tier: 'unit', written: true, reproduction: true, body: 'abcdef123456', run: null, helpers: [{ name: 'basket', hash: basket }, { name: 'RATES', hash: 'r1' }] });
+    const build = (basket: string, changed: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites, statics: [], todos: [reproduction(basket)], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(`# Gift cards\n\n## #deduct-the-card\n\nDeduct the balance.\n\n## #refund-to-card\n\nReturn the amount.\n${changed}\n## Delivery\n\n- **cards** #deduct-the-card #refund-to-card — together\n`, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const plan = build('b2', '\nChanged: **The basket holds a second book.** No test held two.\n', build('b1', ''));
+    const html = renderDeliveryPage(plan, [], index);
+    const edit = /<section[^>]*id="piece-refund-to-card"[\s\S]*?<\/section>/.exec(html)![0].split('class="edit"')[1];
+    const rows = [...edit.matchAll(/<div class="dl \w+"><span class="sign">([^<]*)<\/span><span class="facet">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/div>/g)].map((m) => `${m[1]} ${m[2]} ${m[3].replace(/<[^>]+>/g, '')}`);
+    expect(rows).toEqual([
+      'was reproduction test_checkout.py:4 — a refund reaches the card basket, which it rests on, as approved: b1',
+      'now reproduction test_checkout.py:4 — a refund reaches the card basket, which it rests on, as it stands: b2',
+    ]);
+  });
+});
+
 describe('references to declarations introduced by a plan', () => {
   it('labels refactoring on plan and delivery cards without presenting its marker as prose', () => {
     const { plan, index } = example(false, true);
@@ -322,6 +449,38 @@ describe('references to declarations introduced by a plan', () => {
       expect(markers(html).length).toBeGreaterThan(0);
       expect(html).toContain(`class="pline built" data-declaration="${FILE}#refund"`);
       expect(html).not.toMatch(/>charge<\/a> <button/);
+    }
+  });
+
+  it('draws a built place as its clause: what it expected is the frozen chain\'s to tell, against what was seen', () => {
+    const { plan, index } = example();
+    const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
+    const place = { change: 'changed' as const, file: FILE, fn: 'pay', sentence: 'The amount due loses the balance.', expect: "{'due': 6}", distinct: [] };
+    piece.sites = [];
+    piece.built.sites = [`changed ${FILE} in pay — The amount due loses the balance. ⇒ {'due': 6}`];
+    piece.frozen = [{ file: 'tests/test_checkout.py', title: 'the amount due loses the balance', failure: null, crossed: [{ ...place, crossings: [{ watch: { due: 10 }, expect: { due: 6 } }] }] }];
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      expect(html).toContain('<span class="pair wrong"><span class="k">due</span> <code>10</code> <span class="should">should be <code>6</code></span></span>');
+      expect(html).toMatch(/<div class="pline built"[^>]*><span class="mark done">built<\/span><span class="where">.*?<\/span><span class="clause">The amount due loses the balance\.<\/span><\/div>/);
+    }
+  });
+
+  it('draws the place a comment named with its id, and once built opens it where its built call stands', () => {
+    const { plan, index } = example();
+    const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
+    const hook: StaticSite = { feature: 'gift-cards', slug: piece.slug, place: 'spent-card', file: FILE, line: 20, column: 7, text: 'A hook refuses a spent card.', removes: false, on: null };
+    piece.statics = [hook];
+    expect(renderPlanPage(plan, [], [], index)).toMatch(/<div class="pline" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark">comment<\/span><span class="where"><a [^>]*>checkout.py:20<\/a> <small [^>]*>:spent-card<\/small><\/span>/);
+    // Built: the comment is gone, and its line as approved finds the call by the id the approval kept.
+    const HOOK = `changes ${FILE} — A hook refuses a spent card.`;
+    piece.statics = [];
+    piece.built.comments = [HOOK, 'changes docs/balances.md — Explain balances.'];
+    piece.ids = { ...piece.ids, 'spent-card': HOOK };
+    piece.marks = [{ ...piece.sites[0], change: 'built', place: 'spent-card', line: 21, column: 5, fn: 'refuse_spent', sentence: '' }];
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      expect(html).toMatch(/<div class="pline built" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark done">built<\/span><span class="where"><a [^>]*checkout.py:21:5"[^>]*>checkout.py:21<\/a> <code>refuse_spent<\/code> <small [^>]*>:spent-card<\/small><\/span>/);
+      // A comment that named no place is its file, as before.
+      expect(html).toMatch(/<div class="pline built"><span class="mark done">built<\/span><span class="where"><[^>]*>balances.md</);
     }
   });
 

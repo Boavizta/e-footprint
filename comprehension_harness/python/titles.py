@@ -11,7 +11,8 @@ commit.
   empty body is a test to write, and ``@reproduces("…")`` a written test that fails today for a bug to fix
   (``declare.py``). A written test declared with a title carries ``body``, a short hash of its lines from its
   ``def`` down: what an approval holds of a reproduction, which is not edited to pass. A reproduction is one
-  test: a parametrized one is refused.
+  test: a parametrized one is refused. It carries ``helpers`` too, what it rests on in its own file, each by its
+  name and the hash of its lines (``rests_on``): a fixture changed under a test changes what the test runs on.
 - A stand is the line that opens a test, a class or another declaration of the file or of a class: its first
   decorator when it has one. ``definitionLine`` marks the declaration after decorators, so ``@planned``
   comments can bind across blank lines and from inside the decorator header.
@@ -115,12 +116,62 @@ def declared_title(function, file: str) -> tuple[str, str | None]:
     return arguments[0].value, kind
 
 
+def lines_hash(lines: list[str], first: int, last: int) -> str:
+    """The lines ``first`` to ``last`` of a file, hashed, their indentation and the spaces that end a line left
+    out."""
+    written = "\n".join(line.rstrip() for line in lines[first - 1:last])
+    return hashlib.sha1(textwrap.dedent(written).encode()).hexdigest()[:12]
+
+
 def body_hash(function, lines: list[str]) -> str:
     """A test as written, hashed: its lines from its ``def`` down. Its decorators are left out, so a
-    reproduction declared a written test under the same title keeps its hash; so are its indentation and the
-    spaces that end a line."""
-    written = "\n".join(line.rstrip() for line in lines[function.lineno - 1:function.end_lineno])
-    return hashlib.sha1(textwrap.dedent(written).encode()).hexdigest()[:12]
+    reproduction declared a written test under the same title keeps its hash."""
+    return lines_hash(lines, function.lineno, function.end_lineno)
+
+
+def is_fixture(node) -> bool:
+    return (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and any(decorator_name(decorator) == "fixture" for decorator in node.decorator_list))
+
+
+def declared_name(statement) -> str | None:
+    """The name a statement of the file's top level declares: a function's, a class's, a variable's."""
+    if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return statement.name
+    if not isinstance(statement, (ast.Assign, ast.AnnAssign)):
+        return None
+    target = statement.targets[0] if isinstance(statement, ast.Assign) else statement.target
+    return target.id if isinstance(target, ast.Name) else None
+
+
+def named_by(node, top: dict) -> set[str]:
+    """The declarations of the file's top level (``top``, by name) that one names: those whose name it reads and
+    binds nowhere itself, and the fixtures its parameters ask for, where pytest fills them (a test, a fixture)."""
+    inside = [inner for inner in ast.walk(node) if inner is not node]
+    filled = is_test_function(node) or is_fixture(node)
+    parameters = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs] if filled else []
+    asked = {parameter.arg for parameter in parameters}
+    declarations = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    bound = ({inner.id for inner in inside if isinstance(inner, ast.Name) and not isinstance(inner.ctx, ast.Load)}
+             | {inner.arg for inner in inside if isinstance(inner, ast.arg)}
+             | {inner.name for inner in inside if isinstance(inner, declarations)})
+    read_there = {inner.id for inner in inside if isinstance(inner, ast.Name)} - bound
+    return {name for name in top if name in read_there or (name in asked and is_fixture(top[name]))}
+
+
+def rests_on(test, top: dict, lines: list[str]) -> list[dict]:
+    """What a test rests on in its own file, each by its name and the hash of its lines, decorators included: the
+    fixtures it asks for and the functions, classes and constants of the file's top level it names, then what
+    those name in turn. A ``conftest.py`` is not followed: which one fills a parameter is pytest's to say, not
+    one file's text. Nor is what the test does not name: a fixture used by every test, a mark of the module."""
+    found, to_read = set(), [test]
+    while to_read:
+        for name in named_by(to_read.pop(), top) - found:
+            if top[name] is not test:
+                found.add(name)
+                to_read.append(top[name])
+    return [{"name": name, "hash": lines_hash(lines, opening_line(top[name]), top[name].end_lineno)}
+            for name in sorted(found)]
 
 
 def journey_name(node) -> str | None:
@@ -175,6 +226,7 @@ def read(file: str, text: str) -> dict:
     constants = {node.targets[0].id: node.value.value for node in tree.body
                  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
                  and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)}
+    top = {declared_name(node): node for node in tree.body if declared_name(node)}
 
     def visit(statements, collected: bool, journey: str | None) -> None:
         for node in statements:
@@ -191,7 +243,7 @@ def read(file: str, text: str) -> dict:
                     answer["tests"].append({"title": title, "line": line, "column": column,
                                             "planned": declared_by == "planned_test",
                                             **({"reproduction": True} if declared_by == "reproduces" else {}),
-                                            **({"body": body_hash(node, lines)}
+                                            **({"body": body_hash(node, lines), "helpers": rests_on(node, top, lines)}
                                                if declared_by in ("titled", "reproduces") else {})})
                 answer["stands"].append(declaration_stand(node, f'test "{title}"' if test else node.name,
                                                           title if test else None))

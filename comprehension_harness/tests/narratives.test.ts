@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { config } from '../config';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, renderNarrativePage } from '../render';
 import { SourceIndex } from '../source-index';
@@ -116,6 +117,51 @@ describe('narratives scoped to the test body', () => {
     expect(setup.reachedBy.flatMap((r) => r.titles)).toContain('test_charges_the_total_with_tax');
     expect(setup.crossedBy).toEqual([]);
     expect(body.crossedBy).toEqual([{ narrative: TITLE, at: 1, step: null }]);
+  });
+});
+
+describe('step revisits', () => {
+  it('keeps separated visits in order and expands a consecutive group to its own description and watches', () => {
+    const { index, stories, canonical } = example();
+    const visit = (hit: StoryHit, atMs: number): StoryHit => ({ ...hit, atMs, watch: { amount: atMs } });
+    const event = canonical.hits.find((h) => h.kind === 'event' && h.phase === 'call')!;
+    const charge = canonical.hits.find((h) => h.site.fn === 'charge' && h.phase === 'call')!;
+    const basket = stories.find((s) => s.test === 'test_builds_then_pays')!.hits.find((h) => h.site.fn === 'Basket.total')!;
+    charge.sentence = 'The amount **is charged** by `charge`.';
+    canonical.hits = [event, visit(charge, 1), basket, visit(charge, 2), visit(charge, 3)];
+    const narratives = deriveNarratives([canonical], index);
+    const [narrative] = narratives;
+    const html = renderNarrativePage(narrative, [canonical], narratives, index, { entries: [], byKey: new Map() });
+    const main = html.split('<section class="narr"')[1].split('</section>')[0];
+    expect([...main.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      narrative.steps[0].id, narrative.steps[1].id, narrative.steps[0].id,
+    ]);
+    expect(main.match(new RegExp(`id="${narrative.slug}-step-1"`, 'g'))).toHaveLength(1);
+    const revisit = main.match(/<details class="step-revisit"[^]*?<\/details>/)![0];
+    const summary = revisit.match(/<summary>.*?<\/summary>/)![0];
+    expect(summary).toContain('<b>1</b><span class="node app">shop/checkout.py</span>');
+    expect(summary).toContain('<span class="revisit-description">The amount <b>is charged</b> by <code>charge</code>.</span>');
+    expect(summary).toContain('<span class="revisit-number">Visits 2–3</span>');
+    expect(summary).not.toContain('<a ');
+    expect(revisit.split('</summary>')[1]).toMatch(/The amount <b>is charged<\/b> by <a [^>]+>charge<\/a>/);
+    expect(revisit).toContain('stop 2</b> <small>+2 ms</small>');
+    expect(revisit).toContain('stop 3</b> <small>+3 ms</small>');
+    expect(revisit).toContain('<span class="k">amount</span><code>3</code>');
+    expect(revisit).not.toContain('stop 1</b>');
+  });
+
+  it('numbers consecutive first visits and a later revisit across events for a step without a watch', () => {
+    const { index, canonical } = example(false);
+    const event = canonical.hits.find((h) => h.kind === 'event' && h.phase === 'call')!;
+    const charge = canonical.hits.find((h) => h.site.fn === 'charge' && h.phase === 'call')!;
+    const host = { file: join(config.source.app[0], 'example.py'), line: 12, column: 1, fn: 'submit' };
+    const saved = { ...host, line: 26, fn: 'save' };
+    canonical.hits = [event, { ...charge, stack: [host] }, { ...charge, stack: [host] }, { ...event }, { ...charge, stack: [saved] }];
+    const narratives = deriveNarratives([canonical], index);
+    const html = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() });
+    expect(html).toMatch(/only this caller at the stops shown \(2 checked\)[^]*?Visits 1–2/);
+    expect(html).toMatch(/Step 1 runs inside [^]*?>save<\/a>[^]*?only this caller at the stops shown \(1 checked\)[^]*?<span class="revisit-number">Visit 3<\/span>/);
+    expect(html).toContain('class="step step-revisit-body without-watch"');
   });
 });
 

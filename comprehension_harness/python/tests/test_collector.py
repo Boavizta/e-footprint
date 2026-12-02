@@ -273,6 +273,26 @@ def test_a_reproduction_has_a_story_that_says_how_it_fails_whatever_it_crossed(p
     assert (refunds["hits"], refunds["state"], refunds["failure"]["line"]) == ([], "xfailed", 19)
 
 
+def test_a_failure_is_recorded_without_the_colours_of_the_run(project):
+    """pytest colours the two sides of a comparison for a terminal: a story is read on a page."""
+    around = {file: text for file, text in PROJECT.items() if not file.startswith("checks/")}
+    root = project({**around, "checks/test_checkout.py": '''
+        from comprehension_harness.python.declare import reproduces
+
+
+        @reproduces("gift-cards#deduct-the-card: a card that paid is spent")
+        def test_spent():
+            assert {"card": "kept"} == {"card": "spent"}
+    '''})
+
+    done = run_tests(root, "--color=yes")
+
+    assert done.returncode == 0 and "\x1b[" in done.stdout, done.stdout + done.stderr
+    [story] = stories_of(root)
+    assert story["failure"]["message"] == ("AssertionError: assert {'card': 'kept'} == {'card': 'spent'}\n  \n"
+                                           "  Differing items:\n  {'card': 'kept'} != {'card': 'spent'}")
+
+
 BUILT = '''
     from shop.narrate import built, planned, template_call
 

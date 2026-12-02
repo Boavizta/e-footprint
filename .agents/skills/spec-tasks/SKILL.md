@@ -37,8 +37,8 @@ commit.
   change with it.
 - **Choose implementation order here; `plan.md` piece sections keep their review order.**
   Order lots and their pieces by what must be built first.
-- **Pieces in the order their commits can be made**: each commit passes the types and the tests
-  related to what it changed. A piece that cannot hold alone is committed with the piece it
+- **Pieces in the order their commits can be made**: each commit passes a piece's gate
+  (`repository.md` § "Gates"). A piece that cannot hold alone is committed with the piece it
   needs; say so in the lot's reason.
 - **A planned case goes to the piece at whose commit it can be written.** A case that needs a
   later piece's behaviour moves to that piece, word for word.
@@ -46,6 +46,11 @@ commit.
   journey is run.
 - **A gate only the user can pass** (a check on a device, a production operation, a reading that
   decides later work) is named in the reason of the lot it follows, with what waits on it.
+- **A reason that says another lot makes something reachable names the case that holds it**:
+  "before X, which lets Y" names the test in which Y happens, in the lot that makes it
+  reachable. An order no case holds is held by nobody.
+- **A lot's reason counts nothing its places do not show.** A file, a copy or a caller it names
+  is one a place of the lot stands in: no tool sets a reason against the places.
 - What usually belongs in one lot in this project: `repository.md` § "Lots".
 
 ### Difficulty
@@ -70,6 +75,8 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
   complete behaviour, a boundary, a failure or input combinations, even when a narrative crosses
   the same code. Start from the plan's rule owners and add only coverage they do not hold. A
   title whose reason is not plain from its words gets a comment above it.
+- **A clause that states an order, a format or a wording a user sees is in a title too.** A
+  title is what a test holds; a clause alone is held by whoever reads the code.
 - **Crossing a branch does not assign its assertions.** Extend a narrative case only when the
   assertion helps answer its central question (`workflow.md` § "Narratives and test ownership").
   Otherwise use an ordinary test at the appropriate level. A narrative still asserts the

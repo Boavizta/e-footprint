@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ function repository(journeys: string[] = []) {
   put('comprehension.config.json', JSON.stringify({
     cache: 'cache', docs: 'docs',
     commands: { journeys, tool: [process.execPath, '-e', 'require("node:fs").writeFileSync("unexpected-run", "tool")'], tests: [] },
-    tests: { journeys: '^tests/journeys/', narrative: [] },
+    tests: { roots: ['tests/'], journeys: '^tests/journeys/', narrative: [] },
   }));
   const intent = '# Example\n\n## The change\n\nBuild a model.\n';
   put('docs/features/example/spec.md', intent);
@@ -48,6 +48,60 @@ describe('map narrative, step and where', () => {
       '  2. It is shown.', '     src/list.ts:9  in List', '     ↳ after the-rows — The answer renders the list.'].join('\n'));
     expect(ask('step', 'the-list-opens#2')).toContain('↳ after the-rows — The answer renders the list.');
     expect(ask('where', 'readRows')).toContain('arrival the-rows of the-list-opens, needed by step 2  src/read.ts:5  in readRows');
+  });
+});
+
+describe('map and the stories its snapshot leaves out', () => {
+  /** A repository whose build and whose test runs are scripts, each writing a line of `ran`. A build lists as
+   *  stale the entries of `stale.json` whose story file is there; a test run takes the files it is given off
+   *  that list, as a run that records them again, and fails when told to. */
+  function stale(entries: Array<{ file: string; command: string[] | null }>) {
+    const made = repository();
+    const story = (file: string) => `cache/stories/${file.replace(/\//g, '__')}.json`;
+    made.put('comprehension.config.json', JSON.stringify({ cache: 'cache', docs: 'docs',
+      commands: { journeys: [], tool: [process.execPath, 'build.mjs'], tests: [] }, tests: { roots: ['tests/'], journeys: '^tests/journeys/', narrative: [] } }));
+    made.put('build.mjs', `import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+      appendFileSync('ran', 'build\\n');
+      const stories = readdirSync('cache/stories').map((f) => 'cache/stories/' + f);
+      mkdirSync('cache/map', { recursive: true });
+      writeFileSync('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', narratives: [], plans: [],
+        inputs: Object.fromEntries(stories.map((f) => [f, statSync(f).mtimeMs])), stale: JSON.parse(readFileSync('stale.json', 'utf8')).filter((s) => existsSync(s.story)) }));`);
+    made.put('record.mjs', `import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+      const files = process.argv.slice(2).filter((arg) => arg !== '--fail');
+      appendFileSync('ran', 'tests ' + files.join(' ') + '\\n');
+      writeFileSync('stale.json', JSON.stringify(JSON.parse(readFileSync('stale.json', 'utf8')).filter((s) => !files.includes(s.file))));
+      if (files.length < process.argv.length - 2) process.exit(1);`);
+    made.put('stale.json', JSON.stringify(entries.map((entry) => ({ ...entry, story: story(entry.file) }))));
+    for (const { file } of entries) made.put(story(file), '[]');
+    const ask = () => spawnSync(process.execPath, ['map.mjs'], { cwd: made.root, encoding: 'utf8' });
+    return { ...made, story, ask, ran: () => readFileSync(join(made.root, 'ran'), 'utf8').trim().split('\n') };
+  }
+  const record = [process.execPath, 'record.mjs'];
+
+  it('has the test file of a story that crossed a call now gone run again, then builds once more; a story no tool runs is named', () => {
+    const { put, ask, ran } = stale([{ file: 'tests/test_read.py', command: record }, { file: 'tests/test_draw.py', command: [...record, '--fail'] }, { file: 'tests/browser/test_page.py', command: null }]);
+    for (const file of ['tests/test_read.py', 'tests/test_draw.py', 'tests/browser/test_page.py']) put(file, '');
+    const first = ask();
+    expect(first.status, first.stderr).toBe(0);
+    expect(ran()).toEqual(['build', 'tests tests/test_read.py', 'tests tests/test_draw.py', 'build']);
+    expect(first.stderr).toContain(`map: tests/test_read.py crossed a call that is gone — running ${record.join(' ')} tests/test_read.py`);
+    expect(first.stderr).toContain('map: that run failed: its stories are those of tests that fail');
+    expect(first.stderr).toContain('map: tests/browser/test_page.py crossed a call that is gone, and its stories are left out — no tool runs it: run it, then ask again');
+    expect(first.stderr).not.toContain('did not record it again');
+    // The snapshot is then as fresh as its stories: the next question runs nothing.
+    expect(ask().stderr).toBe('');
+    expect(ran()).toHaveLength(4);
+  });
+
+  it('removes the story file of a test file that is gone, runs nothing for it, and says so that once', () => {
+    const { root, story, ask, ran } = stale([{ file: 'tests/test_gone.py', command: record }]);
+    const first = ask();
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.stderr).toBe('map: removed cache/stories/tests__test_gone.py.json: its test file, tests/test_gone.py, is gone\n');
+    expect(existsSync(join(root, story('tests/test_gone.py')))).toBe(false);
+    expect(ran()).toEqual(['build', 'build']);
+    expect(ask().stderr).toBe('');
+    expect(ran()).toHaveLength(2);
   });
 });
 
@@ -93,8 +147,115 @@ describe('map spec and optional screen journeys', () => {
   });
 });
 
+describe('map brief of a built piece', () => {
+  it('prints a place that is code as its clause, without what its planned call expected', () => {
+    const { root, put } = repository();
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [], plans: [{
+      feature: 'example', approved: { approvedOn: '2026-01-01', base: 'abc12345', file: 'docs/features/example/plan.approved.json' },
+      doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], lots: [], sections: [] }, groups: [], rules: [], moves: [], failures: [], delta: [],
+      pieces: [{
+        slug: 'cut', doc: { what: 'Cuts.', why: [], notes: [] }, bug: null, decidedIn: [], sites: [], statics: [], todos: [], sql: [], commits: [],
+        built: {
+          sites: ["changed src/due.ts in due — The amount due loses the card. ⇒ {'due': 6} ⇒ distinct id", "evidence src/due.ts in due — The card is not deducted. ⇒ {'due': total - card}"],
+          comments: ['changes docs/due.md — The page says a card ⇒ a deduction.'],
+        },
+      }],
+    }] }));
+    const asked = spawnSync(process.execPath, ['map.mjs', 'brief', 'example#cut'], { cwd: root, encoding: 'utf8' });
+    expect(asked.status, asked.stderr).toBe(0);
+    expect(asked.stdout).toContain(['    built       src/due.ts in due — The amount due loses the card.', '    built       docs/due.md — The page says a card ⇒ a deduction.',
+      "    evidence    src/due.ts in due — The card is not deducted. ⇒ {'due': total - card}  · gone with the fix"].join('\n'));
+  });
+});
+
+
+describe('map brief', () => {
+  it('tells the place a comment named by its id while it is planned, and by the function of its built call once it is code', () => {
+    const { root, put } = repository();
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('src/hooks.py', 'class Member:\n    # the comment that announces the hook\n\n    def pre_delete(self):\n        pass\n');
+    const piece = (slug: string, over: object) => ({ slug, sites: [], statics: [], todos: [], sql: [], doc: null, bug: null, decidedIn: [], built: { sites: [], comments: [] }, takenBack: { sites: [], comments: [] }, reproduced: [], marks: [], ids: {}, commits: [], ...over });
+    const HOOK = 'changes src/hooks.py — A can_delete hook names the holders that block.';
+    const DOC = 'changes docs/deletion.md — The page says which holders block.';
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [], plans: [{
+      feature: 'example', approved: null, doc: null, groups: [], rules: [], moves: [], failures: [], delta: null,
+      pieces: [
+        piece('hook-planned', { statics: [{ feature: 'example', slug: 'hook-planned', place: 'the-hook', file: 'src/hooks.py', line: 2, column: 7, text: 'A can_delete hook names the holders that block.', removes: false, on: null }] }),
+        piece('hook-built', { built: { sites: [], comments: [HOOK, DOC] }, ids: { 'the-hook': HOOK }, marks: [{ place: 'the-hook', file: 'src/member.py', line: 4, column: 9, fn: 'Member.can_delete' }] }),
+      ],
+    }] }));
+    const brief = (slug: string) => { const asked = spawnSync(process.execPath, ['map.mjs', 'brief', `example#${slug}`], { cwd: root, encoding: 'utf8' }); expect(asked.status, asked.stderr).toBe(0); return asked.stdout; };
+    const planned = brief('hook-planned');
+    expect(planned).toContain('  static   src/hooks.py:2  :the-hook — A can_delete hook names the holders that block.');
+    expect(planned).toContain("    once it is code: built('example#hook-planned:the-hook') stands where the change is");
+    const built = brief('hook-built');
+    // The call says where the code is, the file included: the hook may stand elsewhere than its comment did.
+    expect(built).toContain('    built       src/member.py in Member.can_delete — A can_delete hook names the holders that block.');
+    // A comment that named no place is its file, as before.
+    expect(built).toContain('    built       docs/deletion.md — The page says which holders block.');
+  });
+});
+
+/** A repository whose snapshot holds one plan, `example`, and what a verb of the map answers of it. */
+function planned(plan: Record<string, unknown>) {
+  const made = repository();
+  mkdirSync(join(made.root, 'cache/stories'), { recursive: true });
+  made.put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [], plans: [{
+    feature: 'example', approved: { approvedOn: '2026-01-01', base: 'abc12345', file: 'docs/features/example/plan.approved.json' },
+    doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], lots: [], sections: [] }, pieces: [], groups: [], rules: [], moves: [], failures: [], delta: [], ...plan,
+  }] }));
+  const ask = (...args: string[]) => {
+    const asked = spawnSync(process.execPath, ['map.mjs', ...args], { cwd: made.root, encoding: 'utf8' });
+    expect(asked.status, asked.stderr).toBe(0);
+    return asked.stdout;
+  };
+  return { ...made, ask };
+}
+
+describe('map reach', () => {
+  it('lists the tests that cross a built place through its `built` call, and names the built places that hold none', () => {
+    const site = (line: number, titles: string[]) => ({ file: 'src/read.ts', line, fn: 'read', reachedBy: [{ file: 'tests/test_read.py', tests: titles.length, titles }] });
+    const built = 'changed src/read.ts in read — Skip plots.';
+    const { ask } = planned({ pieces: [{
+      slug: 'skip-plots', sites: [site(9, ['reads a row'])], marks: [{ ...site(4, ['reads a row', 'skips a plot']), place: 'select' }], ids: { select: built }, statics: [], todos: [],
+      built: { sites: [built, 'removed src/draw.ts in draw — The plot goes.', 'evidence src/read.ts in read — A plot is read.'], comments: ['changes src/types.ts — The row loses its plot.', 'removes tests/test_draw.py — Its test goes.'] },
+    }] });
+    expect(ask('reach', 'example#skip-plots')).toBe([
+      '#skip-plots — 2 tests in 1 file reach its 2 sites today   (the number after a title: how many of the 2 it reaches)', '',
+      'tests/test_read.py — 2', '    reads a row  · 2', '    skips a plot  · 1', '',
+      'NOT LISTED ABOVE — the tests of 2 built places that hold no `built` call: crossed by no run, so find them by the symbol', '    removed src/draw.ts in draw', '    changes src/types.ts', '', '',
+    ].join('\n'));
+  });
+});
+
+describe('map plan and its delivery', () => {
+  it('lists under the lots the files the commits of two pieces or more changed, with the pieces', () => {
+    const piece = (slug: string, ...files: string[]) => ({ slug, commits: [{ sha: `${slug}0000`, files: files.map((file) => ({ file })) }] });
+    const { ask } = planned({
+      doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], sections: [], lots: [{ slug: 'rows', difficulty: 'easy', pieces: ['read', 'draw', 'sort'], screens: [], reason: 'One screen.' }] },
+      lotsLeft: { rows: { sites: 0, tests: 0, cases: 0 } },
+      pieces: [piece('read', 'src/read.ts', 'src/rows.ts'), piece('draw', 'src/rows.ts', 'src/draw.ts'), piece('sort', 'src/sort.ts', 'CHANGELOG.md', 'src/rows.ts'), piece('wrap', 'CHANGELOG.md')],
+    });
+    expect(ask('plan', 'example')).toContain(['  lot rows (easy) — delivered: #read #draw #sort', '    One screen.',
+      '  Files the commits of two pieces or more changed — 2:', '    CHANGELOG.md — #sort #wrap', '    src/rows.ts — #read #draw #sort', ''].join('\n'));
+  });
+});
 
 describe('map affected work', () => {
+  it('marks as named by no edit the lines that owe one, below the note and the lines beside, which owe none', () => {
+    const edit = (what: string) => ({ change: { what, why: 'Why.', commits: [] }, lines: [] });
+    const unit = (name: string, ...unclaimed: Array<{ facet: string; text: string }>) => ({ kind: 'piece', name, state: 'changed', reason: 'given', facets: [],
+      edits: [edit('One'), edit('Two')], unclaimed: unclaimed.map((l) => ({ sign: '+', ...l })) });
+    const note = { facet: 'notes', text: 'The trial runs on a copy.' };
+    const beside = { facet: 'beside', text: 'function src/read.ts in read — changed, and no place of the plan names it' };
+    const { ask } = planned({ delta: [unit('#listed', note, beside), unit('#owed', { facet: 'sites', text: 'changed src/read.ts in read — Skip plots.' }, note)] });
+    const [listed, owed] = ask('plan', 'example').split('changed piece #owed');
+    expect(listed).toContain(['    + notes: The trial runs on a copy.', `    + beside: ${beside.text}`].join('\n'));
+    expect(listed).not.toContain('NAMED BY NO EDIT');
+    expect(owed).toContain(['    + notes: The trial runs on a copy.', '    NAMED BY NO EDIT:', '      + sites: changed src/read.ts in read — Skip plots.'].join('\n'));
+  });
+
   it('prints affected annotations and complete split scopes with their approved and proposed behavior', () => {
     const { root, put } = repository();
     mkdirSync(join(root, 'cache/stories'), { recursive: true });

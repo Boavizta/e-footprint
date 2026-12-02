@@ -21,13 +21,14 @@
  * `comprehension_harness/map-build.ts` (the narratives) and `comprehension_harness/journey-render.ts` (the specs) write under
  * `map/` of the project's cache, so an answer costs a process start. Each snapshot lists the
  * files it was read from with their modification times; when one moved, the snapshot is rebuilt
- * first (a few seconds), and when source moved under the stories, the narrative tests are run again
- * before that. With screen journeys disabled, `spec` reads spec.md directly and needs no snapshot.
+ * first (a few seconds). A story file that crossed a call now gone has its test file run again and the
+ * snapshot rebuilt once more; when the rebuild fails, the narrative tests are run again. With screen
+ * journeys disabled, `spec` reads spec.md directly and needs no snapshot.
  * What cannot be refreshed from here (a journey test newer than its captures needs a
  * browser run) fails with the command to run. `--stale-ok` answers from what is there.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logMapEvent } from './map-log.mjs';
@@ -82,7 +83,7 @@ function snapshot() {
   // A moved file only needs the rebuild: a step whose line shifted is found again by its sentence. The rebuild
   // fails when a narrative's story names a call that is gone or reworded; then that narrative's tests run again.
   usage.refreshed.push('narratives-snapshot');
-  if (stories > 0 && run(tool('map-build.ts'))) return read(SNAPSHOT);
+  if (stories > 0 && run(tool('map-build.ts'))) return fresh(read(SNAPSHOT));
   const tests = new Set();
   for (const n of map?.narratives ?? []) {
     const files = new Set([n.file, ...n.steps.map((s) => s.file), ...n.arrivals.map((a) => a.file), ...n.branches.map((b) => b.file)]);
@@ -93,7 +94,37 @@ function snapshot() {
   usage.refreshed.push('narrative-tests');
   if (!run(TESTS, ...tests)) fail(`the narrative tests fail: the map cannot be rebuilt until they pass (${typed(TESTS, ...tests)})`);
   if (!run(tool('map-build.ts'))) fail(`${TOOLS}/map-build.ts failed (above). If it names a story older than its source, run that test file: ${typed(TESTS, '<file>')}`);
-  map = read(SNAPSHOT);
+  return fresh(read(SNAPSHOT));
+}
+
+/** The snapshot just built, once its stories are those of the source. A story file it lists as stale was left
+ *  out of it. One whose test file is gone is removed from the cache, and said then: nothing would record it
+ *  again. Of another, a call the story crossed is gone: a run of its test file records it again, with the
+ *  command the configuration gives that file. Then the snapshot is built once more. A failing run still
+ *  records: only a narrative's stops the map, since a failing narrative has no steps to report. What is still
+ *  stale after that stays left out, and is named with what records it. */
+function fresh(map) {
+  const gone = (map.stale ?? []).filter((s) => mtime(s.file) === null);
+  for (const s of gone) {
+    rmSync(join(ROOT, s.story), { force: true });
+    note(`removed ${s.story}: its test file, ${s.file}, is gone`);
+  }
+  const runs = new Map();
+  for (const s of map.stale ?? []) if (s.command && !gone.includes(s)) runs.set(JSON.stringify(s.command), [...(runs.get(JSON.stringify(s.command)) ?? []), s.file]);
+  if (gone.length || runs.size) {
+    usage.refreshed.push('stale-stories');
+    for (const [key, files] of runs) {
+      const command = JSON.parse(key);
+      note(`${files.join(', ')} crossed a call that is gone — running ${typed(command, ...files)}`);
+      if (run(command, ...files)) continue;
+      const narrative = files.filter((file) => config.tests.narrative.some((folder) => file.startsWith(folder)));
+      if (narrative.length) fail(`the narrative tests fail: the map cannot be rebuilt until they pass (${typed(command, ...narrative)})`);
+      note('that run failed: its stories are those of tests that fail');
+    }
+    if (!run(tool('map-build.ts'))) fail(`${TOOLS}/map-build.ts failed (above)`);
+    map = read(SNAPSHOT);
+  }
+  for (const s of map.stale ?? []) note(`${s.file} crossed a call that is gone, and its stories are left out — ${s.command ? `its run did not record it again: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
   return map;
 }
 
@@ -353,9 +384,17 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
   const toWrite = piece.todos.filter((t) => !t.written).length;
   const done = piece.sites.length + piece.statics.length + toWrite === 0 && everBuilt.length + piece.todos.length > 0;
   const commits = piece.commits.map((c) => c.sha.slice(0, 8)).join(', ');
+  // The place a comment named holds no function on its line: its `built` call says where the code is, as a
+  // call's line does.
+  const whereBuilt = (line) => {
+    const id = line.startsWith('changes ') ? Object.keys(piece.ids ?? {}).find((place) => piece.ids[place] === line) : undefined;
+    const mark = id === undefined ? undefined : (piece.marks ?? []).find((m) => m.place === id);
+    return mark ? `changes ${mark.file} in ${mark.fn}${line.slice(line.indexOf(' — '))}` : line;
+  };
   const builtLine = everBuilt.length || piece.commits.length
     ? [`  built: ${plural(builtLines.length, 'place')}${piece.todos.length > toWrite ? `, ${plural(piece.todos.length - toWrite, 'test')} written` : ''} — ${commits ? `git show ${commits}` : 'no commit names the piece'}`,
-      ...builtLines.map((line) => `    built       ${line.replace(/^(?:changed|changes) /, '')}`),
+      // A place that is code is its clause: what its `planned` call expected went with the call, and is watched by nothing.
+      ...builtLines.map((line) => `    built       ${whereBuilt(line).replace(/^((?:changed|added|removed) \S+ in \S+ — .*?) ⇒ .*$/, '$1').replace(/^(?:changed|changes) /, '')}`),
       ...goneEvidence.map((line) => `    evidence    ${line.slice('evidence '.length)}  · gone with the fix`),
       ...takenBack.map((line) => `    TAKEN BACK  ${line.replace(/^(?:changed|changes) /, '')}  · read as built, and is not: its "Changed:" says why`)]
     : [];
@@ -379,6 +418,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
   if (piece.decidedIn.length) out.push(`  also decided in: ${piece.decidedIn.map((d) => `"${d.title}"`).join(', ')}`);
   // What a place says it should see: values, and the keys each crossing should see its own of.
   const should = (x) => `${x.expect ? `  · should see ${x.expect}` : ''}${x.distinct?.length ? `  · each crossing its own ${x.distinct.join(', ')}` : ''}`;
+  const onceCode = (x) => (x.place ? [`    once it is code: built('${x.feature}#${x.slug}:${x.place}') stands where the change is`] : []);
   const siteHead = (x) => {
     const inside = x.crossedBy.map((c) => `${c.narrative}${c.step ? ` step ${c.step.n} (${c.step.how === 'in' ? 'in' : c.step.how === 'via' ? 'through' : 'right after'} ${c.step.label})` : ', in no step'}`).join('; ');
     const tests = x.reachedBy.reduce((a, r) => a + r.tests, 0);
@@ -393,7 +433,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
         `    goes with the fix${should(x)}${seen.length ? `  · a reproduction saw ${seen.slice(0, 3).join(' | ')}${seen.length > 3 ? ` … (${seen.length} values)` : ''}` : '  · crossed by no reproduction yet'}`];
     }
     return [`  ${x.change}  ${at(x)}  in ${x.fn}${x.place ? `  :${x.place}` : ''} — ${x.sentence}${should(x)}`,
-      ...(x.place ? [`    once it is code: built('${x.feature}#${x.slug}:${x.place}') stands where the change is`] : []),
+      ...onceCode(x),
       ...(x.change === 'added' ? [`    called from: ${(plan.calledFrom?.[x.id] ?? []).map((c) => `${at(c)} (#${c.slug})`).join(', ') || 'NOWHERE — no site names it'}`] : []),
       // A bug sits in no told flow: a place of its piece no test reaches is said so, with no narrative to run.
       `    ${x.change === 'added' ? `new seam: ${x.signature ?? x.fn}` : inside ? `lands in ${inside}` : 'crossed by no narrative'}${tests ? `  · reached by ${plural(tests, 'test')} in ${plural(x.reachedBy.length, 'file')}` : x.change === 'added' ? '' : piece.bug ? '  · reached by no test in the stories on file' : '  · seen by no run yet: run the narrative tests it should sit in, then ask again'}`];
@@ -401,7 +441,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
   // A comment on a test names the test on its own line, then says what becomes of it: the two together run long.
   const staticHead = (x) => (/^(?:it|test)\b/.test(x.on ?? '')
     ? [`  ${x.removes ? 'removed ' : 'static  '} ${at(x)}  ${x.on}`, `    ${x.text}`]
-    : [`  ${x.removes ? 'removed ' : 'static  '} ${at(x)}${x.on ? `  on ${x.on}` : ''} — ${x.text}`]);
+    : [`  ${x.removes ? 'removed ' : 'static  '} ${at(x)}${x.on ? `  on ${x.on}` : ''}${x.place ? `  :${x.place}` : ''} — ${x.text}`, ...onceCode(x)]);
   if (!code) {
     for (const x of piece.sites) out.push(...siteHead(x));
     for (const x of statics) out.push(...staticHead(x));
@@ -514,6 +554,11 @@ function plan(map, feature) {
   if (p.doc?.lots.length) {
     say('─'.repeat(60), `Delivery — ${plural(p.doc.lots.length, 'lot')}, in order: one implementer and one review a lot, one commit a piece`);
     for (const lot of p.doc.lots) say(`  ${lotLine(p, lot)}`, `    ${lot.reason}`);
+    // The seams between pieces, read from the commits that name each: where a review of the whole delivery starts.
+    const changedBy = new Map();
+    for (const piece of p.pieces) for (const c of piece.commits) for (const f of c.files) changedBy.set(f.file, (changedBy.get(f.file) ?? new Set()).add(piece.slug));
+    const shared = [...changedBy].filter(([, slugs]) => slugs.size > 1).sort(([a], [b]) => a.localeCompare(b));
+    if (shared.length) say(`  Files the commits of two pieces or more changed — ${shared.length}:`, ...shared.map(([file, slugs]) => `    ${file} — ${[...slugs].map((slug) => `#${slug}`).join(' ')}`));
     say('');
   }
   say('─'.repeat(60), ...deltaText(p));
@@ -547,9 +592,11 @@ function deltaText(p) {
 }
 
 /** One unit's delta, an edit at a time: what moved and why, then the lines that edit comes to; then the lines no
- *  edit names. */
+ *  edit names. Under several edits the check fails on such a line, and it stands under a mark — but for a
+ *  question, a note and what changed at no place of the plan, which ask no edit and are listed above it. */
 function unitLines(p, d) {
   const line = (l, pad) => `${pad}${l.sign} ${l.facet}: ${l.text}${l.facet === 'comments' && l.sign === '+' ? standsOn(p, d.name, l.text) : ''}`;
+  const owed = d.edits.length > 1 ? d.unclaimed.filter((l) => !['question', 'notes', 'beside'].includes(l.facet)) : [];
   return [
     ...d.edits.flatMap((e) => [`    edit: ${e.change.what ? `${e.change.what} — ` : ''}${e.change.why}${e.change.commits.length ? `  · git show ${e.change.commits.join(', ')}` : ''}`,
       ...(e.split ? [`      split from ${e.split.approved.piece}`, ...[['previously approved', e.split.approved], ['extracted into', e.split.extracted], ['remaining in', e.split.remaining]].flatMap(([label, scope]) =>
@@ -560,8 +607,8 @@ function unitLines(p, d) {
       ...(e.invalidAffects ?? []).map((problem) => `      INVALID: ${problem}`),
       ...e.lines.map((l) => line(l, '      ')),
     ]),
-    ...(d.edits.length > 1 && d.unclaimed.some((l) => l.facet !== 'question' && l.facet !== 'notes') ? ['    NAMED BY NO EDIT:'] : []),
-    ...d.unclaimed.map((l) => line(l, '    ')),
+    ...d.unclaimed.filter((l) => !owed.includes(l)).map((l) => line(l, '    ')),
+    ...(owed.length ? ['    NAMED BY NO EDIT:', ...owed.map((l) => line(l, '      '))] : []),
   ];
 }
 
@@ -658,10 +705,11 @@ function brief(map, name) {
 
 /** The tests that reach the sites of a piece or of a lot today, by file. A test listed here already crosses the
  *  place the change lands in: a planned unit test that says what one of these says is not written, and one of
- *  these that a planned narrative case now holds is deleted (`@planned.remove` above it). */
+ *  these that a planned narrative case now holds is deleted (`@planned.remove` above it). A place that is code
+ *  is reached through its `built` call, which a run crosses as it does a `planned` one. */
 function reach(map, name) {
   const { p, lot, pieces } = scope(map, name, 'reach');
-  const sites = pieces.flatMap((piece) => piece.sites);
+  const sites = pieces.flatMap((piece) => [...piece.sites, ...piece.marks]);
   const byFile = new Map();
   for (const x of sites) for (const r of x.reachedBy) for (const title of r.titles ?? []) {
     const tests = byFile.get(r.file) ?? byFile.set(r.file, new Map()).get(r.file);
@@ -670,9 +718,15 @@ function reach(map, name) {
   const total = [...byFile.values()].reduce((n, tests) => n + tests.size, 0);
   say(`${lot ? `lot ${lot.slug}` : `#${pieces[0].slug}`} — ${plural(total, 'test')} in ${plural(byFile.size, 'file')} reach its ${plural(sites.length, 'site')} today${sites.length ? `   (the number after a title: how many of the ${sites.length} it reaches)` : ''}`, '');
   for (const [file, tests] of [...byFile].sort(([a], [b]) => a.localeCompare(b))) say(`${file} — ${tests.size}`, ...[...tests].map(([title, n]) => `    ${title}  · ${n}`), '');
-  // Only a `planned(…)` call is crossed by a run. A comment on code that runs is seen by no test: say so, or the list reads as whole.
-  const untraced = pieces.flatMap((piece) => piece.statics).filter((x) => !config.tests.roots.some((folder) => x.file.startsWith(folder)) && !x.file.startsWith(`${config.docs}/`));
+  // Only a call is crossed by a run. A comment on code that runs is seen by no test: say so, or the list reads as whole.
+  const runs = (file) => !config.tests.roots.some((folder) => file.startsWith(folder)) && !file.startsWith(`${config.docs}/`);
+  const untraced = pieces.flatMap((piece) => piece.statics).filter((x) => runs(x.file));
   if (untraced.length) say(`NOT LISTED ABOVE — the tests of what ${untraced.length === 1 ? 'this comment site changes' : `these ${untraced.length} comment sites change`}: a comment is crossed by no run, so find them by the symbol`, ...untraced.map((x) => `    ${at(x)} — ${x.text}`), '');
+  // Neither is a built place that holds no `built` call: one built by taking lines off, a comment's. Each by the
+  // head of its line as approved, `<change> <file> in <function>`.
+  const uncalled = pieces.flatMap((piece) => [...piece.built.sites, ...piece.built.comments].filter((line) => !line.startsWith('evidence ') && !piece.marks.some((mark) => piece.ids[mark.place] === line)))
+    .map((line) => line.split(' — ')[0]).filter((place) => runs(place.split(' ')[1]));
+  if (uncalled.length) say(`NOT LISTED ABOVE — the tests of ${plural(uncalled.length, 'built place')} that hold${uncalled.length === 1 ? 's' : ''} no \`built\` call: crossed by no run, so find them by the symbol`, ...uncalled.map((place) => `    ${place}`), '');
   const planned = pieces.flatMap((piece) => piece.todos.filter((t) => !t.written));
   if (planned.length) say(`Planned, to write — ${planned.length}`, ...planned.map((t) => `    ${at(t)}  ${t.tier} — ${t.title}`));
   const failing = pieces.flatMap((piece) => piece.todos.filter((t) => t.reproduction));

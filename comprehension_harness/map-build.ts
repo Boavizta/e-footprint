@@ -19,12 +19,12 @@
  */
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { MAP_DIR, STORIES_DIR, featureFolder, storyFile } from './config';
+import { MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
 import type { After, Neighbour } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, type Narrative } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, staleTestFiles, type Narrative } from './render';
 
 export { MAP_DIR };
 export const NARRATIVE_MAP = join(MAP_DIR, 'narratives.json');
@@ -107,28 +107,31 @@ export interface NarrativeMap {
     failures: string[];
     info: string[];
   }>;
-  /** Story files whose sites no longer match the source: their test must be run again. */
-  stale: string[];
+  /** The story files left out of the snapshot, each older than the source (a call it crossed is gone) or of a
+   *  test file that is gone: the test file, the story file, and the command that runs the test file again, null
+   *  where no tool runs it (`testCommandOf`). `map.mjs` has each recorded again, or removes it. */
+  stale: Array<{ file: string; story: string; command: string[] | null }>;
 }
 
 const rel = (file: string) => relative(ROOT, file);
 
 function build(): NarrativeMap {
   const index = new SourceIndex(openSource());
-  const stories = readStories();
-  index.realign(stories);
+  // A story file older than the source is left out whole, and listed (`NarrativeMap.stale`): a story read
+  // without the hits whose call is gone would tell a flow no test ran. So is one whose test file is gone.
+  const recorded = readStories();
+  index.realign(recorded);
+  const stale = staleTestFiles(recorded, index);
+  const stories = recorded.filter((story) => !stale.includes(story.file));
   const narratives = deriveNarratives(stories, index);
   const backlinks = buildBacklinks(index, ROOT);
 
-  // Which tests reach each site, over every story of the run. A story whose site is no longer a `narrate`
-  // line is older than the source: its file is listed, and the verbs say so.
+  // Which tests reach each site, over every story of the run.
   const reach = new Map<string, Map<string, Set<string>>>();
-  const stale = new Set<string>();
   for (const story of stories) {
     for (const hit of story.hits) {
       if (hit.kind !== 'step') continue;
-      let id: string;
-      try { id = index.identity(hit.site).id; } catch { stale.add(story.file); continue; }
+      const id = index.identity(hit.site).id;
       const files = reach.get(id) ?? new Map<string, Set<string>>();
       reach.set(id, files);
       files.set(story.file, (files.get(story.file) ?? new Set<string>()).add(story.test));
@@ -244,7 +247,7 @@ function build(): NarrativeMap {
     };
   });
 
-  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: [...stale].sort(), narrativeIssues: narrativePlanIssues(narratives, index) };
+  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), narrativeIssues: narrativePlanIssues(narratives, index) };
 }
 
 // A failure the tooling words itself (a story older than its source, a malformed tag) is one line: its message
@@ -258,11 +261,6 @@ const map = (() => {
     process.exit(1);
   }
 })();
-/** A story file older than its source, and what clears it: its test run again, or the file deleted when its test
- *  is gone and nothing will write it again. */
-const staleSaid = (file: string) => (existsSync(join(ROOT, file))
-  ? `${file} — a step it crossed is no longer a \`narrate\` line: run its tests again`
-  : `${file} — the test file is gone: delete ${rel(storyFile(file))}`);
 mkdirSync(dirname(NARRATIVE_MAP), { recursive: true });
 writeFileSync(NARRATIVE_MAP, JSON.stringify(map));
-console.error(`map-build: ${rel(NARRATIVE_MAP)} — ${map.narratives.length} narratives, ${map.narratives.reduce((a, n) => a + n.steps.length, 0)} steps${map.stale.length ? `, ${map.stale.length} stale story file(s): ${map.stale.map(staleSaid).join('; ')}` : ''}`);
+console.error(`map-build: ${rel(NARRATIVE_MAP)} — ${map.narratives.length} narratives, ${map.narratives.reduce((a, n) => a + n.steps.length, 0)} steps`);
