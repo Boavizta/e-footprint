@@ -22,7 +22,7 @@ It is a how-to, not a tutorial, under its current id, which the interface's link
 jobs puts both sides on one basis: each job carries its servers, storage and network, and the
 user's laptop stays out. Comparing servers alone would leave the web application's network out.
 
-Changed: **Track the chatbot model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `ai_chatbot.json`, copied from the interface, and `ai_chatbot.md`, generated from the guide source, as files added by this piece → code ai_chatbot.json; code ai_chatbot.md; commit a08d47b5
+Changed: **Track the chatbot model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `ai_chatbot.json`, copied from the interface, and `ai_chatbot.md`, generated from the guide source, as files added by this piece → code ai_chatbot.json; code ai_chatbot.md; commit 2c16f312
 
 ## #video-guide
 
@@ -34,11 +34,11 @@ from 10.2 to 40.0 kg. The prose says so.
 
 Confirmed: **Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes.**
 
-Changed: **Track the video model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `genai_video.json`, copied from the interface with the approved comment edit, and `genai_video.md`, generated from the guide source, as files added by this piece → code genai_video.json; code genai_video.md; commit 15a7385b
+Changed: **Track the video model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `genai_video.json`, copied from the interface with the approved comment edit, and `genai_video.md`, generated from the guide source, as files added by this piece → code genai_video.json; code genai_video.md; commit e5f854de
 
-Changed: **Replace the original model-equivalence test title with the approved title.** The case keeps its existing assertions and takes both scenarios from the catalogue. The old title retires when the same case takes ownership of `same-models` → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "the interface's generative-AI models included"; commit 15a7385b
+Changed: **Replace the original model-equivalence test title with the approved title.** The case keeps its existing assertions and takes both scenarios from the catalogue. The old title retires when the same case takes ownership of `same-models` → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "the interface's generative-AI models included"; commit e5f854de
 
-Changed: **Check both guides’ summaries in the existing notebook and Python execution test.** The approved source steps print the period total and the named activity groups. The execution test now checks their order so a missing summary fails even when the scenario still runs and builds the same model → affects #chatbot-guide "Print the period total"; affects #video-guide "Print the period total"; commit 6f41af75
+Changed: **Check both guides’ summaries in the existing notebook and Python execution test.** The approved source steps print the period total and the named activity groups. The execution test now checks their order so a missing summary fails even when the scenario still runs and builds the same model → affects #chatbot-guide "Print the period total"; affects #video-guide "Print the period total"; commit 35e1106d
 
 ## #find-the-guides
 
@@ -49,7 +49,7 @@ source is published, and marking the source would change its committed notebooks
 reading and notebooks change together, through conversion. The new sources can hold their marks
 because nothing converts them until they are registered.
 
-Changed: **Record the machine-learning source and generated reading as changed files.** The approved change was marked at the registry entry to keep planning text out of the published guide. The link lives in the guide’s source, and conversion carries it into the packaged reading → code machine_learning_workflow.py; code machine_learning_workflow.md; commit cb3ac837
+Changed: **Record the machine-learning source and generated reading as changed files.** The approved change was marked at the registry entry to keep planning text out of the published guide. The link lives in the guide’s source, and conversion carries it into the packaged reading → code machine_learning_workflow.py; code machine_learning_workflow.md; commit 7aa4ce3b
 
 ## #guide-copies
 
