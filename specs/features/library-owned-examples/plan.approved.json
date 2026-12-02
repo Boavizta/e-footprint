@@ -1,6 +1,6 @@
 {
   "feature": "library-owned-examples",
-  "base": "950afab0780f47902be3f5db9bc14418b4235a24",
+  "base": "8b6f9849467d535123f2efe116587df464925506",
   "approvedOn": "2026-12-02",
   "units": [
     {
@@ -20,7 +20,9 @@
           "changed docs_sources/doc_utils/modeling_examples.py in _presentation_notebook — Rewrite every relative page link to its public address by one rule, in place of the list of pages and the loop over tutorials."
         ],
         "comments": [],
-        "tests": [],
+        "tests": [
+          "unit tests/test_example_presentations.py — Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact"
+        ],
         "reproductions": [],
         "helpers": [],
         "question": [],
@@ -40,7 +42,9 @@
         "sites": [
           "changed docs_sources/doc_utils/docs_case.py in _supplementary_examples — Build the edge supplements alone: the two APIs, their jobs and the web journey and usage pattern that call them go."
         ],
-        "comments": [],
+        "comments": [
+          "changes tests/test_documentation_generation.py — Check that all three text-generation reference pages link to ai_chatbot.md and all three video-generation reference pages link to genai_video.md."
+        ],
         "tests": [],
         "reproductions": [],
         "helpers": [],
@@ -62,7 +66,8 @@
         "comments": [
           "changes docs_sources/mkdocs_sourcefiles/index.md — Name the chatbot and video guides among the focused tasks below.",
           "changes efootprint/modeling_examples/how_to/registry.py — In this guide's source, end the item on third-party generative-AI APIs with a link to the chatbot guide.",
-          "changes mkdocs.yml — List the chatbot guide, then the video guide, under the names the registry gives them."
+          "changes mkdocs.yml — List the chatbot guide, then the video guide, under the names the registry gives them.",
+          "changes tests/test_example_presentations.py — Check the machine-learning guide’s chatbot link uses a relative URL on the website and a public URL in each downloaded artifact."
         ],
         "tests": [],
         "reproductions": [],
@@ -114,7 +119,11 @@
           "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Put the small model's routing call and the large model's answer in one step, beside the web job that prepares them.",
           "changes efootprint/modeling_examples/how_to/_authoring/ai_chatbot.py — Print the period total, then the footprint attributed to the AI jobs and to the web jobs, both phases added; close on pitfalls.",
           "changes efootprint/modeling_examples/how_to/registry.py — Register ai_chatbot, named as the interface names it, with its source, its reading and the model file copied from the interface.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model calls to a hosted language model\" at ai_chatbot.md, the whole ai_chatbot scenario."
+          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model calls to a hosted language model\" at ai_chatbot.md, the whole ai_chatbot scenario.",
+          "changes tests/test_documentation_generation.py — Use EdgeWorkloadComponent for the unlinked-page assertion because registering the chatbot gives EcoLogitsGenAIExternalAPI a guide.",
+          "changes tests/test_example_presentations.py — Check the chatbot’s first-cell interface link and scope the tutorial-fragment assertion to presentations that belong to a tutorial.",
+          "changes tests/test_modeling_examples.py — Add the chatbot to the expected installed examples and count its guide, keeping the passive artifact checks.",
+          "changes tests/test_modeling_examples.py — Supply a fixed Boavizta response for Scaleway dev1-s in the shared setup for model and presentation execution."
         ],
         "tests": [],
         "reproductions": [],
@@ -142,7 +151,9 @@
           "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Explain that a serverless CDN counts only the fraction of server and storage used, where autoscaling counts whole instances.",
           "changes efootprint/modeling_examples/how_to/_authoring/genai_video.py — Print the period total, then the footprint attributed to the draft, final and upload jobs, both phases added; close on pitfalls.",
           "changes efootprint/modeling_examples/how_to/registry.py — Register genai_video after ai_chatbot, in the same way.",
-          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model generative video\" at genai_video.md, the whole genai_video scenario."
+          "changes efootprint/modeling_examples/how_to/registry.py — Add \"How to model generative video\" at genai_video.md, the whole genai_video scenario.",
+          "changes tests/test_example_presentations.py — Cover the video in the same freshness test and check its first-cell interface link.",
+          "changes tests/test_modeling_examples.py — Add the video to the expected installed examples and count its guide."
         ],
         "tests": [
           "unit tests/test_modeling_examples.py — Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]"
@@ -170,6 +181,17 @@
         "text": [
           "Once #chatbot-guide and #video-guide land, an interface running on this checkout shows both cards twice: it lists its own examples, then every how-to example of the library. It must not be released on this library version before its companion plan is delivered.",
           "That plan lists each example once and loads every model from the library, Industrial IoT included. It keeps each card's name, description, icon and concept chips. Its three model files, its build script and its scenario scripts go. One of those scripts, the e-commerce one, already imports a function the library no longer has."
+        ]
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "presentation-links (easy) #downloaded-links — The new guides use page names outside the existing list. The link test checks those destinations and the conversion freshness test checks that the six current presentations still match their committed artifacts.",
+          "package-the-scenarios #chatbot-guide #video-guide — The model comparison takes both registrations and is retitled with the video. The interface release on this library version waits for the companion delivery to remove duplicate cards.",
+          "publish-and-cross-link (easy) #guide-copies #find-the-guides #reference-examples — Remove the handwritten copies before editing the machine-learning guide to avoid a stale copy. The reference-page test checks the guide destinations for all six EcoLogits classes."
         ]
       }
     },
