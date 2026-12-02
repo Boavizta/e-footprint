@@ -22,6 +22,8 @@ It is a how-to, not a tutorial, under its current id, which the interface's link
 jobs puts both sides on one basis: each job carries its servers, storage and network, and the
 user's laptop stays out. Comparing servers alone would leave the web application's network out.
 
+Changed: **Track the chatbot model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `ai_chatbot.json`, copied from the interface, and `ai_chatbot.md`, generated from the guide source, as files added by this piece → code ai_chatbot.json; code ai_chatbot.md; commit a08d47b5
+
 ## #video-guide
 
 Package the GenAI marketing video as a how-to scenario whose guide teaches clip generation, repeated jobs, a step with no job and a third party's server.
@@ -31,6 +33,12 @@ to autoscaling, the model counts one whole server and one whole storage unit, an
 from 10.2 to 40.0 kg. The prose says so.
 
 Confirmed: **Reword the comment on the upload's duration to credit the CDN's serverless type; nothing else in the model changes.**
+
+Changed: **Track the video model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `genai_video.json`, copied from the interface with the approved comment edit, and `genai_video.md`, generated from the guide source, as files added by this piece → code genai_video.json; code genai_video.md; commit 15a7385b
+
+Changed: **Replace the original model-equivalence test title with the approved title.** The case keeps its existing assertions and takes both scenarios from the catalogue. The old title retires when the same case takes ownership of `same-models` → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "the interface's generative-AI models included"; commit 15a7385b
+
+Changed: **Check both guides’ summaries in the existing notebook and Python execution test.** The approved source steps print the period total and the named activity groups. The execution test now checks their order so a missing summary fails even when the scenario still runs and builds the same model → affects #chatbot-guide "Print the period total"; affects #video-guide "Print the period total"; commit 6f41af75
 
 ## #find-the-guides
 

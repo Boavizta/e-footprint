@@ -15,3 +15,5 @@ The supervisor ran on GPT-6.2 Sol with high reasoning effort. The implementer-ha
 ## Leads for the global review
 
 - `presentation-links` — check that the new guides use public links in downloaded artifacts and relative links on the website. Both outputs go through `docs_sources/doc_utils/modeling_examples.py`.
+- `package-the-scenarios` — verify that supplement removal keeps all six EcoLogits references on their intended guides in `docs_sources/doc_utils/docs_case.py`.
+- `package-the-scenarios` — verify that both new guides execute during site generation in `docs_sources/doc_utils/modeling_examples.py`.
