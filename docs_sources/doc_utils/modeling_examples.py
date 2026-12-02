@@ -14,7 +14,7 @@ import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import built, narrate
+from efootprint.narrate import narrate
 
 
 def read_example_notebook(source_path: Path):
@@ -61,7 +61,6 @@ def _presentation_notebook(example, *, website_links: bool = False):
             "to add demand and inspect the model's footprint.",
             id="guide-continuation"))
     if not website_links:
-        built("library-owned-examples#downloaded-links:any-page")
         def public_page_link(match):
             destination = match["destination"]
             angle_delimited = destination.startswith("<")

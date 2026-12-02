@@ -5,7 +5,7 @@ from comprehension_harness.python.declare import planned_test, titled
 from tests.optional_dependencies import needs_viz
 
 
-@titled("library-owned-examples#reference-examples: Scenario objects and supplements cover each expected reference class exactly once")
+@titled("Scenario objects and supplements cover each expected reference class exactly once")
 def test_reference_examples_cover_each_expected_class_once():
     """Test that examples and supplements yield one object per expected reference class."""
     from docs_sources.doc_utils.docs_case import build_documentation_examples

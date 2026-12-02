@@ -154,7 +154,7 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
 
-@titled("library-owned-examples#downloaded-links: Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact")
+@titled("Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact")
 def test_downloaded_presentations_resolve_relative_page_links(tmp_path):
     source = tmp_path / "scenario.py"
     source.write_text('''# %% [markdown]

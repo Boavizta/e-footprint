@@ -9,3 +9,5 @@ descriptions, icons and concept chips. Every card loads its model from the libra
 IoT card opens the tutorial model of 15 sites with 50 sensors per site. The AI chatbot and GenAI
 marketing video cards link to their guides. Remove the interface's local model files and scripts
 once the picker uses the packaged catalogue.
+
+Read the original gate with `git show 81a97010:specs/features/library-owned-examples/gates.md`.

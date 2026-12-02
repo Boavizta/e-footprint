@@ -197,7 +197,7 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 
 
 @needs_viz
-@titled("library-owned-examples#video-guide: Example sources regenerate the packaged models, and full runs preserve their inputs with and without plots [same-models]")
+@titled("Example sources regenerate the packaged models, and full runs preserve their inputs with and without plots")
 def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
     """Test that construction regenerates packaged models and full runs preserve their inputs."""
     _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.

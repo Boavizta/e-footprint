@@ -26,14 +26,13 @@ from efootprint.core.usage.edge.recurrent_edge_device_need import RecurrentEdgeD
 from efootprint.core.usage.edge.recurrent_edge_storage_need import RecurrentEdgeStorageNeed
 from efootprint.modeling_examples import INTRODUCTORY_EXAMPLES, HOW_TO_EXAMPLES, HOW_TO_GUIDES
 from efootprint.modeling_examples.reference_system import build_reference_system
-from efootprint.narrate import built, planned
+from efootprint.narrate import planned
 
 planned("agent-guidance#canonical-example:shared-model-source", "Replace this example body with `build_reference_system`, leaving optional Boavizta graph examples in documentation tooling.")
 
 
 def _supplementary_examples():
     """Provide edge classes absent from the task-oriented packaged scenarios."""
-    built("library-owned-examples#reference-examples:supplements")
     country = Countries.FRANCE()
     network = Network.from_defaults("Reference supplement network")
     starts = create_hourly_usage_from_frequency(timespan=1 * u.day, input_volume=1, frequency="daily")
