@@ -1,3 +1,5 @@
+# @planned edge-hardware-guide#smart-building Match the other how-to guides’ direct, practical tone throughout, explaining modeling choices alongside the code that applies them.
+
 # @planned edge-hardware-guide#smart-building Open with the three hardware choices, link the computer builder to Industrial IoT, and provide the smart-building interface link.
 
 # @planned edge-hardware-guide#smart-building Assemble an EdgeDevice with 15 kg CO₂e for its chassis and separate CPU, RAM, SSD and radio components.
