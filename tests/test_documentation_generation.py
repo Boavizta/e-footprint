@@ -79,6 +79,12 @@ def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
     expected = {
         "Country": "tutorial.md", "EdgeUsageJourney": "tutorial_edge.md",
         "GPUServer": "machine_learning_workflow.md", "VideoStreaming": "video_streaming.md",
+        "EcoLogitsGenAIExternalAPI": "ai_chatbot.md",
+        "EcoLogitsGenAIExternalAPIJob": "ai_chatbot.md",
+        "EcoLogitsGenAIExternalAPIServer": "ai_chatbot.md",
+        "EcoLogitsVideoGenExternalAPI": "genai_video.md",
+        "EcoLogitsVideoGenExternalAPIJob": "genai_video.md",
+        "EcoLogitsVideoGenExternalAPIServer": "genai_video.md",
         "EdgeWorkloadComponent": None,
     }
     for class_name, destination in expected.items():

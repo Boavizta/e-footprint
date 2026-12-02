@@ -6,10 +6,6 @@ import numpy as np
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.source_objects import SourceRecurrentValues, SourceValue
 from efootprint.api_utils.json_to_system import load_system_document
-from efootprint.builders.external_apis.ecologits.ecologits_external_api import (
-    EcoLogitsGenAIExternalAPI, EcoLogitsGenAIExternalAPIJob)
-from efootprint.builders.external_apis.ecologits.ecologits_video_external_api import (
-    EcoLogitsVideoGenExternalAPI, EcoLogitsVideoGenExternalAPIJob)
 from efootprint.builders.hardware.edge.edge_appliance import EdgeAppliance
 from efootprint.builders.time_builders import create_hourly_usage_from_frequency
 from efootprint.builders.usage.edge.recurrent_edge_workload import RecurrentEdgeWorkload
@@ -29,9 +25,6 @@ from efootprint.core.usage.edge.edge_usage_pattern import EdgeUsagePattern
 from efootprint.core.usage.edge.recurrent_edge_component_need import RecurrentEdgeComponentNeed
 from efootprint.core.usage.edge.recurrent_edge_device_need import RecurrentEdgeDeviceNeed
 from efootprint.core.usage.edge.recurrent_edge_storage_need import RecurrentEdgeStorageNeed
-from efootprint.core.usage.usage_journey import UsageJourney
-from efootprint.core.usage.usage_journey_step import UsageJourneyStep
-from efootprint.core.usage.usage_pattern import UsagePattern
 from efootprint.modeling_examples import INTRODUCTORY_EXAMPLES, HOW_TO_EXAMPLES, HOW_TO_GUIDES
 from efootprint.modeling_examples.reference_system import build_reference_system
 from efootprint.narrate import planned
@@ -40,19 +33,11 @@ planned("agent-guidance#canonical-example:shared-model-source", "Replace this ex
 
 
 def _supplementary_examples():
-    """Provide only classes absent from the task-oriented packaged scenarios."""
+    """Provide edge classes absent from the task-oriented packaged scenarios."""
     planned("library-owned-examples#reference-examples:supplements", "Build the edge supplements alone: the two APIs, their jobs and the web journey and usage pattern that call them go.")
-    genai = EcoLogitsGenAIExternalAPI.from_defaults("Reference text generation API")
-    video = EcoLogitsVideoGenExternalAPI.from_defaults("Reference video generation API")
-    genai_job = EcoLogitsGenAIExternalAPIJob.from_defaults("Reference text generation", external_api=genai)
-    video_job = EcoLogitsVideoGenExternalAPIJob.from_defaults("Reference video generation", external_api=video)
-    step = UsageJourneyStep.from_defaults("Reference API calls", jobs=[genai_job, video_job])
-    journey = UsageJourney("Reference API journey", uj_steps=[step])
     country = Countries.FRANCE()
     network = Network.from_defaults("Reference supplement network")
     starts = create_hourly_usage_from_frequency(timespan=1 * u.day, input_volume=1, frequency="daily")
-    usage = UsagePattern("Reference API demand", usage_journeys=[journey], country=country, network=network,
-                         devices=[Device.from_defaults("Reference API client")], hourly_occurrences=starts)
 
     cpu = EdgeCPUComponent.from_defaults("Reference custom CPU")
     ram = EdgeRAMComponent.from_defaults("Reference custom RAM")
@@ -74,9 +59,8 @@ def _supplementary_examples():
                                  network=network, country=country, hourly_deployment_starts=starts.copy(),
                                  usage_span=SourceValue(1 * u.day))
     # These short contexts give supplementary getters real demand without defining another tutorial.
-    System("Reference supplements", usage_patterns=[usage], edge_usage_patterns=[edge_usage])
-    return (genai, genai_job, genai.server, video, video_job, video.server,
-            cpu, ram, workload, device, cpu_need, storage_need, device_need,
+    System("Reference edge supplements", usage_patterns=[], edge_usage_patterns=[edge_usage])
+    return (cpu, ram, workload, device, cpu_need, storage_need, device_need,
             appliance, appliance.appliance_component, appliance_need, appliance_need.workload_need)
 
 
