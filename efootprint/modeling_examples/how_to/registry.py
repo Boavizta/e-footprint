@@ -44,7 +44,12 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
                  json_path=HERE / "video_streaming.json",
                  source_path=HERE / "_authoring" / "video_streaming.py",
                  reading_path=HERE / "video_streaming.md"),
-    # @planned library-owned-examples#chatbot-guide Register ai_chatbot, named as the interface names it, with its source, its reading and the model file copied from the interface.
+    HowToExample(
+        id="ai_chatbot", name="AI chatbot",
+        description="A chatbot served by a web app that routes simple and complex prompts to small and large LLM APIs.",
+        json_path=HERE / "ai_chatbot.json",
+        source_path=HERE / "_authoring" / "ai_chatbot.py",
+        reading_path=HERE / "ai_chatbot.md"),
 
     # @planned library-owned-examples#video-guide Register genai_video after ai_chatbot, in the same way.
 )
@@ -85,7 +90,8 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     ),
     HowToGuide(id="video_streaming", name="How to model a streaming service",
                doc_path="video_streaming.md", example_id="video_streaming"),
-    # @planned library-owned-examples#chatbot-guide Add "How to model calls to a hosted language model" at ai_chatbot.md, the whole ai_chatbot scenario.
+    HowToGuide(id="ai_chatbot", name="How to model calls to a hosted language model",
+               doc_path="ai_chatbot.md", example_id="ai_chatbot"),
 
     # @planned library-owned-examples#video-guide Add "How to model generative video" at genai_video.md, the whole genai_video scenario.
 )

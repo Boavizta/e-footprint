@@ -244,8 +244,6 @@ def test_packaged_models_include_the_interface_models():
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
-# @planned library-owned-examples#chatbot-guide Add the chatbot to the expected installed examples and count its guide, keeping the passive artifact checks.
-
 # @planned library-owned-examples#video-guide Add the video to the expected installed examples and count its guide.
 
 def test_installed_example_reading_is_passive(tmp_path):
@@ -290,13 +288,13 @@ def no_side_effects(event, args):
 sys.addaudithook(no_side_effects)
 from efootprint.modeling_examples import list_how_to_examples, list_introductory_examples, list_how_to_guides
 examples = [*list_how_to_examples(), *list_introductory_examples()]
-assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming"}
+assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming", "ai_chatbot"}
 for example in examples:
     assert pathlib.Path(sys.argv[1]) in example.source_path.parents
     assert example.json_path.read_text().startswith("{")
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
-assert len(list_how_to_guides()) == 4
+assert len(list_how_to_guides()) == 5
 '''
     subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
                    check=True, capture_output=True, text=True)
@@ -431,15 +429,13 @@ def _ecommerce_presentation():
     return _scenario_presentation("ecommerce")
 
 
-# @planned library-owned-examples#chatbot-guide Supply a fixed Boavizta response for Scaleway dev1-s in the shared setup for model and presentation execution.
-
 _ECOMMERCE_API_SETUP = """
 import efootprint.builders.hardware.boavizta_cloud_server as cloud
 
 def fixed_cloud_response(url, params):
     assert url == "https://api.boavizta.org/v1/cloud/instance"
     assert params["provider"] == "scaleway"
-    assert params["instance_type"] in ("ent1-s", "ent1-l")
+    assert params["instance_type"] in ("ent1-s", "ent1-l", "dev1-s")
     large = params["instance_type"] == "ent1-l"
     return {
         "impacts": {"gwp": {"embedded": {"value": 400 if large else 100}}},

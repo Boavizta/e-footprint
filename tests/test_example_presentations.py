@@ -70,8 +70,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
         assert error.value.code == 2
 
 
-# @planned library-owned-examples#chatbot-guide Check the chatbot’s first-cell interface link and scope the tutorial-fragment assertion to presentations that belong to a tutorial.
-
 # @planned library-owned-examples#video-guide Cover the video in the same freshness test and check its first-cell interface link.
 
 # @planned library-owned-examples#find-the-guides Check the machine-learning guide’s chatbot link uses a relative URL on the website and a public URL in each downloaded artifact.
@@ -88,9 +86,10 @@ def test_generated_example_presentations_are_current(monkeypatch):
         website = modeling_examples._presentation_notebook(presentation, website_links=True)
         website_prose = "\n".join(cell.source for cell in website.cells if cell.cell_type == "markdown")
         assert "https://boavizta.github.io/e-footprint/tutorial/" not in website_prose
-        scenario_url = "https://e-footprint.boavizta.org/example/ecommerce/"
+        scenario_url = f"https://e-footprint.boavizta.org/example/{presentation.id if presentation.id == 'ai_chatbot' else 'ecommerce'}/"
         scenario_label = {
             "ecommerce": "Load this scenario in the interface",
+            "ai_chatbot": "Load the scenario in the interface",
             "database_modeling": "Load the full e-commerce scenario",
             "server_to_server_interaction": "Load the full e-commerce scenario",
         }.get(presentation.id)
@@ -100,7 +99,7 @@ def test_generated_example_presentations_are_current(monkeypatch):
             assert f"[{scenario_label}]({scenario_url})" in website.cells[0].source
         if getattr(presentation, "section_ids", ()):
             assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
-        elif presentation.id != "ecommerce":
+        elif presentation.id in {"iot_industrial", "machine_learning_workflow", "video_streaming"}:
             assert "](tutorial.md#" in website_prose
         if presentation.id == "database_modeling":
             assert website.cells[0].source.startswith("# How to model a database")

@@ -63,8 +63,6 @@ def test_scenario_reference_examples_preserve_documented_classes():
     assert len(actual_classes) == len(expected_classes)
 
 
-# @planned library-owned-examples#chatbot-guide Use EdgeWorkloadComponent for the unlinked-page assertion because registering the chatbot gives EcoLogitsGenAIExternalAPI a guide.
-
 # @planned library-owned-examples#reference-examples Check that all three text-generation reference pages link to ai_chatbot.md and all three video-generation reference pages link to genai_video.md.
 
 @needs_viz
@@ -81,7 +79,7 @@ def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
     expected = {
         "Country": "tutorial.md", "EdgeUsageJourney": "tutorial_edge.md",
         "GPUServer": "machine_learning_workflow.md", "VideoStreaming": "video_streaming.md",
-        "EcoLogitsGenAIExternalAPI": None,
+        "EdgeWorkloadComponent": None,
     }
     for class_name, destination in expected.items():
         obj, origin = selected[class_name]

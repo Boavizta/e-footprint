@@ -1,0 +1,609 @@
+{
+    "efootprint_version": "27.2.0",
+    "Sources": {
+        "Base-ADEME_V19": {
+            "id": "Base-ADEME_V19",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+        },
+        "DATA2eAI---STATE-OF-MOBILE": {
+            "id": "DATA2eAI---STATE-OF-MOBILE",
+            "name": "DATA.AI - STATE OF MOBILE",
+            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        },
+        "Our-world-in-data-28202429": {
+            "id": "Our-world-in-data-28202429",
+            "name": "Our world in data (2024)",
+            "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+        },
+        "Traficom-study": {
+            "id": "Traficom-study",
+            "name": "Traficom study",
+            "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        },
+        "user_data": {
+            "id": "user_data",
+            "name": "user data",
+            "link": null
+        }
+    },
+    "System": {
+        "AI-chatbot-system": {
+            "name": "AI chatbot system",
+            "id": "AI-chatbot-system",
+            "usage_patterns": [
+                "Daily-conversations"
+            ],
+            "edge_usage_patterns": []
+        }
+    },
+    "UsagePattern": {
+        "Daily-conversations": {
+            "name": "Daily conversations",
+            "id": "Daily-conversations",
+            "hourly_occurrences": {
+                "form_inputs": {
+                    "start_date": "2025-01-01",
+                    "modeling_duration_value": 3,
+                    "modeling_duration_unit": "year",
+                    "initial_volume": 720000,
+                    "initial_volume_timespan": "year",
+                    "net_growth_rate_in_percentage": 35,
+                    "net_growth_rate_timespan": "year"
+                },
+                "label": "Hourly nb of pattern occurrences",
+                "source": "user_data"
+            },
+            "usage_journeys": {
+                "Chatbot-conversation": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "unnamed source",
+                    "source": "hypothesis"
+                }
+            },
+            "devices": [
+                "Default-laptop"
+            ],
+            "network": "Default-wifi-network",
+            "country": "France"
+        }
+    },
+    "Device": {
+        "Default-laptop": {
+            "name": "Default laptop",
+            "id": "Default-laptop",
+            "carbon_footprint_manufacturing": {
+                "value": 156.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "Base-ADEME_V19"
+            },
+            "power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 7.0,
+                "unit": "hour / day",
+                "label": "Fraction of usage time",
+                "source": "DATA2eAI---STATE-OF-MOBILE"
+            }
+        }
+    },
+    "Network": {
+        "Default-wifi-network": {
+            "name": "Default wifi network",
+            "id": "Default-wifi-network",
+            "bandwidth_energy_intensity": {
+                "value": 0.05,
+                "unit": "kilowatt_hour / gigabyte",
+                "label": "bandwith energy intensity",
+                "source": "Traficom-study"
+            }
+        }
+    },
+    "Country": {
+        "France": {
+            "name": "France",
+            "id": "France",
+            "short_name": "FRA",
+            "average_carbon_intensity": {
+                "value": 44.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity",
+                "source": "Our-world-in-data-28202429",
+                "confidence": "high"
+            },
+            "timezone": {
+                "zone": "Europe/Paris",
+                "label": "Timezone",
+                "source": "user_data"
+            }
+        }
+    },
+    "UsageJourney": {
+        "Chatbot-conversation": {
+            "name": "Chatbot conversation",
+            "id": "Chatbot-conversation",
+            "uj_steps": {
+                "Open-the-assistant": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "Ask-a-quick-question": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                },
+                "Ask-a-detailed-question": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per journey",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "UsageJourneyStep": {
+        "Open-the-assistant": {
+            "name": "Open the assistant",
+            "id": "Open-the-assistant",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Serve-chat-interface": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Ask-a-quick-question": {
+            "name": "Ask a quick question",
+            "id": "Ask-a-quick-question",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Handle-quick-question": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Small-LLM-short-answer": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        },
+        "Ask-a-detailed-question": {
+            "name": "Ask a detailed question",
+            "id": "Ask-a-detailed-question",
+            "user_time_spent": {
+                "value": 1.0,
+                "unit": "minute",
+                "label": "Time spent by user",
+                "source": "hypothesis"
+            },
+            "jobs": {
+                "Prepare-detailed-question": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Small-LLM-route-complex-request": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                },
+                "Big-LLM-detailed-answer": {
+                    "value": 1.0,
+                    "unit": "dimensionless",
+                    "label": "Times per step",
+                    "source": "hypothesis"
+                }
+            }
+        }
+    },
+    "Job": {
+        "Serve-chat-interface": {
+            "name": "Serve chat interface",
+            "id": "Serve-chat-interface",
+            "data_transferred": {
+                "value": 300.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 0.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 120.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 80.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.05,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Chat web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Chat-web-application-server"
+        },
+        "Handle-quick-question": {
+            "name": "Handle quick question",
+            "id": "Handle-quick-question",
+            "data_transferred": {
+                "value": 20.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 2.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 180.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 120.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.1,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Chat web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Chat-web-application-server"
+        },
+        "Prepare-detailed-question": {
+            "name": "Prepare detailed question",
+            "id": "Prepare-detailed-question",
+            "data_transferred": {
+                "value": 80.0,
+                "unit": "kilobyte",
+                "label": "Sum of all data uploads and downloads by request",
+                "source": "hypothesis"
+            },
+            "data_stored": {
+                "value": 8.0,
+                "unit": "kilobyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "request_duration": {
+                "value": 350.0,
+                "unit": "millisecond",
+                "label": "Request duration",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 200.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.2,
+                "unit": "cpu_core",
+                "label": "cpu cores needed on server Chat web application server during job processing",
+                "source": "hypothesis"
+            },
+            "server": "Chat-web-application-server"
+        }
+    },
+    "BoaviztaCloudServer": {
+        "Chat-web-application-server": {
+            "name": "Chat web application server",
+            "id": "Chat-web-application-server",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "autoscaling",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 100.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 1.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.1,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "Chat-logs-storage",
+            "provider": {
+                "value": "scaleway",
+                "label": "Cloud provider",
+                "source": "hypothesis"
+            },
+            "instance_type": {
+                "value": "dev1-s",
+                "label": "Instance type",
+                "source": "hypothesis"
+            },
+            "impact_url": "https://api.boavizta.org/v1/cloud/instance"
+        }
+    },
+    "Storage": {
+        "Chat-logs-storage": {
+            "name": "Chat logs storage",
+            "id": "Chat-logs-storage",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "hypothesis"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 43830.0,
+                "unit": "hour",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 20.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        }
+    },
+    "EcoLogitsGenAIExternalAPIJob": {
+        "Small-LLM-short-answer": {
+            "name": "Small LLM short answer",
+            "id": "Small-LLM-short-answer",
+            "data_stored": {
+                "value": 0.0,
+                "unit": "megabyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 0.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.0,
+                "unit": "cpu_core",
+                "label": "CPU needed during job processing",
+                "source": "hypothesis"
+            },
+            "external_api": "Small-LLM-API",
+            "output_token_count": {
+                "value": 1000.0,
+                "unit": "dimensionless",
+                "label": "Output token count for gpt-4.1-nano",
+                "source": "hypothesis"
+            }
+        },
+        "Small-LLM-route-complex-request": {
+            "name": "Small LLM route complex request",
+            "id": "Small-LLM-route-complex-request",
+            "data_stored": {
+                "value": 0.0,
+                "unit": "megabyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 0.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.0,
+                "unit": "cpu_core",
+                "label": "CPU needed during job processing",
+                "source": "hypothesis"
+            },
+            "external_api": "Small-LLM-API",
+            "output_token_count": {
+                "value": 300.0,
+                "unit": "dimensionless",
+                "label": "Output token count for gpt-4.1-nano",
+                "source": "hypothesis"
+            }
+        },
+        "Big-LLM-detailed-answer": {
+            "name": "Big LLM detailed answer",
+            "id": "Big-LLM-detailed-answer",
+            "data_stored": {
+                "value": 0.0,
+                "unit": "megabyte_stored",
+                "label": "Data stored by request",
+                "source": "hypothesis"
+            },
+            "ram_needed": {
+                "value": 0.0,
+                "unit": "megabyte_ram",
+                "label": "RAM needed during job processing",
+                "source": "hypothesis"
+            },
+            "compute_needed": {
+                "value": 0.0,
+                "unit": "cpu_core",
+                "label": "CPU needed during job processing",
+                "source": "hypothesis"
+            },
+            "external_api": "Big-LLM-API",
+            "output_token_count": {
+                "value": 10000.0,
+                "unit": "dimensionless",
+                "label": "Output token count for gpt-5.5",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EcoLogitsGenAIExternalAPI": {
+        "Small-LLM-API": {
+            "name": "Small LLM API",
+            "id": "Small-LLM-API",
+            "server": "Small-LLM-API-server",
+            "provider": {
+                "value": "openai",
+                "label": "Provider",
+                "source": "hypothesis"
+            },
+            "model_name": {
+                "value": "gpt-4.1-nano",
+                "label": "Model used",
+                "source": "hypothesis"
+            }
+        },
+        "Big-LLM-API": {
+            "name": "Big LLM API",
+            "id": "Big-LLM-API",
+            "server": "Big-LLM-API-server",
+            "provider": {
+                "value": "openai",
+                "label": "Provider",
+                "source": "hypothesis"
+            },
+            "model_name": {
+                "value": "gpt-5.5",
+                "label": "Model used",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EcoLogitsGenAIExternalAPIServer": {
+        "Small-LLM-API-server": {
+            "name": "Small LLM API server",
+            "id": "Small-LLM-API-server"
+        },
+        "Big-LLM-API-server": {
+            "name": "Big LLM API server",
+            "id": "Big-LLM-API-server"
+        }
+    }
+}
