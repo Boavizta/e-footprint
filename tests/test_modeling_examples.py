@@ -196,13 +196,10 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
     _assert_input_timeseries_are_editable_builders(load_introductory_example_system(example.id), example.id)
 
 
-# Source-to-JSON equality and preservation use the committed models as baselines.
-# The generative-AI baselines were copied from the interface; sequence execution is owned in test_notebooks.py.
-
-
 @needs_viz
-@titled("library-owned-examples#video-guide: Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]")
-def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
+@titled("library-owned-examples#video-guide: Example sources regenerate the packaged models, and full runs preserve their inputs with and without plots [same-models]")
+def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
+    """Test that construction regenerates packaged models and full runs preserve their inputs."""
     _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.
     examples = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
     from docs_sources.doc_utils import modeling_examples
@@ -213,7 +210,7 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
     execute = modeling_examples._execute_notebook
 
     def execute_with_fixed_external_responses(notebook, *, work_dir, setup):
-        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
+        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
 
     for example in examples:
         with monkeypatch.context() as baseline_patch:
@@ -377,7 +374,7 @@ def test_iot_analysis_publications(tmp_path, monkeypatch):
     execute = modeling_examples._execute_notebook
 
     def execute_fixed(notebook, *, work_dir, setup):
-        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
+        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
 
     monkeypatch.setattr(modeling_examples, "_execute_notebook", execute_fixed)
     example = _scenario_presentation("iot_industrial")
@@ -427,7 +424,7 @@ def _ecommerce_presentation():
     return _scenario_presentation("ecommerce")
 
 
-_ECOMMERCE_API_SETUP = """
+_FIXED_BOAVIZTA_RESPONSE_SETUP = """
 import efootprint.builders.hardware.boavizta_cloud_server as cloud
 
 def fixed_cloud_response(url, params):
@@ -476,7 +473,7 @@ def _run_example_sequence(example, work_dir, *, without_plots, after="", output_
         "from efootprint.api_utils.system_to_json import system_to_json\n" + after))
     return modeling_examples._execute_notebook(
         notebook, work_dir=work_dir,
-        setup=("%matplotlib inline\n" if not without_plots else "") + _ECOMMERCE_API_SETUP)
+        setup=("%matplotlib inline\n" if not without_plots else "") + _FIXED_BOAVIZTA_RESPONSE_SETUP)
 
 
 def _normalize_generated_ids(document):

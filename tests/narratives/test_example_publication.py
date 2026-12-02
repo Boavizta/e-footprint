@@ -4,7 +4,7 @@ import json
 from comprehension_harness.python.declare import canonical, narrative, titled
 from efootprint.narrate import event
 from tests.optional_dependencies import needs_viz
-from tests.test_modeling_examples import _ECOMMERCE_API_SETUP, _ecommerce_presentation
+from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP, _ecommerce_presentation
 
 
 @narrative("A modeling scenario becomes published examples", scope="doc")
@@ -26,7 +26,7 @@ class TestExamplePublication:
         execute = modeling_examples._execute_notebook
 
         def execute_with_fixed_external_responses(notebook, *, work_dir, setup):
-            return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _ECOMMERCE_API_SETUP)
+            return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
 
         monkeypatch.setattr(modeling_examples, "_execute_notebook", execute_with_fixed_external_responses)
         converted = modeling_examples.write_example_presentations(example, output_dir=tmp_path / "converted")

@@ -14,7 +14,7 @@ pytest.importorskip("nbconvert")
 from comprehension_harness.python.declare import titled
 from docs_sources.doc_utils.modeling_examples import _execute_notebook, registered_presentations
 from tests.optional_dependencies import needs_viz
-from tests.test_modeling_examples import _ECOMMERCE_API_SETUP
+from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP
 
 
 @needs_viz
@@ -32,7 +32,7 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
             notebook_work.mkdir()
             notebook = nbformat.read(repository / "notebooks" / f"{stem}.ipynb", as_version=4)
             executed = _execute_notebook(notebook, work_dir=notebook_work,
-                                         setup="%matplotlib inline\n" + _ECOMMERCE_API_SETUP)
+                                         setup="%matplotlib inline\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
             assert all(output.output_type != "error" for cell in executed.cells
                        for output in cell.get("outputs", ()))
             printed = "\n".join(output.text for cell in executed.cells
@@ -45,7 +45,7 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
             python_work.mkdir()
             script = repository / "notebooks" / f"{stem}.py"
             python_result = subprocess.run(
-                [sys.executable, "-c", _ECOMMERCE_API_SETUP +
+                [sys.executable, "-c", _FIXED_BOAVIZTA_RESPONSE_SETUP +
                  f"\nimport runpy\nrunpy.run_path({str(script)!r}, run_name='__main__')"],
                 cwd=python_work, env={**os.environ, "MPLBACKEND": "Agg"},
                 check=True, capture_output=True, text=True, timeout=120)
