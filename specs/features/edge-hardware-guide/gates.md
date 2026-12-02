@@ -16,3 +16,8 @@
 - `tests/test_example_presentations.py` checks the guide’s interface link and the converted IoT backlinks.
 - `docs_sources/doc_utils/generate_object_reference.py` needs to preserve the guide origins for eleven classes when the synthetic reference examples are removed.
 - `efootprint/modeling_examples/how_to/smart_building.json` is the package model used by the installed catalogue and reference generator.
+
+### switch-class-references
+
+- `docs_sources/doc_utils/generate_object_reference.py` preserves first exact-class origins. The regenerated site needs to retain the eleven smart-building guide links.
+- `tests/test_documentation_generation.py` covers reference generation and link content. The strict documentation build exercises production graph output.

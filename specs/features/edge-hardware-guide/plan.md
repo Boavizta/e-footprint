@@ -28,6 +28,8 @@ Confirmed: **Point the legacy web-chat prompt at the packaged scenarios when `do
 
 Note: **The guide already supplies a reference example.** With the guide installed, the existing selector gives `EdgeWorkloadComponent` a packaged origin. The old reference test expects no origin. Its planned replacement lets the full suite verify both lots together.
 
+Note: **Agent-guidance now starts from packaged scenarios.** Deleting `docs_case.py` removes the planned place for porting that script. Revisit the canonical example and reference selection when resuming agent-guidance. Its remaining reference selector annotation still describes the former source.
+
 ## Delivery
 
 - **publish-guide** #smart-building #find-the-guide — Build and link the guide, then run strict MkDocs. The full suite waits for the reference test update in switch-class-references. Public picker availability follows the [interface catalogue release gate](../../backlog/interface-example-catalogue/README.md).
