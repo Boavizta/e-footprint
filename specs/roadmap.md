@@ -26,13 +26,14 @@ with a how-to page, and the interface loads every example, Industrial IoT includ
 library. Library-led: [`plan.md`](features/library-owned-examples/plan.md) covers the library, and the
 interface's companion plan is written next, in a session there.
 
-### Edge hardware guide — spec in review
+### Edge hardware guide — spec approved, plan next
 
 [`features/edge-hardware-guide/`](features/edge-hardware-guide/spec.md): a how-to scenario of a smart building
 shows the edge hardware the computer builder does not fit, a device assembled from components and
 sealed appliances, so that every concrete class is built by a packaged scenario and the reference
 models written only for the reference go. Library-only. Lands after the library-owned examples and
-before agent guidance resumes.
+before agent guidance resumes. Next: `spec-plan` in a fresh session, once the library-owned examples
+are merged into `dev`.
 
 ### Agent guidance — revised spec in review, resumes after the examples
 
