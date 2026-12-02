@@ -17,6 +17,8 @@ from tests.optional_dependencies import needs_viz
 from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP
 
 
+# @planned edge-hardware-guide#smart-building Verify the smart-building footprint summary appears in both published execution formats.
+
 @needs_viz
 @titled("Published notebook and Python sequences execute in fresh sessions with fixed external responses, with and without plots")
 def test_published_sequences_execute_from_fresh_sessions(tmp_path):

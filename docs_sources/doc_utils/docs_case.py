@@ -33,6 +33,7 @@ planned("agent-guidance#canonical-example:shared-model-source", "Replace this ex
 
 def _supplementary_examples():
     """Provide edge classes absent from the task-oriented packaged scenarios."""
+    planned.remove("edge-hardware-guide#catalogue-references", "Remove the synthetic edge model once the smart-building scenario supplies its classes.")
     country = Countries.FRANCE()
     network = Network.from_defaults("Reference supplement network")
     starts = create_hourly_usage_from_frequency(timespan=1 * u.day, input_volume=1, frequency="daily")
@@ -63,6 +64,7 @@ def _supplementary_examples():
 
 
 def build_documentation_examples():
+    planned.remove("edge-hardware-guide#catalogue-references", "Remove docs_case.py after moving catalogue selection into the reference generator.")
     examples = {}
     for scenario in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES):
         _, objects, _ = load_system_document(json.loads(scenario.json_path.read_text()))

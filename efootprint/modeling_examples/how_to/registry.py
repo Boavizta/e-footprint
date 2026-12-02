@@ -59,6 +59,8 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         json_path=HERE / "genai_video.json",
         source_path=HERE / "_authoring" / "genai_video.py",
         reading_path=HERE / "genai_video.md"),
+
+    # @planned edge-hardware-guide#smart-building Register smart_building with its authoring source, generated reading and regenerated inputs-only JSON.
 )
 
 
@@ -100,4 +102,6 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
 
     HowToGuide(id="genai_video", name="How to model generative video",
                doc_path="genai_video.md", example_id="genai_video"),
+
+    # @planned edge-hardware-guide#smart-building Publish the whole scenario as “How to model edge hardware” at smart_building.md with converted downloads.
 )

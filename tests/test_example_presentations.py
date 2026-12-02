@@ -71,6 +71,10 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
 
 
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
+# @planned edge-hardware-guide#smart-building Check the smart-building interface link in the opening of its published and downloaded presentations.
+
+# @planned edge-hardware-guide#find-the-guide Check the tutorial’s guide link resolves on the website and uses the public address in downloaded presentations.
+
 def test_generated_example_presentations_are_current(monkeypatch):
     import sys
     monkeypatch.setattr(modeling_examples, "_execute_notebook",

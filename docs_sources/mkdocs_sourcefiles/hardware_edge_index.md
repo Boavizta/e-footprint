@@ -2,6 +2,8 @@
 
 # Edge hardware
 
+<!-- @planned edge-hardware-guide#find-the-guide Point readers choosing the computer builder, hand assembly or a sealed appliance to the guide’s opening comparison. -->
+
 The objects in this sub-bucket describe decentralized hardware fleets —
 IoT sensors, industrial controllers, smartphones, any deployed unit
 whose impact scales with how many are in the field rather than with

@@ -247,6 +247,7 @@ def write_object_reference_file(mod_obj, example_origin=None):
 
 def _get_mod_objs_to_document():
     planned("agent-guidance#canonical-example:documentation-examples", "Read example objects from the canonical reference model instead of maintaining a parallel model in docs_case.")
+    planned("edge-hardware-guide#catalogue-references:select-scenarios", "Load reference objects from the packaged catalogue here, retaining the first exact-class example and its tutorial or guide.")
     return build_documentation_examples()
 
 

@@ -29,6 +29,8 @@ INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
         source_path=HERE / "_authoring" / "ecommerce.py",
         reading_path=HERE / "ecommerce.md", doc_path="tutorial.md",
     ),
+    # @planned edge-hardware-guide#find-the-guide Link from “One site contains fifty sensors” in the IoT authoring source to smart_building.md and reconvert its reading and downloads.
+
     IntroductoryExample(
         id="iot_industrial", name="Industrial IoT fleet",
         description="Fifteen factory sites of fifty sensors upload data for analyst dashboards.",

@@ -5,6 +5,8 @@ from comprehension_harness.python.declare import planned_test, titled
 from tests.optional_dependencies import needs_viz
 
 
+# @planned.remove edge-hardware-guide#catalogue-references The planned concrete-class coverage title below takes over this case and checks the origin of each example.
+
 @titled("Scenario objects and supplements cover each expected reference class exactly once")
 def test_reference_examples_cover_each_expected_class_once():
     """Test that examples and supplements yield one object per expected reference class."""
@@ -62,6 +64,14 @@ def test_reference_examples_cover_each_expected_class_once():
     assert len(actual_classes) == len(expected_classes)
 
 
+# Extend and retitle the coverage case above with the concrete-class registry and each example's scenario origin. No case is added.
+@planned_test("edge-hardware-guide#catalogue-references: Every registered concrete class has exactly one reference example from a packaged scenario [every-class-in-a-scenario]")
+def test_packaged_reference_examples_cover_all_concrete_classes():
+    pass
+
+
+# @planned.remove edge-hardware-guide#catalogue-references The planned reference links title below takes over this case and checks all eleven smart-building reference pages.
+
 @needs_viz
 @titled("Reference pages name their example and link its tutorial or how-to, omitting the context block for supplements")
 def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
@@ -102,6 +112,12 @@ def test_reference_pages_link_their_example_context(tmp_path, monkeypatch):
                         lambda obj, origin: rendered.append((obj, origin)) or f"{type(obj).__name__}.md")
     reference.generate_object_reference()
     assert rendered == list(examples)
+
+
+# Extend and retitle the reference links case above with all eleven smart-building links, keeping its other destinations and page-generation coverage. No case is added.
+@planned_test("edge-hardware-guide#catalogue-references: Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes")
+def test_reference_pages_link_to_packaged_scenario_guides():
+    pass
 
 
 @planned_test("agent-guidance#class-reference: Missing concrete-class examples stop documentation generation before reference pages are written and name every missing class")

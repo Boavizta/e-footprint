@@ -232,6 +232,8 @@ def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
+# @planned edge-hardware-guide#smart-building Add the smart building and its guide to the expected installed catalogue.
+
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
