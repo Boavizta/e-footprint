@@ -44,6 +44,8 @@ def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch)
     selected = {type(obj).__name__: (obj, origin) for obj, origin in examples}
     monkeypatch.setattr(reference, "generated_mkdocs_sourcefiles_path", str(tmp_path))
     monkeypatch.setattr(reference, "_PLACEHOLDER_HANDLERS", reference.build_doc_placeholder_handlers())
+    # The strict documentation build verifies graph export. This case checks page context.
+    monkeypatch.setattr(reference.ExplainableObject, "calculus_graph_to_file", lambda self, *args, **kwargs: None)
     expected = {
         "Country": "tutorial.md", "EdgeUsageJourney": "tutorial_edge.md",
         "GPUServer": "machine_learning_workflow.md", "VideoStreaming": "video_streaming.md",
