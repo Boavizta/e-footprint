@@ -262,7 +262,8 @@ system = System("Smart office buildings", usage_patterns=[], edge_usage_patterns
 # Multiply the group composition by the number of deployment starts to obtain
 # fleet counts. The device footprint properties already include both factors.
 # Sum the hourly footprint series over the period and print manufacturing and
-# use separately to see what drives the result.
+# use separately to see what drives the result. Component manufacturing includes
+# an equal share of the device chassis.
 
 # %%
 building_count = starts.value.magnitude.sum()
@@ -282,10 +283,11 @@ print(f"Gateway SSD manufacturing: {ssd.instances_manufacturing_footprint.sum().
 #
 # Appliance use dominates because thousands of devices draw power throughout
 # eight years, including idle hours. Cameras have the largest use footprint,
-# with high standing power and full infrared load each night. The gateway SSD
-# contributes about 1.8 t of gateway manufacturing because its 256 GB capacity
-# uses the SSD archetype's embodied-carbon coefficient. Check this coefficient
-# against your hardware before using the example for a decision.
+# with high standing power and full infrared load each night. Across the fleet,
+# the SSDs' 256 GB capacity and embodied-carbon coefficient give about 1.64 t of
+# manufacturing. Their 0.15 t share of the gateway chassis brings the allocated
+# total to the displayed 1.8 t after rounding. Check the SSD coefficient against
+# your hardware before using the example for a decision.
 #
 # To adapt the model, replace hardware hypotheses with measured or sourced data,
 # edit the weekly profiles, and adjust building composition and rollout. Keep
