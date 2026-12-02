@@ -108,7 +108,7 @@ gateway = EdgeDevice(
 # %% [markdown]
 # ## Describe one gateway's working week
 #
-# [ExplainableRecurrentQuantitiesFromWeeklyPattern](ExplainableRecurrentQuantitiesFromWeeklyPattern.md)
+# `ExplainableRecurrentQuantitiesFromWeeklyPattern`
 # stores editable day profiles. Days run from Monday (0) to Sunday (6), and ranges
 # include their start hour and exclude their end hour. Weekday office hours are
 # 07:00–19:00. CPU demand is 1.2 cores during those hours and 0.3 otherwise.
