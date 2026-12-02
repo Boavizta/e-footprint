@@ -51,7 +51,14 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         source_path=HERE / "_authoring" / "ai_chatbot.py",
         reading_path=HERE / "ai_chatbot.md"),
 
-    # @planned library-owned-examples#video-guide Register genai_video after ai_chatbot, in the same way.
+    HowToExample(
+        id="genai_video", name="GenAI marketing video",
+        description="A marketing team produces a short social-media video with generative-AI video "
+                    "providers: writing prompts, exploring drafts, generating final clips, editing "
+                    "locally, and publishing to a CDN. No web service of their own.",
+        json_path=HERE / "genai_video.json",
+        source_path=HERE / "_authoring" / "genai_video.py",
+        reading_path=HERE / "genai_video.md"),
 )
 
 
@@ -93,5 +100,6 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
     HowToGuide(id="ai_chatbot", name="How to model calls to a hosted language model",
                doc_path="ai_chatbot.md", example_id="ai_chatbot"),
 
-    # @planned library-owned-examples#video-guide Add "How to model generative video" at genai_video.md, the whole genai_video scenario.
+    HowToGuide(id="genai_video", name="How to model generative video",
+               doc_path="genai_video.md", example_id="genai_video"),
 )

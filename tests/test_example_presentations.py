@@ -70,8 +70,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
         assert error.value.code == 2
 
 
-# @planned library-owned-examples#video-guide Cover the video in the same freshness test and check its first-cell interface link.
-
 # @planned library-owned-examples#find-the-guides Check the machine-learning guide’s chatbot link uses a relative URL on the website and a public URL in each downloaded artifact.
 
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
@@ -86,10 +84,12 @@ def test_generated_example_presentations_are_current(monkeypatch):
         website = modeling_examples._presentation_notebook(presentation, website_links=True)
         website_prose = "\n".join(cell.source for cell in website.cells if cell.cell_type == "markdown")
         assert "https://boavizta.github.io/e-footprint/tutorial/" not in website_prose
-        scenario_url = f"https://e-footprint.boavizta.org/example/{presentation.id if presentation.id == 'ai_chatbot' else 'ecommerce'}/"
+        scenario_id = presentation.id if presentation.id in {"ai_chatbot", "genai_video"} else "ecommerce"
+        scenario_url = f"https://e-footprint.boavizta.org/example/{scenario_id}/"
         scenario_label = {
             "ecommerce": "Load this scenario in the interface",
             "ai_chatbot": "Load the scenario in the interface",
+            "genai_video": "Load the scenario in the interface",
             "database_modeling": "Load the full e-commerce scenario",
             "server_to_server_interaction": "Load the full e-commerce scenario",
         }.get(presentation.id)

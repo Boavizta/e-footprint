@@ -196,13 +196,12 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
     _assert_input_timeseries_are_editable_builders(load_introductory_example_system(example.id), example.id)
 
 
-# Retitles the introductory equality case for e-commerce first; later migrations extend the same case.
-# The case owns source-to-JSON equality and preservation of the original; sequence execution is owned in test_notebooks.py.
-
+# Source-to-JSON equality and preservation use the committed models as baselines.
+# The generative-AI baselines were copied from the interface; sequence execution is owned in test_notebooks.py.
 
 
 @needs_viz
-@titled("Packaged inputs match construction and the original model after full tutorial runs with and without plots")
+@titled("library-owned-examples#video-guide: Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]")
 def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypatch):
     _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.
     examples = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
@@ -235,17 +234,8 @@ def test_packaged_models_match_unmodified_tutorial_baselines(tmp_path, monkeypat
 
 
 
-# The case above, given the two scenarios through the registry and retitled: their committed JSON is the
-# interface's file, which the new sources must regenerate. No case is added.
-@planned_test("library-owned-examples#video-guide: Packaged inputs, the interface's generative-AI models included, match construction and the original after full runs with and without plots [same-models]")
-def test_packaged_models_include_the_interface_models():
-    pass
-
-
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
-# @planned library-owned-examples#video-guide Add the video to the expected installed examples and count its guide.
-
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
     import subprocess
@@ -288,13 +278,13 @@ def no_side_effects(event, args):
 sys.addaudithook(no_side_effects)
 from efootprint.modeling_examples import list_how_to_examples, list_introductory_examples, list_how_to_guides
 examples = [*list_how_to_examples(), *list_introductory_examples()]
-assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming", "ai_chatbot"}
+assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming", "ai_chatbot", "genai_video"}
 for example in examples:
     assert pathlib.Path(sys.argv[1]) in example.source_path.parents
     assert example.json_path.read_text().startswith("{")
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
-assert len(list_how_to_guides()) == 5
+assert len(list_how_to_guides()) == 6
 '''
     subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
                    check=True, capture_output=True, text=True)
