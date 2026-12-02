@@ -71,8 +71,6 @@ def test_example_authoring_command_operations(tmp_path, monkeypatch):
 
 
 @titled("Conversion reproduces committed cleared notebooks and output-free readings without executing scenarios")
-# @planned edge-hardware-guide#find-the-guide Check the tutorial’s guide link resolves on the website and uses the public address in downloaded presentations.
-
 def test_generated_example_presentations_are_current(monkeypatch):
     import sys
     monkeypatch.setattr(modeling_examples, "_execute_notebook",
@@ -102,6 +100,8 @@ def test_generated_example_presentations_are_current(monkeypatch):
             assert website.cells[-1].source.startswith("Continue with the [complete tutorial](tutorial.md#geographic-demand)")
         elif presentation.id in {"iot_industrial", "machine_learning_workflow", "video_streaming"}:
             assert "](tutorial.md#" in website_prose
+        if presentation.id == "iot_industrial":
+            assert "[How to model edge hardware](smart_building.md)" in website_prose
         if presentation.id == "database_modeling":
             assert website.cells[0].source.startswith("# How to model a database")
             for explanation in ("buffer", "tables and indexes", "data_storage_duration", "data_replication_factor",
@@ -135,6 +135,9 @@ def test_generated_example_presentations_are_current(monkeypatch):
             elif presentation.id == "ecommerce":
                 assert "[complete tutorial]" not in contents and "[full tutorial]" not in contents
                 assert "## Pitfalls" not in contents and "# How to model a database" not in contents
+            if presentation.id == "iot_industrial":
+                assert "[How to model edge hardware](https://boavizta.github.io/e-footprint/smart_building/)" in contents
+                assert "](smart_building.md)" not in contents
             if presentation.id == "database_modeling":
                 assert "How to model a database" in contents and "Pitfalls" in contents
                 assert "https://boavizta.github.io/e-footprint/Server/#base_ram_consumption" in contents

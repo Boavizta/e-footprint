@@ -175,6 +175,8 @@ analyst_journey = UsageJourney("Analyst reviews sensor data", uj_steps=dashboard
 # template to a count. This group membership gives the sensor a per-site
 # multiplicity, even though later activities refer directly to `factory_sensor`.
 # One deployment will therefore mean one site containing fifty sensors.
+# For a gateway assembled from components or a sealed appliance, follow
+# [How to model edge hardware](https://boavizta.github.io/e-footprint/smart_building/).
 #
 # We create this template once and later deploy it at fifteen sites, giving 750
 # sensors in total. The group count scales local work and uploads automatically;

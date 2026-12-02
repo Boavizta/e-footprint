@@ -40,8 +40,7 @@ nav:
   - Web vs edge modeling: web_vs_edge.md
   - Environmental footprint reference definitions: environmental_footprint_definitions.md
 - How-to guides:
-    # @planned edge-hardware-guide#find-the-guide Add the registered edge hardware guide to the how-to navigation.
-
+    - How to model edge hardware: smart_building.md
     - How to model a machine learning workflow: machine_learning_workflow.md
     - How to model a streaming service: video_streaming.md
     - How to model calls to a hosted language model: ai_chatbot.md

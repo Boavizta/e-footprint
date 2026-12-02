@@ -2,7 +2,9 @@
 
 # Edge hardware
 
-<!-- @planned edge-hardware-guide#find-the-guide Point readers choosing the computer builder, hand assembly or a sealed appliance to the guide’s opening comparison. -->
+Choose between the computer builder, hand-assembled components and a sealed
+appliance in [How to model edge hardware](smart_building.md), then follow the
+worked smart-building example.
 
 The objects in this sub-bucket describe decentralized hardware fleets —
 IoT sensors, industrial controllers, smartphones, any deployed unit
