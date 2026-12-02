@@ -157,6 +157,9 @@ calls for. Plan rule owners in any appropriate tier here; additional unit covera
 `spec-tasks`' to plan.
 
 - **Each rule of the spec has one owner**: the test whose title ends `[<rule-slug>]`.
+- **Write the title as it should read after the feature tag and rule suffix are stripped.**
+  Name the behaviour the assertions verify. Mention a specific example or legacy format when
+  the assertions depend on it. Keep migration provenance in the plan decision.
 - **Narrative membership is an editorial choice.** Keep each narrative focused on one coherent
   question. A requirement, an additional code path or a branch crossed by an existing case does
   not oblige that narrative to own it. Put other behaviour in ordinary tests.

@@ -59,6 +59,9 @@ as markup can be cut off on screen.
    - **A file with several places**: was one skipped?
    - **Does each test assert what its title says**, or less? A moved assertion is compared with
      the one it replaces by value, not by title.
+   - **Read the titles, names, docstrings and nearby comments of tests the lot changes.**
+     Flag wording that only makes sense with the delivery plan open. Keep comments that
+     explain a constraint a future maintainer still needs.
    - **Each deleted test against the holder the plan named**, when the lot deleted one: does the
      holder's assertion fail if the behaviour breaks?
    - **The affected narrative**, when the lot changes one: read it. Are its sentences accurate,
