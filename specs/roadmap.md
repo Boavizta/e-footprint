@@ -32,8 +32,7 @@ this library version.
 shows the edge hardware the computer builder does not fit, a device assembled from components and
 sealed appliances, so that every concrete class is built by a packaged scenario and the reference
 models written only for the reference go. Library-only. Lands after the library-owned examples and
-before agent guidance resumes. Next: `spec-plan` in a fresh session, once the library-owned examples
-are merged into `dev`.
+before agent guidance resumes. Next: `spec-plan` in a fresh session.
 
 ### Agent guidance — revised spec in review, resumes after the examples
 
