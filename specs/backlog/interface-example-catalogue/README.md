@@ -15,3 +15,4 @@ examples, bringing the picker to seven cards. Check that the card opens the edge
 that loading the example opens the packaged model of 40 buildings.
 
 Read the original gate with `git show 81a97010:specs/features/library-owned-examples/gates.md`.
+Read the Smart building gate with `git show 869249be:specs/features/edge-hardware-guide/gates.md`.

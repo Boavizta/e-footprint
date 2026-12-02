@@ -5,7 +5,7 @@ from comprehension_harness.python.declare import planned_test, titled
 from tests.optional_dependencies import needs_viz
 
 
-@titled("edge-hardware-guide#catalogue-references: Every registered concrete class has exactly one reference example from a packaged scenario [every-class-in-a-scenario]")
+@titled("Every registered concrete class has exactly one reference example from a packaged scenario")
 def test_packaged_reference_examples_cover_all_concrete_classes():
     import json
 
@@ -34,7 +34,7 @@ def test_packaged_reference_examples_cover_all_concrete_classes():
 
 
 @needs_viz
-@titled("edge-hardware-guide#catalogue-references: Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes")
+@titled("Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes")
 def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch):
     """Test real reference pages link their selected scenario and guide."""
     pytest.importorskip("jinja2")

@@ -3,7 +3,7 @@ import os
 from inspect import cleandoc
 
 from efootprint.agent_guide.reference import render_lookup_links
-from efootprint.narrate import built, planned
+from efootprint.narrate import planned
 
 from jinja2 import Template
 import ruamel.yaml
@@ -249,7 +249,6 @@ def write_object_reference_file(mod_obj, example_origin=None):
 
 def _get_mod_objs_to_document():
     planned("agent-guidance#canonical-example:documentation-examples", "Read example objects from the canonical reference model instead of maintaining a parallel model in docs_case.")
-    built("edge-hardware-guide#catalogue-references:select-scenarios")
     examples = {}
     for scenario in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES):
         _, objects, _ = load_system_document(json.loads(scenario.json_path.read_text()))
