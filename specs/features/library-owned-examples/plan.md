@@ -36,7 +36,7 @@ Confirmed: **Reword the comment on the upload's duration to credit the CDN's ser
 
 Changed: **Track the video model and reading as package files.** The approved registry entry named both artifacts. The delivery now records `genai_video.json`, copied from the interface with the approved comment edit, and `genai_video.md`, generated from the guide source, as files added by this piece → code genai_video.json; code genai_video.md; commit e5f854de
 
-Changed: **Replace the original model-equivalence test title with the approved title.** The case keeps its existing assertions and takes both scenarios from the catalogue. The old title retires when the same case takes ownership of `same-models` → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "the interface's generative-AI models included"; commit e5f854de
+Changed: **Title the model comparison for the whole catalogue.** The existing case keeps its assertions and owns `same-models`. Its title describes the comparison against the packaged models for every registered example → test "Packaged inputs match construction and the original model after full tutorial runs with and without plots"; affects #video-guide "with and without plots"; commit e5f854de; commit 3253c772
 
 Changed: **Check both guides’ summaries in the existing notebook and Python execution test.** The approved source steps print the period total and the named activity groups. The execution test now checks their order so a missing summary fails even when the scenario still runs and builds the same model → affects #chatbot-guide "Print the period total"; affects #video-guide "Print the period total"; commit 35e1106d
 
@@ -69,6 +69,8 @@ Take the reference examples of the six EcoLogits classes from the two scenarios,
 The catalogue already comes before the supplements, so registering the scenarios makes the API
 supplements unused. The six reference pages then show a real model and link to its guide: the
 chatbot's for text generation, the video's for video.
+
+Changed: **Title the reference coverage test for the expected classes.** The same assertions require one example object per expected class → test "Scenario objects and explicit supplements preserve every currently documented class"; affects #reference-examples "cover each expected reference class exactly once"; commit 7c0f078a
 
 ## The interface's files are the reference
 
