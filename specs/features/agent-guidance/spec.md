@@ -86,13 +86,15 @@ refers to:
 - `python -m efootprint.agent_guide Server` prints the reference of a class: what it is, each
   input with its description, its default and its allowed values, its pitfalls, how it interacts
   with other classes, and what it computes. It is what the documentation site shows for that class.
+  It ends with the example models that build the class: first those whose reading explains it,
+  then those that only use it, each with the command that prints its reading.
 - `python -m efootprint.agent_guide web_vs_edge` prints a topic: a tutorial, a how-to guide or an
   explanation page of the documentation site. These pages ship in the package. A tutorial or a
   how-to guide that builds a model prints as its reading: the prose and the code of the site's
   page, without the plots and the outputs of its run.
 - `python -m efootprint.agent_guide examples` lists the example models that ship in the package,
-  each with what it shows, the command that prints its reading, and where its script and its model
-  file are on the user's machine.
+  each with what it shows, the classes it builds, the command that prints its reading, and where
+  its script and its model file are on the user's machine.
 
 **The user's side shrinks to two lines.** The README, which is also the package's page on PyPI,
 gives them to paste into the instruction file of an agent: install the library, run the command and
@@ -138,6 +140,9 @@ documentation or class reference, reused by the guide.
 - **one-guide** The guide on the documentation site is the text the command prints.
 - **every-example-listed** `examples` lists every example model of the package, with paths that
   exist on the machine it runs on.
+- **examples-by-class** The classes the command gives for an example are the classes of its model
+  file, and the examples it gives for a class are those whose model file has that class. An example
+  registered in the package appears in both without any other change.
 - **quiet-build** Building and exporting a model that uses no cloud server from Boavizta logs
   nothing about that class.
 - **number-needs-a-unit** Giving a plain number where a value with a unit is expected fails with a
@@ -160,6 +165,8 @@ documentation or class reference, reused by the guide.
 - A new scenario, or a rewrite of an existing one. An explanation a tutorial lacks is added to it.
   The generative-AI examples reach the package through
   [library-owned examples](../library-owned-examples/spec.md), and the guide lists them from there.
+  The custom edge hardware the scenarios leave out reaches it through
+  [edge hardware guide](../edge-hardware-guide/spec.md).
 - The Industrial IoT tutorial inside the default guide. It is one command away, and half of it
   repeats what the e-commerce tutorial teaches.
 - The interface's entry for starting from a conversation with an AI agent: `start-from-ai-agent`,

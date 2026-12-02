@@ -157,6 +157,22 @@ website page or example instance. Their references describe public constructors,
 Class and member links become the class lookup command, keeping member labels. Convert interface
 template links to absolute URLs.
 
+## Examples by class
+
+#class-reference and #example-discovery share one reading of the packaged model files: the
+top-level keys of a system JSON are the names of the classes it builds, `Sources` and the version
+keys aside. Reading them is reading data, not constructing an example, and takes about a
+millisecond for the whole catalogue, so lookups compute it on each call. No index is generated:
+it would be a copy of the model files, themselves regenerated from their authoring scripts and
+held to them by their tests, and a newly registered example appears without a build step.
+
+An example explains a class when its reading names it in prose, outside code. Common classes
+(Country, Network, Device, System, UsagePattern) are built by every example and would otherwise
+point everywhere. Guides that share a scenario each answer for themselves: the scenario's classes,
+explained only where the guide's own reading names them, so the database guide does not claim
+every class of e-commerce. A class lookup prints the examples that explain it, then those that only
+build it, each with its reading command; the website reference keeps its single example context.
+
 ## Timeseries input metadata
 
 #python-guidance gives the hourly, constant and weekly-profile builders param_descriptions covering

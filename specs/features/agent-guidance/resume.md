@@ -55,7 +55,10 @@ What grounding the revision found, for the same plan:
   another catalogue for the same scenarios. Describe regeneration and user exports accurately.
 - `#class-reference`: reuse the delivered example set and supplements for website completeness.
   Retain metadata-only command lookups; neither lookup printing nor class completeness requires
-  every tutorial to contain every concrete class.
+  every tutorial to contain every concrete class. Once [edge hardware guide](../edge-hardware-guide/spec.md) is
+  delivered, the packaged scenarios build every concrete class and the supplements go; read its
+  scenario with the others. Class lookups and `examples` read the model files' class names
+  (plan § "Examples by class"): plan their source annotations and tests at the revision.
 - `#command`: retain the bare-core, installed-version lookup contract. Printing guidance must not
   import notebook tooling, execute examples or contact external services. Running an example may
   make documented API requests and use documented extras; these are separate operations.
