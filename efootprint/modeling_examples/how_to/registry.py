@@ -12,7 +12,6 @@ Two decoupled concepts:
 """
 from dataclasses import dataclass
 from pathlib import Path
-from efootprint.narrate import built
 
 HERE = Path(__file__).parent
 
@@ -103,4 +102,3 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
                doc_path="genai_video.md", example_id="genai_video"),
 )
 
-built("library-owned-examples#find-the-guides:chatbot-reference")
