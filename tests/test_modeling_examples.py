@@ -278,13 +278,21 @@ def no_side_effects(event, args):
 sys.addaudithook(no_side_effects)
 from efootprint.modeling_examples import list_how_to_examples, list_introductory_examples, list_how_to_guides
 examples = [*list_how_to_examples(), *list_introductory_examples()]
-assert {example.id for example in examples} == {"ecommerce", "iot_industrial", "machine_learning_workflow", "video_streaming", "ai_chatbot", "genai_video"}
+assert [example.id for example in examples] == [
+    "machine_learning_workflow", "video_streaming", "ai_chatbot", "genai_video", "ecommerce", "iot_industrial"]
+assert [(example.id, example.name) for example in examples if example.id in {"ai_chatbot", "genai_video"}] == [
+    ("ai_chatbot", "AI chatbot"), ("genai_video", "GenAI marketing video")]
 for example in examples:
     assert pathlib.Path(sys.argv[1]) in example.source_path.parents
     assert example.json_path.read_text().startswith("{")
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
-assert len(list_how_to_guides()) == 6
+guides = list_how_to_guides()
+assert len(guides) == 6
+assert [(guide.id, guide.name, guide.doc_path, guide.example_id, guide.section_ids)
+        for guide in guides if guide.id in {"ai_chatbot", "genai_video"}] == [
+    ("ai_chatbot", "How to model calls to a hosted language model", "ai_chatbot.md", "ai_chatbot", ()),
+    ("genai_video", "How to model generative video", "genai_video.md", "genai_video", ())]
 '''
     subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
                    check=True, capture_output=True, text=True)
