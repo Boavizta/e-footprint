@@ -155,9 +155,25 @@ def test_generated_example_presentations_are_current(monkeypatch):
                 assert unsupported not in contents, f"Website-only link in {presentation.id}{suffix}"
 
 
-@planned_test("library-owned-examples#downloaded-links: Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact")
-def test_downloaded_presentations_resolve_relative_page_links():
-    pass
+@titled("library-owned-examples#downloaded-links: Downloaded presentations use public addresses for arbitrary local page links, preserving fragments and leaving external and same-page links intact")
+def test_downloaded_presentations_resolve_relative_page_links(tmp_path):
+    source = tmp_path / "scenario.py"
+    source.write_text('''# %% [markdown]
+# [Class page](AnyClass.md#details) and [tutorial](guides/topic.md?mode=full#section).
+# [External](https://example.com/guide.md) and [same page](#current-section).
+# [Other file](data.json) and ![diagram](diagram.md) stay as authored.
+''')
+    example = SimpleNamespace(id="example", source_path=source)
+
+    notebook = modeling_examples._presentation_notebook(example)
+    prose = "\n".join(cell.source for cell in notebook.cells if cell.cell_type == "markdown")
+
+    assert "[Class page](https://boavizta.github.io/e-footprint/AnyClass/#details)" in prose
+    assert "[tutorial](https://boavizta.github.io/e-footprint/guides/topic/?mode=full#section)" in prose
+    assert "[External](https://example.com/guide.md)" in prose
+    assert "[same page](#current-section)" in prose
+    assert "[Other file](data.json)" in prose
+    assert "![diagram](diagram.md)" in prose
 
 
 @titled("Percent metadata preserves source order, explicit sections, construction boundaries and plot-dependent prose across supported selections")
