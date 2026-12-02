@@ -5,10 +5,9 @@ from comprehension_harness.python.declare import planned_test, titled
 from tests.optional_dependencies import needs_viz
 
 
-# Capture the existing concrete-class set before consolidation; the suspended agent guide owns broader registry-completeness work.
-@titled("Scenario objects and explicit supplements preserve every currently documented class without duplicate class pages")
-def test_scenario_reference_examples_preserve_documented_classes():
-    """Test packaged scenarios and minimal supplements preserve the prior reference class set."""
+@titled("library-owned-examples#reference-examples: Scenario objects and supplements cover each expected reference class exactly once")
+def test_reference_examples_cover_each_expected_class_once():
+    """Test that examples and supplements yield one object per expected reference class."""
     from docs_sources.doc_utils.docs_case import build_documentation_examples
     examples = build_documentation_examples()
     expected_classes = {
