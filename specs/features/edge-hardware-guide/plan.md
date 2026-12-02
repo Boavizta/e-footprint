@@ -20,4 +20,4 @@ Generate the class reference from packaged scenarios alone, using the smart-buil
 
 Each reference can now show a deployed model with a guide. Fold the catalogue loop into the reference generator’s existing selector, which also supplies the documented class names. Agent-guidance can revise its overlapping reference and example-discovery plans against the resulting catalogue.
 
-To confirm: **Point the legacy web-chat prompt at the packaged scenarios when `docs_case.py` is removed.** The draft kept the old link until agent-guidance retires the prompt. Updating it in the removal commit keeps the prompt usable if this feature ships first.
+Confirmed: **Point the legacy web-chat prompt at the packaged scenarios when `docs_case.py` is removed.**

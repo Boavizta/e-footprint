@@ -1,0 +1,111 @@
+{
+  "feature": "edge-hardware-guide",
+  "base": "a84d04c05cd3de1074f6904ac12c60f3a686dc15",
+  "approvedOn": "2026-12-02",
+  "units": [
+    {
+      "kind": "piece",
+      "name": "#catalogue-references",
+      "facets": {
+        "statement": [
+          "Generate the class reference from packaged scenarios alone, using the smart-building guide as the example context for the eleven newly covered classes."
+        ],
+        "reason": [
+          "Each reference can now show a deployed model with a guide. Fold the catalogue loop into the reference generator’s existing selector, which also supplies the documented class names. Agent-guidance can revise its overlapping reference and example-discovery plans against the resulting catalogue.",
+          "Point the legacy web-chat prompt at the packaged scenarios when `docs_case.py` is removed."
+        ],
+        "sites": [
+          "removed docs_sources/doc_utils/docs_case.py in _supplementary_examples — Remove the synthetic edge model once the smart-building scenario supplies its classes.",
+          "removed docs_sources/doc_utils/docs_case.py in build_documentation_examples — Remove docs_case.py after moving catalogue selection into the reference generator.",
+          "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Load reference objects from the packaged catalogue here, retaining the first exact-class example and its tutorial or guide."
+        ],
+        "comments": [
+          "removes tests/test_documentation_generation.py — The planned concrete-class coverage title below takes over this case and checks the origin of each example.",
+          "removes tests/test_documentation_generation.py — The planned reference links title below takes over this case and checks all eleven smart-building reference pages."
+        ],
+        "tests": [
+          "unit tests/test_documentation_generation.py — Every registered concrete class has exactly one reference example from a packaged scenario [every-class-in-a-scenario]",
+          "unit tests/test_documentation_generation.py — Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#find-the-guide",
+      "facets": {
+        "statement": [
+          "Publish the guide in the how-to navigation and link to it from the edge hardware explanation and the Industrial IoT tutorial."
+        ],
+        "reason": [
+          "The explanation helps readers choose a model, and the tutorial reaches readers who have just learned the computer builder. An ordinary Markdown link lets MkDocs check the generated guide destination. The topic registry’s tests expect files in the handwritten source directory."
+        ],
+        "sites": [],
+        "comments": [
+          "changes docs_sources/mkdocs_sourcefiles/hardware_edge_index.md — Point readers choosing the computer builder, hand assembly or a sealed appliance to the guide’s opening comparison.",
+          "changes efootprint/modeling_examples/introductory/registry.py — Link from “One site contains fifty sensors” in the IoT authoring source to smart_building.md and reconvert its reading and downloads.",
+          "changes mkdocs.yml — Add the registered edge hardware guide to the how-to navigation.",
+          "changes tests/test_example_presentations.py — Check the tutorial’s guide link resolves on the website and uses the public address in downloaded presentations."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#smart-building",
+      "facets": {
+        "statement": [
+          "Package a worked example that assembles a gateway, models two sealed appliances, and compares their footprints across a fleet of office buildings."
+        ],
+        "reason": [
+          "The scenario gives each hardware choice an activity and a result the reader can inspect. Matching hardware lifespans to the service span keeps interpretation focused on hardware. The illustrative inputs stay distinct from agent-guidance’s wired-sensor and cloud-upload trial so its rerun can measure what the guidance teaches."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Match the other how-to guides’ direct, practical tone throughout, explaining modeling choices alongside the code that applies them.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Open with the three hardware choices, link the computer builder to Industrial IoT, and provide the smart-building interface link.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Assemble an EdgeDevice with 15 kg CO₂e for its chassis and separate CPU, RAM, SSD and radio components.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Size the CPU at 10 kg CO₂e, 8 W maximum, 2 W idle, two cores and 0.2 base cores.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Size the RAM at 8 kg CO₂e, 3 W maximum, 1 W idle, 4 GB capacity and 1 GB base use.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Use EdgeStorage.ssd with default embodied carbon per capacity, 256 GB capacity and 16 GB base use.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Describe the radio as an EdgeWorkloadComponent with 5 kg CO₂e, 4 W maximum and 1 W idle.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Group the gateway’s CPU, RAM and radio RecurrentEdgeComponentNeeds into the automation RecurrentEdgeDeviceNeed.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Give building automation 1.2/0.3 CPU cores and 0.6/0.2 concurrent radio load in/outside weekday 07:00–19:00 office hours, plus constant 2 GB RAM.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Give event logs a separate RecurrentEdgeDeviceNeed with a constant RecurrentEdgeStorageNeed of 2 MB per hour, reaching about 156 GB including baseline.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Model a thermostat at 3 kg CO₂e, 1.5 W maximum, 0.5 W idle and 0.4/0.1 workload in/outside office hours.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Model the camera at 12 kg CO₂e, 7 W maximum, 4 W idle, 0.5 by day and 1 during 20:00–07:00 infrared operation.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Use EdgeAppliance and RecurrentEdgeWorkload for the appliances, explaining the internal component and need the builders create.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Use ExplainableRecurrentQuantitiesFromWeeklyPattern and ExplainableRecurrentQuantitiesFromConstant for activity and ExplainableHourlyQuantitiesFromFormInputs for deployment starts.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Compose one gateway and six floors per building, with ten thermostats and four cameras per floor.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Deploy 20 buildings annually for two years from 2026-01-01 in Germany on Network.wifi_network, with eight-year service and hardware lifespans.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — End baseline construction at the System, with the local functions collected in one EdgeUsageJourney and their deployment in an EdgeUsagePattern.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Print the counts of 40 gateways, 2,400 thermostats and 960 cameras and their manufacturing and use footprints.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Compare the executed phase totals against the prototype in t CO₂e (manufacturing/use): cameras 11.5/143, thermostats 7.2/41 and gateways 3.2/8.7.",
+          "changes efootprint/modeling_examples/how_to/_authoring/smart_building.py — Explain why appliance use dominates the roughly 215 t CO₂e total and why the SSD accounts for about 1.8 t of gateway manufacturing.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Register smart_building with its authoring source, generated reading and regenerated inputs-only JSON.",
+          "changes efootprint/modeling_examples/how_to/registry.py — Publish the whole scenario as “How to model edge hardware” at smart_building.md with converted downloads.",
+          "changes tests/test_example_presentations.py — Check the smart-building interface link in the opening of its published and downloaded presentations.",
+          "changes tests/test_modeling_examples.py — Add the smart building and its guide to the expected installed catalogue.",
+          "changes tests/test_notebooks.py — Verify the smart-building footprint summary appears in both published execution formats."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    }
+  ],
+  "ids": {
+    "catalogue-references": {
+      "select-scenarios": "changed docs_sources/doc_utils/generate_object_reference.py in _get_mod_objs_to_document — Load reference objects from the packaged catalogue here, retaining the first exact-class example and its tutorial or guide."
+    }
+  }
+}
