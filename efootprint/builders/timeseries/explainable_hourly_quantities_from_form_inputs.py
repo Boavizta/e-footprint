@@ -8,7 +8,6 @@ from efootprint.abstract_modeling_classes.explainable_object_base_class import S
 from efootprint.constants.units import u
 
 
-# @planned agent-guidance#trial-pitfalls Document uniform hours within each day, 30-day months and 365-day years in the builder reference.
 
 @ExplainableObject.register_subclass(lambda d: "form_inputs" in d and "initial_volume" in d["form_inputs"]
                                                and "net_growth_rate_in_percentage" in d["form_inputs"])
@@ -16,6 +15,9 @@ class ExplainableHourlyQuantitiesFromFormInputs(ExplainableHourlyQuantities):
     """
     ExplainableHourlyQuantities generated from simple form inputs:
     - start_date, modeling_duration, initial_volume, net_growth_rate
+
+    Each day has uniform hourly volume. Duration, volume and growth periods use
+    30-day months and 365-day years.
 
     Stores form inputs in JSON so they can be edited later.
     Computes timeseries lazily when .value is first accessed.

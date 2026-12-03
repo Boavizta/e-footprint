@@ -38,16 +38,20 @@ instance_types_conditional_list_values_dict = {
 }
 
 
-# @planned agent-guidance#trial-pitfalls Describe the hosted API default and the optional efootprint[boaviztapi] package for offline use in the class reference.
 class BoaviztaCloudServer(Server):
-    """A {class:Server} whose hardware specifications and embodied carbon are looked up automatically from the Boavizta cloud-instance API. Provider and instance type pick a reference profile; the remaining parameters mirror {class:Server}."""
+    """A {class:Server} whose hardware specifications and embodied carbon are looked up automatically from the Boavizta cloud-instance API. Provider and instance type pick a reference profile. By default, data comes from the hosted API at https://api.boavizta.org. For offline API execution, install efootprint[boaviztapi] and set the USE_BOAVIZTAPI_PACKAGE environment variable to 1. The remaining parameters mirror {class:Server}."""
 
-    # @planned agent-guidance#trial-pitfalls Document zero idle power and country-independent carbon intensity as inherited-default pitfalls without changing either default.
 
     disambiguation = (
         "Use {class:BoaviztaCloudServer} for managed cloud instances available in the Boavizta catalog "
         "(AWS, Azure, GCP, Scaleway). Use {class:Server} when you have your own hardware specifications, or "
         "{class:GPUServer} for GPU-bound workloads.")
+
+    pitfalls = (
+        Server.pitfalls + " The cloud defaults set idle power to zero and electricity carbon intensity to "
+        "400 g/kWh. Set {param:BoaviztaCloudServer.idle_power} and "
+        "{param:BoaviztaCloudServer.average_carbon_intensity} explicitly when those assumptions do not "
+        "describe the host. A usage country does not set the server electricity carbon intensity.")
 
     param_descriptions = {
         "provider": (

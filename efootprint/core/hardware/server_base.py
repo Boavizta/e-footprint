@@ -81,12 +81,14 @@ class ServerBase(InfraHardware, AttributionSource):
 
     default_values = {}
 
-    # @planned agent-guidance#trial-pitfalls Add the raw-versus-provisioned-instance comparison as a sizing diagnostic, preserving provisioning semantics.
 
     pitfalls = (
         "{param:ServerBase.fixed_nb_of_instances} only applies when {param:ServerBase.server_type} is on-premise. "
         "Setting it on an autoscaling or serverless server has no effect; setting it too low on an on-premise "
-        "server raises an error when peak demand exceeds capacity.")
+        "server raises an error when peak demand exceeds capacity. Compare "
+        "{calc:ServerBase.raw_nb_of_instances} with {calc:ServerBase.nb_of_instances} to investigate "
+        "provisioning headroom. A rounding gap alone does not establish a suitable smaller server. "
+        "Model candidate hardware and check its compute, memory and peak-demand constraints.")
 
     interactions = (
         "Construct the server with all required quantities, then attach jobs by passing the server to each job's "
