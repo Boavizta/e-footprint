@@ -7,15 +7,18 @@ numerical analysis, comparison and export.
 
 ## Updating and inspecting a model
 
+For everyday modeling, you rarely need to read the implementation of
+`efootprint.abstract_modeling_classes`. Use explainable values to define inputs, `.explain()` to
+trace how a result was calculated and where its data came from, and `ModelingUpdate` when several
+inputs need to change together.
+
 The framework in `efootprint.abstract_modeling_classes` tracks which inputs and relationships each
 calculation reads. Assigning an input on a live model validates the change and invalidates affected
 results. Reading a result computes what it needs. A later read reuses that result until an input it
 depends on changes. Validation also checks guards during an edit, so an invalid update fails at the
 update boundary.
 
-Use the public input assignments or `ModelingUpdate` when several inputs must change together.
-A batch is validated as a whole and rolls back if it fails. Inspect the resulting quantities and
-use `.explain()` to follow their calculation and data sources. The
+A `ModelingUpdate` batch is validated as a whole and rolls back if it fails. The
 [methodology](methodology.md) explains how to interpret the results and decide which assumptions
 to refine.
 

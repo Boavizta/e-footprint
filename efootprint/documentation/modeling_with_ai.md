@@ -14,9 +14,11 @@ confidence. For AI workloads, establish which model is used, how many calls and 
 and whether it is hosted by a provider or on hardware you operate.
 
 Use the class references to choose modeling objects and inspect their defaults, pitfalls and input
-descriptions. Iterate on a runnable model and its results. The [methodology](methodology.md) explains
-when further detail is worthwhile. The [e-commerce tutorial](tutorial.md) owns the runnable recipes
-for comparing alternatives and exporting model files for the interface.
+descriptions. Before choosing a categorical input, check its class reference for allowed values and
+any other inputs those choices depend on. Iterate on a runnable model and its results. The
+[methodology](methodology.md) explains when further detail is worthwhile. The
+[e-commerce tutorial](tutorial.md) owns the runnable recipes for comparing alternatives and
+exporting model files for the interface.
 
 ## Choose timeseries that remain editable
 
