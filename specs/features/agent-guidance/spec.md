@@ -108,7 +108,7 @@ documentation or class reference, reused by the guide.
 **What the trial runs tripped on is fixed or said.**
 
 - The choices that gave a wrong number silently are pitfalls in the reference of their class.
-- Building a model no longer logs a line about a class the model does not use.
+- Remove the `BoaviztaCloudServer` import-timing log.
 - A plain number given where a value with a unit is expected is refused with a message that says
   what to pass.
 - Building a second system on the objects of a first is refused with a message that says to
@@ -143,8 +143,6 @@ documentation or class reference, reused by the guide.
 - **examples-by-class** The classes the command gives for an example are the classes of its model
   file, and the examples it gives for a class are those whose model file has that class. An example
   registered in the package appears in both without any other change.
-- **quiet-build** Building and exporting a model that uses no cloud server from Boavizta logs
-  nothing about that class.
 - **number-needs-a-unit** Giving a plain number where a value with a unit is expected fails with a
   message naming the input and what to pass.
 - **second-system-says-duplicate** Building a second system on the objects of a first fails with a

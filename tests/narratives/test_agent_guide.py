@@ -38,11 +38,6 @@ def test_example_lookup_by_class():
     pass
 
 
-@planned_test("agent-guidance#trial-errors: A fresh process builds and exports a non-cloud model without logging the BoaviztaCloudServer import [quiet-build]")
-def test_quiet_non_cloud_build():
-    pass
-
-
 @planned_test("agent-guidance#entry-pointers: README URLs are absolute and repository destinations match tracked files [readme-links-resolve]")
 def test_readme_links():
     pass
