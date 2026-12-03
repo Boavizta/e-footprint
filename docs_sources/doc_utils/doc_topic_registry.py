@@ -1,4 +1,4 @@
-# @planned agent-guidance#canonical-topics Import DOC_TOPICS from the packaged topic registry instead of maintaining a documentation-only registry.
+# @planned agent-guidance#canonical-topics Use the packaged topic mapping for website placeholders, including tutorial and guide destinations from the scenario catalogue.
 
 """Topic-id → mkdocs source filename mapping for the ``{doc:topic}`` placeholder.
 

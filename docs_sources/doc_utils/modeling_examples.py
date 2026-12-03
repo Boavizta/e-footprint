@@ -14,7 +14,7 @@ import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import narrate
+from efootprint.narrate import narrate, planned
 
 
 def read_example_notebook(source_path: Path):
@@ -227,6 +227,7 @@ def regenerate_example(example, *, output_path: Path):
 
 def registered_presentations():
     """Return the tutorials and prerequisite-complete guides the website publishes."""
+    planned("agent-guidance#scenario-readings:package-focused-readings", "Use the guide reading path from the catalogue when converting focused walkthroughs for installation.")
     from efootprint.modeling_examples.how_to.registry import HOW_TO_EXAMPLES, HOW_TO_GUIDES
     from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
 
@@ -274,6 +275,7 @@ def main():
             paths = write_example_presentations(entry, output_dir=arguments.output_dir or repository / "notebooks",
                                                 check=arguments.check)
             if arguments.output_dir is None:
+                planned("agent-guidance#scenario-readings:convert-readings", "Write generated readings directly to catalogue paths and remove the annotation-preservation workaround.")
                 # Preserve annotations owned by the suspended agent-guidance plan on generated guide readings.
                 markers = "\n\n".join(line for line in entry.reading_path.read_text().splitlines()
                                        if "@planned agent-guidance#" in line) if entry.reading_path.exists() else ""

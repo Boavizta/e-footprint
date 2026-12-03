@@ -1,97 +1,73 @@
 # Agent guidance — plan
 
-The pieces below retain the previous planning context. Follow the
-[resumption instructions](resume.md) to revise them before approval, tasking or implementation.
+The [guide preview](guide-preview.md) shows the default reading order using the shipped e-commerce
+tutorial. The installed command is a new flow. Its class lookup has a planned narrative, and the
+scenario readings build on the [existing publication flow](../../comprehension_harness/narratives/a-modeling-scenario-becomes-published-examples.html).
 
-Ship installed-version guidance assembled from canonical documentation and executable sources. The
-construction narrative is approved; this plan changes no modeling behavior yet. Read the
-[guide preview](guide-preview.md) alongside the pieces. The new command has no existing run order:
-its shells are reviewed in the order below.
+## #scenario-readings
+
+Package each focused guide's output-free reading and preserve the prerequisites for running all example sequences.
+
+Use the existing presentation converter and section selections for the database and server-to-server
+guides. The scenario sources own any missing API prerequisites. Printed readings are passive package
+data. The website continues publishing executed notebooks, with their plots and outputs.
 
 ## #canonical-topics
 
-Package canonical topics for both the installed command and documentation website.
+Serve the installed command and the website's explanation pages from shared documentation sources.
 
-Keep website filenames and the existing topic registry. Include hardware composition and attribution
-alongside the other topics. Named Python snippets expand as text; lookups never execute documentation.
-Example corrections and shared executable sources belong to #executable-doc-examples.
-
-## #executable-doc-examples
-
-Kind: refactoring
-
-Replace handwritten how-to blocks with named regions from executable packaged examples, correcting API mismatches and supplying setup while preserving modeling assumptions.
-
-Keep examples runnable and maintained once. Correct database and server-to-server constructors and
-storage units; supply imports and shared setup without changing modeling assumptions. Use existing
-example modules and PyMdown Snippets' named regions. The guide can ship without this cleanup; its
-required full example remains #canonical-example.
-
-## #class-reference
-
-Read class metadata in both consumers, preserving website rendering and formatting command references without constructing example objects.
-
-Both consumers already have class metadata; sharing a rendered page would unnecessarily replace
-the website template contract. Keep obj_dict, obj_template.md and the layout unchanged. Reuse
-metadata-reading helpers only where useful. Missing concrete-class examples remain an error;
-an existing example's empty calculated attribute still needs its docstring. Command lookups
-construct no examples and need no Jinja2.
-
-## #canonical-example
-
-Share one deterministic, core-only mixed web/edge script between the guide and website, completing its results and export flow.
-
-Port docs_case rather than maintain another model. Replace Boavizta-backed hardware with plain
-server inputs in this script; optional Boavizta graph examples stay in website tooling. Retain
-core EcoLogits and video examples. Link the group and workload component into the actual model.
-The existing example registry adds the reference JSON and its standard authoring wrapper.
-
-## #python-guidance
-
-Make public Python-modeling documentation own builders, shared input conventions and the reactive context needed to model without reading the engine.
-
-Values carry units and meaningful assumption sources; defaults are starting hypotheses. Country
-selection controls user-side electricity and timezone, not server electricity. Explain hourly
-volumes and weekly recurrent demand before showing the model. Timeseries input descriptions live
-in param_descriptions. Public reads compute lazily, edits invalidate dependencies, and ordinary
-assignments validate transactionally; no engine implementation guide is added.
-
-## #modeling-workflow
-
-Document collaboration with an AI modeler, editable-timeseries choices and the files delivered for the interface as ordinary library documentation.
-
-Agree on boundaries, scale, consequential assumptions and an overview before coding; ask which AI
-model and hosting arrangement apply. Prefer form-input hourly, constant and weekly-profile builders.
-Explain custom-array editability before choosing them. Deliver one System file or one comparison
-file, reference first; duplication preserves corresponding ids. Materialize explicitly when saved
-values are required, not merely for interface import.
-
-## #support-results
-
-Put bug reporting and result interpretation in their canonical documentation homes, with executable result-inspection snippets.
-
-Report the installed version, minimal reproduction, expected and actual behavior, and only
-explanations supported by evidence. The user submits any report. Extend methodology with totals,
-dominant contributors, uncertainty and absolute savings; avoid presenting illustrative emissions
-thresholds as universal cutoffs. Server sizing diagnostics remain in server metadata.
-
-## #guide-assembly
-
-Assemble the default guide and its website page from the same selected sections, example source and registry-generated lookup catalogues.
-
-The preview fixes reading order and marks missing canonical text. Select sections by heading.
-Use PyMdown Snippets' named Python-comment regions for website includes and expand the same
-regions for command output. Assembly owns transitions, selection and link presentation. Compare
-text after normalizing links, without separately maintained snapshots.
+Move hand-written topic pages into the package. Combine their IDs and website paths with the existing
+tutorial and how-to registries. The scenario registry supplies the readings and preserves the
+published URLs. This keeps future guide registration in the example catalogue.
 
 ## #example-discovery
 
-List every packaged model using the two existing example registries, with descriptions and absolute paths to its JSON and source script.
+List the packaged scenarios and the modeling classes they build from their existing catalogue entries and input JSON.
 
-Add the missing fields to those records rather than introduce another example type. Existing
-how-to titles remain with their guide registry. The new reference example joins the introductory
-registry. Authoring scripts are for reading: their regeneration entry points overwrite packaged
-JSON; the reference demonstration writes its requested output to the working directory.
+The registries already supply titles, descriptions, source and model paths. Reading the JSON class
+blocks supports both catalogue directions without hydrating a model. The printed paths identify the
+installed artifacts. The tutorial's export cells show where user-created files go.
+
+## #class-reference
+
+Render installed class metadata and ranked example links while sharing authoritative descriptions with the website.
+
+Keep the website template, the packaged-example selection and its existing concrete-class coverage
+test. Example objects supply website context and graphs. Command output reads class metadata without
+constructing those objects. Both use the same descriptions, defaults and choices, including
+computed docstrings for empty example results.
+
+## #python-guidance
+
+Document the builder choices, input conventions and public reactive behavior that the scenarios leave implicit.
+
+The tutorials already teach units, sourced inputs, defaults, demand and lazy result reads. Link to
+those sequences and fill gaps such as country boundaries and transactional edits. Keep builder
+input semantics in class metadata.
+
+## #modeling-workflow
+
+Document how to agree on a model with an AI agent and choose timeseries that people can edit in the interface.
+
+Agree on boundaries, scale, consequential assumptions and an overview before coding. Ask which AI
+model and hosting arrangement apply. Explain when to use editable builders and discuss custom-array
+editability before choosing one. The e-commerce tutorial owns the export recipes.
+
+## #support-results
+
+Complete the canonical guidance on interpreting results and reporting suspected library bugs.
+
+Methodology owns uncertainty and effort proportional to absolute savings. Link its existing
+numerical inspection guidance to the tutorials. Keep sizing details with server metadata and
+reporting steps on their own documentation page.
+
+## #guide-assembly
+
+Assemble the same default guide for the command and website, including the complete output-free e-commerce tutorial and catalogue lookups.
+
+Use the preview's reading order and canonical sources. One assembly controls selection and
+transitions. The two presentations adapt links for their readers. Keep analysis, comparison and
+export where the tutorial teaches them.
 
 ## #command
 
@@ -136,42 +112,41 @@ cases. Remove only the ignored volume key and import log.
 Remove the earlier prompt and trial kit once their useful guidance has canonical homes reused by the installed guide.
 
 Preserve the behavioral advice through #modeling-workflow, sizing advice through #trial-pitfalls,
-result interpretation through #support-results and exports through #canonical-example. The old
-comparison instructions become the current ordered-file recipe rather than being copied literally.
-Delete all tracked kit assets, including the spreadsheet; Git history remains their record.
+result interpretation through #support-results and exports through the e-commerce tutorial in
+#guide-assembly. Remove the tracked kit assets once those explanations are available.
 
 ## The canonical sources and reading order
 
-#canonical-topics, #python-guidance, #modeling-workflow, #support-results and #guide-assembly use the
-source map in the preview. Its GAP blocks are implementation obligations in those owning pages,
-not proposed agent-only prose. Use documentation voice rather than role instructions. Ship all eight specialized topics plus why_efootprint,
-efootprint_scope, methodology, modeling_from_python, modeling_with_ai and reporting_bugs. Keep
-get_started, the notebook tutorial and team pages outside the command's topic registry.
+#canonical-topics packages why_efootprint, efootprint_scope, methodology, web_vs_edge,
+attributing_footprint, hardware_edge_index, usage_edge_index and serverless_modeling, plus the
+new pages owned by #python-guidance, #modeling-workflow and #support-results. Tutorial and how-to IDs
+come from their registries, including `ecommerce`, `iot_industrial` and `smart_building`.
+The getting-started page and team documentation stay on the website. The preview names the
+complete readings and the sections #guide-assembly selects.
 
 ## One reference for every emitted name
 
-#canonical-topics, #class-reference and #guide-assembly use a documentation lookup set initialized
-from ALL_EFOOTPRINT_CLASSES_DICT, supplemented with Source, source-value wrappers and documented
-timeseries builders. Modeling registries remain unchanged; supplemental lookup types require no
-website page or example instance. Their references describe public constructors, metadata and class docstrings.
-Class and member links become the class lookup command, keeping member labels. Convert interface
-template links to absolute URLs.
+#canonical-topics, #class-reference and #guide-assembly use the modeling class registry plus
+Source, source-value wrappers and the documented timeseries builders. These supplemental types
+supply installed constructor references. Website class links still use the published pages.
+
+Resolve relative Markdown links and URLs on the e-footprint documentation site through the same
+class and topic lookup names, preserving their labels and section context. For example, both
+`smart_building.md` and the public Smart building page point to the `smart_building` lookup in
+command output. Website-only links use their public addresses. External links such as the interface
+scenario link keep their destinations. Leave Python blocks untouched. Use existing placeholder
+resolution for class metadata.
 
 ## Examples by class
 
-#class-reference and #example-discovery share one reading of the packaged model files: the
-top-level keys of a system JSON are the names of the classes it builds, `Sources` and the version
-keys aside. Reading them is reading data, not constructing an example, and takes about a
-millisecond for the whole catalogue, so lookups compute it on each call. No index is generated:
-it would be a copy of the model files, themselves regenerated from their authoring scripts and
-held to them by their tests, and a newly registered example appears without a build step.
+#class-reference and #example-discovery read class names from the top-level class blocks of each
+packaged model JSON, excluding serialization metadata such as `Sources` and `efootprint_version`.
+Read on demand so registering a scenario suffices to include it in both views.
 
-An example explains a class when its reading names it in prose, outside code. Common classes
-(Country, Network, Device, System, UsagePattern) are built by every example and would otherwise
-point everywhere. Guides that share a scenario each answer for themselves: the scenario's classes,
-explained only where the guide's own reading names them, so the database guide does not claim
-every class of e-commerce. A class lookup prints the examples that explain it, then those that only
-build it, each with its reading command; the website reference keeps its single example context.
+A class reference groups readings that name the class in prose ahead of readings that only
+build it. Inline class references count as prose. Code blocks and imports do not. Focused guides
+share their scenario's model classes but each uses its own reading to determine whether it explains
+a class. Use catalogue order within each group. The website keeps its existing example context.
 
 ## Timeseries input metadata
 
@@ -191,30 +166,20 @@ Extend the existing metadata completeness and placeholder checks to the three bu
 nested field output in a focused lookup case. The guide points to builder lookups for exact inputs;
 interface consumers and modeling registries remain unchanged.
 
-## Executable sources and package boundaries
+## Executable readings and package boundaries
 
-#canonical-example, #canonical-topics, #executable-doc-examples and #guide-assembly include source text without importing
-it. The reference script has a pure builder and a demonstration entry point writing to a supplied
-directory. Register its reproducible input JSON and standard authoring wrapper using existing
-example conventions. Named-region extraction uses the standard library; PyMdown and website-only
-plots remain in documentation tooling.
+#scenario-readings, #canonical-topics and #guide-assembly consume the output-free Markdown that the
+existing converter generates from the scenario sources. The database and server-to-server readings
+retain their framing and selected cells. Development tooling writes those readings to
+`efootprint/modeling_examples/how_to/` alongside the other how-to readings. The command needs neither the converter nor visualization machinery.
 
-## Documentation example completeness
-
-#class-reference compares the exact classes of unwrapped documentation-example objects against
-ALL_EFOOTPRINT_CLASSES before writing any reference pages. Missing classes raise an error listing
-all their names; a subclass instance does not substitute for an instance of a registered concrete
-parent. Abstract canonical classes and supplemental value-class lookups do not require instances.
-
-#canonical-example supplies the core-only model, supplemented by explicit documentation-only
-examples such as BoaviztaCloudServer. The completeness check covers that full documentation set.
-Installed command lookups still render metadata without constructing examples.
-
-## Reference-script coverage
-
-#canonical-example relies on the existing serialization and comparison tests for JSON semantics,
-system ordering and identity preservation. Its smoke test checks that the published example is
-usable, without adding separate cases for each demonstrated API operation.
+Resolve navigation and read the complete code sequence as shipped. The examples can call the
+Boavizta API when run. Document the offline extra in the e-commerce, AI chatbot and GenAI
+marketing video's authoring sources. Industrial IoT and the focused guides already explain it.
+The registry entries carry the source annotations so conversion stays reproducible.
+For verification, run the printed code blocks in order in temporary directories, using the existing
+fixed hardware responses for Boavizta data. Existing tutorial export tests hold file ordering,
+identity and snapshot behavior.
 
 ## Narratives to introduce
 
@@ -226,21 +191,17 @@ narrative explains the class-lookup execution flow.
 ## Documentation generation coverage
 
 #canonical-topics, #class-reference and #guide-assembly use fresh documentation generation followed
-by `poetry run mkdocs build --strict` as the overall documentation success gate. Keep the focused
-class, topic and guide parity tests for content agreement. The missing-concrete-example failure
-remains an ordinary test of #class-reference. No separate documentation success test or generation
-narrative is planned.
+by `poetry run mkdocs build --strict`. Keep the existing packaged-scenario completeness and
+class-reference origin checks. Parity checks compare scenario lookups with the website's output-free
+view from the publication pipeline and explanation topics with their published sources.
 
 ## Command and lookup coverage
 
-#command has one installed-wheel smoke test for successful dispatch: no argument, examples,
-one class and one topic, outside the checkout on a core install. It replaces a separate
-successful-dispatch test. Unknown-name behavior is checked in-process.
-
-#class-reference and #canonical-topics render every registered modeling class and topic
-in-process, retaining class completeness and website–command text checks. #guide-assembly
-checks emitted lookup targets against the registries across the guide, references and topics;
-it does not recursively execute every emitted command.
+#command has one installed-wheel smoke case for default, examples, class and topic dispatch outside
+the checkout, including a focused guide. #class-reference and #canonical-topics render every
+registered modeling class and topic in-process. #guide-assembly checks both resolution and backlinks
+in printed text. Exercise the Smart building links from Industrial IoT and Edge hardware, and check
+that the website preserves its published guide link.
 
 ## README link coverage
 
@@ -251,12 +212,10 @@ that README links resolve from PyPI is unchanged.
 
 ## Project contracts
 
-#trial-errors changes constructor diagnostics, without reactive-slot calls, unit policy or
-lifecycle changes. #class-reference preserves doc-as-code and upward-only imports. #canonical-example
-uses current save/load and duplication APIs; neither JSON shape nor cached-state policy changes.
-No registry of modeling classes changes and no migration is needed. Interface behavior is
-documented, not changed; the packaged scenario sources own the shared examples, and
-start-from-ai-agent remains independent. Reconcile these boundaries when resuming this plan.
+#class-reference keeps class metadata authoritative and maintains the existing dependency direction.
+#trial-errors changes diagnostics at construction and live-input boundaries. It uses the existing
+validation and cleanup paths. #guide-assembly reads the tutorial's existing export sequence, so
+the serialization and interface contracts continue to be covered by their existing tests.
 
 ## Acceptance beyond deterministic checks
 

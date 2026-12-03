@@ -248,7 +248,6 @@ def write_object_reference_file(mod_obj, example_origin=None):
 
 
 def _get_mod_objs_to_document():
-    planned("agent-guidance#canonical-example:documentation-examples", "Read example objects from the canonical reference model instead of maintaining a parallel model in docs_case.")
     examples = {}
     for scenario in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES):
         _, objects, _ = load_system_document(json.loads(scenario.json_path.read_text()))
@@ -268,7 +267,6 @@ def build_doc_placeholder_handlers() -> dict:
 
 
 def generate_object_reference(automatically_update_yaml=False):
-    planned("agent-guidance#class-reference:every-site-reference", "Require examples for every registered concrete class before generating website references, naming missing classes and excluding abstract classes from the requirement.")
     global _PLACEHOLDER_HANDLERS
     mod_objs_to_document = _get_mod_objs_to_document()
     _PLACEHOLDER_HANDLERS = build_doc_placeholder_handlers()

@@ -24,4 +24,4 @@ When ecodesign opportunities or new features are considered, they are implemente
 
 This simulation loop should be re-triggered at every **structuring decision** of the service lifecycle — scaling up, adding a feature (typically an AI capability), considering an ecodesign action, changing hosting — not only once after the model is first refined. Modeling before deciding puts the trade-off back on informed ground.
 
-<!-- @planned agent-guidance#support-results Add a results-reading section on totals, dominant contributors, uncertainty and effort proportional to absolute savings, reusing executable result-inspection snippets. -->
+<!-- @planned agent-guidance#support-results Explain uncertainty and effort proportional to absolute savings alongside the existing links to runnable tutorial analysis. -->

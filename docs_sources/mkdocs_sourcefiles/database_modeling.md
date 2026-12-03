@@ -1,6 +1,4 @@
-<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
-
-<!-- @planned agent-guidance#executable-doc-examples Replace how-to blocks with named executable-source regions; correct database and server-to-server constructors, storage units and required setup while retaining modeling assumptions. -->
+<!-- @planned agent-guidance#scenario-readings Relocate this generated reading to the packaged how-to directory. -->
 
 # How to model a database
 

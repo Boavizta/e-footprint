@@ -1,31 +1,18 @@
 # Agent guide — planning preview
 
-Revise this preview's example sources, ownership map and tutorial exclusion with the
-[plan](plan.md), following the [resumption instructions](resume.md).
+This preview shows the default guide's reading order. Source labels and gap notes are for plan
+review. The guide will assemble the canonical pages and scenario reading at build or lookup time.
+See the [plan](plan.md) for what each piece supplies.
 
-This is the proposed reading order with the actual existing source text and explicitly marked gaps.
-It is a review artifact, not another maintained guide. Implementation improves the owning canonical
-sources and assembles them; this file does not ship. Preview-source notes and GAP blocks are not
-command output. The script is deliberately the current source, pending the listed adaptation.
-
-| Part | Canonical owner | Planned work |
-|---|---|---|
-| Purpose and scope | why_efootprint; efootprint_scope | Include the opening and scope page; render lookup links. |
-| Modeling method | methodology | Include current sections, add a later results section. |
-| Workflow and editability | modeling_with_ai | Author missing ordinary documentation. |
-| Web and edge | web_vs_edge | Include the complete explanation. |
-| Builders, conventions, reactive context | modeling_from_python | Author missing public Python guidance. |
-| Full model, result inspection, exports | modeling_examples/reference_system.py | Adapt docs_case once; website and guide include named source regions. |
-| How-to catalogue | Eight topic titles and topic registry | Generate names and commands. |
-| Bug reporting | reporting_bugs | Author support guidance and link it from CONTRIBUTING. |
-| Results and delivery | methodology; modeling_with_ai | Include their owning sections and executable recipes. |
-
-All eight specialized how-to/edge pages are offered as lookups, including attribution and edge
-hardware. Introduction, scope, methodology and the three new guidance pages are also lookups,
-so their links resolve. The tutorial and get_started remain website-only, reached by explicit
-website URLs rather than nonexistent command names.
-
-Current review text below: 27,297 characters, about 6,824 tokens by the characters/4 heuristic, including gaps and the unadapted script. Missing prose and final example changes will change this count. Re-measure the implemented guide; 10,000 tokens is an allowance, not a ceiling.
+| Part | Canonical source |
+|---|---|
+| Purpose, scope and method | why_efootprint, efootprint_scope, methodology |
+| Working with the user and editable timeseries | modeling_with_ai |
+| Web and edge | web_vs_edge |
+| Builders, shared assumptions and public reactive behavior | modeling_from_python |
+| Complete worked model, reading results, comparison and exports | e-commerce tutorial |
+| Tutorials, how-to guides and class lookup | Scenario and class registries |
+| Bug reporting | reporting_bugs |
 
 ## Purpose
 
@@ -53,30 +40,40 @@ Read the Why e-footprint ? (`python -m efootprint.agent_guide why_efootprint`) a
 
 ## Methodology
 
-> Preview source: methodology.md — current page, before the planned results section
+> Preview source: methodology.md — modeling, analysis and comparison
 
-# The e-footprint methodology
+### The e-footprint methodology
 
-## High-level modeling then refinement
+#### High-level modeling then refinement
 **Ecodesigning with e-footprint is an iterative process.** Since e-footprint is a modeling tool, it is possible (and advised) to **start with a very high level modeling of the studied system**. This first modeling will be very inaccurate but give useful orders of magnitude: I know that the impact potential of my ecodesign initiative will be much greater if my first modeling shows me 1000 tons of CO2 / year than if it shows only 100 kg / year, and I will size my efforts accordingly. An advantage of this approach is that it doesn’t require the installation of any tool. Then, depending on the results of this first analysis, I have 3 choices:
 
 - **Stop modeling** because my system is too small to justify investing in ecodesigning it.
 - **Invest effort to increase the granularity of my modeling** because it is not enough to guide decision.
 - **Decide that the model is detailed enough** to make decisions and got to the next step.
 
-## Modeling analysis
+#### Modeling analysis
+
+The tutorials apply this analysis to a complete web service (`python -m efootprint.agent_guide ecommerce`, “Inspect numerical results”)
+and edge fleet (`python -m efootprint.agent_guide iot_industrial`, “Inspect numerical results”). Start with period totals
+and lifecycle phases, then examine the activities and physical sources behind them. Attribution
+views redistribute the same total; their successive columns are not additional emissions. The
+tutorials keep numerical inspection, optional visualizations and explicit assumptions together.
+
 If the system is big enough, and once the model has been refined enough, comes the analysis time. It consists in **diving into the results of the model to understand where emissions come from and what the emission reduction opportunities are**. For example, if the analysis shows that much of the impact comes from the network, I can look up the network ecodesign best practices for inspiration, or simply ask the tech team.
 
-## Simulation and priorisation
+#### Simulation and priorisation
 When ecodesign opportunities or new features are considered, they are implemented as changes to the e-footprint model, e-footprint computes the new impact of the system, and the difference between the old and the new footprint is the **environmental return on investment of the action**. Since modeling often takes orders of magnitude less time than implementing, this approach allows for an efficient **prioritization of effort: you will finally be able to choose the most impactful best practice for your particular conditions** !
 
 This simulation loop should be re-triggered at every **structuring decision** of the service lifecycle — scaling up, adding a feature (typically an AI capability), considering an ecodesign action, changing hosting — not only once after the model is first refined. Modeling before deciding puts the trade-off back on informed ground.
 
+> **Gap.** Add guidance on uncertainty and prioritizing by absolute savings to the methodology.
+> It already directs readers to the tutorials for numerical inspection.
+
 ## Working with the user
 
-> Preview source: modeling_with_ai.md — Workflow
-
-> **GAP — canonical text to author.** #modeling-workflow adds boundaries, scale, consequential assumptions, AI model and hosting questions, and agreement on a model overview before coding.
+> **Gap.** Modeling with an AI agent will cover boundaries, scale, consequential assumptions,
+> hosted-model questions and agreeing on an overview before writing code. It will cover choosing
+> editable timeseries builders and explaining the interface's behavior with custom arrays.
 
 ## Web and edge
 
@@ -145,359 +142,437 @@ hierarchy unrolled, one when ungrouped) and by the deployments in service
 (EdgeUsagePattern.nb_deployments_in_parallel (`python -m efootprint.agent_guide EdgeUsagePattern`)) to produce the hourly demand those jobs
 impose on the web infrastructure.
 
-## Builders
+## Modeling from Python
 
-> Preview source: modeling_from_python.md — Builders
+> **Gap.** The Python modeling page will explain builder choices, remaining assumptions, country
+> boundaries and the public edit lifecycle. The tutorials already demonstrate units, sourced inputs,
+> defaults, demand and lazy result reads. Class lookups carry the exact input descriptions.
 
-> **GAP — canonical text to author.** #python-guidance explains defaults, external data and object wiring supplied by builders, with remaining assumptions to check. Class-specific semantics remain in class metadata.
+## E-commerce tutorial
 
-## Shared conventions
+> Preview source: the complete, output-free reading in
+> [ecommerce.md](../../../efootprint/modeling_examples/introductory/ecommerce.md).
+> **Gap.** The authoring source will include its Boavizta API prerequisite in the plot-free reading.
 
-> Preview source: modeling_from_python.md — Values and volumes
+### Model an e-commerce service
 
-> **GAP — canonical text to author.** #python-guidance authors units, meaningful hypothesis and measured sources, defaults, country boundaries, hourly and recurrent volumes before the example.
+A shopper browses a catalogue, adds an item to a cart and checks out. Each action
+makes the web application do some work and query a database. We will describe
+that work, give it a volume of shoppers, and see how e-footprint turns the two
+into infrastructure needs and a carbon footprint.
 
-## Editable timeseries
+[Load this scenario in the interface](https://e-footprint.boavizta.org/example/ecommerce/).
 
-> Preview source: modeling_with_ai.md — Timeseries
+We will build the model in layers: hardware, work per request, a shopping
+journey, then demand. After inspecting the result, we will try a smaller page
+payload and compare it with the original model.
 
-> **GAP — canonical text to author.** #modeling-workflow recommends form-input hourly, constant and weekly-profile builders; custom arrays require an explicit discussion of being viewable but not editable in the interface. Exact builder inputs come from class lookups rendering param_descriptions, including structured form_inputs fields; they are not repeated here.
+The values are illustrative. Both countries use the same laptop, network and
+shopping journey; their electricity mixes differ. Use measurements for your
+service when turning this example into an assessment.
 
-## Full mixed model — current source to adapt
+#### Read the modeling inputs
 
-> Preview source: docs_sources/doc_utils/docs_case.py → modeling_examples/reference_system.py
+An e-footprint object has a name, inputs and links to other objects. Names help
+us recognize it later in tables and graphs. We will connect the objects as we
+describe the service rather than maintain a separate hardware inventory.
 
-> **GAP — canonical source adaptation.** #canonical-example replaces random hourly inputs and raw recurrent arrays with form-input builders; removes redundant source=None while declaring meaningful sources; connects the group and workload component; uses plain Server instead of Boavizta hardware; retains core EcoLogits/video examples. The implementation supplies the runnable full replacement here. The current script below exposes the exact starting material, not the proposed final code.
+`SourceValue` wraps a numeric input with its unit and provenance. Multiplying by
+`u.GB_stored`, for example, makes a quantity of stored data; `u.GB_ram` describes
+memory. Keeping units on inputs lets calculations convert compatible quantities
+and catches incompatible ones. `SourceObject` wraps inputs such as a provider key
+that are not numeric quantities.
 
-```python
-from time import perf_counter
 
-import numpy as np
-from pint import Quantity
-
-from efootprint.builders.external_apis.ecologits.ecologits_external_api import EcoLogitsGenAIExternalAPI, \
-    EcoLogitsGenAIExternalAPIJob
-from efootprint.builders.external_apis.ecologits.ecologits_video_external_api import (
-    EcoLogitsVideoGenExternalAPI, EcoLogitsVideoGenExternalAPIJob)
-from efootprint.builders.hardware.edge.edge_appliance import EdgeAppliance
-from efootprint.builders.usage.edge.recurrent_edge_workload import RecurrentEdgeWorkload
-from efootprint.core.hardware.edge.edge_cpu_component import EdgeCPUComponent
-from efootprint.core.hardware.edge.edge_device import EdgeDevice
-from efootprint.core.hardware.edge.edge_device_group import EdgeDeviceGroup
-from efootprint.core.hardware.edge.edge_ram_component import EdgeRAMComponent
-from efootprint.core.hardware.edge.edge_workload_component import EdgeWorkloadComponent
-from efootprint.core.usage.edge.recurrent_edge_component_need import RecurrentEdgeComponentNeed
-from efootprint.core.usage.edge.recurrent_edge_device_need import RecurrentEdgeDeviceNeed
-from efootprint.core.usage.edge.recurrent_edge_storage_need import RecurrentEdgeStorageNeed
-from efootprint.core.usage.edge.recurrent_server_need import RecurrentServerNeed
-
-start = perf_counter()
-
-from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict
-from efootprint.abstract_modeling_classes.source_objects import SourceValue, SourceRecurrentValues
+```
+from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
-from efootprint.builders.services.video_streaming import VideoStreaming, VideoStreamingJob
-from efootprint.core.hardware.gpu_server import GPUServer
-from efootprint.core.hardware.device import Device
-from efootprint.core.hardware.server_base import ServerTypes
-from efootprint.core.usage.usage_journey import UsageJourney
-from efootprint.core.usage.usage_journey_step import UsageJourneyStep
-from efootprint.core.usage.job import Job, GPUJob
-from efootprint.core.hardware.server import Server
-from efootprint.core.hardware.storage import Storage
-from efootprint.core.usage.usage_pattern import UsagePattern
-from efootprint.core.hardware.network import Network
-from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
-from efootprint.core.hardware.edge.edge_storage import EdgeStorage
-from efootprint.core.usage.edge.edge_usage_journey import EdgeUsageJourney
-from efootprint.builders.usage.edge.recurrent_edge_process import RecurrentEdgeProcess
-from efootprint.core.usage.edge.edge_function import EdgeFunction
-from efootprint.core.usage.edge.edge_usage_pattern import EdgeUsagePattern
-from efootprint.core.system import System
-from efootprint.constants.countries import country_generator, tz
 from efootprint.constants.units import u
-from efootprint.builders.time_builders import create_random_source_hourly_values, create_hourly_usage_from_frequency
-from efootprint.logger import logger
-logger.info(f"Finished importing modules in {round((perf_counter() - start), 3)} seconds")
-
-
-storage = Storage(
-    "storage",
-    carbon_footprint_manufacturing_per_storage_capacity=SourceValue(160 * u.kg / u.TB_stored, source=None),
-    lifespan=SourceValue(6 * u.years, source=None),
-    storage_capacity=SourceValue(1 * u.TB_stored, source=None),
-    data_replication_factor=SourceValue(3 * u.dimensionless, source=None),
-    data_storage_duration=SourceValue(2 * u.year, source=None),
-    base_storage_need=SourceValue(0 * u.TB_stored, source=None)
-)
-
-autoscaling_server = Server(
-    "server",
-    server_type=ServerTypes.autoscaling(),
-    carbon_footprint_manufacturing=SourceValue(600 * u.kg, source=None),
-    power=SourceValue(300 * u.W, source=None),
-    lifespan=SourceValue(6 * u.year, source=None),
-    idle_power=SourceValue(50 * u.W, source=None),
-    ram=SourceValue(128 * u.GB_ram, source=None),
-    compute=SourceValue(24 * u.cpu_core, source=None),
-    power_usage_effectiveness=SourceValue(1.2 * u.dimensionless, source=None),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh, source=None),
-    utilization_rate=SourceValue(0.9 * u.dimensionless, source=None),
-    base_ram_consumption=SourceValue(300 * u.MB_ram, source=None),
-    base_compute_consumption=SourceValue(2 * u.cpu_core, source=None),
-    storage=storage
-)
-
-serverless_server = BoaviztaCloudServer.from_defaults(
-    "serverless cloud functions",
-    server_type=ServerTypes.serverless(),
-    power_usage_effectiveness=SourceValue(1.2 * u.dimensionless, source=None),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh, source=None),
-    utilization_rate=SourceValue(0.9 * u.dimensionless, source=None),
-    storage=Storage.ssd()
-)
-
-on_premise_gpu_server = GPUServer.from_defaults(
-    "on premise GPU server",
-    server_type=ServerTypes.on_premise(),
-    lifespan=SourceValue(6 * u.year, source=None),
-    power_usage_effectiveness=SourceValue(1.2 * u.dimensionless, source=None),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh, source=None),
-    utilization_rate=SourceValue(0.9 * u.dimensionless, source=None),
-    storage=Storage.ssd()
-)
-
-video_streaming = VideoStreaming.from_defaults("Video streaming service", server=autoscaling_server)
-genai_model = EcoLogitsGenAIExternalAPI.from_defaults("Generative AI model")
-genai_video_model = EcoLogitsVideoGenExternalAPI.from_defaults("Generative AI video model")
-
-video_streaming_job = VideoStreamingJob.from_defaults(
-    "Video streaming job", service=video_streaming, video_duration=SourceValue(20 * u.min))
-genai_model_job = EcoLogitsGenAIExternalAPIJob.from_defaults("Generative AI model job", external_api=genai_model)
-genai_video_model_job = EcoLogitsVideoGenExternalAPIJob.from_defaults(
-    "Generative AI video model job", external_api=genai_video_model)
-manually_written_job = Job.from_defaults("Manually defined job", server=autoscaling_server)
-custom_gpu_job = GPUJob.from_defaults("Manually defined GPU job", server=on_premise_gpu_server)
-
-streaming_step = UsageJourneyStep(
-    "20 min streaming",
-    user_time_spent=SourceValue(20 * u.min, source=None),
-    jobs=[genai_model_job, genai_video_model_job, video_streaming_job, manually_written_job, custom_gpu_job,
-          manually_written_job]
-    )
-
-usage_journey = UsageJourney("user journey", uj_steps=[streaming_step])
-
-network = Network(
-        "network",
-        bandwidth_energy_intensity=SourceValue(0.05 * u("kWh/GB"), source=None))
-random_hourly_occurrences = create_random_source_hourly_values(timespan=3 * u.year)
-random_hourly_occurrences.source = None
-usage_pattern = UsagePattern(
-    "usage pattern",
-    usage_journeys=[usage_journey],
-    devices=[
-        Device(name="device on which the user journey is made",
-                 carbon_footprint_manufacturing=SourceValue(156 * u.kg, source=None),
-                 power=SourceValue(50 * u.W, source=None),
-                 lifespan=SourceValue(6 * u.year, source=None),
-                 fraction_of_usage_time=SourceValue(7 * u.hour / u.day, source=None))],
-    network=network,
-    country=country_generator(
-            "devices country", "its 3 letter shortname, for example FRA", SourceValue(85 * u.g / u.kWh, source=None), tz('Europe/Paris'))(),
-    hourly_occurrences=random_hourly_occurrences)
-
-edge_storage = EdgeStorage(
-    "edge SSD storage",
-    carbon_footprint_manufacturing_per_storage_capacity=SourceValue(160 * u.kg / u.TB_stored, source=None),
-    lifespan=SourceValue(6 * u.years, source=None),
-    storage_capacity_per_unit=SourceValue(256 * u.GB_stored, source=None),
-    base_storage_need=SourceValue(10 * u.GB_stored, source=None),
-)
-
-edge_computer = EdgeComputer(
-    "edge computer",
-    carbon_footprint_manufacturing=SourceValue(60 * u.kg, source=None),
-    power=SourceValue(30 * u.W, source=None),
-    lifespan=SourceValue(8 * u.year, source=None),
-    idle_power=SourceValue(5 * u.W, source=None),
-    ram=SourceValue(16 * u.GB_ram, source=None),
-    compute=SourceValue(8 * u.cpu_core, source=None),
-    base_ram_consumption=SourceValue(1 * u.GB_ram, source=None),
-    base_compute_consumption=SourceValue(0.1 * u.cpu_core, source=None),
-    storage=edge_storage
-)
-
-edge_process = RecurrentEdgeProcess(
-    "edge process",
-    edge_device=edge_computer,
-    recurrent_compute_needed=SourceRecurrentValues(
-        Quantity(np.array([1] * 168, dtype=np.float32), u.cpu_core), source=None),
-    recurrent_ram_needed=SourceRecurrentValues(
-        Quantity(np.array([2] * 168, dtype=np.float32), u.GB_ram), source=None),
-    recurrent_storage_needed=SourceRecurrentValues(
-        Quantity(np.array([200] * 168, dtype=np.float32), u.kB_stored), source=None)
-)
-
-edge_appliance = EdgeAppliance(
-    "edge appliance",
-    carbon_footprint_manufacturing=SourceValue(60 * u.kg, source=None),
-    power=SourceValue(30 * u.W, source=None),
-    lifespan=SourceValue(8 * u.year, source=None),
-    idle_power=SourceValue(5 * u.W, source=None)
-)
-
-edge_workload = RecurrentEdgeWorkload(
-    "edge workload",
-    edge_device=edge_appliance,
-    recurrent_workload=SourceRecurrentValues(
-        Quantity(np.array([0.5] * 168, dtype=np.float32), u.concurrent), source=None)
-)
-
-ram_component = EdgeRAMComponent(
-    "edge RAM component",
-    carbon_footprint_manufacturing_per_unit=SourceValue(20 * u.kg, source=None),
-    power_per_unit=SourceValue(10 * u.W, source=None),
-    lifespan=SourceValue(6 * u.year, source=None),
-    idle_power_per_unit=SourceValue(2 * u.W, source=None),
-    ram_per_unit=SourceValue(8 * u.GB_ram, source=None),
-    base_ram_consumption=SourceValue(1 * u.GB_ram, source=None)
-)
-
-cpu_component = EdgeCPUComponent(
-    "edge CPU component",
-    carbon_footprint_manufacturing_per_unit=SourceValue(20 * u.kg, source=None),
-    power_per_unit=SourceValue(15 * u.W, source=None),
-    lifespan=SourceValue(6 * u.year, source=None),
-    idle_power_per_unit=SourceValue(3 * u.W, source=None),
-    compute_per_unit=SourceValue(4 * u.cpu_core, source=None),
-    base_compute_consumption=SourceValue(0.1 * u.cpu_core, source=None)
-)
-
-storage_component = EdgeStorage(
-    "edge storage component",
-    carbon_footprint_manufacturing_per_storage_capacity=SourceValue(160 * u.kg / u.TB_stored, source=None),
-    lifespan=SourceValue(6 * u.years, source=None),
-    storage_capacity_per_unit=SourceValue(512 * u.GB_stored, source=None),
-    base_storage_need=SourceValue(20 * u.GB_stored, source=None),
-)
-
-edge_device = EdgeDevice(
-    "custom edge device",
-    structure_carbon_footprint_manufacturing=SourceValue(50 * u.kg, source=None),
-    components=[ram_component, cpu_component, storage_component],
-    lifespan=SourceValue(6 * u.year, source=None)
-)
-
-ram_need = RecurrentEdgeComponentNeed(
-    "RAM need",
-    edge_component=ram_component,
-    recurrent_need=SourceRecurrentValues(Quantity(np.array([1] * 168, dtype=np.float32), u.GB_ram), source=None)
-)
-cpu_need = RecurrentEdgeComponentNeed(
-    "CPU need",
-    edge_component=cpu_component,
-    recurrent_need=SourceRecurrentValues(Quantity(np.array([1] * 168, dtype=np.float32), u.cpu_core), source=None)
-)
-
-storage_need = RecurrentEdgeStorageNeed(
-    "Storage need",
-    edge_component=storage_component,
-    recurrent_need=SourceRecurrentValues(
-        Quantity(np.array([50] * 84 + [-50] * 84, dtype=np.float32), u.MB_stored), source=None)
-)
-
-edge_device_need = RecurrentEdgeDeviceNeed(
-    "custom edge device need",
-    edge_device=edge_device,
-    recurrent_edge_component_needs=[ram_need, cpu_need, storage_need]
-)
-
-recurrent_volume = SourceRecurrentValues(np.array([1.0] * 168, dtype=np.float32) * u.occurrence, source=None)
-recurrent_server_need = RecurrentServerNeed(
-            "Server need",
-            edge_device=edge_computer,
-            recurrent_volume_per_edge_device=recurrent_volume,
-            jobs=[manually_written_job])
-
-edge_function = EdgeFunction(
-    "edge function",
-    recurrent_edge_device_needs=[edge_process, edge_workload, edge_device_need],
-    recurrent_server_needs=[recurrent_server_need]
-)
-
-edge_usage_journey = EdgeUsageJourney(
-    "edge usage journey",
-    edge_functions=[edge_function]
-)
-
-edge_usage_pattern = EdgeUsagePattern(
-    "Default edge usage pattern",
-    edge_usage_journeys=[edge_usage_journey],
-    country=country_generator(
-            "devices country", "its 3 letter shortname, for example FRA",
-        SourceValue(85 * u.g / u.kWh, source=None), tz('Europe/Paris'))(),
-    network=network,
-    hourly_deployment_starts=create_hourly_usage_from_frequency(
-        timespan=6 * u.year, input_volume=1000, frequency='weekly',
-        active_days=[0, 1, 2, 3, 4, 5], hours=[8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19]),
-    usage_span=SourceValue(6 * u.year, source=None)
-        )
-
-workload_component = EdgeWorkloadComponent(
-    "edge workload component",
-    carbon_footprint_manufacturing_per_unit=SourceValue(80 * u.kg, source=None),
-    power_per_unit=SourceValue(40 * u.W, source=None),
-    lifespan=SourceValue(6 * u.year, source=None),
-    idle_power_per_unit=SourceValue(4 * u.W, source=None)
-)
-
-edge_device_group = EdgeDeviceGroup(
-    "edge device group",
-    edge_device_counts=ExplainableObjectDict(
-        {edge_device: SourceValue(2 * u.dimensionless, source=None)})
-)
-
-system = System("system", usage_patterns=[usage_pattern], edge_usage_patterns=[edge_usage_pattern])
-
-logger.info(f"computation took {round((perf_counter() - start), 3)} seconds")
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.usage.job import Job
 ```
 
-## How-to and reference discovery
 
-> Preview source: page titles and the planned shared registries
+```
+from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
+from efootprint.constants.countries import Countries
+from efootprint.constants.sources import Sources
+from efootprint.core.hardware.device import Device
+from efootprint.core.hardware.network import Network
+from efootprint.core.system import System
+```
 
-- Web vs edge modeling — `python -m efootprint.agent_guide web_vs_edge`
-- How to model a database — `python -m efootprint.agent_guide database_modeling`
-- How to model server-to-server interaction — `python -m efootprint.agent_guide server_to_server_interaction`
-- How to model serverless / per-invocation workloads — `python -m efootprint.agent_guide serverless_modeling`
-- How to model a machine-learning workflow — `python -m efootprint.agent_guide machine_learning_workflow`
-- Edge usage — `python -m efootprint.agent_guide usage_edge_index`
-- Edge hardware — `python -m efootprint.agent_guide hardware_edge_index`
-- How to read a footprint per tenant or per provider — `python -m efootprint.agent_guide attributing_footprint`
 
-Class lookup: `python -m efootprint.agent_guide Server`. Other examples: `python -m efootprint.agent_guide examples`.
+```
+from efootprint.core.usage.usage_journey import UsageJourney
+from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+```
 
-## Public reactive model
 
-> Preview source: modeling_from_python.md — Public reactive API
+```
+from efootprint.core.usage.usage_pattern import UsagePattern
+from efootprint.comparison.duplication import duplicate_system
+from efootprint.core import attribution
+from efootprint.core.lifecycle_phases import LifeCyclePhases
+from pathlib import Path
 
-> **GAP — canonical text to author.** #python-guidance explains lazy public reads, tracked dependencies, invalidation and transactional updates; engine exploration is reserved for investigating a suspected bug.
+# Choose the destination for files you export in the final section.
+output_dir = Path("ecommerce_outputs")
+include_calculated_values = False
+```
+
+#### Model the database
+
+Let's start with the hardware that holds the product data. `Storage` describes
+the persistent data, while the server describes the machine running the engine.
+Passing `storage=db_storage` connects these objects: it is the storage attached
+to this server, rather than a second independent copy.
+
+`Storage.from_defaults` fills unspecified inputs with defaults and lets us
+override the starting amount of data. `BoaviztaCloudServer.from_defaults` also
+uses a provider and instance type to obtain a reference hardware profile. Here
+that profile is a sizing proxy for an on-premise database. `on_premise()` keeps
+its provisioned capacity available throughout the modeled period.
+
+The engine's background RAM and CPU needs are separate from the work of queries.
+Idle power defaults to zero in this example; replace that assumption with a
+measurement when accounting for idle electricity. Storage accounts for its own
+hardware and energy, so those volumes should not be counted again on the server.
+
+
+```
+db_storage = Storage.from_defaults(
+    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored))
+db_server = BoaviztaCloudServer.from_defaults(
+    "Product database server", server_type=ServerTypes.on_premise(),
+    provider=SourceObject("scaleway"),
+    instance_type=SourceObject("ent1-l"),
+    base_ram_consumption=SourceValue(2 * u.GB_ram),
+    base_compute_consumption=SourceValue(0.1 * u.cpu_core),
+    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    storage=db_storage)
+```
+
+##### Describe query work
+
+A `Job` describes one execution of an operation and links it to the server doing
+the work. Duration says how long its CPU and RAM are occupied. Data transferred
+is the network payload; data stored is the net addition to persistent data.
+
+Keep reads, cart writes and order writes as separate jobs so their different
+resource needs and data growth remain visible. At this stage we describe the
+cost of one operation. The journey and demand will tell us how often it happens.
+
+
+```
+read_catalog = Job(
+    "Read product catalog", server=db_server,
+    request_duration=SourceValue(20 * u.ms),
+    compute_needed=SourceValue(0.1 * u.cpu_core),
+    ram_needed=SourceValue(20 * u.MB_ram),
+    data_transferred=SourceValue(5 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+write_cart = Job(
+    "Write cart row", server=db_server,
+    request_duration=SourceValue(40 * u.ms),
+    compute_needed=SourceValue(0.2 * u.cpu_core),
+    ram_needed=SourceValue(50 * u.MB_ram),
+    data_transferred=SourceValue(2 * u.kB),
+    data_stored=SourceValue(2 * u.kB_stored))
+
+write_order = Job(
+    "Write order row", server=db_server,
+    request_duration=SourceValue(80 * u.ms),
+    compute_needed=SourceValue(0.25 * u.cpu_core),
+    ram_needed=SourceValue(80 * u.MB_ram),
+    data_transferred=SourceValue(8 * u.kB),
+    data_stored=SourceValue(10 * u.kB_stored))
+```
+
+#### Model the web application
+
+Now we can describe the application tier with the same building blocks: storage,
+a server, and jobs. The important change is `ServerTypes.autoscaling()`. Its
+instance count follows demand in whole instances, whereas our database remains
+provisioned for the period.
+
+We are still describing what the service needs, without giving it any traffic.
+The usage patterns later in the tutorial will provide the demand used for sizing.
+
+
+```
+web_storage = Storage.from_defaults(
+    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored))
+web_server = BoaviztaCloudServer.from_defaults(
+    "Web application server", server_type=ServerTypes.autoscaling(),
+    provider=SourceObject("scaleway"),
+    instance_type=SourceObject("ent1-s"),
+    base_ram_consumption=SourceValue(4 * u.GB_ram),
+    base_compute_consumption=SourceValue(0.2 * u.cpu_core),
+    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    storage=web_storage)
+```
+
+##### Describe web requests
+
+Use the same `Job` structure for application requests. Each job below describes
+the web server's part of an action; its database query remains a separate job.
+For example, the catalogue response payload is an application input we can later
+change to explore a design alternative.
+
+
+```
+serve_catalog = Job(
+    "Serve catalog page", server=web_server,
+    request_duration=SourceValue(120 * u.ms),
+    compute_needed=SourceValue(0.1 * u.cpu_core),
+    ram_needed=SourceValue(80 * u.MB_ram),
+    data_transferred=SourceValue(1.5 * u.MB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+update_cart = Job(
+    "Update cart", server=web_server,
+    request_duration=SourceValue(60 * u.ms),
+    compute_needed=SourceValue(0.05 * u.cpu_core),
+    ram_needed=SourceValue(40 * u.MB_ram),
+    data_transferred=SourceValue(30 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+
+submit_order = Job(
+    "Submit order", server=web_server,
+    request_duration=SourceValue(200 * u.ms),
+    compute_needed=SourceValue(0.15 * u.cpu_core),
+    ram_needed=SourceValue(120 * u.MB_ram),
+    data_transferred=SourceValue(80 * u.kB),
+    data_stored=SourceValue(0 * u.kB_stored))
+```
+
+#### Connect web and database jobs
+
+We have described individual operations. To represent what happens when someone
+uses the service, put the relevant jobs into a `UsageJourneyStep`.
+
+Browsing the catalogue triggers both `serve_catalog` and `read_catalog`, so they
+belong to the same step. The other steps pair a web request with its database
+write in the same way. Passing the existing job objects connects their work;
+there is no need to recreate the database server or a separate database journey.
+
+
+```
+browse_step = UsageJourneyStep.from_defaults(
+    "Browse the catalog", jobs=[serve_catalog, read_catalog])
+cart_step = UsageJourneyStep.from_defaults(
+    "Add an item to the cart", jobs=[update_cart, write_cart])
+checkout_step = UsageJourneyStep.from_defaults(
+    "Check out", jobs=[submit_order, write_order])
+```
+
+##### Assemble the shopping journey
+
+A `UsageJourney` groups these steps into one visit. With this list, each step
+occurs once per journey. We can reuse that journey for different populations
+without recreating its jobs or hardware.
+
+
+```
+journey = UsageJourney("Shopping journey", uj_steps=[browse_step, cart_step, checkout_step])
+```
+
+#### Geographic demand
+
+A journey describes one visit. A `UsagePattern` adds who makes that visit, which
+device and network they use, where they are, and how often the visit happens.
+This is the link between a business input such as visits per year and the
+technical work we have just described.
+
+First, define a demand projection. `ExplainableHourlyQuantitiesFromFormInputs`
+turns its starting volume and growth assumptions into hourly occurrences. The
+volume counts complete shopping journeys, rather than individual steps or queries.
+We will use this projection separately for each country.
+
+This generated profile smooths out shopping-hour, weekend and seasonal peaks,
+which limits what it tells us about peak capacity. Custom hourly timeseries can
+represent those variations; edit them in Python and re-export, since the
+interface cannot manually edit their values.
+
+
+```
+shopper_volume = {
+    "start_date": "2025-01-01",
+    "modeling_duration_value": 3,
+    "modeling_duration_unit": "year",
+    "initial_volume": 1800000,
+    "initial_volume_timespan": "year",
+    "net_growth_rate_in_percentage": 8,
+    "net_growth_rate_timespan": "year",
+}
+```
+
+##### Give the journey a population
+
+`Device.laptop()` and `Network.wifi_network()` choose predefined archetypes for
+the shopper's device and connection. We then create a `UsagePattern` for each
+country, linking the same journey and hardware to a location and demand profile.
+
+Demand is per pattern: reusing `shopper_volume` for two countries gives each of
+them that volume. Their server jobs still point to the same shared infrastructure.
+The `source` argument records where the projection came from; here it is user input.
+
+
+```
+laptop = Device.laptop()
+wifi = Network.wifi_network()
+france_shoppers = UsagePattern(
+    "Daily shoppers in France", [journey], [laptop], wifi,
+    Countries.FRANCE(),
+    ExplainableHourlyQuantitiesFromFormInputs(shopper_volume, source=Sources.USER_DATA))
+us_shoppers = UsagePattern(
+    "Daily shoppers in the US", [journey], [laptop], wifi,
+    Countries.UNITED_STATES(),
+    ExplainableHourlyQuantitiesFromFormInputs(shopper_volume, source=Sources.USER_DATA))
+```
+
+##### Connect the model with System
+
+Pass the usage patterns to `System`. Their links lead to the journey, jobs,
+servers and storage, so the system can discover the infrastructure they use.
+Our model now connects how people use the service to the work and hardware
+needed to support them.
+
+
+```
+system = System("E-commerce web and database system", [france_shoppers, us_shoppers], edge_usage_patterns=[])
+```
+
+#### Inspect numerical results
+
+We can now read calculated attributes from `system`. These are derived from the
+linked inputs: there is no separate calculation to write for every server, job
+or usage pattern. Reading a result computes what it needs; changing an input
+updates the dependent results when they are read again.
+
+`total_footprint` contains hourly emissions. Its `.sum()` gives a total over the
+modeled period, and `.display_quantity` presents the result with a suitable unit.
+The manufacturing and use totals separate the two lifecycle phases.
+
+The loop then asks `attributed_footprint` for each country's share. It adds both
+phases before summing over time. That lets us compare the two usage patterns
+while still sharing the same application and database infrastructure.
+
+
+```
+print("Period total:", system.total_footprint.sum().display_quantity)
+print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()).display_quantity)
+print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()).display_quantity)
+for shoppers in (france_shoppers, us_shoppers):
+    attributed = sum(
+        (attribution.attributed_footprint(shoppers, phase) for phase in LifeCyclePhases)
+    )
+    print(shoppers.name, attributed.sum().display_quantity)
+```
+
+#### Follow a calculation
+
+A result can be traced back to the inputs that produced it. Call `.explain()` on
+`web_server.power` to inspect its calculation and sources. Here the power estimate
+comes from the Boavizta hardware profile, so that profile is an assumption to
+check if server electricity is important in the result.
+
+
+```
+print(web_server.power.explain())
+```
+
+#### Compare a smaller catalogue page
+
+Let's test a change while keeping the original model available for comparison.
+`duplicate_system` copies the model and preserves the IDs of corresponding
+objects. The copied system gets its own ID, allowing the interface to match
+objects across the two scenarios.
+
+Find the catalogue job inside the copy by its retained ID, then change that
+job's payload. Editing `serve_catalog` itself would change the original model.
+The next reads of the two totals use their respective inputs automatically.
+
+This comparison holds demand and the rest of the service constant. Interpret
+the difference as the effect of this intervention under the model's assumptions.
+
+
+```
+smaller_pages = duplicate_system(system)
+smaller_pages.name = "E-commerce with smaller catalogue pages"
+variant_catalog_job = next(
+    obj for obj in smaller_pages.all_linked_objects if obj.id == serve_catalog.id
+)
+variant_catalog_job.data_transferred = SourceValue(0.75 * u.MB)
+print("Original:", system.total_footprint.sum().display_quantity)
+print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
+print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
+```
+
+#### Export to the interface
+
+You can continue exploring the model in the
+[e-footprint interface](https://e-footprint.boavizta.org/). Set `output_dir` near
+the start, then use `system_to_json` to write the original model. `systems_to_json`
+writes the comparison: the first system is the reference and the second is the
+smaller-page variant.
+
+The single-model file contains inputs only by default. These are enough to load
+the model and calculate results. Set `include_calculated_values = True` to also
+save complete calculated snapshots of both models. Otherwise, comparison files
+include the calculated results already available on each model.
+
+Open the single-model file to inspect or edit one scenario, or the comparison
+file to examine the change side by side.
+
+
+```
+from efootprint.api_utils.system_to_json import (
+    materialize_serialized_state, system_to_json, systems_to_json,
+)
+
+output_dir.mkdir(parents=True, exist_ok=True)
+if include_calculated_values:
+    materialize_serialized_state(system)
+    materialize_serialized_state(smaller_pages)
+system_to_json(
+    system, save_computed_state=include_calculated_values,
+    output_filepath=str(output_dir / "ecommerce.json"),
+)
+systems_to_json(
+    [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
+)
+print("Exported model and reference-first comparison to", output_dir)
+```
+
+## Further reading and examples
+
+The default guide will list the titles and commands from the catalogue. For hardware fleets, start
+with the Industrial IoT tutorial. For a component-built gateway or sealed appliance, open the edge
+hardware guide.
+
+| Tutorial or how-to guide | Lookup argument |
+|---|---|
+| Model an e-commerce service | `ecommerce` |
+| Industrial IoT fleet | `iot_industrial` |
+| How to model a database | `database_modeling` |
+| How to model server-to-server interaction | `server_to_server_interaction` |
+| How to model a machine learning workflow | `machine_learning_workflow` |
+| How to model a streaming service | `video_streaming` |
+| How to model calls to a hosted language model | `ai_chatbot` |
+| How to model generative video | `genai_video` |
+| How to model edge hardware | `smart_building` |
+
+For example, run `python -m efootprint.agent_guide smart_building` to print the edge hardware guide.
+Use `python -m efootprint.agent_guide examples` for descriptions, class names and installed source
+and model paths. Use `python -m efootprint.agent_guide Server` for the class's inputs, defaults,
+pitfalls, computed attributes and related example readings.
 
 ## Reporting a suspected bug
 
-> Preview source: reporting_bugs.md — complete page
-
-> **GAP — canonical text to author.** #support-results provides installed version, minimal reproducing script, expected and actual behavior, and an explanation only when supported by evidence. Suggest the repository report; leave submission to the user.
-
-## Reading the results
-
-> Preview source: methodology.md — Reading results
-
-> **GAP — canonical text to author.** #support-results uses totals, dominant contributors, uncertainty and potential absolute savings to guide effort; #trial-pitfalls owns the raw-versus-provisioned sizing diagnostic in server metadata. Executable result inspection comes from #canonical-example.
-
-## Delivering the model
-
-> Preview source: modeling_with_ai.md — Delivery, including reference_system.py export regions
-
-> **GAP — canonical text to author.** #modeling-workflow documents system_to_json, systems_to_json, duplicate_system and materialize_serialized_state. #canonical-example supplies executable single-file and ordered comparison-file recipes, corresponding ids preserved; include explicit materialization when saved values are required. The interface computes missing values on import.
+> **Gap.** The bug-reporting page will describe recording the installed version, a minimal script,
+> expected and actual behavior, and an explanation grounded in evidence. The user decides whether
+> to submit the report.

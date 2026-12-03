@@ -1,6 +1,4 @@
-<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
-
-<!-- @planned agent-guidance#executable-doc-examples Use a named region from the executable example, including corrected constructors, storage units and explicit shared database setup. -->
+<!-- @planned agent-guidance#scenario-readings Relocate this generated reading to the packaged how-to directory. -->
 
 # How to model server-to-server interaction
 

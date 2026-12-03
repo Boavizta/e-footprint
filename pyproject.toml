@@ -1,4 +1,4 @@
-# @planned agent-guidance#command Ship canonical documentation Markdown as wheel and sdist data; executable Python examples remain ordinary package modules.
+# @planned agent-guidance#command Ship the canonical explanation pages in the wheel and sdist alongside the existing example reading package data.
 
 # NOTE: you have to use single-quoted strings in TOML for regular expressions.
 # It's the equivalent of r-strings in Python.  Multiline strings are treated as

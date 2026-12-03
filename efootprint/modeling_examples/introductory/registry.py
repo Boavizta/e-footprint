@@ -5,8 +5,6 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-# @planned agent-guidance#example-discovery Add names, descriptions and script paths to introductory metadata and register the canonical reference model with its JSON and authoring wrapper.
-
 @dataclass(frozen=True)
 class IntroductoryExample:
     id: str
@@ -22,6 +20,7 @@ class IntroductoryExample:
 INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
 
 
+    # @planned agent-guidance#scenario-readings Separate the Boavizta sizing requirements from the optional chart setup so the plot-free reading retains them.
     IntroductoryExample(
         id="ecommerce", name="E-commerce web and database",
         description="A shopping journey with a web application and shared product database.",

@@ -1,7 +1,6 @@
 """Planned command-level acceptance cases for installed modeling guidance."""
 from comprehension_harness.python.declare import canonical, narrative, planned_test
 from efootprint.agent_guide.__main__ import main
-from efootprint.modeling_examples.reference_system import run_reference_example
 
 
 @planned_test("agent-guidance#command: An unknown name lists every available lookup, ordered by similarity, without a traceback [unknown-name-helps]")
@@ -9,7 +8,7 @@ def test_unknown_lookup():
     pass
 
 
-@planned_test("agent-guidance#command: `main` answers default, examples, class and topic forms from an installed core-only wheel outside the checkout [core-install-is-enough]")
+@planned_test("agent-guidance#command: `main` answers default, examples, class and focused-guide lookups from a core-only wheel outside the checkout [core-install-is-enough]")
 def test_core_wheel_commands():
     pass
 
@@ -19,12 +18,12 @@ def test_every_modeling_class_answers():
     pass
 
 
-@planned_test("agent-guidance#canonical-topics: Each topic renders in-process with matching command and website text after link presentation is normalized [one-text-per-topic]")
+@planned_test("agent-guidance#canonical-topics: Topics match their website prose and code after normalizing links and omitting executed scenario outputs and plots [one-text-per-topic]")
 def test_shared_topic_text():
     pass
 
 
-@planned_test("agent-guidance#canonical-example: `run_reference_example` runs as printed and produces loadable model files [examples-run]")
+@planned_test("agent-guidance#guide-assembly: Python blocks from printed tutorials and guides run in reading order with their documented prerequisites [examples-run]")
 def test_executable_guide_examples():
     pass
 
@@ -39,13 +38,18 @@ def test_shared_guide_text():
     pass
 
 
-@planned_test("agent-guidance#guide-assembly: Emitted lookup commands target registered classes or topics [references-resolve]")
+@planned_test("agent-guidance#guide-assembly: Installed links resolve locally, including Smart building links from Industrial IoT and Edge hardware [references-resolve]")
 def test_emitted_lookups():
     pass
 
 
 @planned_test("agent-guidance#example-discovery: Every packaged example appears with a description and existing absolute script and JSON paths [every-example-listed]")
 def test_example_catalogue():
+    pass
+
+
+@planned_test("agent-guidance#class-reference: Registered scenarios appear by JSON class in both lookups, with explanations ranked first and shared guides using their own prose [examples-by-class]")
+def test_example_lookup_by_class():
     pass
 
 

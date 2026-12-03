@@ -16,8 +16,6 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-# @planned agent-guidance#example-discovery Add script paths to existing example metadata; keep the two current registries as the catalogue owners.
-
 @dataclass(frozen=True)
 class HowToExample:
     id: str
@@ -44,6 +42,7 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
                  json_path=HERE / "video_streaming.json",
                  source_path=HERE / "_authoring" / "video_streaming.py",
                  reading_path=HERE / "video_streaming.md"),
+    # @planned agent-guidance#scenario-readings Document the Boavizta API requirement and offline extra for the example cloud server.
     HowToExample(
         id="ai_chatbot", name="AI chatbot",
         description="A chatbot served by a web app that routes simple and complex prompts to small and large LLM APIs.",
@@ -51,6 +50,7 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         source_path=HERE / "_authoring" / "ai_chatbot.py",
         reading_path=HERE / "ai_chatbot.md"),
 
+    # @planned agent-guidance#scenario-readings Document the Boavizta API requirement and offline extra for the example cloud server.
     HowToExample(
         id="genai_video", name="GenAI marketing video",
         description="A marketing team produces a short social-media video with generative-AI video "
@@ -69,6 +69,7 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
 )
 
 
+# @planned agent-guidance#scenario-readings Derive each guide reading path from its id in the packaged how-to directory.
 @dataclass(frozen=True)
 class HowToGuide:
     id: str
