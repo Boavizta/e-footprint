@@ -6,34 +6,36 @@ scenario readings build on the [existing publication flow](../../comprehension_h
 
 ## #scenario-readings
 
-Package each focused guide's output-free reading and preserve the prerequisites for running all example sequences.
+Ship the database and server-to-server guides as Markdown with explanations and runnable Python code, and document scenario prerequisites.
 
-Use the existing presentation converter and section selections for the database and server-to-server
-guides. The scenario sources own any missing API prerequisites. Printed readings are passive package
-data. The website continues publishing executed notebooks, with their plots and outputs.
+Reuse the converter, selected tutorial sections and guide framing. Write the Markdown under
+`efootprint/modeling_examples/how_to/`. The website publishes executed views, including any plots
+and outputs. Document Boavizta API access and the offline extra in the e-commerce, AI chatbot and
+GenAI marketing video sources. Keep planning annotations on the catalogue entries.
 
 ## #canonical-topics
 
 Serve the installed command and the website's explanation pages from shared documentation sources.
 
-Move hand-written topic pages into the package. Combine their IDs and website paths with the existing
-tutorial and how-to registries. The scenario registry supplies the readings and preserves the
-published URLs. This keeps future guide registration in the example catalogue.
+Package `why_efootprint`, `efootprint_scope`, `methodology`, `web_vs_edge`, `attributing_footprint`,
+`hardware_edge_index`, `usage_edge_index`, `serverless_modeling`, `modeling_from_python` and
+`modeling_with_ai`. Derive scenario lookups from the tutorial and how-to registries. Preserve the
+published URLs. The getting-started and team pages stay on the website. Compare installed scenario
+text with the plot-free publication view.
 
 ## #example-discovery
 
 List the packaged scenarios and the modeling classes they build from their existing catalogue entries and input JSON.
 
-The registries already supply titles, descriptions, source and model paths. Reading the JSON class
-blocks supports both catalogue directions without hydrating a model. The printed paths identify the
-installed artifacts. The tutorial's export cells show where user-created files go.
+The registries already supply titles, descriptions and paths to the installed script and model.
+The tutorial's export cells show where user-created files go.
 
 ## #class-reference
 
 Render installed class metadata and ranked example links while sharing authoritative descriptions with the website.
 
-Keep the website template, the packaged-example selection and its existing concrete-class coverage
-test. Example objects supply website context and graphs. Command output reads class metadata without
+Keep the website template, the packaged-example selection and its existing coverage and origin
+tests. Example objects supply website context and graphs. Command output reads class metadata without
 constructing those objects. Both use the same descriptions, defaults and choices, including
 computed docstrings for empty example results.
 
@@ -75,27 +77,27 @@ excerpt in the existing guide parity and installed-wheel cases.
 
 Assemble the same default guide for the command and website, including the complete output-free e-commerce tutorial and catalogue lookups.
 
-Use the preview's reading order and canonical sources. One assembly controls selection and
-transitions. The two presentations adapt links for their readers. Keep analysis, comparison and
-export where the tutorial teaches them.
+Use the preview's reading order and canonical sources. One renderer selects the sections and
+adapts links for each presentation. Check the Smart building links from Industrial IoT and Edge
+hardware in both presentations. Regenerate the documentation before `poetry run mkdocs build --strict`.
 
 ## #command
 
 Provide the module command, installed resources and helpful lookup dispatch on the bare core installation.
 
-No argument prints the guide; one argument is tried as examples, then an exact class, then an
-exact topic. Unknown names return a nonzero status and all names, with close matches first.
-Use argparse, difflib and package-resource access. Do not import documentation tooling, construct
-examples, contact external services or require optional groups to print guidance.
+No argument prints the guide. Try `examples`, an exact class, then an exact topic for one argument.
+Unknown names return a nonzero status and list all names, with close matches first. Use `argparse`,
+`difflib` and package resources. Extend the existing wheel test with a separate offline, core-only
+subprocess outside the checkout.
 
 ## #entry-pointers
 
 Point agents and users at the command from the package and README, and make README destinations work on PyPI.
 
 The pasteable two lines install efootprint and instruct an agent to run the guide before modeling.
-Convert every repository-relative link and image destination, including root-relative paths, to
-its GitHub source or raw-image URL. Preserve external and mail links. Check resolution during
-implementation; the plan itself does not need a network link check.
+Convert repository-relative links and image paths, including root-relative paths, to GitHub source or
+raw-image URLs. Preserve external and mail links. Check repository destinations against tracked
+files in tests and verify external destinations once during delivery.
 
 ## #trial-pitfalls
 
@@ -125,123 +127,45 @@ Preserve the behavioral advice through #modeling-workflow, sizing advice through
 result interpretation through #support-results and exports through the e-commerce tutorial in
 #guide-assembly. Remove the tracked kit assets once those explanations are available.
 
-## The canonical sources and reading order
-
-#canonical-topics packages why_efootprint, efootprint_scope, methodology, web_vs_edge,
-attributing_footprint, hardware_edge_index, usage_edge_index and serverless_modeling, plus the
-the new pages owned by #python-guidance and #modeling-workflow. Tutorial and how-to IDs
-come from their registries, including `ecommerce`, `iot_industrial` and `smart_building`.
-The getting-started page and team documentation stay on the website. The preview names the
-complete readings and the sections #guide-assembly selects.
-
 ## One reference for every emitted name
 
-#canonical-topics, #class-reference and #guide-assembly use the modeling class registry plus
-Source, source-value wrappers and the documented timeseries builders. These supplemental types
-supply installed constructor references. Website class links still use the published pages.
+#class-reference uses the modeling class registry and supplies constructor references for Source,
+source-value wrappers and the documented timeseries builders.
 
-Resolve relative Markdown links and URLs on the e-footprint documentation site through the same
-class and topic lookup names, preserving their labels and section context. For example, both
-`smart_building.md` and the public Smart building page point to the `smart_building` lookup in
-command output. Website-only links use their public addresses. External links such as the interface
-scenario link keep their destinations. Leave Python blocks untouched. Use existing placeholder
-resolution for class metadata.
+#canonical-topics and #guide-assembly resolve relative Markdown links, public documentation URLs
+and class placeholders to the relevant lookup commands, preserving labels and section context.
+Both `smart_building.md` and the public Smart building page lead to the `smart_building` lookup.
+Website-only pages use public URLs. External links keep their destinations and Python blocks are
+copied verbatim.
 
 ## Examples by class
 
-#class-reference and #example-discovery read class names from the top-level class blocks of each
-packaged model JSON, excluding serialization metadata such as `Sources` and `efootprint_version`.
-Read on demand so registering a scenario suffices to include it in both views.
+#class-reference and #example-discovery read the top-level class blocks of packaged model JSON on
+demand, skipping metadata keys such as `Sources` and `efootprint_version`. Registering a scenario
+adds it to both views.
 
-A class reference groups readings that name the class in prose ahead of readings that only
-build it. Inline class references count as prose. Code blocks and imports do not. Focused guides
-share their scenario's model classes but each uses its own reading to determine whether it explains
-a class. Use catalogue order within each group. The website keeps its existing example context.
+Among scenarios that build the class, show the guides that name it in prose first. Count inline
+references and use catalogue order within each group. Focused guides share the classes of their
+scenario and use their own prose for ranking. The website keeps its existing example context.
 
 ## Timeseries input metadata
 
-#python-guidance gives the hourly, constant and weekly-profile builders param_descriptions covering
-their constructor parameters. The form_inputs entry must be a nonempty dictionary of field
-descriptions, with nested dictionaries and nonempty string leaves; every other parameter description
-is a nonempty string. Document list containers, item fields and constraints explicitly. These
-dictionaries describe inputs; they do not drive validation or forms.
+#python-guidance moves constructor input descriptions for the hourly, constant and weekly-profile
+builders to `param_descriptions`. The `form_inputs` description is a nonempty dictionary with
+nested dictionaries and nonempty string leaves. Other parameter descriptions are nonempty strings.
+Document list containers, item fields and constraints. The format is documentation metadata.
 
-Move input explanations out of constructor docstrings; class docstrings retain overall behavior
-and preservation of editable inputs. Correct the constant builder's inaccurate lazy-computation
-claim. The hourly metadata omits the ignored initial_volume_unit key; #trial-errors removes it
-from the existing test fixtures. Record the format in the architecture's existing metadata contract.
-
-#class-reference renders these fields as a nested tree, resolving lookup links in each text leaf.
-Extend the existing metadata completeness and placeholder checks to the three builders, and cover
-nested field output in a focused lookup case. The guide points to builder lookups for exact inputs;
-interface consumers and modeling registries remain unchanged.
-
-## Executable readings and package boundaries
-
-#scenario-readings, #canonical-topics and #guide-assembly consume the output-free Markdown that the
-existing converter generates from the scenario sources. The database and server-to-server readings
-retain their framing and selected cells. Development tooling writes those readings to
-`efootprint/modeling_examples/how_to/` alongside the other how-to readings. The command needs neither the converter nor visualization machinery.
-
-Resolve navigation and read the complete code sequence as shipped. The examples can call the
-Boavizta API when run. Document the offline extra in the e-commerce, AI chatbot and GenAI
-marketing video's authoring sources. Industrial IoT and the focused guides already explain it.
-The registry entries carry the source annotations so conversion stays reproducible.
-Keep the existing scenario runs and documentation build as execution coverage. Verify that topic
-lookups and the default guide print the same Python blocks in the same order. Existing tutorial
-export tests hold file ordering, identity and snapshot behavior.
-
-## Narratives to introduce
-
-#command and #class-reference use “An agent consults class metadata”, with the existing class-reference
-parity case as its reference. Intended step order lives on the reference test; step sentences and
-linked change places live beside the code. Architecture pages retain structuring decisions; this
-narrative explains the class-lookup execution flow.
-
-## Documentation generation coverage
-
-#canonical-topics, #class-reference and #guide-assembly use fresh documentation generation followed
-by `poetry run mkdocs build --strict`. Keep the existing packaged-scenario completeness and
-class-reference origin checks. Parity checks compare scenario lookups with the website's output-free
-view from the publication pipeline and explanation topics with their published sources.
-
-## Command and lookup coverage
-
-#command extends the existing wheel test. Build one wheel and keep the passive catalogue check in
-its own subprocess. A separate core-only subprocess runs the default guide, examples, a class and
-a focused guide outside the checkout with network access blocked. #class-reference and
-#canonical-topics render every registered modeling class and topic in-process. #guide-assembly
-checks the Smart building links from Industrial IoT and Edge hardware, including the website link.
-
-## Rules no test holds
-
-- **examples-run** The existing scenario suite runs the packaged examples and the documentation build
-  runs the focused guides. Topic and guide parity checks protect the Python blocks and their order
-  when the command prints them.
-- **one-guide** The command and website call the same guide renderer. The canonical-section test
-  checks the assembled content and the strict documentation build checks publication of the page.
-
-## README link coverage
-
-#entry-pointers checks absolute URLs and maps repository link and image destinations to tracked
-files without network requests in the routine test. External destinations are verified once
-during implementation; remote availability is not a recurring CI dependency. The requirement
-that README links resolve from PyPI is unchanged.
-
-## Project contracts
-
-#class-reference keeps class metadata authoritative and maintains the existing dependency direction.
-#trial-errors changes diagnostics at construction and live-input boundaries. It uses the existing
-validation and cleanup paths. #guide-assembly reads the tutorial's existing export sequence, so
-the serialization and interface contracts continue to be covered by their existing tests.
+#class-reference renders the nested fields and resolves lookup links in their text. The guide
+points to the builder references for exact inputs.
 
 ## Acceptance beyond deterministic checks
 
-#guide-assembly is reviewed for missing context, repetition and website-only navigation using the
-preview's approximate size. Re-run the three briefs below against the installed wheel and guide,
-without repository access. Record concrete modeling mistakes and additional exploration; the
-original one-run-per-brief results establish no statistical performance threshold. The user
-confirms consequential assumptions; no agent submits a bug report automatically.
+Review #guide-assembly for gaps, repetition and navigation that sends readers to the website.
+Repeat the briefs using the installed wheel and guide with no repository access. Compare modeling
+mistakes, exploration and interface output. On 27.1.0, the three trial runs each read 12–23 source
+files, roughly 2,000 lines, before writing a model. They took about 20 tool calls and 127k–136k
+tokens per run. All three models ran, and all five exported files opened in the interface.
+Use the single run per brief as qualitative evidence.
 
 Web: a French sports-booking platform, 400,000 bookings yearly growing 15% yearly, smartphones on
 mobile networks, an autoscaling Python API and dedicated Postgres server; three years, editable
@@ -256,14 +180,10 @@ gateway and 40 wired sensors using a few watts, eight years in service and hourl
 compare the sensors, gateway and cloud contributions.
 
 
-## Trial baseline and its limits
+## Rules no test holds
 
-#guide-assembly compares against three isolated trials on published 27.1.0: all models ran after
-12–23 source files and roughly 2,000 lines were read, about 20 tool calls and 127k–136k tokens
-per run. Their five output files imported into the interface on 27.1.0. One unchanged model's
-export grew from 162 kB to 294 kB after values were read; passive serialization explains this,
-and #modeling-workflow documents explicit materialization instead of changing it.
-
-Each trial used one strong agent allowed to inspect the installed package, closer to a ceiling
-than an average agent. No web chat with a Python sandbox and no shell was evaluated; that use
-case is outside this feature. Retain these limits when interpreting the repeat trials.
+- **examples-run** The existing scenario suite runs the packaged examples and the documentation build
+  runs the focused guides. Topic and guide parity checks protect the Python blocks and their order
+  when the command prints them.
+- **one-guide** The command and website call the same guide renderer. The canonical-section test
+  checks the assembled content and the strict documentation build checks publication of the page.
