@@ -1,11 +1,9 @@
 import json
 from copy import deepcopy
 from pathlib import Path
-from time import perf_counter
 
 from efootprint.abstract_modeling_classes.explainable_dict import ExplainableDict
 
-start = perf_counter()
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject, Source
 from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 from efootprint.core.hardware.hardware_base import InstanceCountQuantity
@@ -18,7 +16,7 @@ from efootprint.core.hardware.server import Server
 from efootprint.core.hardware.server_base import ServerTypes
 from efootprint.core.hardware.storage import Storage
 from efootprint.logger import logger
-from efootprint.narrate import planned
+from efootprint.narrate import built
 from efootprint.abstract_modeling_classes.reactive_core import computed_attribute
 
 # Provider / instance-type enums are loaded from a bundled snapshot instead of the live Boavizta
@@ -162,8 +160,7 @@ class BoaviztaCloudServer(Server):
             nb_vcpu * u.cpu_core, "Compute",
             left_parent=self.api_call_response, operator="data extraction from", source=self.api_call_response.source)
 
-planned("agent-guidance#trial-errors:quiet-import", "Remove the BoaviztaCloudServer import-timing log and its unused timing setup.")
-logger.info(f"Imported BoaviztaCloudServer in {perf_counter() - start:.5f} seconds.")
+built("agent-guidance#trial-errors:quiet-import")
 
 
 if __name__ == "__main__":

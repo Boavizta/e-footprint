@@ -1,6 +1,8 @@
 import uuid
 from abc import ABCMeta
 from copy import copy
+from inspect import Signature
+from numbers import Number
 from types import UnionType
 from typing import List, Union, get_origin, get_args, TYPE_CHECKING
 import os
@@ -12,7 +14,7 @@ from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyE
 from efootprint.abstract_modeling_classes.input_values import input_values_match
 from efootprint.abstract_modeling_classes.utils import css_escape
 from efootprint.logger import logger
-from efootprint.narrate import event, narrate, planned
+from efootprint.narrate import built, event, narrate
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import ObjectLinkedToModelingObjBase
 from efootprint.abstract_modeling_classes.reactive_core import (
     CONTAINERS_NODE_NAME, collect_invalidated_slots, computed_attribute, computed_slots, instance_slot_registry,
@@ -77,14 +79,27 @@ def get_canonical_class_for_cls(modeling_object_class: type) -> type:
 
 
 def reject_plain_quantity_input(cls, name, value, annotation):
-    planned("agent-guidance#trial-errors:quantity-error", "Reject plain numeric values for quantity annotations, including unions, with the class, input name and an explainable value-with-unit construction hint.")
-    raise NotImplementedError("planned: agent-guidance#trial-errors")
+    built("agent-guidance#trial-errors:quantity-error")
+    if not isinstance(value, Number):
+        return
+    members = get_args(annotation) if get_origin(annotation) in (Union, UnionType) else (annotation,)
+    if (any(isinstance(member, type) and issubclass(member, ExplainableQuantity) for member in members)
+            and not cls._input_value_matches_annotation(value, annotation)):
+        narrate("A plain number is refused before quantity labeling or attachment: **an explainable value with a unit is required**, and the error names the input and how to construct that value.")
+        raise TypeError(
+            f"{cls.__name__}.{name} requires an explainable quantity with a unit, got {value!r}. "
+            "Pass SourceValue(number * unit) or ExplainableQuantity(number * unit, label), "
+            "using an appropriate unit from efootprint.constants.units.u.")
 
 
 class AfterInitMeta(type):
     def __call__(cls, *args, **kwargs):
         event("The modeler constructs a modeling object.", lambda: {"class": cls.__name__})
-        planned("agent-guidance#trial-errors:constructor-quantities", "Bind supplied constructor inputs to resolved annotations and call `reject_plain_quantity_input` before labels or conversions can obscure a plain-number error.")
+        built("agent-guidance#trial-errors:constructor-quantities")
+        parameters = get_init_signature_params(cls)
+        supplied_inputs = Signature(parameters.values()).bind(None, *args, **kwargs)
+        for name, value in supplied_inputs.arguments.items():
+            reject_plain_quantity_input(cls, name, value, parameters[name].annotation)
         instance = cls.__new__(cls)
         try:
             narrate("The constructor attaches inputs through type, unit and choice checks and wraps their relationship links; its subclass hook finishes the object. **This phase is passive**, so attaching inputs starts no update transaction.")
@@ -382,7 +397,8 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
         return cls._input_value_matches_annotation(input_value, annotation)
 
     def _check_input_value_type(self, name, input_value, annotation, replaced_value):
-        planned("agent-guidance#trial-errors:assigned-quantities", "Use `reject_plain_quantity_input` for the same actionable scalar-number error on live quantity-input assignments.")
+        built("agent-guidance#trial-errors:assigned-quantities")
+        reject_plain_quantity_input(type(self), name, input_value, annotation)
         if isinstance(input_value, EmptyExplainableObject):
             return
         if self._replacement_matches_annotation(input_value, annotation, replaced_value):
