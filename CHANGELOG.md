@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 - Packaged the AI chatbot and GenAI marketing video examples with model files and how-to guides for hosted language models and generative video. The EcoLogits API references use these examples, and downloaded guides link to the public documentation.
 - Added a smart-building example and guide for modeling a gateway assembled from components, sealed appliances, and staged fleet deployment. Class reference pages now use examples from the packaged scenario catalogue.
+- Added `python -m efootprint.agent_guide` to read the modeling guide, look up classes and topics, and find packaged examples from a core installation. The website publishes the same guide and shares its reference content. Quantity-input errors now explain how to supply a unit-bearing value. The error for reusing objects across systems points to `duplicate_system`. Removed timing output when importing the Boavizta cloud builder.
 
 ## [V27.2.0] - 2026-12-01
 
