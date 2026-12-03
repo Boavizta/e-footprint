@@ -78,8 +78,9 @@ excerpt in the existing guide parity and installed-wheel cases.
 Assemble the same default guide for the command and website, including the complete output-free e-commerce tutorial and catalogue lookups.
 
 Use the preview's reading order and canonical sources. One renderer selects the sections and
-adapts links for each presentation. Check the Smart building links from Industrial IoT and Edge
-hardware in both presentations. Regenerate the documentation before `poetry run mkdocs build --strict`.
+adapts links for each presentation. Link to builder references for exact timeseries inputs.
+Check the Smart building links from Industrial IoT and Edge hardware in both presentations.
+Regenerate the documentation before `poetry run mkdocs build --strict`.
 
 ## #command
 
@@ -147,16 +148,6 @@ adds it to both views.
 Among scenarios that build the class, show the guides that name it in prose first. Count inline
 references and use catalogue order within each group. Focused guides share the classes of their
 scenario and use their own prose for ranking. The website keeps its existing example context.
-
-## Timeseries input metadata
-
-#python-guidance moves constructor input descriptions for the hourly, constant and weekly-profile
-builders to `param_descriptions`. The `form_inputs` description is a nonempty dictionary with
-nested dictionaries and nonempty string leaves. Other parameter descriptions are nonempty strings.
-Document list containers, item fields and constraints. The format is documentation metadata.
-
-#class-reference renders the nested fields and resolves lookup links in their text. The guide
-points to the builder references for exact inputs.
 
 ## Acceptance beyond deterministic checks
 
