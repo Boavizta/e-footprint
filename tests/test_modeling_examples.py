@@ -231,6 +231,7 @@ def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
+# @planned agent-guidance#command Reuse the installed wheel for offline CLI checks in a separate subprocess with core dependencies and preserve the passive catalogue checks.
 @titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
@@ -294,6 +295,12 @@ assert [(guide.id, guide.name, guide.doc_path, guide.example_id, guide.section_i
     subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
                    check=True, capture_output=True, text=True)
 
+
+# Extend test_installed_example_reading_is_passive above with the CLI subprocess and retitle it.
+# No case is added.
+@planned_test("agent-guidance#command: `main` answers every form offline from a core-only wheel that also supports passive catalogue reading [core-install-is-enough]")
+def test_planned_installed_guide_commands():
+    pass
 
 
 @titled("Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")

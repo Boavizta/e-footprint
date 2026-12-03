@@ -187,9 +187,9 @@ Resolve navigation and read the complete code sequence as shipped. The examples 
 Boavizta API when run. Document the offline extra in the e-commerce, AI chatbot and GenAI
 marketing video's authoring sources. Industrial IoT and the focused guides already explain it.
 The registry entries carry the source annotations so conversion stays reproducible.
-For verification, run the printed code blocks in order in temporary directories, using the existing
-fixed hardware responses for Boavizta data. Existing tutorial export tests hold file ordering,
-identity and snapshot behavior.
+Keep the existing scenario runs and documentation build as execution coverage. Verify that topic
+lookups and the default guide print the same Python blocks in the same order. Existing tutorial
+export tests hold file ordering, identity and snapshot behavior.
 
 ## Narratives to introduce
 
@@ -207,11 +207,19 @@ view from the publication pipeline and explanation topics with their published s
 
 ## Command and lookup coverage
 
-#command has one installed-wheel smoke case for default, examples, class and topic dispatch outside
-the checkout, including a focused guide. #class-reference and #canonical-topics render every
-registered modeling class and topic in-process. #guide-assembly checks both resolution and backlinks
-in printed text. Exercise the Smart building links from Industrial IoT and Edge hardware, and check
-that the website preserves its published guide link.
+#command extends the existing wheel test. Build one wheel and keep the passive catalogue check in
+its own subprocess. A separate core-only subprocess runs the default guide, examples, a class and
+a focused guide outside the checkout with network access blocked. #class-reference and
+#canonical-topics render every registered modeling class and topic in-process. #guide-assembly
+checks the Smart building links from Industrial IoT and Edge hardware, including the website link.
+
+## Rules no test holds
+
+- **examples-run** The existing scenario suite runs the packaged examples and the documentation build
+  runs the focused guides. Topic and guide parity checks protect the Python blocks and their order
+  when the command prints them.
+- **one-guide** The command and website call the same guide renderer. The canonical-section test
+  checks the assembled content and the strict documentation build checks publication of the page.
 
 ## README link coverage
 

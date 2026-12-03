@@ -8,33 +8,18 @@ def test_unknown_lookup():
     pass
 
 
-@planned_test("agent-guidance#command: `main` answers default, examples, class and focused-guide lookups from a core-only wheel outside the checkout [core-install-is-enough]")
-def test_core_wheel_commands():
-    pass
-
-
 @planned_test("agent-guidance#class-reference: Every modeling class, including abstract canonical classes, renders in-process without constructing a model [every-class-answers]")
 def test_every_modeling_class_answers():
     pass
 
 
-@planned_test("agent-guidance#canonical-topics: Topics match their website prose and code after normalizing links and omitting executed scenario outputs and plots [one-text-per-topic]")
+@planned_test("agent-guidance#canonical-topics: Topics preserve published prose and Python blocks in order, allowing for link presentation and omitted outputs and plots [one-text-per-topic]")
 def test_shared_topic_text():
     pass
 
 
-@planned_test("agent-guidance#guide-assembly: Python blocks from printed tutorials and guides run in reading order with their documented prerequisites [examples-run]")
-def test_executable_guide_examples():
-    pass
-
-
-@planned_test("agent-guidance#guide-assembly: The guide retains the canonical sections and executable source verbatim apart from presentation [one-text-per-explanation]")
+@planned_test("agent-guidance#guide-assembly: The default guide preserves canonical prose and every tutorial Python block in order [one-text-per-explanation]")
 def test_canonical_guide_sections():
-    pass
-
-
-@planned_test("agent-guidance#guide-assembly: Website and command guides contain the same assembled text apart from link presentation [one-guide]")
-def test_shared_guide_text():
     pass
 
 
