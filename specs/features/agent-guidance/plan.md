@@ -22,7 +22,8 @@ Package `why_efootprint`, `efootprint_scope`, `methodology`, `web_vs_edge`, `att
 published URLs. The getting-started and team pages stay on the website. Compare installed scenario
 text with the plot-free publication view.
 
-Note: `DOC_TOPICS` in `agent_guide.topics` maps lookup names to website paths. The guide can use
+Note: **The topic registry maps lookup names to website paths.** `DOC_TOPICS` in `agent_guide.topics`
+holds the map. The guide can use
 `EXPLANATION_TOPICS` and `SCENARIO_TOPICS` to select the relevant groups.
 
 ## #example-discovery
@@ -41,7 +42,8 @@ tests. Example objects supply website context and graphs. Command output reads c
 constructing those objects. Both use the same descriptions, defaults and choices, including
 computed docstrings for empty example results.
 
-Note: The command can dispatch exact class names through `LOOKUP_CLASSES` in `agent_guide.reference`.
+Note: **The command can dispatch exact class names.** `LOOKUP_CLASSES` in `agent_guide.reference`
+provides the lookup.
 
 ## #python-guidance
 
@@ -80,6 +82,8 @@ excerpt in the existing guide parity and installed-wheel cases.
 ## #guide-assembly
 
 Assemble the same default guide for the command and website, including the complete output-free e-commerce tutorial and catalogue lookups.
+
+Changed: **Keep the e-commerce tutorial prerequisites in the published reading.** The approved guide used the canonical output-free reading. Its conversion dropped the notebook-only setup, leaving readers without the hosted Boavizta API requirement or the offline `efootprint[boaviztapi]` option. The tutorial now states both in its canonical prose, and the guide test checks that they survive conversion and assembly. This affects #guide-assembly:default-guide. → commit 36bd7ab3
 
 Use the preview's reading order and canonical sources. One renderer selects the sections and
 adapts links for each presentation. Link to builder references for exact timeseries inputs.
