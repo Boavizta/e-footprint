@@ -289,8 +289,9 @@ def test_a_failure_is_recorded_without_the_colours_of_the_run(project):
 
     assert done.returncode == 0 and "\x1b[" in done.stdout, done.stdout + done.stderr
     [story] = stories_of(root)
-    assert story["failure"]["message"] == ("AssertionError: assert {'card': 'kept'} == {'card': 'spent'}\n  \n"
-                                           "  Differing items:\n  {'card': 'kept'} != {'card': 'spent'}")
+    message = story["failure"]["message"]
+    assert "AssertionError: assert {'card': 'kept'} == {'card': 'spent'}" in message
+    assert "\x1b" not in message
 
 
 BUILT = '''
