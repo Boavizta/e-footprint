@@ -22,6 +22,9 @@ Package `why_efootprint`, `efootprint_scope`, `methodology`, `web_vs_edge`, `att
 published URLs. The getting-started and team pages stay on the website. Compare installed scenario
 text with the plot-free publication view.
 
+Note: `DOC_TOPICS` in `agent_guide.topics` maps lookup names to website paths. The guide can use
+`EXPLANATION_TOPICS` and `SCENARIO_TOPICS` to select the relevant groups.
+
 ## #example-discovery
 
 List the packaged scenarios and the modeling classes they build from their existing catalogue entries and input JSON.
@@ -37,6 +40,8 @@ Keep the website template, the packaged-example selection and its existing cover
 tests. Example objects supply website context and graphs. Command output reads class metadata without
 constructing those objects. Both use the same descriptions, defaults and choices, including
 computed docstrings for empty example results.
+
+Note: The command can dispatch exact class names through `LOOKUP_CLASSES` in `agent_guide.reference`.
 
 ## #python-guidance
 

@@ -17,3 +17,4 @@ Verdict:
 
 - Model diagnostics. Compare the guide's quantity and duplication examples with the errors in `efootprint/abstract_modeling_classes/modeling_object.py` and `efootprint/core/system.py`.
 - Modeling guidance. Check that the weekly-pattern profile and range fields render clearly in `efootprint/agent_guide/reference.py` and `docs_sources/doc_utils/generate_object_reference.py`.
+- Shared lookups. Confirm that `efootprint/agent_guide/guide.py` selects the canonical purpose section. Compare how the installed command and website present nested fields in `efootprint/agent_guide/reference.py`.
