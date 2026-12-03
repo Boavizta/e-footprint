@@ -15,6 +15,12 @@
 # The values are illustrative. Both countries use the same laptop, network and
 # shopping journey; their electricity mixes differ. Use measurements for your
 # service when turning this example into an assessment.
+#
+# ## Before running
+#
+# Install `efootprint`. Server sizing calls https://api.boavizta.org by default.
+# For offline execution, install `efootprint[boaviztapi]` and set
+# `USE_BOAVIZTAPI_PACKAGE=1`.
 
 # %% [markdown]
 # ## Read the modeling inputs

@@ -15,13 +15,15 @@
 # The values are illustrative. Both countries use the same laptop, network and
 # shopping journey; their electricity mixes differ. Use measurements for your
 # service when turning this example into an assessment.
-
-# %% [markdown] {"tags": ["notebook-setup"]}
+#
 # ## Before running
 #
-# Install `efootprint`. The optional charts and graphs also need `efootprint[viz]`
-# and Jupyter/IPython. Server sizing uses the Boavizta API;
-# `efootprint[boaviztapi]` adds an offline fallback.
+# Install `efootprint`. Server sizing calls https://api.boavizta.org by default.
+# For offline execution, install `efootprint[boaviztapi]` and set
+# `USE_BOAVIZTAPI_PACKAGE=1`.
+
+# %% [markdown] {"tags": ["notebook-setup"]}
+# The optional charts and graphs also need `efootprint[viz]` and Jupyter/IPython.
 
 # %% [markdown]
 # ## Read the modeling inputs

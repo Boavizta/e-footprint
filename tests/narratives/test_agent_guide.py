@@ -103,6 +103,9 @@ def test_canonical_guide_sections():
             index = guide.index(section, cursor)
             cursor = index + len(section)
         tutorial = read_topic("ecommerce", target=target)
+        prerequisites = tutorial.split("```", 1)[0]
+        assert all(text in prerequisites for text in (
+            "https://api.boavizta.org", "efootprint[boaviztapi]", "USE_BOAVIZTAPI_PACKAGE=1"))
         pattern = r"^```(?:python)?[^\n]*\n(.*?)^```"
         assert re.findall(pattern, guide, re.MULTILINE | re.DOTALL) == re.findall(
             pattern, tutorial, re.MULTILINE | re.DOTALL)
