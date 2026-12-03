@@ -71,10 +71,11 @@ difficulty: settle the plain questions now, then classify. When in doubt, `stand
 
 For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's sites today.
 
-- **Choose the clearest test owner and avoid duplicate coverage.** Ordinary tests can own a
-  complete behaviour, a boundary, a failure or input combinations, even when a narrative crosses
-  the same code. Start from the plan's rule owners and add only coverage they do not hold. A
-  title whose reason is not plain from its words gets a comment above it.
+- **Name the concrete regression each new test would catch.** Start with the plan's rule owners
+  and check what the retained suite already asserts. Add a test only if the retained suite would
+  miss that regression. Extend an existing case when it can catch the regression clearly.
+  A lot can add zero tests. If the title leaves the regression unclear, name it in a comment
+  above the title.
 - **A clause that states an order, a format or a wording a user sees is in a title too.** A
   title is what a test holds; a clause alone is held by whoever reads the code.
 - **Crossing a branch does not assign its assertions.** Extend a narrative case only when the
