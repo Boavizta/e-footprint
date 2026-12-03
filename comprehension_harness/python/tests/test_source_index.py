@@ -290,6 +290,31 @@ def test_a_shell_is_a_function_whose_body_is_the_call_and_the_raise_of_its_tag(p
                                "signature": "def refund( amount: float, ) -> dict:"}
 
 
+def test_only_the_first_planned_call_declares_a_shell_with_multiple_changes(project):
+    source = '''
+        from narrate import narrate, planned as plan
+
+        def render_guide():
+            plan("guidance#assemble:render", "Assemble the guide.")
+            narrate.planned("guide:checklist", "The guide includes the checklist.")
+            plan("guidance#checklist:include", "Include the checklist.")
+            raise NotImplementedError("planned: guidance#assemble")
+
+        def render_existing():
+            plan("guidance#assemble:update", "Update the existing guide.")
+            plan("guidance#checklist:existing", "Include the checklist.")
+            return "Existing guide"
+    '''
+    sites = indexed(project({"app/guide.py": source}))["files"]["app/guide.py"]["sites"]
+    assert [(site["fn"], site["planned"]["place"], site["planned"]["change"], site["planned"]["signature"])
+            for site in sites if site["kind"] == "planned"] == [
+        ("render_guide", "render", "added", "def render_guide():"),
+        ("render_guide", "include", "changed", None),
+        ("render_existing", "update", "changed", None),
+        ("render_existing", "existing", "changed", None),
+    ]
+
+
 CALLS = "from narrate import event, narrate, planned\n"
 BUILT = "from narrate import built\n"
 DECLARE = "from declare import narrative\n"
@@ -315,8 +340,11 @@ DECLARE = "from declare import narrative\n"
     ("import narrate\ndef f():\n    narrate.narrate('a')\n", "app/x.py:3 — the calls are imported by name"),
     ("from comprehension_harness.python.narrate import narrate\ndef f():\n    narrate('a')\n",
      "app/x.py:3 — the calls are imported from this project's copy, narrate, not from the reference"),
-    (CALLS + 'def f():\n    planned("a#b", "c")\n    raise ValueError("later")\n',
+    (CALLS + 'def f():\n    planned("a#b", "c")\n    raise ValueError("planned: a#b")\n',
      'app/x.py:4 — the shell must raise NotImplementedError("planned: a#b")'),
+    (CALLS + 'def f():\n    planned("a#b:one", "c")\n    planned("a#later:two", "d")\n'
+             '    raise NotImplementedError("planned: a#later")\n',
+     'app/x.py:5 — the shell must raise NotImplementedError("planned: a#b")'),
     (DECLARE + "@narrative('n')\ndef test_x():\n    pass\n", "app/x.py:3 — a narrative is declared on a test class"),
     (DECLARE + "TITLE = 'n'\n@narrative(TITLE)\nclass TestX:\n    pass\n",
      "app/x.py:3 — a narrative is declared under one literal title"),

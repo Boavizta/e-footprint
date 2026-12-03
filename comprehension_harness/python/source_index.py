@@ -534,21 +534,22 @@ class FileIndex(ast.NodeVisitor):
         piece = planned_piece(tag, change, lambda what: self.refuse(node, what))
         if change != "changed":
             return {**piece, "change": change, "signature": None}
-        shell = self.shell_around(node)
-        if shell is None:
+        declaration = self.shell_declaration(node)
+        if declaration is None:
             return {**piece, "change": "changed", "signature": None}
-        raising = next(statement for statement in reversed(shell.body) if isinstance(statement, ast.Raise))
+        shell, raising = declaration
         raised = raising.exc
-        said = literal_argument(raised, 0) if isinstance(raised, ast.Call) else None
-        # A shell raises its piece: the place is the call's to name.
+        said = (literal_argument(raised, 0)
+                if isinstance(raised, ast.Call) and isinstance(raised.func, ast.Name)
+                and raised.func.id == "NotImplementedError" else None)
         named = f'{piece["feature"]}#{piece["slug"]}'
         if said not in (f"planned: {named}", f"planned: {tag}"):
-            self.refuse(raising, f'the shell must raise NotImplementedError("planned: {named}") right after '
-                                        f'its planned(…) call{"" if said is None else f", not {said!r}"}')
+            self.refuse(raising, f'the shell must raise NotImplementedError("planned: {named}") after '
+                                 f'its planned(…) calls{"" if said is None else f", not {said!r}"}')
         return {**piece, "change": "added", "signature": self.signature(shell)}
 
-    def shell_around(self, call: ast.Call):
-        """The function whose whole body is this call then a ``raise``, a docstring allowed above them."""
+    def shell_declaration(self, call: ast.Call) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef, ast.Raise] | None:
+        """A shell's first planned call declares it. Intended steps may stand anywhere in its body."""
         function = next((n for n in ast.walk(self.module.tree) if isinstance(n, FUNCTIONS)
                          and any(isinstance(s, ast.Expr) and s.value is call for s in n.body)), None)
         if function is None:
@@ -556,8 +557,16 @@ class FileIndex(ast.NodeVisitor):
         body = function.body[1:] if ast.get_docstring(function, clean=False) is not None else function.body
         body = [s for s in body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Call)
                 and self.call_kind(s.value) == ("step", "intended"))]
-        opens_with_the_call = len(body) == 2 and isinstance(body[0], ast.Expr) and body[0].value is call
-        return function if opens_with_the_call and isinstance(body[1], ast.Raise) else None
+        if len(body) < 2 or not isinstance(body[0], ast.Expr) or body[0].value is not call:
+            return None
+        raising = body[-1]
+        if isinstance(raising, ast.Raise) and all(
+            isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call)
+            and self.call_kind(statement.value) == ("planned", "changed")
+            for statement in body[1:-1]
+        ):
+            return function, raising
+        return None
 
     def signature(self, function) -> str:
         """A function's declaration up to its body, on one line."""

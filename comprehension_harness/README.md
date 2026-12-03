@@ -54,8 +54,9 @@ class TestClassMetadata:
 
 Step IDs are `<flow>:<step>`, two kebab-case names independent of a feature. `changes` is an optional
 literal tuple of existing `<feature>#<piece>:<place>` IDs; an existing-behaviour step can omit it.
-Several steps may link to one change, and one step to several changes. A shell may contain these
-declarations alongside its `planned` call and raise.
+Several steps may link to one change, and one step to several changes. A Python shell may contain
+these declarations alongside its `planned` calls and raise. Its first `planned` call introduces the
+function and names the piece in the `NotImplementedError` message. Later calls mark changes within it.
 
 The pages and `map narrative` label this sequence **intended, not observed**, even with no story file.
 It contributes no recorded steps, coverage or ownership. The feature plan shows the linked sequences,

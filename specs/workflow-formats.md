@@ -87,10 +87,13 @@ the reference run must reach its declared steps in order.
 
 One of three, each carrying `<feature>#<slug>`:
 
-- **A `planned` call**, on code that runs: on existing code where a change lands, its removing
-  form in a function that goes, or as the only body of a **shell**, a new function with its real
-  signature that fails loudly if reached. Its sentence is one clause saying what changes at this
-  place: no reason, no list of cases. **A place that becomes code names itself**: its tag is
+- **A `planned` call** marks a change on code that runs. Its removing form marks a function
+  that goes. A **shell** is a new function with its real signature. After an optional docstring,
+  its body consists of one or more `planned` calls followed by
+  `raise NotImplementedError("planned: <feature>#<slug>")`. It can also contain
+  `narrate.planned` declarations. The first `planned` call introduces the function and names
+  the piece in the exception message. Later calls mark changes within the function.
+  State the change at each place in one clause. **A place that becomes code names itself**: its tag is
   `<feature>#<slug>:<place>`, the place a short kebab-case name of its own within the piece, for
   what changes there (`first-cut`, not `site-2`). A function that goes and a place a bug shows
   take none: nothing stands for them once the piece is built. The id is no line of the plan: the
