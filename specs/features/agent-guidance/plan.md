@@ -48,19 +48,28 @@ tutorials own builder and country assumptions.
 
 ## #modeling-workflow
 
-Document how to agree on a model with an AI agent and choose timeseries that people can edit in the interface.
+Document how to agree on a model with an AI agent, choose editable timeseries and handle suspected library bugs.
 
 Agree on boundaries, scale, consequential assumptions and an overview before coding. Ask which AI
 model and hosting arrangement apply. Explain when to use editable builders and discuss custom-array
-editability before choosing one. The e-commerce tutorial owns the export recipes.
+editability before choosing one. The e-commerce tutorial owns the export recipes. Have the agent
+draft a report and leave the decision to submit it to the user.
 
 ## #support-results
 
-Complete the canonical guidance on interpreting results and reporting suspected library bugs.
+Complete the methodology's guidance on uncertainty and prioritizing potential savings.
 
 Methodology owns uncertainty and effort proportional to absolute savings. Link its existing
-numerical inspection guidance to the tutorials. Keep sizing details with server metadata and
-reporting steps on their own documentation page.
+numerical inspection guidance to the tutorials. Keep sizing details with server metadata.
+
+## #bug-reporting
+
+Put the bug-report checklist in the existing GitHub template and include it in the agent guide.
+
+Use one marked Markdown comment in the [issue template](../../../.github/ISSUE_TEMPLATE/bug_report.md)
+so the checklist is visible while filling in an issue. Poetry maps the same file into the wheel
+and preserves its source path in the sdist. The guide extracts that comment verbatim. Check the
+excerpt in the existing guide parity and installed-wheel cases.
 
 ## #guide-assembly
 
@@ -120,7 +129,7 @@ result interpretation through #support-results and exports through the e-commerc
 
 #canonical-topics packages why_efootprint, efootprint_scope, methodology, web_vs_edge,
 attributing_footprint, hardware_edge_index, usage_edge_index and serverless_modeling, plus the
-new pages owned by #python-guidance, #modeling-workflow and #support-results. Tutorial and how-to IDs
+the new pages owned by #python-guidance and #modeling-workflow. Tutorial and how-to IDs
 come from their registries, including `ecommerce`, `iot_industrial` and `smart_building`.
 The getting-started page and team documentation stay on the website. The preview names the
 complete readings and the sections #guide-assembly selects.

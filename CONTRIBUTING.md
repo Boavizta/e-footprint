@@ -1,4 +1,4 @@
-<!-- @planned agent-guidance#support-results Link the canonical packaged bug-reporting page from contributor guidance. -->
+<!-- @planned agent-guidance#bug-reporting Link directly to the GitHub bug-report template. -->
 
 # Getting Started
 ## Fork the repository on GitHub.

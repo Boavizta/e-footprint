@@ -12,7 +12,7 @@ See the [plan](plan.md) for what each piece supplies.
 | How e-footprint updates a model | modeling_from_python |
 | Complete worked model, reading results, comparison and exports | e-commerce tutorial |
 | Tutorials, how-to guides and class lookup | Scenario and class registries |
-| Bug reporting | reporting_bugs |
+| Bug-report checklist | GitHub bug-report template |
 
 ## Purpose
 
@@ -73,7 +73,8 @@ This simulation loop should be re-triggered at every **structuring decision** of
 
 > **Gap.** Modeling with an AI agent will cover boundaries, scale, consequential assumptions,
 > hosted-model questions and agreeing on an overview before writing code. It will cover choosing
-> editable timeseries builders and explaining the interface's behavior with custom arrays.
+> editable timeseries builders and explaining the interface's behavior with custom arrays. For a
+> suspected library bug, the agent drafts a report and the user decides whether to submit it.
 
 ## Web and edge
 
@@ -574,6 +575,6 @@ pitfalls, computed attributes and related example readings.
 
 ## Reporting a suspected bug
 
-> **Gap.** The bug-reporting page will describe recording the installed version, a minimal script,
-> expected and actual behavior, and an explanation grounded in evidence. The user decides whether
-> to submit the report.
+> **Gap.** The GitHub bug-report template will supply a checklist covering the installed version,
+> a minimal runnable script, expected and actual behavior, and an explanation grounded in evidence.
+> The installed guide will include that checklist.
