@@ -27,6 +27,11 @@ import pytest
 from docs_sources.doc_utils.doc_topic_registry import DOC_TOPICS
 from efootprint.all_classes_in_order import (
     ALL_EFOOTPRINT_CLASSES, ALL_EFOOTPRINT_CLASSES_DICT)
+from efootprint.builders.timeseries import (
+    ExplainableHourlyQuantitiesFromFormInputs,
+    ExplainableRecurrentQuantitiesFromConstant,
+    ExplainableRecurrentQuantitiesFromWeeklyPattern,
+)
 from efootprint.utils.placeholder_resolver import extract_placeholders
 from efootprint.utils.tools import get_init_signature_params
 
@@ -37,6 +42,11 @@ _TOPIC_KEY_PATTERN = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*$")
 
 ALLOWED_LIBRARY_KINDS = {"class", "param", "calc", "doc"}
 OPTIONAL_STRING_ATTRS = ("disambiguation", "pitfalls", "interactions")
+TIMESERIES_BUILDERS = (
+    ExplainableHourlyQuantitiesFromFormInputs,
+    ExplainableRecurrentQuantitiesFromConstant,
+    ExplainableRecurrentQuantitiesFromWeeklyPattern,
+)
 
 
 def _expected_param_keys(cls) -> List[str]:
@@ -58,8 +68,6 @@ def _calculated_attribute_names(cls) -> List[str]:
     return list(computed_slots(cls))
 
 
-# @planned agent-guidance#python-guidance Traverse nested form_inputs descriptions to collect string leaves with field paths for placeholder checks.
-
 def _collect_description_strings(cls) -> List[Tuple[str, str]]:
     """All description strings owned by ``cls``, paired with a source label.
 
@@ -72,8 +80,13 @@ def _collect_description_strings(cls) -> List[Tuple[str, str]]:
         items.append((f"{cls.__name__}.__doc__", cls.__doc__))
 
     pd = _own_class_attr(cls, "param_descriptions") or {}
-    for key, value in pd.items():
-        items.append((f"{cls.__name__}.param_descriptions[{key!r}]", value))
+    pending = [(f"{cls.__name__}.param_descriptions[{key!r}]", value) for key, value in pd.items()]
+    while pending:
+        path, value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend((f"{path}[{key!r}]", child) for key, child in value.items())
+        else:
+            items.append((path, value))
 
     for attr in OPTIONAL_STRING_ATTRS:
         value = _own_class_attr(cls, attr)
@@ -133,15 +146,13 @@ _class_params = pytest.mark.parametrize(
     "cls", ALL_EFOOTPRINT_CLASSES, ids=lambda c: c.__name__)
 
 
-# @planned agent-guidance#python-guidance Include the three timeseries builders in constructor-description completeness checks without changing modeling registries.
-
 def _classes_for_param_descriptions_test():
     """Concrete classes plus abstract bases that have user-facing __init__ params.
 
     Abstract bases without user-facing params (e.g. ``ModelingObject``) are skipped
     because there's nothing to document.
     """
-    classes = list(ALL_EFOOTPRINT_CLASSES)
+    classes = [*ALL_EFOOTPRINT_CLASSES, *TIMESERIES_BUILDERS]
     seen = set(classes)
     for concrete in ALL_EFOOTPRINT_CLASSES:
         for cls in concrete.__mro__:
@@ -164,8 +175,6 @@ def test_class_has_docstring(cls):
         f"{cls.__name__} has no class docstring")
 
 
-# @planned agent-guidance#python-guidance Require nonempty dictionaries with nested string leaves for form_inputs and nonempty strings for all other constructor parameters.
-
 @_param_descriptions_class_params
 def test_param_descriptions_cover_init_params(cls):
     pd = _own_class_attr(cls, "param_descriptions")
@@ -183,8 +192,20 @@ def test_param_descriptions_cover_init_params(cls):
         f"  missing: {sorted(missing) or 'none'}\n"
         f"  extra:   {sorted(extra) or 'none'}")
     for key, value in pd.items():
-        assert isinstance(value, str) and value.strip(), (
-            f"{cls.__name__}.param_descriptions[{key!r}] must be a non-empty string")
+        path = f"{cls.__name__}.param_descriptions[{key!r}]"
+        if key == "form_inputs":
+            assert isinstance(value, dict) and value, f"{path} must be a non-empty dict"
+            pending = [(path, value)]
+            while pending:
+                field_path, field_value = pending.pop()
+                if isinstance(field_value, dict):
+                    assert field_value, f"{field_path} must be a non-empty dict"
+                    pending.extend((f"{field_path}[{name!r}]", child) for name, child in field_value.items())
+                else:
+                    assert isinstance(field_value, str) and field_value.strip(), (
+                        f"{field_path} must be a non-empty string")
+        else:
+            assert isinstance(value, str) and value.strip(), f"{path} must be a non-empty string"
 
 
 @_class_params
@@ -209,9 +230,7 @@ def test_param_interactions_keys_subset(cls):
         f"{sorted(extra)}")
 
 
-# @planned agent-guidance#python-guidance Include the three timeseries builders' nested input descriptions in placeholder resolution checks.
-
-@_class_params
+@pytest.mark.parametrize("cls", [*ALL_EFOOTPRINT_CLASSES, *TIMESERIES_BUILDERS], ids=lambda cls: cls.__name__)
 def test_placeholders_resolve(cls):
     errors: List[str] = []
     for source, text in _collect_description_strings(cls):

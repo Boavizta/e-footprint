@@ -25,8 +25,6 @@ def _is_finite_float32_number(value) -> bool:
     return isinstance(value, Real) and not isinstance(value, bool) and np.isfinite(value) and abs(value) <= _FLOAT32_MAX
 
 
-# @planned agent-guidance#python-guidance Add constructor param_descriptions with structured form_inputs fields describing profile lists, item fields and constraints; retain overall behavior in the class docstring.
-
 @ExplainableObject.register_subclass(
     lambda data: isinstance(data.get("form_inputs"), dict)
     and "unit" in data["form_inputs"]
@@ -34,6 +32,31 @@ def _is_finite_float32_number(value) -> bool:
 )
 class ExplainableRecurrentQuantitiesFromWeeklyPattern(ExplainableRecurrentQuantities):
     """Recurrent quantities composed from named day profiles and their hourly ranges."""
+
+    param_descriptions = {
+        "form_inputs": {
+            "unit": "Nonempty Pint unit string with a physical dimension, used by all profile values.",
+            "profiles": {
+                "items": "List of one to seven profile objects. Every day must belong to exactly one profile.",
+                "name": "Unique nonempty name for this day profile.",
+                "days": "List of day integers from 0 for Monday through 6 for Sunday, without duplicate assignments.",
+                "baseline": "Finite numeric value representable as float32, used outside the profile's ranges.",
+                "ranges": {
+                    "items": "List of range objects ordered by start hour, with no overlapping ranges.",
+                    "start": "Inclusive integer start hour from 0 to 23, earlier than end.",
+                    "end": "Exclusive integer end hour from 1 to 24.",
+                    "value": "Finite numeric value representable as float32, replacing baseline within the range.",
+                },
+            },
+        },
+        "label": "Human-readable label for the quantity and its calculation graph.",
+        "left_parent": "Optional left operand in the explanation of a derived value.",
+        "right_parent": "Optional right operand in the explanation of a derived value.",
+        "operator": "Operation relating the parent values in the explanation.",
+        "source": "Optional Source recording where the input data came from.",
+        "confidence": "Optional qualitative confidence, chosen from low, medium or high.",
+        "comment": "Optional explanation of assumptions or data limitations.",
+    }
 
     @classmethod
     def from_json_dict(cls, data):

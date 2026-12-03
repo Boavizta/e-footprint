@@ -7,8 +7,6 @@ from efootprint.abstract_modeling_classes.explainable_recurrent_quantities impor
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source, ExplainableObject
 
 
-# @planned agent-guidance#python-guidance Move constructor input descriptions into param_descriptions with structured form_inputs fields; remove redundant constructor prose and correct the class docstring's lazy-computation claim.
-
 @ExplainableObject.register_subclass(
     lambda d: "form_inputs" in d and "constant_value" in d["form_inputs"] and "constant_unit" in d["form_inputs"]
 )
@@ -17,8 +15,22 @@ class ExplainableRecurrentQuantitiesFromConstant(ExplainableRecurrentQuantities)
     ExplainableRecurrentQuantities generated from a single constant value repeated 168 times.
 
     Stores the constant value in JSON so it can be edited later.
-    Computes the 168-element array lazily when .value is first accessed.
+    Builds the 168-element array during construction.
     """
+
+    param_descriptions = {
+        "form_inputs": {
+            "constant_value": "Numeric value repeated for all 168 hours of the week.",
+            "constant_unit": "Pint unit string for the repeated value.",
+        },
+        "label": "Human-readable label for the quantity and its calculation graph.",
+        "left_parent": "Optional left operand in the explanation of a derived value.",
+        "right_parent": "Optional right operand in the explanation of a derived value.",
+        "operator": "Operation relating the parent values in the explanation.",
+        "source": "Optional Source recording where the input data came from.",
+        "confidence": "Optional qualitative confidence, chosen from low, medium or high.",
+        "comment": "Optional explanation of assumptions or data limitations.",
+    }
 
     @classmethod
     def from_json_dict(cls, d):
@@ -35,20 +47,8 @@ class ExplainableRecurrentQuantitiesFromConstant(ExplainableRecurrentQuantities)
         confidence: Literal["low", "medium", "high"] | None = None,
         comment: str = None,
     ):
-        """
-        Initialize with a constant value that will be repeated 168 times.
-
-        Args:
-            form_inputs dict containing:
-            - constant_value: The constant numeric value
-            - constant_unit: The pint unit for this value
-            - label: Optional label
-            - source: Optional source information
-        """
         self.form_inputs = form_inputs
 
-        # Don't compute value yet - will be computed lazily
-        # Initialize parent with empty dict value, will be computed in property
         super().__init__(
             value=self._compute_recurrent_values(),
             label=label,
