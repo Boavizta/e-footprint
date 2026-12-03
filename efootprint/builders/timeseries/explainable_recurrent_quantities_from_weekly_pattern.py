@@ -35,7 +35,7 @@ class ExplainableRecurrentQuantitiesFromWeeklyPattern(ExplainableRecurrentQuanti
 
     param_descriptions = {
         "form_inputs": {
-            "unit": "Nonempty Pint unit string with a physical dimension, used by all profile values.",
+            "unit": "Nonempty Pint unit string other than dimensionless, used by all profile values.",
             "profiles": {
                 "items": "List of one to seven profile objects. Every day must belong to exactly one profile.",
                 "name": "Unique nonempty name for this day profile.",
