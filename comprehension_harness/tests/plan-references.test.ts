@@ -341,6 +341,16 @@ describe('a piece that is new since the approval', () => {
     for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) expect(card(html)).toContain('says no <code>Changed:</code>');
   });
 
+  it('labels the lot links and keeps approval instructions in a disclosure on the delivery page', () => {
+    const { plan, index } = joined();
+    const html = renderDeliveryPage(plan, [], index);
+    expect(html).toContain('The design is on <a href="gift-cards.html">the plan page</a>. Lots: <a href="#lot-cards">1 · cards</a>');
+    expect(html).toContain('<p class="legend">Approved on 2026-01-01 at <code>abc12345</code>.</p>');
+    expect(html).toMatch(/<details><summary>Approve from the terminal<\/summary><code>[^<]+ --approve gift-cards<\/code><\/details>/);
+    expect(html).not.toContain('Affected work shows explicitly referenced annotations');
+    expect(html).not.toContain('one implementer and one review a lot');
+  });
+
   it('keeps on both pages what its commits did beyond the plan', () => {
     const { plan, index, delta } = joined();
     delta.unclaimed.push({ facet: UNPLANNED, sign: '+', text: 'file shop/other.py — changed, and no place of the plan names it' });

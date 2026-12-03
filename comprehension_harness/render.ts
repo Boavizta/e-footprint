@@ -2259,6 +2259,10 @@ const filesOf = (piece: PlanPiece | undefined) => [
 
 /** What a line of the delta is, in the reader's words: the facet says how the plan stores it, this says what it is. */
 const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan' };
+const DELTA_LABEL_HELP: Record<string, string> = {
+  'taken back': 'An edit withdraws a place previously marked as built.',
+  'at no place': 'Review this change if an edit refers to it.',
+};
 const commentKind = (file: string, removes: boolean) => (removes ? 'test goes' : layout.isTest(file) ? 'test changes' : file.endsWith('.sql') ? 'migration' : /\.(?:md|html)$/.test(file) ? 'doc' : 'code');
 
 /**
@@ -2322,7 +2326,10 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
     return { sign, kind: LINE_KIND[facet] ?? facet, at: facet, html: inline(line) };
   };
   const rows = lines.map((l) => row(l.facet, l.text, l.sign));
-  const draw = (r: Row, cls: string, sign: string) => `<div class="dl ${cls}"><span class="sign">${sign}</span><span class="facet">${esc(r.kind)}</span><span>${r.html}</span></div>`;
+  const draw = (r: Row, cls: string, sign: string) => {
+    const help = DELTA_LABEL_HELP[r.kind];
+    return `<div class="dl ${cls}"><span class="sign">${sign}</span><span class="facet"${help ? ` title="${esc(help)}"` : ''}>${esc(r.kind)}</span><span>${r.html}</span></div>`;
+  };
   const drawn = new Set<Row>();
   return rows.map((r) => {
     if (drawn.has(r)) return '';
@@ -2718,12 +2725,16 @@ export function renderDeliveryPage(plan: Plan, stories: Story[], index: SourceIn
   const others = delta.filter((d) => d.kind !== 'piece');
   // The rules are drawn on the plan page: a waiver to confirm is answered here too, under the bar.
   const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, `ask-rule-${w.rule}`)).join('')}`;
+  const terminalApproval = !plan.approved || delta.length
+    ? `<details><summary>Approve from the terminal</summary><code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code></details>`
+    : '';
   const since = plan.approved === null
-    ? `<h2 id="since">Never approved</h2><p class="pbox">On the reviewer's word: <code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code>. From then on this block lists what moved.</p>${answers}`
+    ? `<h2 id="since">Never approved</h2>${answers}${terminalApproval}`
     : `
 <h2 id="since">Since your approval — ${delta.length === 0 ? 'nothing moved' : `${plural(delta.length, 'unit')} not as approved`}</h2>
-<p class="legend">Approved on ${esc(plan.approved.approvedOn)} at <code>${esc(plan.approved.base.slice(0, 8))}</code>. Everything below compares the plan as it stands with the plan you approved, never with the code. ${DELTA_LEGEND}${delta.length ? ` To approve again: <code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code>.` : ''}</p>
+<p class="legend">Approved on ${esc(plan.approved.approvedOn)} at <code>${esc(plan.approved.base.slice(0, 8))}</code>.</p>
 ${answers}
+${terminalApproval}
 ${delta.length ? `<div class="pbox">${delta.map((d) => `<div class="pline"><span class="mark">${d.state === 'changed' ? 'modified' : d.state}</span><span class="where">${unitLink(d)}</span><span class="clause">${count(d)}${d.reason === 'needed' ? ' <span class="flag">no "Changed:"</span>' : ''}</span></div>`).join('')}</div>` : ''}
 ${movesHtml(plan, index)}
 ${others.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}"><header><b>${esc(d.name)}</b><small>${d.kind} · ${d.state === 'changed' ? 'modified' : d.state} since your approval</small></header>${unitDeltaHtml(d, plan, index)}</section>`).join('')}`;
@@ -2737,7 +2748,7 @@ ${others.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}"
 ${piecesHtml(lot, lot.pieces)}`;
   const body = `
 <h1>${esc(doc.title.replace(/\s+[—–-]\s+plan$/i, ''))} — delivery</h1>
-<p class="lede">What is not as you approved it, then the lots in the order they are delivered: one implementer and one review a lot, one commit a piece. A piece that is built lists the places that became code, each where it stands today, and its commits, which open as the one diff they come to. The design is on <a href="${esc(plan.feature)}.html">the plan page</a>.${lots.length ? ` ${lots.map((l, i) => `<a href="#lot-${l.slug}">${i + 1} · ${esc(l.slug)}</a>`).join(' → ')}` : ''}</p>
+<p class="lede">The design is on <a href="${esc(plan.feature)}.html">the plan page</a>.${lots.length ? ` Lots: ${lots.map((l, i) => `<a href="#lot-${l.slug}">${i + 1} · ${esc(l.slug)}</a>`).join(' → ')}` : ''}</p>
 ${since}
 ${lots.length ? lots.map((l, i) => lotHtml(l, i + 1)).join('\n') : `<h2>No delivery yet</h2><p class="pbox">plan.md holds no "## Delivery": the tasks stage writes it.</p>`}
 ${loose.length && lots.length ? `<h2 id="loose">In no lot</h2>${piecesHtml(null, loose.map((x) => x.slug))}` : ''}
