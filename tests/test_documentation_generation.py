@@ -90,6 +90,9 @@ def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch)
 def test_website_class_lookup_pages(tmp_path, monkeypatch):
     import re
     from pathlib import Path
+    from xml.etree import ElementTree
+
+    import markdown
 
     from docs_sources.doc_utils import generate_object_reference as reference
     from efootprint.agent_guide.reference import LOOKUP_CLASSES, render_class_reference
@@ -128,6 +131,11 @@ def test_website_class_lookup_pages(tmp_path, monkeypatch):
                 if field != "items":
                     assert f"`{field}`" in page and f"`{field}`" in command
     weekly = pages[ExplainableRecurrentQuantitiesFromWeeklyPattern.__name__]
-    assert "- `profiles`. List of one to seven profile objects." in weekly
-    assert "  - `ranges`. List of range objects" in weekly
-    assert "    - `start`." in weekly
+    form_inputs = weekly.split("### form_inputs\n", 1)[1].split("\n### ", 1)[0]
+    rendered = ElementTree.fromstring("<root>" + markdown.markdown(form_inputs) + "</root>")
+    fields = {item.find("code").text: item for item in rendered.findall("./ul/li")}
+    assert set(fields) == {"unit", "profiles"}
+    profile_fields = {item.find("code").text: item for item in fields["profiles"].findall("./ul/li")}
+    assert set(profile_fields) == {"name", "days", "baseline", "ranges"}
+    range_fields = {item.find("code").text for item in profile_fields["ranges"].findall("./ul/li")}
+    assert range_fields == {"start", "end", "value"}

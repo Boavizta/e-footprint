@@ -114,7 +114,7 @@ def _render_description(description, *, target, depth=0):
         return render_lookup_links(inspect.cleandoc(description), target=target)
     lines = []
     for name, child in description.items():
-        prefix = "  " * depth
+        prefix = "    " * depth
         if isinstance(child, dict):
             summary = render_lookup_links(child.get("items", ""), target=target)
             lines.append(f"{prefix}- `{name}`{'. ' + summary if summary else ''}")
