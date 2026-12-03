@@ -1,9 +1,9 @@
 import json
 import os
-from inspect import cleandoc
+from inspect import cleandoc, isclass
 
-from efootprint.agent_guide.reference import render_lookup_links
-from efootprint.narrate import planned
+from efootprint.agent_guide.reference import LOOKUP_CLASSES, class_reference_metadata, render_lookup_links
+from efootprint.narrate import built
 
 from jinja2 import Template
 import ruamel.yaml
@@ -17,8 +17,6 @@ from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyE
 from efootprint.abstract_modeling_classes.explainable_recurrent_quantities import ExplainableRecurrentQuantities
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
-from docs_sources.doc_utils.doc_topic_registry import DOC_TOPICS
-from efootprint.logger import logger
 from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.modeling_examples import INTRODUCTORY_EXAMPLES, HOW_TO_EXAMPLES, HOW_TO_GUIDES
 from efootprint.utils.placeholder_resolver import resolve_placeholders
@@ -27,36 +25,11 @@ doc_utils_path = os.path.dirname(os.path.abspath(__file__))
 generated_mkdocs_sourcefiles_path = os.path.join(doc_utils_path, "..", "generated_mkdocs_sourcefiles")
 
 
-def _reject_ui(target: str) -> str:
-    raise ValueError(
-        f"Library description contains forbidden interface-only placeholder {{ui:{target}}}")
-
-
-def _build_placeholder_handlers(documented_classes: set[str]) -> dict:
-    planned("agent-guidance#class-reference:website-links", "Use `render_lookup_links` for direct website links to published class pages and member anchors, including pages generated without examples.")
-    def class_link(target: str) -> str:
-        if target in documented_classes:
-            return f"[{target}]({target}.md)"
-        return f"`{target}`"
-
-    def member_link(target: str) -> str:
-        class_name, member = target.split(".", 1)
-        if class_name in documented_classes:
-            return f"[{class_name}.{member}]({class_name}.md#{member})"
-        return f"`{class_name}.{member}`"
-
-    def doc_link(target: str) -> str:
-        if target not in DOC_TOPICS:
-            raise ValueError(f"Unknown {{doc:{target}}} placeholder: not registered in DOC_TOPICS")
-        return f"[{target}]({DOC_TOPICS[target]})"
-
-    return {
-        "class": class_link,
-        "param": member_link,
-        "calc": member_link,
-        "doc": doc_link,
-        "ui": _reject_ui,
-    }
+def _build_placeholder_handlers() -> dict:
+    built("agent-guidance#class-reference:website-links")
+    return {kind: (lambda name, kind=kind: render_lookup_links(
+        "{" + kind + ":" + name + "}", target="website"))
+        for kind in ("class", "param", "calc", "doc")}
 
 
 _PLACEHOLDER_HANDLERS: dict | None = None
@@ -143,6 +116,9 @@ def calc_attr_to_md(owning_class, input_obj: ExplainableObject, attr_name):
     if rendered_doc:
         return_str += f"\n\n{rendered_doc}"
 
+    if isinstance(input_obj, dict) and not input_obj:
+        return return_str
+
     calculation_graph_obj = input_obj
     if isinstance(input_obj, ExplainableObjectDict):
         dict_value = list(input_obj.values())[0]
@@ -185,56 +161,41 @@ def calc_attr_to_md(owning_class, input_obj: ExplainableObject, attr_name):
 
 
 def write_object_reference_file(mod_obj, example_origin=None):
-    planned("agent-guidance#class-reference:website-reference", "Populate existing template fields from inherited class metadata, defaults and choices, retaining computed docstrings for empty example results and omitting their graphs.")
+    built("agent-guidance#class-reference:website-reference")
     if isinstance(mod_obj, ContextualModelingObjectAttribute):
         mod_obj = mod_obj._value
-    cls = type(mod_obj)
-    mod_obj_dict = {
-        "class": return_class_str(mod_obj),
-        "example_name": mod_obj.name,
-        "example_origin": example_origin,
-        "class_description": _render(cls.__doc__),
-        "disambiguation": _render(cls.__dict__.get("disambiguation")),
-        "pitfalls": _render(cls.__dict__.get("pitfalls")),
-        "interactions": _render(cls.__dict__.get("interactions")),
-        "modeling_obj_containers": list(
-            set([return_class_str(o) for o in mod_obj.modeling_obj_containers])),
-    }
-
-    own_init_params = list(get_init_signature_params(cls))
-    mod_obj_dict["params"] = []
-    mod_obj_dict["calculated_attrs"] = []
-    calc_attr_names = set(mod_obj.calculated_attributes)
-
-    for key in own_init_params:
-        if key == "self":
-            continue
-        attr_value = getattr(mod_obj, key, None)
-        mod_obj_dict["params"].append(obj_to_md(cls, attr_value, key))
-
-    seen_params = set(own_init_params)
-    for parent_cls in cls.__mro__[1:]:
-        if parent_cls is object or "__init__" not in parent_cls.__dict__:
-            continue
-        for key in get_init_signature_params(parent_cls):
-            if key in seen_params or key == "self":
+    cls = mod_obj if isclass(mod_obj) else type(mod_obj)
+    mod_obj_dict = class_reference_metadata(cls, target="website")
+    computed_docs = mod_obj_dict["calculated_attrs"]
+    mod_obj_dict.update({"example_name": None, "example_origin": example_origin,
+                         "modeling_obj_containers": [], "has_example": not isclass(mod_obj)})
+    if isclass(mod_obj):
+        mod_obj_dict["calculated_attrs"] = [f"### {name}\n\n{description}"
+                                            for name, description in computed_docs.items()]
+    else:
+        mod_obj_dict["example_name"] = mod_obj.name
+        mod_obj_dict["modeling_obj_containers"] = sorted(
+            {return_class_str(obj) for obj in mod_obj.modeling_obj_containers})
+        own_init_params = list(get_init_signature_params(cls))
+        for index, key in enumerate(name for name in own_init_params if name != "self"):
+            hint = _type_summary(getattr(mod_obj, key, None), key)
+            if hint:
+                mod_obj_dict["params"][index] += f"\n\n{hint}"
+        seen_params = set(own_init_params)
+        for parent_cls in cls.__mro__[1:]:
+            if parent_cls is object or "__init__" not in parent_cls.__dict__:
                 continue
-            seen_params.add(key)
-            if key in calc_attr_names or not hasattr(mod_obj, key):
-                continue
-            attr_value = getattr(mod_obj, key)
-            if not isinstance(attr_value, ExplainableObject):
-                continue
-            mod_obj_dict["params"].append(obj_to_md(cls, attr_value, key, fixed_by_class=cls))
-
-    for attr in mod_obj.calculated_attributes:
-        calc_attr = getattr(mod_obj, attr)
-        if isinstance(calc_attr, dict) and len(calc_attr) == 0:
-            # The case for service_total_job_volumes in serverless server for example
-            logger.warning(f"Attribute {attr} of {mod_obj_dict['class']} is an empty dict "
-                           f"and won't be included in the documentation.")
-            continue
-        mod_obj_dict["calculated_attrs"].append(calc_attr_to_md(cls, calc_attr, attr))
+            for key in get_init_signature_params(parent_cls):
+                if key in seen_params or key == "self":
+                    continue
+                seen_params.add(key)
+                if key in computed_docs or not hasattr(mod_obj, key):
+                    continue
+                attr_value = getattr(mod_obj, key)
+                if isinstance(attr_value, ExplainableObject):
+                    mod_obj_dict["params"].append(obj_to_md(cls, attr_value, key, fixed_by_class=cls))
+        mod_obj_dict["calculated_attrs"] = [
+            calc_attr_to_md(cls, getattr(mod_obj, name), name) for name in computed_docs]
 
     with open(os.path.join(doc_utils_path, 'obj_template.md'), 'r') as file:
         template = Template(file.read(), trim_blocks=False)
@@ -262,9 +223,8 @@ def build_doc_placeholder_handlers() -> dict:
     """Build the placeholder handler dict used to resolve ``{class:}``/``{param:}``/
     ``{calc:}``/``{doc:}`` tokens in mkdocs sources — both auto-generated object
     reference pages and hand-written explanation pages."""
-    planned("agent-guidance#class-reference:website-class-names", "Use the shared class lookup set as the website reference destinations.")
-    documented_classes = {return_class_str(mod_obj) for mod_obj, _ in _get_mod_objs_to_document()}
-    return _build_placeholder_handlers(documented_classes)
+    built("agent-guidance#class-reference:website-class-names")
+    return _build_placeholder_handlers()
 
 
 def generate_object_reference(automatically_update_yaml=False):
@@ -277,7 +237,11 @@ def generate_object_reference(automatically_update_yaml=False):
         filename = write_object_reference_file(mod_obj, example_origin)
         nav_items.append(filename)
 
-    planned("agent-guidance#class-reference:metadata-only-pages", "Publish remaining lookup classes from shared constructor and computed metadata without creating model objects, including timeseries builders, source types and abstract modeling classes.")
+    built("agent-guidance#class-reference:metadata-only-pages")
+    documented_classes = {type(obj).__name__ for obj, _ in mod_objs_to_document}
+    for name, cls in LOOKUP_CLASSES.items():
+        if name not in documented_classes:
+            nav_items.append(write_object_reference_file(cls))
 
     if automatically_update_yaml:
         yaml = ruamel.yaml.YAML()

@@ -51,7 +51,10 @@ nav:
     - How to attribute a footprint: attributing_footprint.md
 - e-footprint objects reference:
   - How to read the object reference: object_reference.md
-  # @planned agent-guidance#class-reference List the three timeseries builders under Timeseries builders in the object reference navigation.
+  - Timeseries builders:
+      - Hourly quantities from form inputs: ExplainableHourlyQuantitiesFromFormInputs.md
+      - Recurrent quantities from a constant: ExplainableRecurrentQuantitiesFromConstant.md
+      - Recurrent quantities from a weekly pattern: ExplainableRecurrentQuantitiesFromWeeklyPattern.md
   - Hardware:
       - Servers:
           - Server: Server.md

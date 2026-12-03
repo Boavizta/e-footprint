@@ -1,5 +1,3 @@
-# @planned agent-guidance#canonical-topics Resolve registered topic paths from packaged documentation and import the shared registry.
-
 """Completeness checks for SSOT description metadata on every concrete class.
 
 These tests enforce the contract defined in
@@ -19,12 +17,11 @@ These tests enforce the contract defined in
 6. ``{ui:...}`` and any unknown kind in library strings is a hard failure.
 """
 import re
-from pathlib import Path
 from typing import Iterable, List, Tuple
 
 import pytest
 
-from docs_sources.doc_utils.doc_topic_registry import DOC_TOPICS
+from efootprint.agent_guide.topics import DOC_TOPICS, TOPIC_PATHS
 from efootprint.all_classes_in_order import (
     ALL_EFOOTPRINT_CLASSES, ALL_EFOOTPRINT_CLASSES_DICT)
 from efootprint.builders.timeseries import (
@@ -35,8 +32,6 @@ from efootprint.builders.timeseries import (
 from efootprint.utils.placeholder_resolver import extract_placeholders
 from efootprint.utils.tools import get_init_signature_params
 
-MKDOCS_SOURCEFILES = (
-    Path(__file__).resolve().parent.parent / "docs_sources" / "mkdocs_sourcefiles")
 _TOPIC_KEY_PATTERN = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*$")
 
 
@@ -247,7 +242,6 @@ def test_doc_topics_keys_are_well_formed():
 
 def test_doc_topics_point_at_existing_files():
     missing = [(k, v) for k, v in DOC_TOPICS.items()
-               if not (MKDOCS_SOURCEFILES / v).is_file()]
+               if not TOPIC_PATHS[k].is_file()]
     assert not missing, (
-        f"DOC_TOPICS entries point at files that do not exist under "
-        f"{MKDOCS_SOURCEFILES}: {missing}")
+        f"DOC_TOPICS entries point at missing packaged files: {missing}")

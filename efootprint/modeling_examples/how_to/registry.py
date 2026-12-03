@@ -67,7 +67,6 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
 )
 
 
-# @planned agent-guidance#scenario-readings Derive each guide reading path from its id in the packaged how-to directory.
 @dataclass(frozen=True)
 class HowToGuide:
     id: str
@@ -75,6 +74,10 @@ class HowToGuide:
     doc_path: str
     example_id: str  # the picker example the guide walks through (guides may share one)
     section_ids: tuple[str, ...] = ()
+
+    @property
+    def reading_path(self) -> Path:
+        return HERE / f"{self.id}.md"
 
 
 HOW_TO_GUIDES: tuple[HowToGuide, ...] = (

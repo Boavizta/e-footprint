@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#class-reference Omit sections that require an example instance from pages generated from class metadata. -->
-
 # {{ obj_dict["class"] }}
 {% if obj_dict["class_description"] %}
 {{ obj_dict["class_description"] | safe }}
@@ -29,12 +27,17 @@ This page uses **{{ obj_dict["example_name"] }}** from [{{ obj_dict["example_ori
 {{ param_desc | safe}}
 {% endfor %}
 
+{% if obj_dict["has_example"] %}
 ## Backwards links
 {% for linked_obj in obj_dict["modeling_obj_containers"] %}
 - [{{ linked_obj }}]({{ linked_obj }}.md)
 {% endfor %}
 
+{% endif %}
+
+{% if obj_dict["calculated_attrs"] %}
 ## Calculated attributes
 {% for calculated_attr_desc in obj_dict["calculated_attrs"] %}
 {{ calculated_attr_desc | safe}}
 {% endfor %}
+{% endif %}

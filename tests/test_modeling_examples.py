@@ -152,10 +152,10 @@ def test_guide_example_id_resolves_to_a_loadable_example(guide: HowToGuide):
 
 @_guide_params
 
-# @planned agent-guidance#scenario-readings Check the guide reading path as well as the scenario paths.
 def test_guide_doc_path_exists(guide: HowToGuide):
     example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
     assert example.source_path.is_file() and example.reading_path.is_file()
+    assert guide.reading_path.is_file()
     assert guide.doc_path.endswith(".md") and not Path(guide.doc_path).is_absolute()
 
 

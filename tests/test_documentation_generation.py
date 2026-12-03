@@ -1,7 +1,7 @@
 """Coverage of documentation example completeness and reader context."""
 import pytest
 
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from tests.optional_dependencies import needs_viz
 
 
@@ -78,13 +78,56 @@ def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch)
     rendered = []
     monkeypatch.setattr(reference, "_get_mod_objs_to_document", lambda: examples)
     monkeypatch.setattr(reference, "write_object_reference_file",
-                        lambda obj, origin: rendered.append((obj, origin)) or f"{type(obj).__name__}.md")
+                        lambda obj, origin=None: rendered.append((obj, origin)) or f"{type(obj).__name__}.md")
     reference.generate_object_reference()
-    assert rendered == list(examples)
+    assert rendered[:len(examples)] == list(examples)
+    from efootprint.agent_guide.reference import LOOKUP_CLASSES
+    assert {obj.__name__ for obj, _ in rendered[len(examples):]} == set(LOOKUP_CLASSES) - set(selected)
 
 
-# Check published destinations and member anchors against the full lookup set.
-# Compare nested timeseries fields with the CLI and check all three builder navigation entries.
-@planned_test("agent-guidance#class-reference: Every class lookup has a website page, and the timeseries pages share nested form fields with the command")
-def test_website_class_lookup_pages():
-    pass
+@needs_viz
+@titled("agent-guidance#class-reference: Every class lookup has a website page, and the timeseries pages share nested form fields with the command")
+def test_website_class_lookup_pages(tmp_path, monkeypatch):
+    import re
+    from pathlib import Path
+
+    from docs_sources.doc_utils import generate_object_reference as reference
+    from efootprint.agent_guide.reference import LOOKUP_CLASSES, render_class_reference
+    from efootprint.builders.timeseries import (
+        ExplainableHourlyQuantitiesFromFormInputs,
+        ExplainableRecurrentQuantitiesFromConstant,
+        ExplainableRecurrentQuantitiesFromWeeklyPattern,
+    )
+
+    monkeypatch.setattr(reference, "generated_mkdocs_sourcefiles_path", str(tmp_path))
+    monkeypatch.setattr(reference.ExplainableObject, "calculus_graph_to_file", lambda self, *args, **kwargs: None)
+    reference.generate_object_reference()
+    pages = {name: (tmp_path / f"{name}.md").read_text() for name in LOOKUP_CLASSES}
+    for name in LOOKUP_CLASSES:
+        assert reference._PLACEHOLDER_HANDLERS["class"](name) == f"[{name}]({name}.md)"
+    for page in pages.values():
+        for name, anchor in re.findall(r"\]\(([A-Z]\w*)\.md(?:#([\w_]+))?\)", page):
+            assert name in pages
+            if anchor:
+                assert f"### {anchor}\n" in pages[name]
+    navigation = (Path(__file__).resolve().parents[1] / "mkdocs.yml").read_text()
+    for cls in (ExplainableHourlyQuantitiesFromFormInputs, ExplainableRecurrentQuantitiesFromConstant,
+                ExplainableRecurrentQuantitiesFromWeeklyPattern):
+        assert f"{cls.__name__}.md" in navigation
+        command = render_class_reference(cls)
+        page = pages[cls.__name__]
+        assert "## Backwards links" not in page and "## Example context" not in page
+        descriptions = [cls.param_descriptions["form_inputs"]]
+        while descriptions:
+            description = descriptions.pop()
+            for field, value in description.items():
+                if isinstance(value, dict):
+                    descriptions.append(value)
+                else:
+                    assert value in page and value in command
+                if field != "items":
+                    assert f"`{field}`" in page and f"`{field}`" in command
+    weekly = pages[ExplainableRecurrentQuantitiesFromWeeklyPattern.__name__]
+    assert "- `profiles`. List of one to seven profile objects." in weekly
+    assert "  - `ranges`. List of range objects" in weekly
+    assert "    - `start`." in weekly
