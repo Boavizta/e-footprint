@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#entry-pointers Add agent setup instructions and replace repository-relative links and image paths with absolute destinations that work on PyPI. -->
-
 # e-footprint model
 
 A toolkit for exhaustively modeling the environmental impact of digital services.
@@ -19,7 +17,20 @@ Today that's **3.12 and 3.13**; the next minor is added once its wheels land. Th
 
 ## Installation
 
-Check out [INSTALL.md](INSTALL.md).
+Check out [INSTALL.md](https://github.com/Boavizta/e-footprint/blob/main/INSTALL.md).
+
+## Modeling with an AI agent
+
+Paste these two lines into your coding agent.
+
+```text
+Install efootprint with `pip install efootprint`.
+Before modeling, run `python -m efootprint.agent_guide` and follow its guidance.
+```
+
+The guide includes the modeling method, a complete example and export instructions. Run
+`python -m efootprint.agent_guide examples` for packaged scenarios, or pass a class name or topic
+such as `Server` or `modeling_with_ai` for a focused reference.
 
 ## Documentation
 
@@ -43,19 +54,19 @@ Checkout our open source [e-footprint modeling use cases](https://github.com/pub
 - `efootprint[boaviztapi]`: offline fallback for the Boavizta server builders, used when https://api.boavizta.org is unreachable;
 - `efootprint[all]`: both.
 
-Start with the independent [e-commerce](notebooks/ecommerce.ipynb) or
-[Industrial IoT](notebooks/iot_industrial.ipynb) notebook. Each runs sequentially and
+Start with the independent [e-commerce](https://github.com/Boavizta/e-footprint/blob/main/notebooks/ecommerce.ipynb) or
+[Industrial IoT](https://github.com/Boavizta/e-footprint/blob/main/notebooks/iot_industrial.ipynb) notebook. Each runs sequentially and
 includes numerical inspection, an experiment on a duplicate and interface exports.
-[Versions without plots](notebooks/) and complete Python readings are generated from
+[Versions without plots](https://github.com/Boavizta/e-footprint/tree/main/notebooks/) and complete Python readings are generated from
 the same sources. The website retains executed charts and numerical outputs.
 
 <figure>
-    <img src="images/obj_relationships_graph_example.png" width="400" alt="object relationships graph">
+    <img src="https://raw.githubusercontent.com/Boavizta/e-footprint/main/images/obj_relationships_graph_example.png" width="400" alt="object relationships graph">
     <figcaption>Object relationships graph: usage patterns in deep blue, user journey in blue, user journey steps in pale blue, jobs in gold, infra hardware in red. Hover over a node to get the numerical values of its environmental and technical attributes. For simplifying the graph the Network and Hardware nodes are not shown.</figcaption>
 </figure>
 
 <figure>
-    <img src="images/device_population_fab_footprint_calculus_graph_example.png" width="900" alt="simple calculation graph">
+    <img src="https://raw.githubusercontent.com/Boavizta/e-footprint/main/images/device_population_fab_footprint_calculus_graph_example.png" width="900" alt="simple calculation graph">
     <figcaption>Calculation graph: user inputs in gold, hypothesis in darkred, and intermediate calculations in pale blue. Hover over a node to read the formula.</figcaption>
 </figure>
 
@@ -99,24 +110,24 @@ docker run --rm -v "$PWD":/work efootprint python /work/build_model.py
 
 The current directory is mounted at `/work` inside the container, so `build_model.py` (and any file
 paths it references, e.g. an output HTML graph) resolves relative to your working directory. See
-[Dockerfile](Dockerfile). This image isn't published anywhere yet — build it locally as above.
+[Dockerfile](https://github.com/Boavizta/e-footprint/blob/main/Dockerfile). This image isn't published anywhere yet — build it locally as above.
 
 ## Dev setup
 
-Check out [INSTALL.md](./INSTALL.md).
+Check out [INSTALL.md](https://github.com/Boavizta/e-footprint/blob/main/INSTALL.md).
 
 # Code logic
 
 The code has been architectured to separate modeling from optimization from API logic. The goal is to make contribution to the modeling logic as straightforward as possible.
 
-- Modules that deal with modeling logic are located in [efootprint/core](./efootprint/core).
-- Optimizations (having the model rerun the right calculations whenever an input attribute or a link between objects changes) are dealt with in [efootprint/abstract_modeling_classes](./efootprint/abstract_modeling_classes).
-- All json serialization / deserialization logic, that is essential for making the web interface work, are found in [efootprint/api_utils](/efootprint/api_utils).
+- Modules that deal with modeling logic are located in [efootprint/core](https://github.com/Boavizta/e-footprint/tree/main/efootprint/core).
+- Optimizations (having the model rerun the right calculations whenever an input attribute or a link between objects changes) are dealt with in [efootprint/abstract_modeling_classes](https://github.com/Boavizta/e-footprint/tree/main/efootprint/abstract_modeling_classes).
+- All json serialization / deserialization logic, that is essential for making the web interface work, are found in [efootprint/api_utils](https://github.com/Boavizta/e-footprint/tree/main/efootprint/api_utils).
 
 # Contributing
 
-Check out [CONTRIBUTING.md](./CONTRIBUTING.md)
+Check out [CONTRIBUTING.md](https://github.com/Boavizta/e-footprint/blob/main/CONTRIBUTING.md)
 
 # License
 
-[GNU Affero General Public License v3.0](./LICENSE)
+[GNU Affero General Public License v3.0](https://github.com/Boavizta/e-footprint/blob/main/LICENSE)

@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from comprehension_harness.python.declare import canonical, narrative, planned_test, titled
+from comprehension_harness.python.declare import canonical, narrative, titled
 from efootprint.agent_guide.__main__ import main
 
 
@@ -194,9 +194,31 @@ def test_example_lookup_by_class(tmp_path, monkeypatch):
     assert job.index("First guide") < job.index("E-commerce web and database") < job.index("Second guide")
 
 
-@planned_test("agent-guidance#entry-pointers: README URLs are absolute and repository destinations match tracked files [readme-links-resolve]")
+@titled("agent-guidance#entry-pointers: README URLs are absolute and repository destinations match tracked files [readme-links-resolve]")
 def test_readme_links():
-    pass
+    import subprocess
+    from pathlib import Path
+    from urllib.parse import unquote, urlsplit
+
+    root = Path(__file__).resolve().parents[2]
+    readme = (root / "README.md").read_text()
+    tracked = set(subprocess.check_output(["git", "ls-files"], cwd=root, text=True).splitlines())
+    destinations = re.findall(r"!?\[[^\]]+\]\(([^)]+)\)", readme)
+    destinations.extend(re.findall(r'<(?:img|a)\b[^>]*(?:src|href)=[\'"]([^\'"]+)', readme))
+    assert destinations
+    for destination in destinations:
+        url = urlsplit(destination)
+        assert url.scheme in {"https", "http", "mailto"}, destination
+        path = unquote(url.path).replace("\\", "")
+        if url.netloc == "github.com" and path.startswith("/Boavizta/e-footprint/"):
+            kind, branch, repository_path = path.removeprefix("/Boavizta/e-footprint/").split("/", 2)
+            assert kind in {"tree", "blob"} and branch == "main"
+            assert repository_path in tracked or any(name.startswith(repository_path.rstrip("/") + "/") for name in tracked)
+        if url.netloc == "raw.githubusercontent.com" and path.startswith("/Boavizta/e-footprint/main/"):
+            assert path.removeprefix("/Boavizta/e-footprint/main/") in tracked
+    setup = readme.split("```text\n", 1)[1].split("```", 1)[0].strip().splitlines()
+    assert len(setup) == 2 and "pip install efootprint" in setup[0]
+    assert "Before modeling" in setup[1] and "python -m efootprint.agent_guide" in setup[1]
 
 
 @narrative("An agent consults class metadata")
