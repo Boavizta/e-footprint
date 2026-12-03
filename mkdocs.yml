@@ -1,5 +1,3 @@
-# @planned agent-guidance#guide-assembly Add the assembled guide and new canonical guidance pages to the navigation while retaining all existing topic URLs.
-
 theme:
   name: material
   features:
@@ -28,6 +26,7 @@ extra:
 
 nav:
 - Introduction: index.md
+- Modeling guide for AI agents: agent_guide.md
 - Tutorials:
   - E-commerce: tutorial.md
   - Industrial IoT: tutorial_edge.md
@@ -37,6 +36,8 @@ nav:
   - Why e-footprint ?: why_efootprint.md
   - How to get started: get_started.md
   - The e-footprint methodology: methodology.md
+  - Modeling with an AI agent: modeling_with_ai.md
+  - Modeling from Python: modeling_from_python.md
   - Web vs edge modeling: web_vs_edge.md
   - Environmental footprint reference definitions: environmental_footprint_definitions.md
 - How-to guides:

@@ -1,4 +1,4 @@
-"""Planned command-level acceptance cases for installed modeling guidance."""
+"""Command and publication acceptance cases for installed modeling guidance."""
 import inspect
 import json
 import re
@@ -10,9 +10,18 @@ from comprehension_harness.python.declare import canonical, narrative, planned_t
 from efootprint.agent_guide.__main__ import main
 
 
-@planned_test("agent-guidance#command: An unknown name lists every available lookup, ordered by similarity, without a traceback [unknown-name-helps]")
-def test_unknown_lookup():
-    pass
+@titled("agent-guidance#command: An unknown name lists every available lookup, ordered by similarity, without a traceback [unknown-name-helps]")
+def test_unknown_lookup(capsys):
+    import difflib
+    from efootprint.agent_guide.reference import LOOKUP_CLASSES
+    from efootprint.agent_guide.topics import DOC_TOPICS
+
+    assert main(["Servre"]) == 2
+    captured = capsys.readouterr()
+    expected = sorted(["examples", *LOOKUP_CLASSES, *DOC_TOPICS], key=lambda name: (
+        -difflib.SequenceMatcher(None, "Servre", name).ratio(), name))
+    assert captured.out == ""
+    assert captured.err.splitlines() == ["Unknown lookup 'Servre'. Available names, closest first:", *expected]
 
 
 @titled("agent-guidance#class-reference: Every modeling class, including abstract canonical classes, renders in-process without constructing a model [every-class-answers]")
@@ -77,14 +86,55 @@ def test_shared_topic_text():
     assert "value = '{class:Server}'" in rendered
 
 
-@planned_test("agent-guidance#guide-assembly: The default guide preserves canonical prose and every tutorial Python block in order [one-text-per-explanation]")
+@titled("agent-guidance#guide-assembly: The default guide preserves canonical prose and every tutorial Python block in order [one-text-per-explanation]")
 def test_canonical_guide_sections():
-    pass
+    from pathlib import Path
+    from efootprint.agent_guide.guide import read_bug_report_checklist, render_guide
+    from efootprint.agent_guide.topics import read_topic
+
+    for target in ("command", "website"):
+        guide = render_guide(target=target)
+        purpose = read_topic("why_efootprint", target=target).split("<!-- efootprint:purpose -->", 1)[1]
+        purpose = purpose.split("<!-- /efootprint:purpose -->", 1)[0].strip()
+        selected = [purpose, *(read_topic(name, target=target).strip() for name in (
+            "efootprint_scope", "methodology", "modeling_with_ai", "web_vs_edge", "modeling_from_python", "ecommerce"))]
+        cursor = 0
+        for section in selected:
+            index = guide.index(section, cursor)
+            cursor = index + len(section)
+        tutorial = read_topic("ecommerce", target=target)
+        pattern = r"^```(?:python)?[^\n]*\n(.*?)^```"
+        assert re.findall(pattern, guide, re.MULTILINE | re.DOTALL) == re.findall(
+            pattern, tutorial, re.MULTILINE | re.DOTALL)
+        assert "This page lays out" not in guide
+        assert read_bug_report_checklist() in guide
+        template = (Path(__file__).resolve().parents[2] / ".github/ISSUE_TEMPLATE/bug_report.md").read_text()
+        assert read_bug_report_checklist() == template.split(
+            "<!-- efootprint:bug-report-checklist", 1)[1].split("-->", 1)[0].strip()
+    source = (Path(__file__).resolve().parents[2] / "docs_sources/doc_utils/main.py").read_text()
+    assert 'write_text(render_guide(target="website"))' in source
 
 
-@planned_test("agent-guidance#guide-assembly: Installed links resolve locally, including Smart building links from Industrial IoT and Edge hardware [references-resolve]")
-def test_emitted_lookups():
-    pass
+@titled("agent-guidance#guide-assembly: Installed links resolve locally, including Smart building links from Industrial IoT and Edge hardware [references-resolve]")
+def test_emitted_lookups(capsys):
+    from efootprint.agent_guide.guide import render_guide
+    from efootprint.agent_guide.reference import LOOKUP_CLASSES, render_class_reference
+    from efootprint.agent_guide.topics import DOC_TOPICS, read_topic
+
+    outputs = [render_guide(), *(read_topic(name) for name in DOC_TOPICS),
+               *(render_class_reference(cls) for cls in LOOKUP_CLASSES.values())]
+    names = set()
+    for output in outputs:
+        names.update(re.findall(r"`python -m efootprint\.agent_guide ([A-Za-z_]\w*)`", output))
+        for destination in re.findall(r"\]\(https://boavizta\.github\.io/e-footprint/([^)#?]+)", output):
+            assert destination.rstrip("/") not in {*LOOKUP_CLASSES, *DOC_TOPICS}
+    assert names == {*LOOKUP_CLASSES, *DOC_TOPICS}
+    for name in sorted(names):
+        assert main([name]) == 0
+        assert capsys.readouterr().out
+    for topic in ("iot_industrial", "hardware_edge_index"):
+        assert "`python -m efootprint.agent_guide smart_building`" in read_topic(topic)
+        assert "](smart_building.md)" in read_topic(topic, target="website")
 
 
 @titled("agent-guidance#example-discovery: Every packaged example appears with a description and existing absolute script and JSON paths [every-example-listed]")
@@ -154,6 +204,36 @@ class TestClassMetadata:
     """A class lookup reads the installed class metadata and prints a reference with usable lookup links."""
 
     @canonical(steps=("class-metadata:resolve-class", "class-metadata:read-metadata", "class-metadata:format-reference"))
-    @planned_test("agent-guidance#command: Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes [one-text-per-class]")
-    def test_shared_class_reference(self):
-        pass
+    @titled("agent-guidance#command: Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes [one-text-per-class]")
+    def test_shared_class_reference(self, tmp_path, monkeypatch, capsys):
+        pytest.importorskip("jinja2")
+        from docs_sources.doc_utils import generate_object_reference as website
+        from efootprint.abstract_modeling_classes.reactive_core import computed_slots
+        from efootprint.agent_guide.reference import LOOKUP_CLASSES, class_reference_metadata, render_lookup_links
+        from efootprint.narrate import event
+
+        monkeypatch.setattr(website, "generated_mkdocs_sourcefiles_path", str(tmp_path))
+        event("An agent requests the installed Server class reference.")
+        assert main(["Server"]) == 0
+        output = capsys.readouterr().out
+        metadata = class_reference_metadata(LOOKUP_CLASSES["Server"])
+        website.write_object_reference_file(LOOKUP_CLASSES["Server"])
+        page = render_lookup_links((tmp_path / "Server.md").read_text())
+        for field in ("class_description", "disambiguation", "interactions", "pitfalls"):
+            assert metadata[field] in output and metadata[field] in page
+        for parameter in metadata["params"]:
+            assert parameter in output and parameter in page
+        for description in metadata["calculated_attrs"].values():
+            assert description in output and description in page
+        monkeypatch.setattr(website, "_PLACEHOLDER_HANDLERS", website.build_doc_placeholder_handlers())
+        cls = LOOKUP_CLASSES["Server"]
+        for name, slot in computed_slots(cls).items():
+            if slot.__doc__:
+                rendered = render_lookup_links(website.calc_attr_to_md(cls, {}, name))
+                assert render_lookup_links(inspect.cleandoc(slot.__doc__)) in rendered
+                assert "calculus_graph" not in rendered
+        cloud = class_reference_metadata(LOOKUP_CLASSES["BoaviztaCloudServer"])
+        assert any("Allowed values" in parameter or "Choices depend on" in parameter for parameter in cloud["params"])
+        website.write_object_reference_file(LOOKUP_CLASSES["BoaviztaCloudServer"])
+        cloud_page = render_lookup_links((tmp_path / "BoaviztaCloudServer.md").read_text())
+        assert all(parameter in cloud_page for parameter in cloud["params"])

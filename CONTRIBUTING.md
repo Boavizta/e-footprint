@@ -1,4 +1,6 @@
-<!-- @planned agent-guidance#bug-reporting Link directly to the GitHub bug-report template. -->
+# Reporting a bug
+
+Use the [GitHub bug-report template](https://github.com/Boavizta/e-footprint/issues/new?template=bug_report.md) and its checklist.
 
 # Getting Started
 ## Fork the repository on GitHub.

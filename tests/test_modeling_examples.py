@@ -231,8 +231,7 @@ def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
-# @planned agent-guidance#command Reuse the installed wheel for offline CLI checks in a separate subprocess with core dependencies and preserve the passive catalogue checks.
-@titled("Installed catalogue listing and source reading perform no modeling, network requests or output writes without notebook tooling")
+@titled("agent-guidance#command: `main` answers every form offline from a core-only wheel that also supports passive catalogue reading [core-install-is-enough]")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
     import subprocess
@@ -295,12 +294,55 @@ assert [(guide.id, guide.name, guide.doc_path, guide.example_id, guide.section_i
     subprocess.run([sys.executable, "-I", "-c", code, str(installed)], cwd=tmp_path,
                    check=True, capture_output=True, text=True)
 
+    import venv
+    environment = tmp_path / "core"
+    venv.EnvBuilder(with_pip=True).create(environment)
+    python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check", str(wheel)],
+                   cwd=tmp_path, check=True, capture_output=True, text=True)
+    command_code = r'''import contextlib
+import importlib.util
+import io
+import pathlib
+import re
+import sys
+sys.dont_write_bytecode = True
+assert all(importlib.util.find_spec(name) is None for name in (
+    "matplotlib", "plotly", "pyvis", "boaviztapi", "jupytext", "nbclient", "nbformat", "nbconvert", "IPython"))
 
-# Extend test_installed_example_reading_is_passive above with the CLI subprocess and retitle it.
-# No case is added.
-@planned_test("agent-guidance#command: `main` answers every form offline from a core-only wheel that also supports passive catalogue reading [core-install-is-enough]")
-def test_planned_installed_guide_commands():
-    pass
+def offline(event, args):
+    if event in {"socket.connect", "socket.bind", "socket.getaddrinfo", "os.mkdir", "os.remove", "os.rename", "os.rmdir"}:
+        raise AssertionError((event, args))
+    if event == "open":
+        mode = args[1]
+        if isinstance(mode, str) and any(flag in mode for flag in "wax+"):
+            raise AssertionError((event, args))
+
+sys.addaudithook(offline)
+import efootprint
+from efootprint.agent_guide.__main__ import main
+from efootprint.agent_guide.guide import read_bug_report_checklist
+from efootprint.agent_guide.reference import LOOKUP_CLASSES
+from efootprint.agent_guide.topics import DOC_TOPICS
+assert pathlib.Path(sys.argv[1]) not in pathlib.Path(efootprint.__file__).parents
+lookup_names = set()
+for arguments in ([], ["examples"], *([name] for name in LOOKUP_CLASSES), *([name] for name in DOC_TOPICS)):
+    stdout, stderr = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        result = main(arguments)
+    assert result == 0 and stdout.getvalue() and not stderr.getvalue(), arguments
+    lookup_names.update(re.findall(r"`python -m efootprint\.agent_guide ([A-Za-z_]\w*)`", stdout.getvalue()))
+    if not arguments:
+        assert read_bug_report_checklist() in stdout.getvalue()
+assert lookup_names == {*LOOKUP_CLASSES, *DOC_TOPICS}
+stdout, stderr = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+    result = main(["Servre"])
+assert result == 2 and not stdout.getvalue() and "Traceback" not in stderr.getvalue()
+assert set(stderr.getvalue().splitlines()[1:]) == {"examples", *LOOKUP_CLASSES, *DOC_TOPICS}
+'''
+    subprocess.run([str(python), "-I", "-c", command_code, str(root)], cwd=tmp_path,
+                   check=True, capture_output=True, text=True)
 
 
 @titled("Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")

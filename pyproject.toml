@@ -1,5 +1,3 @@
-# @planned agent-guidance#bug-reporting Use Poetry package mapping to install the GitHub bug-report template alongside the documentation and keep its source path in the sdist.
-
 # NOTE: you have to use single-quoted strings in TOML for regular expressions.
 # It's the equivalent of r-strings in Python.  Multiline strings are treated as
 # verbose regular expressions by Black.  Use [ ] to denote a significant space
@@ -46,6 +44,10 @@ all = [
 ]
 
 [tool.poetry]
+packages = [
+    {include = "efootprint"},
+    {include = "bug_report.md", from = ".github/ISSUE_TEMPLATE", to = "efootprint/documentation"},
+]
 
 include = ["efootprint/constants/custom_units.txt",
     {path = "efootprint/documentation/*.md", format = ["sdist", "wheel"]},
