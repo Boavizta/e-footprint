@@ -22,4 +22,18 @@ When ecodesign opportunities or new features are considered, they are implemente
 
 This simulation loop should be re-triggered at every **structuring decision** of the service lifecycle — scaling up, adding a feature (typically an AI capability), considering an ecodesign action, changing hosting — not only once after the model is first refined. Modeling before deciding puts the trade-off back on informed ground.
 
-<!-- @planned agent-guidance#support-results Explain uncertainty and effort proportional to absolute savings alongside the existing links to runnable tutorial analysis. -->
+## Uncertainty and effort
+
+Model results inherit the uncertainty of their inputs, boundaries and allocation assumptions.
+Record the source and confidence of consequential inputs, then vary uncertain assumptions to see
+whether a proposed action still reduces emissions. A precise-looking result can still have a wide
+range of plausible values. Investigate assumptions that could change the decision before adding
+detail elsewhere in the model.
+
+Prioritize the absolute emissions that an action could avoid over the modeled period, alongside
+the effort required to implement it. A large percentage reduction in a small source can save less
+than a modest reduction in a dominant source. Refine the estimate when uncertainty could reverse
+the ranking or when the potential savings justify more work. The runnable
+[web-service analysis](tutorial.md#inspect-numerical-results) and
+[edge-fleet analysis](tutorial_edge.md#inspect-numerical-results) show how to inspect totals and
+contributions before comparing alternatives.
