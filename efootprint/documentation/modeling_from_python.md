@@ -1,1 +1,1 @@
-<!-- @planned agent-guidance#python-guidance Explain builder choices, country assumptions and public edits, linking to the tutorials for conventions and runnable examples. -->
+<!-- @planned agent-guidance#python-guidance Explain model updates in the reactive core and when to inspect its internals for a suspected library bug. -->

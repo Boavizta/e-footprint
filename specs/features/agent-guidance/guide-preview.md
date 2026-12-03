@@ -9,7 +9,7 @@ See the [plan](plan.md) for what each piece supplies.
 | Purpose, scope and method | why_efootprint, efootprint_scope, methodology |
 | Working with the user and editable timeseries | modeling_with_ai |
 | Web and edge | web_vs_edge |
-| Builders, shared assumptions and public reactive behavior | modeling_from_python |
+| How e-footprint updates a model | modeling_from_python |
 | Complete worked model, reading results, comparison and exports | e-commerce tutorial |
 | Tutorials, how-to guides and class lookup | Scenario and class registries |
 | Bug reporting | reporting_bugs |
@@ -142,11 +142,12 @@ hierarchy unrolled, one when ungrouped) and by the deployments in service
 (EdgeUsagePattern.nb_deployments_in_parallel (`python -m efootprint.agent_guide EdgeUsagePattern`)) to produce the hourly demand those jobs
 impose on the web infrastructure.
 
-## Modeling from Python
+## How e-footprint updates a model
 
-> **Gap.** The Python modeling page will explain builder choices, remaining assumptions, country
-> boundaries and the public edit lifecycle. The tutorials already demonstrate units, sourced inputs,
-> defaults, demand and lazy result reads. Class lookups carry the exact input descriptions.
+> **Gap.** Briefly explain how the reactive core in `abstract_modeling_classes` tracks dependencies
+> and validates edits. Changing an input invalidates affected results, and reading them again
+> recomputes them. Use the public API and `.explain()` to inspect results. Look at the reactive core
+> when a minimal example points to a suspected library bug.
 
 ## E-commerce tutorial
 

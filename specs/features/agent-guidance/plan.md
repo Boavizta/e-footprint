@@ -39,11 +39,12 @@ computed docstrings for empty example results.
 
 ## #python-guidance
 
-Document the builder choices, input conventions and public reactive behavior that the scenarios leave implicit.
+Give modelers a short explanation of how e-footprint updates a model and when to inspect the reactive core.
 
-The tutorials already teach units, sourced inputs, defaults, demand and lazy result reads. Link to
-those sequences and fill gaps such as country boundaries and transactional edits. Keep builder
-input semantics in class metadata.
+Explain how `abstract_modeling_classes` tracks dependencies, validates edits and recomputes affected
+results on read. Model and inspect results through the public API, including `.explain()`. Inspect
+the reactive core when a minimal example points to a suspected library bug. Class references and
+tutorials own builder and country assumptions.
 
 ## #modeling-workflow
 
