@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
-
 # How to read a footprint per tenant or per provider
 
 A system's footprint can answer two different questions:

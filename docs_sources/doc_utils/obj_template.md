@@ -1,3 +1,5 @@
+<!-- @planned agent-guidance#class-reference Omit sections that require an example instance from pages generated from class metadata. -->
+
 # {{ obj_dict["class"] }}
 {% if obj_dict["class_description"] %}
 {{ obj_dict["class_description"] | safe }}

@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#scenario-readings Relocate this generated reading to the packaged how-to directory. -->
-
 # How to model server-to-server interaction
 
 A user action can trigger work on several services: the web application may call

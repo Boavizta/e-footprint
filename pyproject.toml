@@ -1,4 +1,4 @@
-# @planned agent-guidance#command Ship the canonical explanation pages in the wheel and sdist alongside the existing example reading package data.
+# @planned agent-guidance#canonical-topics Ship the canonical explanation pages in the wheel and sdist alongside the existing example reading package data.
 # @planned agent-guidance#bug-reporting Use Poetry package mapping to install the GitHub bug-report template alongside the documentation and keep its source path in the sdist.
 
 # NOTE: you have to use single-quoted strings in TOML for regular expressions.

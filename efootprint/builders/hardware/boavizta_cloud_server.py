@@ -40,6 +40,7 @@ instance_types_conditional_list_values_dict = {
 }
 
 
+# @planned agent-guidance#trial-pitfalls Describe the hosted API default and the optional efootprint[boaviztapi] package for offline use in the class reference.
 class BoaviztaCloudServer(Server):
     """A {class:Server} whose hardware specifications and embodied carbon are looked up automatically from the Boavizta cloud-instance API. Provider and instance type pick a reference profile; the remaining parameters mirror {class:Server}."""
 

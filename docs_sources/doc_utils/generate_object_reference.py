@@ -33,7 +33,7 @@ def _reject_ui(target: str) -> str:
 
 
 def _build_placeholder_handlers(documented_classes: set[str]) -> dict:
-    planned("agent-guidance#class-reference:website-links", "Resolve website placeholders through `render_lookup_links` while preserving website link targets.")
+    planned("agent-guidance#class-reference:website-links", "Use `render_lookup_links` for direct website links to published class pages and member anchors, including pages generated without examples.")
     def class_link(target: str) -> str:
         if target in documented_classes:
             return f"[{target}]({target}.md)"
@@ -262,6 +262,7 @@ def build_doc_placeholder_handlers() -> dict:
     """Build the placeholder handler dict used to resolve ``{class:}``/``{param:}``/
     ``{calc:}``/``{doc:}`` tokens in mkdocs sources — both auto-generated object
     reference pages and hand-written explanation pages."""
+    planned("agent-guidance#class-reference:website-class-names", "Use the shared class lookup set as the website reference destinations.")
     documented_classes = {return_class_str(mod_obj) for mod_obj, _ in _get_mod_objs_to_document()}
     return _build_placeholder_handlers(documented_classes)
 
@@ -275,6 +276,8 @@ def generate_object_reference(automatically_update_yaml=False):
     for mod_obj, example_origin in mod_objs_to_document:
         filename = write_object_reference_file(mod_obj, example_origin)
         nav_items.append(filename)
+
+    planned("agent-guidance#class-reference:metadata-only-pages", "Publish remaining lookup classes from shared constructor and computed metadata without creating model objects, including timeseries builders, source types and abstract modeling classes.")
 
     if automatically_update_yaml:
         yaml = ruamel.yaml.YAML()

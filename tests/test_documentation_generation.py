@@ -83,6 +83,8 @@ def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch)
     assert rendered == list(examples)
 
 
-@planned_test("agent-guidance#class-reference: Timeseries lookups print nested form-input field descriptions with resolved links without constructing examples")
-def test_timeseries_lookup_fields():
+# Check published destinations and member anchors against the full lookup set.
+# Compare nested timeseries fields with the CLI and check all three builder navigation entries.
+@planned_test("agent-guidance#class-reference: Every class lookup has a website page, and the timeseries pages share nested form fields with the command")
+def test_website_class_lookup_pages():
     pass

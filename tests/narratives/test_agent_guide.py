@@ -48,6 +48,6 @@ class TestClassMetadata:
     """A class lookup reads the installed class metadata and prints a reference with usable lookup links."""
 
     @canonical(steps=("class-metadata:resolve-class", "class-metadata:read-metadata", "class-metadata:format-reference"))
-    @planned_test("agent-guidance#class-reference: Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes [one-text-per-class]")
+    @planned_test("agent-guidance#command: Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes [one-text-per-class]")
     def test_shared_class_reference(self):
         pass

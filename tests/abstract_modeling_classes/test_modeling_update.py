@@ -2,6 +2,7 @@ import unittest
 from typing import Annotated, get_args, get_type_hints
 from unittest.mock import MagicMock, PropertyMock, patch
 
+from comprehension_harness.python.declare import planned_test
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.explainable_hourly_quantities import ExplainableHourlyQuantities
@@ -117,6 +118,10 @@ class TestModelingUpdate(unittest.TestCase):
         negative = SourceValue(-1 * u.hour)
         ModelingUpdate([[signed.duration, negative]])
         self.assertIs(signed.duration, negative)
+
+    @planned_test("agent-guidance#trial-errors: Assigning a bare number to a live optional quantity names the input and unit-bearing replacement, preserving its value")
+    def test_plain_number_on_live_optional_quantity(self):
+        pass
 
     def test_optional_quantity_default_unit_takes_priority_over_metadata(self):
         model = DefaultUnitOptionalDuration("Default unit", EmptyExplainableObject())

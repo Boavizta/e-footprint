@@ -20,7 +20,6 @@ class IntroductoryExample:
 INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
 
 
-    # @planned agent-guidance#scenario-readings Separate the Boavizta sizing requirements from the optional chart setup so the plot-free reading retains them.
     IntroductoryExample(
         id="ecommerce", name="E-commerce web and database",
         description="A shopping journey with a web application and shared product database.",

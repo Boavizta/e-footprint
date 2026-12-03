@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#scenario-readings Relocate this generated reading to the packaged how-to directory. -->
-
 # How to model a database
 
 A database combines a [Server](https://boavizta.github.io/e-footprint/Server/), persistent [Storage](https://boavizta.github.io/e-footprint/Storage/) and

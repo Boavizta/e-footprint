@@ -1,4 +1,4 @@
-# @planned agent-guidance#command Exercise installed-wheel command forms and executable guide examples in the existing bare-core job without adding optional groups.
+# @planned agent-guidance#command Provide Poetry outside the bare-core Python environment so the installed-wheel command and executable guide example checks actually run without optional groups.
 
 name: CI
 

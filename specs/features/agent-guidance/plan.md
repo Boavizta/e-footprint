@@ -6,12 +6,11 @@ scenario readings build on the [existing publication flow](../../comprehension_h
 
 ## #scenario-readings
 
-Ship the database and server-to-server guides as Markdown with explanations and runnable Python code, and document scenario prerequisites.
+Ship the database and server-to-server guides as Markdown with explanations and runnable Python code.
 
 Reuse the converter, selected tutorial sections and guide framing. Write the Markdown under
 `efootprint/modeling_examples/how_to/`. The website publishes executed views, including any plots
-and outputs. Document Boavizta API access and the offline extra in the e-commerce, AI chatbot and
-GenAI marketing video sources. Keep planning annotations on the catalogue entries.
+and outputs.
 
 ## #canonical-topics
 
@@ -178,3 +177,10 @@ compare the sensors, gateway and cloud contributions.
   when the command prints them.
 - **one-guide** The command and website call the same guide renderer. The canonical-section test
   checks the assembled content and the strict documentation build checks publication of the page.
+
+## Delivery
+
+- **model-diagnostics** #trial-errors — Land constructor preflight and live input validation with the construction and optional-quantity cases. Keep the failed-construction and ownership assertions.
+- **modeling-guidance** #trial-pitfalls #python-guidance #modeling-workflow #support-results — Write the source guidance before assembly. The builder metadata and its existing completeness and placeholder checks land together.
+- **shared-lookups** #example-discovery #scenario-readings #class-reference #canonical-topics — Index the examples first. Commit the reading moves, class reference and topic registry together. Moving focused readings would break the topic file check, and class and topic rendering share the lookup links.
+- **publish-guide** #bug-reporting #guide-assembly #command #entry-pointers #retire-chat-kit — Commit the checklist, assembly and dispatch together. The installed wheel checks the checklist and emitted commands, and dispatch completes the class metadata narrative. Add the README instructions, then remove the superseded kit.

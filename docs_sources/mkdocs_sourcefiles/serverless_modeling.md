@@ -1,5 +1,3 @@
-<!-- @planned agent-guidance#canonical-topics Move this canonical page into packaged documentation and serve it through the shared topic reader. -->
-
 # How to model serverless / per-invocation workloads
 
 Model a serverless invocation as a {class:Job} on a {class:Server} with

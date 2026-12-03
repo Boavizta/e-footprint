@@ -42,7 +42,6 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
                  json_path=HERE / "video_streaming.json",
                  source_path=HERE / "_authoring" / "video_streaming.py",
                  reading_path=HERE / "video_streaming.md"),
-    # @planned agent-guidance#scenario-readings Document the Boavizta API requirement and offline extra for the example cloud server.
     HowToExample(
         id="ai_chatbot", name="AI chatbot",
         description="A chatbot served by a web app that routes simple and complex prompts to small and large LLM APIs.",
@@ -50,7 +49,6 @@ HOW_TO_EXAMPLES: tuple[HowToExample, ...] = (
         source_path=HERE / "_authoring" / "ai_chatbot.py",
         reading_path=HERE / "ai_chatbot.md"),
 
-    # @planned agent-guidance#scenario-readings Document the Boavizta API requirement and offline extra for the example cloud server.
     HowToExample(
         id="genai_video", name="GenAI marketing video",
         description="A marketing team produces a short social-media video with generative-AI video "
