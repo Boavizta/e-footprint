@@ -54,7 +54,7 @@ const REVIEW_SCRIPT = `<script>
     var keys = bar.dataset.keys ? bar.dataset.keys.split(' ') : [];
     var count = function (verdict) { return keys.filter(function (k) { return answers[k] && answers[k].verdict === verdict; }).length; };
     var yes = count('approved'), no = count('refused');
-    var ready = yes === keys.length && bar.dataset.asks === '0';
+    var ready = yes === keys.length;
     if (keys.length) document.getElementById('review-count').textContent = yes + ' approved, ' + no + ' not approved, ' + (keys.length - yes - no) + ' not read';
     document.getElementById('review-blocked').hidden = ready;
     go.disabled = !served || !ready || approving || Object.keys(saving).length > 0;

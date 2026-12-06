@@ -111,6 +111,10 @@ export interface NarrativeMap {
    *  test file that is gone: the test file, the story file, and the command that runs the test file again, null
    *  where no tool runs it (`testCommandOf`). `map.mjs` has each recorded again, or removes it. */
   stale: Array<{ file: string; story: string; command: string[] | null }>;
+  /** The test files that declare a narrative no story tells, as a fresh checkout leaves every one: the narrative
+   *  is in no list above, and the steps it holds would read as those of the narratives that cross them. Each
+   *  with the command that runs it, null where no tool does. `map.mjs` has each run, once. */
+  unrecorded: Array<{ file: string; command: string[] | null }>;
 }
 
 const rel = (file: string) => relative(ROOT, file);
@@ -124,6 +128,12 @@ function build(): NarrativeMap {
   const stale = staleTestFiles(recorded, index);
   const stories = recorded.filter((story) => !stale.includes(story.file));
   const narratives = deriveNarratives(stories, index);
+  // A narrative a test file declares and no story tells: the file has not run on this checkout. One planned
+  // before its first run has no story to record yet, and a stale file is listed as stale.
+  const told = new Set(recorded.flatMap((story) => (story.narrative ? [`${story.file}::${story.narrative.title}`] : [])));
+  const unrecorded = [...new Set(index.narrativeDeclarations()
+    .filter((d) => !d.intended?.planned && !told.has(`${d.file}::${d.title}`) && !stale.includes(d.file))
+    .map((d) => d.file))].sort();
   const backlinks = buildBacklinks(index, ROOT);
 
   // Which tests reach each site, over every story of the run.
@@ -247,7 +257,7 @@ function build(): NarrativeMap {
     };
   });
 
-  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), narrativeIssues: narrativePlanIssues(narratives, index) };
+  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), narrativeIssues: narrativePlanIssues(narratives, index) };
 }
 
 // A failure the tooling words itself (a story older than its source, a malformed tag) is one line: its message

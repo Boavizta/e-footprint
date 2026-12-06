@@ -74,8 +74,9 @@ it first and says so on stderr: 4 to 5 s. A step whose line moved is found again
 answer then ends with a note naming the test to run if you need the narrative observed again (after a
 change of behaviour, not after adding a comment or a `planned` call). A story that crossed a call
 now gone, a `planned` call taken off to build its place for one, is recorded again first: the
-command runs its test file, named on stderr, and the wait is that run's. Two cases it will not fix
-by itself, and says how to:
+command runs its test file, named on stderr, and the wait is that run's. So is a test file that
+declares a narrative no story tells yet, wherever it stands: a fresh checkout has every one run,
+once. Two cases it will not fix by itself, and says how to:
 
 - a journey test newer than its captures: run the journeys (the answer names the command), then ask again;
 - a narrative test that fails: fix it first — a failing narrative has no steps to report.

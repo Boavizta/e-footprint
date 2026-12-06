@@ -108,7 +108,8 @@ is in a hit.
 
 The tools link each name to its last crossing before the step's first, in each case. **A run
 holds that order, and the author alone says it is a cause**: a link inferred from what came last
-would be false wherever reads overlap. Only the crossings some step needs are drawn. An answer the
+would be false wherever reads overlap. Every crossing of an arrival some step needs is drawn where it
+came, the ones no step is linked to fainter: an earlier answer can set off a render of its own. An answer the
 code drops, such as a read whose key changed while it was out, still crosses its call: a case that
 does that can be linked to it, and is read with that in mind. The check fails:
 

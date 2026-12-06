@@ -22,7 +22,7 @@ describe('the answers a page is served with', () => {
 
 describe('what the page draws of them', () => {
   /** The elements the script reads, of a page with an item per key, and the requests it sent. */
-  function open(keys: string[], answers: PlanFeedback = {}, { asks = 0, protocol = 'http:' } = {}) {
+  function open(keys: string[], answers: PlanFeedback = {}, { protocol = 'http:' } = {}) {
     const boxes = keys.map((key) => {
       const button = (act: string) => ({ dataset: { act }, disabled: false, closest() { return this; } });
       const buttons = { approve: button('approve'), open: button('open'), send: button('send') };
@@ -41,7 +41,7 @@ describe('what the page draws of them', () => {
     let approve = () => {};
     const byId = {
       'review-answers': { dataset: { feature: 'gift-cards' }, textContent: JSON.stringify(answers) },
-      'review-bar': { dataset: { keys: keys.join(' '), asks: String(asks) } },
+      'review-bar': { dataset: { keys: keys.join(' ') } },
       'review-count': { textContent: '' },
       'review-blocked': { hidden: false },
       'approve-plan': { disabled: true, addEventListener: (_: string, handler: () => void) => { approve = handler; } },
@@ -122,10 +122,13 @@ describe('what the page draws of them', () => {
     expect(byId['approve-plan'].disabled).toBe(false);
   });
 
-  it('does not offer to approve the plan while a question stands, nor anything on a page opened as a file', () => {
+  // A question is an item like another: answered "Yes, as proposed", the approval writes it into plan.md itself.
+  it('does not offer to approve the plan while an item is not approved, nor anything on a page opened as a file', () => {
     const answers = { aa: given('approved') };
-    const asking = open(['aa'], answers, { asks: 1 });
-    expect([asking.byId['approve-plan'].disabled, asking.byId['review-blocked'].hidden]).toEqual([true, false]);
+    const refusing = open(['aa', 'bb'], { ...answers, bb: given('refused', 'Not this.') });
+    expect([refusing.byId['approve-plan'].disabled, refusing.byId['review-blocked'].hidden]).toEqual([true, false]);
+    const approved = open(['aa'], answers);
+    expect([approved.byId['approve-plan'].disabled, approved.byId['review-blocked'].hidden]).toEqual([false, true]);
 
     const file = open(['aa'], answers, { protocol: 'file:' });
     expect([file.boxes[0].shown(), file.boxes[0].buttons.approve.disabled, file.byId['approve-plan'].disabled]).toEqual(['approved', true, true]);

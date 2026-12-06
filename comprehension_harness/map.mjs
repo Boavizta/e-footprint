@@ -80,10 +80,11 @@ function snapshot() {
   const known = map ? Object.keys(map.inputs).filter((f) => f.startsWith(`${STORIES_FOLDER}/`)).length : -1;
   if (changed.length === 0 && stories === known) return map;
   if (staleOk && map) { note(`answering from a snapshot older than ${changed.slice(0, 3).join(', ')}`); return map; }
-  // A moved file only needs the rebuild: a step whose line shifted is found again by its sentence. The rebuild
-  // fails when a narrative's story names a call that is gone or reworded; then that narrative's tests run again.
+  // A moved file only needs the rebuild: a step whose line shifted is found again by its sentence. With no story
+  // yet, the build lists every file that declares a narrative, and `fresh` has them run. The rebuild fails when a
+  // narrative's story names a call that is gone or reworded; then that narrative's tests run again.
   usage.refreshed.push('narratives-snapshot');
-  if (stories > 0 && run(tool('map-build.ts'))) return fresh(read(SNAPSHOT));
+  if (run(tool('map-build.ts'))) return fresh(read(SNAPSHOT));
   const tests = new Set();
   for (const n of map?.narratives ?? []) {
     const files = new Set([n.file, ...n.steps.map((s) => s.file), ...n.arrivals.map((a) => a.file), ...n.branches.map((b) => b.file)]);
@@ -97,8 +98,8 @@ function snapshot() {
   return fresh(read(SNAPSHOT));
 }
 
-/** The snapshot just built, once its stories are those of the source. A story file it lists as stale was left
- *  out of it. One whose test file is gone is removed from the cache, and said then: nothing would record it
+/** The snapshot just built, once its stories are those of the source. A test file it lists as unrecorded
+ *  declares a narrative no story tells: it is run, once. A story file it lists as stale was left out of it. One whose test file is gone is removed from the cache, and said then: nothing would record it
  *  again. Of another, a call the story crossed is gone: a run of its test file records it again, with the
  *  command the configuration gives that file. Then the snapshot is built once more. A failing run still
  *  records: only a narrative's stops the map, since a failing narrative has no steps to report. What is still
@@ -109,13 +110,16 @@ function fresh(map) {
     rmSync(join(ROOT, s.story), { force: true });
     note(`removed ${s.story}: its test file, ${s.file}, is gone`);
   }
+  // By command, then by what the run is for: the files of one command and one reason run together.
   const runs = new Map();
-  for (const s of map.stale ?? []) if (s.command && !gone.includes(s)) runs.set(JSON.stringify(s.command), [...(runs.get(JSON.stringify(s.command)) ?? []), s.file]);
+  const queue = (s, why) => { const key = JSON.stringify([s.command, why]); runs.set(key, [...(runs.get(key) ?? []), s.file]); };
+  for (const s of map.stale ?? []) if (s.command && !gone.includes(s)) queue(s, 'crossed a call that is gone');
+  for (const s of map.unrecorded ?? []) if (s.command) queue(s, 'has no story yet');
   if (gone.length || runs.size) {
     usage.refreshed.push('stale-stories');
     for (const [key, files] of runs) {
-      const command = JSON.parse(key);
-      note(`${files.join(', ')} crossed a call that is gone — running ${typed(command, ...files)}`);
+      const [command, why] = JSON.parse(key);
+      note(`${files.join(', ')} ${why} — running ${typed(command, ...files)}`);
       if (run(command, ...files)) continue;
       const narrative = files.filter((file) => config.tests.narrative.some((folder) => file.startsWith(folder)));
       if (narrative.length) fail(`the narrative tests fail: the map cannot be rebuilt until they pass (${typed(command, ...narrative)})`);
@@ -125,6 +129,7 @@ function fresh(map) {
     map = read(SNAPSHOT);
   }
   for (const s of map.stale ?? []) note(`${s.file} crossed a call that is gone, and its stories are left out — ${s.command ? `its run did not record it again: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
+  for (const s of map.unrecorded ?? []) note(`${s.file} declares a narrative no story tells, and the map leaves it out — ${s.command ? `its run recorded none: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
   return map;
 }
 

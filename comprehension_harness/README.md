@@ -280,7 +280,8 @@ the document that owns it, which links the narrative's page: a page holds nothin
 ## Keeping the copies in step
 
 The reference repository lists the shared files in `.agent-tooling-sync.json`, in named lists;
-`core` is this package but for `python/`, which is the list `python`, and for the journey helper
+`core` is this package but for `python/`, which is the list `python` with the one test of `tests/` that
+runs that stack (`python-annotations.test.ts`), and for the journey helper
 of that stack, the list `python-journeys`, which a project with no browser test leaves. A project records what it took in `.agent-tooling-lock.json`: the lists,
 the hash of each file at the last sync, and the reference's address, commit and licence. The
 script is copied by hand once, and its first run brings the rest:

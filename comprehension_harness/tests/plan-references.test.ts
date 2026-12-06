@@ -183,7 +183,7 @@ describe('written updates beside Changed explanations', () => {
       ? md(beforeWords, false).replace('Keep the existing plan.', 'Keep the existing plan.\n\nChanged: **Read the new input.** It supplies the updated amount.')
       : md(afterWords, true);
     const after = build(annotationOnly ? sites.map((s, i) => i === 0 ? { ...s, sentence: 'Read the updated amount.' } : s) : sites, text, before);
-    return decision ? [renderDeliveryPage(after, [], index)] : [renderPlanPage(after, [], [], index), renderDeliveryPage(after, [], index)];
+    return [renderPlanPage(after, [], [], index), renderDeliveryPage(after, [], index)];
   }
 
   it.each([
@@ -217,12 +217,22 @@ describe('written updates beside Changed explanations', () => {
     }
   });
 
-  it('shows added cross-piece decision text directly after its Changed box on the delivery page', () => {
+  it('shows added cross-piece decision text directly after its Changed box on both pages', () => {
     for (const html of revision('', 'Start the shared comparison with the first example.', false, true)) {
       expect(html).toMatch(/<p class="chg">[\s\S]*?<\/p><div class="plan-update"><h4>Plan update<\/h4><p>Start the shared comparison with the first example\.<\/p>/);
       const start = html.indexOf('<div class="plan-update">');
       expect(html.slice(start, html.indexOf('<div class="verdict"', start))).not.toContain('class="dl');
     }
+  });
+
+  it('answers a decision\'s edit on the plan page under its card, its Changed: said once', () => {
+    const [plan] = revision('', 'Start the shared comparison with the first example.', false, true);
+    const start = plan.indexOf('id="decision-comparison-coverage"');
+    const card = plan.slice(start, plan.indexOf('</section>', start));
+    expect(card).toContain('<div class="verdict" data-key=');
+    expect(card).toContain('data-unit="Comparison coverage"');
+    expect(card.match(/Keep it aligned with the example/g)).toHaveLength(1);
+    expect(plan.match(/<div class="verdict"/g)).toHaveLength(Number(/<b>(\d+) items? to answer<\/b>/.exec(plan)![1]));
   });
 
   it('preserves lists and piece links in added plan wording', () => {

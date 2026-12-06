@@ -105,6 +105,50 @@ describe('map and the stories its snapshot leaves out', () => {
   });
 });
 
+describe('map and the narratives no story tells', () => {
+  /** A repository with no story, whose build and whose test runs are scripts, each writing a line of `ran`. A
+   *  build lists as unrecorded the entries of `unrecorded.json`; a test run writes a story for each file it is
+   *  given and takes it off that list, unless told to record none. */
+  function cold(entries: Array<{ file: string; command: string[] | null }>) {
+    const made = repository();
+    made.put('comprehension.config.json', JSON.stringify({ cache: 'cache', docs: 'docs',
+      commands: { journeys: [], tool: [process.execPath, 'build.mjs'], tests: [] }, tests: { roots: ['tests/'], journeys: '^tests/journeys/', narrative: [] } }));
+    made.put('build.mjs', `import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+      appendFileSync('ran', 'build\\n');
+      const stories = existsSync('cache/stories') ? readdirSync('cache/stories').map((f) => 'cache/stories/' + f) : [];
+      mkdirSync('cache/map', { recursive: true });
+      writeFileSync('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', narratives: [], plans: [], stale: [],
+        inputs: Object.fromEntries(stories.map((f) => [f, statSync(f).mtimeMs])), unrecorded: JSON.parse(readFileSync('unrecorded.json', 'utf8')) }));`);
+    made.put('record.mjs', `import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+      const files = process.argv.slice(2).filter((arg) => arg !== '--none');
+      appendFileSync('ran', 'tests ' + files.join(' ') + '\\n');
+      if (files.length === process.argv.length - 2) {
+        mkdirSync('cache/stories', { recursive: true });
+        for (const file of files) writeFileSync('cache/stories/' + file.replace(/\\//g, '__') + '.json', '[]');
+        writeFileSync('unrecorded.json', JSON.stringify(JSON.parse(readFileSync('unrecorded.json', 'utf8')).filter((s) => !files.includes(s.file))));
+      }`);
+    made.put('unrecorded.json', JSON.stringify(entries));
+    const ask = () => spawnSync(process.execPath, ['map.mjs'], { cwd: made.root, encoding: 'utf8' });
+    return { ...made, ask, ran: () => readFileSync(join(made.root, 'ran'), 'utf8').trim().split('\n') };
+  }
+  const record = [process.execPath, 'record.mjs'];
+
+  it('has each test file that declares one run, wherever it stands, then builds once more; one whose run records none is named, and not run again', () => {
+    const { ask, ran } = cold([{ file: 'tests/narratives/test_list.py', command: record }, { file: 'src/test_log.py', command: record },
+      { file: 'tests/test_idle.py', command: [...record, '--none'] }, { file: 'tests/browser/test_page.py', command: null }]);
+    const first = ask();
+    expect(first.status, first.stderr).toBe(0);
+    expect(ran()).toEqual(['build', 'tests tests/narratives/test_list.py src/test_log.py', 'tests tests/test_idle.py', 'build']);
+    expect(first.stderr).toContain(`map: tests/narratives/test_list.py, src/test_log.py has no story yet — running ${record.join(' ')} tests/narratives/test_list.py src/test_log.py`);
+    expect(first.stderr).toContain(`map: tests/test_idle.py declares a narrative no story tells, and the map leaves it out — its run recorded none: ${record.join(' ')} --none tests/test_idle.py`);
+    expect(first.stderr).toContain('map: tests/browser/test_page.py declares a narrative no story tells, and the map leaves it out — no tool runs it: run it, then ask again');
+    expect(first.stderr).not.toContain('test_list.py declares');
+    // The snapshot is then as fresh as its stories: the next question runs nothing.
+    expect(ask().stderr).toBe('');
+    expect(ran()).toHaveLength(4);
+  });
+});
+
 describe('map spec and optional screen journeys', () => {
   it('reads the current spec without snapshots or tool runs when journeys are disabled', () => {
     const { root, put, intent, run } = repository();

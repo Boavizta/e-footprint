@@ -1912,7 +1912,7 @@ describe('what a file changed at no place of the plan', () => {
   });
 
   it('where the file has no function, lists what changed above its first place, and nothing it cannot tell', () => {
-    const template = (hunks: Hunk[]) => changedAway('templates/row.html', hunks, 'demo', new Set(), []);
+    const template = (hunks: Hunk[]) => changedAway('templates/row.html', hunks, 'demo', new Set(), [], []);
     const place = took(25, 25, 24, [`{% ${'planned'} "demo#cut" "the row is cut" %}`]);
     // Under a place nothing says how far its change goes: not listed.
     expect(template([place, wrote(40, 41)])).toEqual([]);

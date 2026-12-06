@@ -103,6 +103,7 @@
   .arrival > b, .after { color: #0f766e; }
   .arrival .test { display: block; margin-top: .15rem; font-size: .74rem; color: var(--faint); }
   .arrival:target { background: #f0fdfa; }
+  .arrival.unlinked { opacity: .6; }
   .node.data { color: #0f766e; border-color: #14b8a6; background: #f0fdfa; }
   .after { display: block; margin-top: .35rem; padding-left: .6rem; border-left: 2px solid #99f6e4; font-size: .84rem; }
   .after a { color: inherit; }

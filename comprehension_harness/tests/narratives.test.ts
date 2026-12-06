@@ -216,11 +216,13 @@ describe('the arrivals a step needs', () => {
     expect(order).toEqual([]);
   });
 
-  it('are drawn at the crossing the step needs, and nowhere else, under the cause that was open', () => {
+  it('are drawn at every crossing, where it came, under the cause that was open, the one a step is linked to plain', () => {
     const { story, told } = arriving();
     const { html } = told(story('reference', CAUSE, BASKET, CARD, BASKET, CHARGE));
     expect(html.match(/<div class="event"/g)).toHaveLength(1);
-    expect([...html.matchAll(/data-arrival="([^"]+)" id="([^"]+)"/g)].map((m) => m[1])).toEqual(['the-card', 'the-basket']);
+    const rows = [...html.matchAll(/<div class="arrival([^"]*)" data-arrival="([^"]+)" id="([^"]+)"/g)].map((m) => [m[2], m[1].includes('unlinked')]);
+    expect(rows).toEqual([['the-basket', true], ['the-card', false], ['the-basket', false]]);
+    expect(html).toContain('answer 1 of 2 · no step is linked to this answer');
     expect(html).toContain('answer 2 of 2');
     expect(html).toMatch(/#[a-z-]+-arrival-the-basket-2"><code>the-basket<\/code><\/a> <small>\+3 ms, the last to come in this run/);
     expect(html).toMatch(/class="via">Both answers reach .*charge/);

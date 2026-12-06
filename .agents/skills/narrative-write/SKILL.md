@@ -62,6 +62,10 @@ stays: a decision, a constraint, what the flow does not do.
   declarations its steps explain;
 - each declaration a step links to. For a function that holds no step, its docblock alone. For a
   small declaration, such as a constant or a route, the comments inside it too.
+- where the stack records arrivals, each function that marks one a step names, and the function
+  it is written in when it is an inner one: their docblocks and the comments in them. An arrival
+  is no step, but a reader who follows a step's link lands there. What the narrative does not
+  tell stays, by the table below.
 
 Out of scope: the rest of those files, and what belongs to a narrative this one rides on. Clean
 a whole file only when it is mainly about this flow, or the user agrees. Ask before a function
