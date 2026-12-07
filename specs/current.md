@@ -14,7 +14,3 @@ questions in [`modeling_logic_roadmap.md`](modeling_logic_roadmap.md).
 
 - 1 [object-library](features/object-library/)
 - 2 **e-footprint-interface** object-library-picking
-
-## Alone
-
-- [edge-networks](features/edge-networks/) — part of **e-footprint-interface** edge-networks
