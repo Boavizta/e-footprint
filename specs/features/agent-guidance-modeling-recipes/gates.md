@@ -12,3 +12,4 @@
 ## Leads for the global review
 
 - Check the scalar ownership path in `efootprint/abstract_modeling_classes/modeling_update.py` against the e-commerce tutorial's copied and reopened inputs. Check that the scalar setup in `tests/performance_tests/test_big_system_from_and_to_json_performance.py` preserves what the benchmark measures.
+- Check that the packaged guide and website publish the same attribution recipe from `efootprint/documentation/attributing_footprint.md`. Check that the country totals and both inference breakdowns use the same usage-pattern IDs.

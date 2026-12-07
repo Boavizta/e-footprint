@@ -8,11 +8,15 @@ Use one runnable model in the [attribution how-to](./../../../efootprint/documen
 
 Use local server and storage defaults and the hosted API pattern from the chatbot guide for offline execution. Fold both phases with `node_totals_and_links_by_phase_in_kg()` using one `UsagePattern` per country and `JobBase` for jobs. Country totals include end-user device emissions. Job-to-country links count paths through a job, including its network traffic.
 
+Changed: **Put the runnable example and totals in the shared how-to.** The annotations marked the Python registration. The packaged guide and website already read `efootprint/documentation/attributing_footprint.md`, so the recipe goes there and the registration keeps its existing behavior. → affects #country-and-job-totals "Build a runnable two-country model"; affects #country-and-job-totals "Show period totals by usage pattern and job"; commit 56b68727
+
 ## #inference-sources
 
 Show period totals and hourly footprints for one country's hosted inference, grouped by physical source and lifecycle phase in the same how-to.
 
 Filter the cached `System.impact_repartition_matrix` rows by `up` and optional `job` IDs. Sum period kg CO₂e by source ID and phase without changing the rows. An **Hourly breakdown** subsection uses `attribution.atoms(system, phase)` for the same selection and sums `atom.value` by source, preserving the hourly series. Resolve source names for display.
+
+Changed: **Put both inference breakdowns beside the model they use.** The annotations marked the Python registration. The examples continue the same model in `efootprint/documentation/attributing_footprint.md`, which the packaged guide and website already share. → affects #inference-sources "hosted inference matrix rows"; affects #inference-sources "Sum live attribution atom values"; commit 460cde21
 
 ## #reuse-assumptions
 
