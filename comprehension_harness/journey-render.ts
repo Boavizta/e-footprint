@@ -54,7 +54,7 @@ import { blocksHtml, parseIntent } from './intent-md';
 import { renderStamp } from './render-stamp';
 import { FEATURES as FEATURES_FOLDER, JOURNEYS, MAP_DIR, PAGES, ROOT, config, featureFolder, typed } from './config';
 import { openSource } from './project-stack';
-import { INDEX_PAGE, NO_STORIES, SourceIndex, deriveNarratives, generatedPages, readStories, renderIndexPage, type Narrative } from './render';
+import { INDEX_PAGE, NO_STORIES, SourceIndex, deriveNarratives, generatedPages, homeLink, readStories, renderIndexPage, type Narrative } from './render';
 
 const OUT = join(ROOT, JOURNEYS);
 /** This script, from the root: an input of what it writes. */
@@ -506,7 +506,7 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
 <title>${esc(meta.name)} — journey</title>
 <style>${STYLE}</style></head><body><main${spine.screens.length <= 2 && !isWide(meta) ? ` class="few" style="--n:${spine.screens.length}"` : ''}>
 <div class="top">
-<div class="crumb">design · journeys / ${esc(slug)} · <b>generated</b> from ${J.cases.length} case${J.cases.length === 1 ? '' : 's'} of ${src(meta.file)} · ${esc(renderStamp())} · clock fixed at ${esc(meta.now)}</div>
+<div class="crumb">${homeLink(OUT)}design · journeys / ${esc(slug)} · <b>generated</b> from ${J.cases.length} case${J.cases.length === 1 ? '' : 's'} of ${src(meta.file)} · ${esc(renderStamp())} · clock fixed at ${esc(meta.now)}</div>
 <h1>${esc(meta.name)}</h1>
 <div class="intent"><p><b>Who</b> — ${esc(meta.who)}</p><p><b>Wants</b> — ${esc(meta.wants)}</p></div>
 <div class="path"><b>Spine</b> — ${esc(spine.title)}: ${path}${branches ? `<ul>${branches}</ul>` : ''}</div>
@@ -815,7 +815,7 @@ function renderSpec(feature: string, journeys: Loaded[], linkOf: (site: StorySit
 <html lang="en"${viewportStyle(journeys[0]?.cases[0].journey ?? {})}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${GENERATED}
 <title>${esc(intent.title)} — spec</title>
 <style>${STYLE}</style></head><body><main>
-<div class="crumb">features / ${esc(feature)} · spec · <b>generated</b> from ${src(`${featureFolder(feature)}/spec.md`, null, 'spec.md')} and ${journeys.map((J) => src(J.cases[0].journey.file, null, J.cases[0].journey.file.split('/').pop())).join(', ')} · ${esc(renderStamp())}</div>
+<div class="crumb">${homeLink(join(ROOT, featureFolder(feature)))}features / ${esc(feature)} · spec · <b>generated</b> from ${src(`${featureFolder(feature)}/spec.md`, null, 'spec.md')} and ${journeys.map((J) => src(J.cases[0].journey.file, null, J.cases[0].journey.file.split('/').pop())).join(', ')} · ${esc(renderStamp())}</div>
 <h1>${esc(intent.title)}</h1>
 <div class="lead">${intent.lead}</div>
 <div class="cards">${intent.cards}</div>

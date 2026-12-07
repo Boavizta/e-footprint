@@ -82,6 +82,51 @@ describe('optional behavioral requirements', () => {
   });
 });
 
+it('shows a planned extension and its note as one changed test on the plan page', () => {
+  const { index, plan } = example();
+  const piece = plan.pieces[0];
+  const test: PlanTodo = {
+    feature: plan.feature, slug: piece.slug, file: 'tests/test_checkout.py', line: 12, column: 1,
+    title: 'Deduct exactly the available balance', rule: 'deduct-balance',
+    tier: 'unit', written: false, body: null, reproduction: false, run: null,
+  };
+  const note = 'Extend the checkout test above (no case is added).';
+  piece.todos.push(test);
+  piece.statics.push({
+    feature: test.feature, slug: test.slug, file: test.file, line: 11, column: 1,
+    text: note, removes: false, on: `test "${test.feature}#${test.slug}: ${test.title} [${test.rule}]"`,
+  });
+  plan.rules.push({ slug: test.rule!, text: 'Deduct the available balance.', line: 5, owners: [test], waiver: null });
+  const html = renderPlanPage(plan, [], [], index);
+  const rows = [...html.matchAll(/<div class="pline"[^>]*>[^]*?<\/div>/g)].map((match) => match[0]);
+  const testRows = rows.filter((row) => row.includes(test.title) || row.includes(note));
+  expect(testRows).toHaveLength(1);
+  expect(testRows[0]).toContain('<span class="mark changed">changed</span>');
+  expect(testRows[0]).toContain(note);
+  expect(testRows[0]).toContain('href="#rule-deduct-balance"');
+});
+
+describe('the approval of a delivery', () => {
+  it('is offered for a delivery that edits nothing of the approved plan, until it is given', () => {
+    const { plan: source, index } = example();
+    const md = (delivery: string) => `# Gift cards\n\n## #deduct-the-card\n\nDeduct the balance.\n\n## #refund-to-card\n\nReturn the amount.\n${delivery}`;
+    const build = (text: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites: source.pieces.flatMap((p) => p.sites), statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(text, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const delivery = '\n## Delivery\n\n- **cards** #deduct-the-card #refund-to-card — one lot\n';
+    const awaiting = build(md(delivery), build(md('')));
+    expect(awaiting.delta).toEqual([]);
+    for (const html of [renderPlanPage(awaiting, [], [], index), renderDeliveryPage(awaiting, [], index)]) expect(html).toContain('>Approve the delivery</button>');
+    expect(renderDeliveryPage(awaiting, [], index)).toContain('--approve gift-cards</code>');
+    const approved = renderDeliveryPage(build(md(delivery), awaiting), [], index);
+    expect(approved).not.toContain('id="approve-plan"');
+    expect(approved).not.toContain('Approve from the terminal');
+  });
+});
+
 describe('affected work on review pages', () => {
   it('shows an unchanged pending relocation without a plan-change card or approval buttons', () => {
     const { plan: source, index } = example();
@@ -325,7 +370,7 @@ describe('a piece that is new since the approval', () => {
   }
 
   const card = (html: string) => /<section[^>]*id="piece-refund-to-card"[\s\S]*?<\/section>/.exec(html)![0];
-  const rows = (html: string) => [...html.matchAll(/<div class="dl \w+"><span class="sign">[^<]*<\/span><span class="facet">([^<]*)<\/span>/g)].map((m) => m[1]);
+  const rows = (html: string) => [...html.matchAll(/<div class="dl \w+"><span class="sign">[^<]*<\/span><span class="facet"[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
 
   it('prints no second copy of its card on the plan page', () => {
     const { plan, index } = joined();
@@ -419,7 +464,7 @@ describe('a reproduction whose fixture was edited since the approval', () => {
     const plan = build('b2', '\nChanged: **The basket holds a second book.** No test held two.\n', build('b1', ''));
     const html = renderDeliveryPage(plan, [], index);
     const edit = /<section[^>]*id="piece-refund-to-card"[\s\S]*?<\/section>/.exec(html)![0].split('class="edit"')[1];
-    const rows = [...edit.matchAll(/<div class="dl \w+"><span class="sign">([^<]*)<\/span><span class="facet">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/div>/g)].map((m) => `${m[1]} ${m[2]} ${m[3].replace(/<[^>]+>/g, '')}`);
+    const rows = [...edit.matchAll(/<div class="dl \w+"><span class="sign">([^<]*)<\/span><span class="facet"[^>]*>([^<]*)<\/span><span>([\s\S]*?)<\/span><\/div>/g)].map((m) => `${m[1]} ${m[2]} ${m[3].replace(/<[^>]+>/g, '')}`);
     expect(rows).toEqual([
       'was reproduction test_checkout.py:4 — a refund reaches the card basket, which it rests on, as approved: b1',
       'now reproduction test_checkout.py:4 — a refund reaches the card basket, which it rests on, as it stands: b2',
