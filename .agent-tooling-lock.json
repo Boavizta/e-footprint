@@ -1,6 +1,6 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "13e1da1c7e4ab2809954265fa422217913d2ed2c",
+  "commit": "c4a65d890a0f09f8c5831fbcfec32610e7777edd",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
@@ -48,7 +48,7 @@
     "comprehension_harness/project-stack.ts": "838ee5172f2c17ddb030825c8f28d2c084b8fafd962ddb1f0613e4f52c645cec",
     "comprehension_harness/project.mjs": "a13b3ff81b7a30b4b72faee0de7d6e6c6afea8dd4a4895802191caa18e7c4484",
     "comprehension_harness/render-stamp.ts": "ff1adcd4b0e2e4de5526109cac10a5a3350cd930e729d7a2916a6084caf23701",
-    "comprehension_harness/render.ts": "e67aacf1e6da991284ba88f3f0a5b5bf10ee692022b8f050391b36375457859a",
+    "comprehension_harness/render.ts": "a522993536883fb5ed3f621d964404052f0f6b88c88247928d7a746ec894d8fa",
     "comprehension_harness/review-answers.ts": "2648882f79df8a39306a7f183814224d683d5ec5c3460e0d3b9fb4658f0e39d6",
     "comprehension_harness/serve.ts": "e7109614d7f01663f86eb299678eefb757fa1661bde548820e3805fc05826c04",
     "comprehension_harness/source-index.ts": "4041ffa9c738d72de50ba2f2eae9dd245ecca6ac40c61ecbe9138df50b918345",
@@ -86,7 +86,7 @@
     "tools/vscode-plan-review-links/vitest-run.js": "33628ef0c130decfe9647e774cebf400a4985540aac7340aa7d0a7f63bf94929",
     "comprehension_harness/tests/map.test.ts": "3bfadf26c20d62f7a6d4927948327575daeb1ed4562d92065d4deba0ec1a67f4",
     "comprehension_harness/tests/narratives.test.ts": "a09966bb707357bd7c501da7bdbdf0611a0b439e978cb839bda4936a37bd6cc5",
-    "comprehension_harness/tests/plan-references.test.ts": "637d342f916e3c9239798d2dbfb2e8246369d36626b99c6635eb022a261d3c69",
+    "comprehension_harness/tests/plan-references.test.ts": "ab711bdfe990daecaa75409b09f9c483d05327ebf9cac8050e86d952eba9cbdf",
     "comprehension_harness/tests/planned-narratives.test.ts": "b3086d13ef68348f3dbe434f5b141e89fd305df0827481df805c4110188210d3",
     "comprehension_harness/__init__.py": "7469d7910f8571820a917c4f02f1518766bf41f0dea93f890bb8cefc529d02a7",
     "comprehension_harness/python/__init__.py": "d6fe91c9b9bec5756cfe5d9a0f3cc2fe74184ad29c9134d27bb52e8c7fc2aeac",

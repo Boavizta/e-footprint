@@ -523,6 +523,17 @@ describe('references to declarations introduced by a plan', () => {
     expect(html).not.toMatch(/>checkout.py:28<\/a> <button/);
   });
 
+  it('links a statement\'s markdown link on plan and delivery pages', () => {
+    const { plan, index } = example();
+    plan.pieces.find((p) => p.slug === 'deduct-the-card')!.doc!.what = 'Use the [card guide](../../../docs/cards.md) and [the API](https://example.org/a?b&c).';
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      const what = /<section[^>]*id="piece-deduct-the-card"[\s\S]*?<p class="what">([\s\S]*?)<\/p>/.exec(html)![1];
+      expect(what).toContain('<a href="../../../docs/cards.md">card guide</a>');
+      expect(what).toContain('<a href="https://example.org/a?b&amp;c">the API</a>');
+      expect(what).not.toContain('](');
+    }
+  });
+
   it('uses the resolved declaration rather than matching the symbol name', () => {
     const { plan, index } = example();
     const site = plan.pieces.flatMap((p) => p.sites).find((s) => s.change === 'changed')!;

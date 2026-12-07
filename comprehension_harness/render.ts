@@ -1576,11 +1576,16 @@ function planInline(text: string, plan: Plan): string {
   return refs
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    // A link to a file beside `plan.md` opens that file: the page is generated elsewhere.
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, shown: string, href: string) => (/^(?:[a-z][a-z0-9+.-]*:|[#/]|\.\.)/i.test(href)
-      ? `<a href="${href}">${shown}</a>`
-      : `<a class="src" href="vscode://file/${join(ROOT, featureFolder(plan.feature), href)}" data-review-source-href="${sourceHref({ file: `${featureFolder(plan.feature)}/${href}`, line: 1, column: 1 })}">${shown}</a>`));
+    .replace(MD_LINK, (_, shown: string, href: string) => mdLink(shown, href, plan));
 }
+
+const MD_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/** A `[text](url)` of `plan.md`, its text already HTML. A link to a file beside `plan.md` opens that file: the
+ *  page is generated elsewhere. */
+const mdLink = (shown: string, href: string, plan: Plan) => (/^(?:[a-z][a-z0-9+.-]*:|[#/]|\.\.)/i.test(href)
+  ? `<a href="${href}">${shown}</a>`
+  : `<a class="src" href="vscode://file/${join(ROOT, featureFolder(plan.feature), href)}" data-review-source-href="${sourceHref({ file: `${featureFolder(plan.feature)}/${href}`, line: 1, column: 1 })}">${shown}</a>`);
 
 const mdBlocks = (blocks: MdBlock[], plan: Plan) => blocksHtml(blocks, (t) => planInline(t, plan));
 
@@ -2269,7 +2274,7 @@ const deliveryPage = (feature: string) => `${feature}-delivery.html`;
 const BARE_SYMBOL = /^(?:[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*_[A-Z0-9_]+)$/;
 
 /**
- * A line of the delivery page with its code linked: `#slug` to the piece, a backticked symbol and a bare word
+ * A line of the delivery page with its code linked: `#slug` to the piece, `[text](url)` as on the plan page, a backticked symbol and a bare word
  * shaped like one to its declaration — in one of `files` first (the places of the piece the line belongs to),
  * else the one of that name under `src/`, else a local or a property of that name near one of those places. A title names `describeTheCap` with no backticks, and a reader
  * wants to open it all the same. What resolves to nothing stays as it is written.
@@ -2282,11 +2287,13 @@ function codeInline(text: string, plan: Plan, places: ReadonlyArray<{ file: stri
     return at ? srcLink(at.file, at.line, at.column, shown) : null;
   };
   const known = new Set(plan.pieces.map((x) => x.slug));
-  return text.split(/(`[^`]+`)/).map((part) => {
-    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+  // The odd parts are the tokens the split keeps: a backticked symbol or a `[text](url)`.
+  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map((part, i) => {
+    if (i % 2 && part.startsWith('`')) {
       const code = part.slice(1, -1);
       return link(code, code) ?? `<code>${esc(code)}</code>`;
     }
+    if (i % 2) return part.replace(MD_LINK, (_, shown: string, href: string) => mdLink(esc(shown), esc(href), plan));
     const prose = replaceSlugRefs(esc(part), (slug) => (known.has(slug) ? `<a class="slug" href="#piece-${slug}">#${slug}</a>` : `#${slug}`)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     // Tags hold no word shaped like a symbol but their own attributes: only the text between them is read.
     return prose.split(/(<[^>]+>)/).map((chunk) => (chunk.startsWith('<') ? chunk : chunk.replace(/[A-Za-z_$][A-Za-z0-9_$]*/g, (word) => (BARE_SYMBOL.test(word) ? link(word, word) ?? word : word)))).join('');
