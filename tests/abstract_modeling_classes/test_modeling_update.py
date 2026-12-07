@@ -170,6 +170,69 @@ def test_equal_id_model_instances_reject_numeric_input_sharing():
     assert destination.lifespan.modeling_obj_container is destination_owner
 
 
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Equal-ID owners reject missing input reuse and accept a retry with a copy")
+def test_equal_id_model_instances_reject_missing_input_reuse():
+    source = OptionalDuration("Same model", EmptyExplainableObject())
+    destination = OptionalDuration("Same model", SourceValue(2 * u.hour))
+    missing, previous = source.duration, destination.duration
+    assert source.id == destination.id
+
+    with pytest.raises(PermissionError, match=r"\.copy\(\)"):
+        destination.duration = missing
+
+    assert source.duration is missing
+    assert missing.modeling_obj_container is source
+    assert destination.duration is previous
+    assert previous.modeling_obj_container is destination
+
+    copied = missing.copy()
+    destination.duration = copied
+    assert destination.duration is copied
+    assert copied.modeling_obj_container is destination
+    assert missing.modeling_obj_container is source
+
+
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Equal-ID owners reject reuse of an attached empty input dictionary")
+def test_equal_id_model_instances_reject_empty_input_dictionary_reuse():
+    source = DurationAndWeights("Same model", SourceValue(1 * u.hour), ExplainableObjectDict())
+    destination = DurationAndWeights("Same model", SourceValue(2 * u.hour), ExplainableObjectDict({
+        "original": SourceValue(1 * u.dimensionless)}))
+    incoming, previous = source.weights, destination.weights
+    previous_weight = previous["original"]
+    assert source.id == destination.id
+
+    with pytest.raises(PermissionError, match="Build a new dictionary"):
+        destination.weights = incoming
+
+    assert source.weights is incoming
+    assert incoming.modeling_obj_container is source
+    assert destination.weights is previous
+    assert previous.modeling_obj_container is destination
+    assert previous["original"] is previous_weight
+    assert previous_weight.modeling_obj_container is destination
+
+
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A fresh input dictionary cannot carry a missing value owned by another model")
+def test_input_dictionary_rejects_reuse_of_owned_missing_value():
+    source = DurationAndWeights("Same model", SourceValue(1 * u.hour), ExplainableObjectDict({
+        "missing": EmptyExplainableObject()}))
+    destination = DurationAndWeights("Same model", SourceValue(2 * u.hour), ExplainableObjectDict())
+    source_weights, previous = source.weights, destination.weights
+    incoming = source_weights.copy()
+    missing = incoming["missing"]
+    assert source.id == destination.id
+
+    with pytest.raises(PermissionError, match=r"\.copy\(\)"):
+        destination.weights = incoming
+
+    assert incoming.modeling_obj_container is None
+    assert source.weights is source_weights
+    assert source_weights["missing"] is missing
+    assert missing.modeling_obj_container is source
+    assert destination.weights is previous
+    assert previous.modeling_obj_container is destination
+
+
 @titled("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")
 def test_source_value_can_move_in_ordered_batch():
     source = DurationAndWeights("Source", SourceValue(2 * u.hour), ExplainableObjectDict({

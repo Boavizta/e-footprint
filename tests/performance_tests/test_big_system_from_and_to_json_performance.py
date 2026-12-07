@@ -2,9 +2,9 @@ from time import perf_counter, sleep
 from unittest import TestCase
 import gc
 from collections import Counter
+from copy import copy
 
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
-from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import ObjectLinkedToModelingObj
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
@@ -35,11 +35,8 @@ def log_number_of_live_objects(sleep_duration=0.5):
 
 def update_on_system(
         nb_system_loadings: 10, system_dict: dict, object_type: str, attr_to_change: str, new_value: ExplainableObject):
-    # Each reloaded model owns its scalar input. Prepare those values outside the timed operations.
-    if isinstance(new_value, ExplainableQuantity):
-        new_values = [new_value.copy() for _ in range(nb_system_loadings)]
-    else:
-        new_values = [new_value] * nb_system_loadings
+    # Each reloaded model owns its input. Prepare those values outside the timed operations.
+    new_values = [copy(new_value) for _ in range(nb_system_loadings)]
     start = perf_counter()
     json_to_system_duration = 0
     system_to_json_duration = 0

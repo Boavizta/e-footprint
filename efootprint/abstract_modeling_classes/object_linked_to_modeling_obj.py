@@ -27,19 +27,23 @@ def _check_input_ownership(value, current_owner, destination):
     destination_object, destination_attribute = destination
     if current_object is None or destination_object is None or current_object is destination_object:
         return
+    from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
+    from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict
     from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 
-    if isinstance(value, ExplainableQuantity):
+    conflict = (
+        f"{destination_object.name}.{destination_attribute} is trying to reuse "
+        f"the value owned by {current_object.name}.{current_attribute}.")
+    if isinstance(value, (ExplainableQuantity, EmptyExplainableObject)):
+        kind = "A numeric input" if isinstance(value, ExplainableQuantity) else "An empty input"
         raise PermissionError(
-            f"A numeric input cannot be shared by model objects. {destination_object.name}.{destination_attribute} "
-            f"is trying to reuse the value owned by {current_object.name}.{current_attribute}. "
-            f"Pass value.copy() to give the destination input its own copy.")
-    if current_object == destination_object:
-        return
-    raise PermissionError(
-        f"A {value.__class__.__name__} can’t be attributed to more than one ModelingObject. Here "
-        f"{value} is trying to be linked to {destination_object.name} but is already linked to "
-        f"{current_object.name}.")
+            f"{kind} cannot be shared by model objects. {conflict} "
+            "Pass value.copy() to give the destination input its own copy.")
+
+    message = f"A {type(value).__name__} can’t be attributed to more than one ModelingObject. {conflict}"
+    if isinstance(value, ExplainableObjectDict):
+        message += " Build a new dictionary with a fresh value for each entry."
+    raise PermissionError(message)
 
 
 def peek_attribute_value(container, attr_name):

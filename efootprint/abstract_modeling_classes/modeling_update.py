@@ -4,7 +4,7 @@ from typing import List
 from efootprint.abstract_modeling_classes.conditional_inputs import dependent_inputs
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
-from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
+from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import (
     ObjectLinkedToModelingObj, ObjectLinkedToModelingObjBase, _check_input_ownership)
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
@@ -15,6 +15,14 @@ from efootprint.abstract_modeling_classes.reactive_core import (
     collect_invalidated_slots, computed_slots, invalidate, prune_stale_computed_dict_keys, slot_of_attached_value)
 from efootprint.logger import logger
 from efootprint.narrate import narrate, built
+
+
+def _owned_input_values(value):
+    if isinstance(value, ExplainableObjectDict):
+        yield value
+        yield from dict.values(value)
+    elif isinstance(value, ExplainableObject):
+        yield value
 
 
 class ModelingUpdate:
@@ -69,7 +77,8 @@ class ModelingUpdate:
     def parse_changes_list(self):
         narrate("Each change is **checked and normalized before anything moves**: a list, a dict or a modeling "
                 "object is wrapped in the container that links it to its owner, and a change to an equal value "
-                "is dropped. Numeric input ownership follows releases and attachments in application order.",
+                "is dropped. Ownership of explainable inputs and their dictionaries follows releases and "
+                "attachments in application order.",
                 lambda: {"changes": len(self.changes_list)})
         indexes_to_skip = []
         index = 0
@@ -89,11 +98,10 @@ class ModelingUpdate:
             if isinstance(new_value, list):
                 from efootprint.abstract_modeling_classes.list_linked_to_modeling_obj import ListLinkedToModelingObj
                 self.changes_list[index][1] = ListLinkedToModelingObj(new_value)
-            if isinstance(new_value, dict):
-                from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict as EOD
-                if not isinstance(new_value, EOD):
-                    dict_class = type(old_value) if isinstance(old_value, EOD) else EOD
-                    self.changes_list[index][1] = dict_class(new_value)
+            if isinstance(new_value, dict) and not isinstance(new_value, ExplainableObjectDict):
+                dict_class = (
+                    type(old_value) if isinstance(old_value, ExplainableObjectDict) else ExplainableObjectDict)
+                self.changes_list[index][1] = dict_class(new_value)
             if isinstance(new_value, ModelingObject):
                 self.changes_list[index][1] = ContextualModelingObjectAttribute(new_value)
                 if old_value.attr_name_in_mod_obj_container in mod_obj_container.attribute_update_entanglements:
@@ -132,17 +140,13 @@ class ModelingUpdate:
         projected_owners = {}
         for old_value, new_value in self.changes_list:
             destination = (old_value.modeling_obj_container, old_value.attr_name_in_mod_obj_container)
-            released_values = dict.values(old_value) if isinstance(old_value, dict) else (old_value,)
-            for value in released_values:
-                if isinstance(value, ExplainableQuantity):
-                    projected_owners[id(value)] = (None, None)
-            attached_values = dict.values(new_value) if isinstance(new_value, dict) else (new_value,)
-            for value in attached_values:
-                if isinstance(value, ExplainableQuantity):
-                    current_owner = projected_owners.get(
-                        id(value), (value.modeling_obj_container, value.attr_name_in_mod_obj_container))
-                    _check_input_ownership(value, current_owner, destination)
-                    projected_owners[id(value)] = destination
+            for value in _owned_input_values(old_value):
+                projected_owners[id(value)] = (None, None)
+            for value in _owned_input_values(new_value):
+                current_owner = projected_owners.get(
+                    id(value), (value.modeling_obj_container, value.attr_name_in_mod_obj_container))
+                _check_input_ownership(value, current_owner, destination)
+                projected_owners[id(value)] = destination
 
     def apply_changes(self):
         narrate("**Every change is applied before anything recomputes**: each old value detaches and the new "
@@ -154,7 +158,6 @@ class ModelingUpdate:
         """What a change links into the model: a replaced single link, added list members, added dict keys."""
         narrate("The objects the changes link into the model are collected **with everything they point to**: "
                 "their slots were never computed, so no wave can reach their guards.")
-        from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict
 
         def unwrap(value):
             return value._value if isinstance(value, ContextualModelingObjectAttribute) else value
