@@ -7,10 +7,6 @@ from efootprint.modeling_examples import HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
 DOCUMENTATION = Path(__file__).resolve().parents[1] / "documentation"
 EXPLANATION_TOPICS = (
     "why_efootprint", "efootprint_scope", "methodology", "web_vs_edge",
-    # @planned agent-guidance-modeling-recipes#country-and-job-totals Build a runnable two-country model with a web job and a hosted inference job.
-
-    # @planned agent-guidance-modeling-recipes#country-and-job-totals Show period totals by usage pattern and job, then read the job links for one country by lifecycle phase.
-
     # @planned agent-guidance-modeling-recipes#inference-sources Group one country's hosted inference matrix rows by physical source ID and lifecycle phase in a separate result.
 
     # @planned agent-guidance-modeling-recipes#inference-sources Sum live attribution atom values by source and phase for the same country and inference job.

@@ -1,5 +1,85 @@
 # How to read a footprint per tenant or per provider
 
+## Runnable example: countries, jobs and hosted inference
+
+This example builds a small web service and a hosted language-model call. Each country gets its own
+{class:UsagePattern}; both patterns trigger the same journey and share the web server. The values are
+illustrative inputs, while the infrastructure and hosted-model data come from local defaults.
+
+```python
+from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
+from efootprint.builders.external_apis.ecologits.ecologits_external_api import (
+    EcoLogitsGenAIExternalAPI, EcoLogitsGenAIExternalAPIJob)
+from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
+from efootprint.constants.countries import Countries
+from efootprint.constants.sources import Sources
+from efootprint.constants.units import u
+from efootprint.core.attribution import node_totals_and_links_by_phase_in_kg
+from efootprint.core.hardware.device import Device
+from efootprint.core.hardware.network import Network
+from efootprint.core.hardware.server import Server
+from efootprint.core.hardware.server_base import ServerTypes
+from efootprint.core.hardware.storage import Storage
+from efootprint.core.lifecycle_phases import LifeCyclePhases
+from efootprint.core.system import System
+from efootprint.core.usage.job import Job, JobBase
+from efootprint.core.usage.usage_journey import UsageJourney
+from efootprint.core.usage.usage_journey_step import UsageJourneyStep
+from efootprint.core.usage.usage_pattern import UsagePattern
+
+storage = Storage.ssd("Web storage", base_storage_need=SourceValue(10 * u.GB_stored))
+web_server = Server.from_defaults(
+    "Web server", server_type=ServerTypes.autoscaling(), storage=storage)
+web_job = Job.from_defaults("Serve a page", server=web_server)
+
+hosted_model = EcoLogitsGenAIExternalAPI(
+    "Hosted model", provider=SourceObject("openai"), model_name=SourceObject("gpt-4.1-nano"))
+inference_job = EcoLogitsGenAIExternalAPIJob(
+    "Answer with the hosted model", external_api=hosted_model,
+    output_token_count=SourceValue(500 * u.dimensionless))
+
+step = UsageJourneyStep.from_defaults("Open and ask", jobs=[web_job, inference_job])
+journey = UsageJourney("Ask a question", {step: SourceValue(1 * u.dimensionless)})
+demand = {
+    "start_date": "2025-01-01",
+    "modeling_duration_value": 1,
+    "modeling_duration_unit": "year",
+    "initial_volume": 1000,
+    "initial_volume_timespan": "year",
+    "net_growth_rate_in_percentage": 0,
+    "net_growth_rate_timespan": "year",
+}
+france = UsagePattern(
+    "French users", {journey: SourceValue(1 * u.dimensionless)},
+    [Device.laptop()], Network.wifi_network(), Countries.FRANCE(),
+    ExplainableHourlyQuantitiesFromFormInputs(demand, source=Sources.USER_DATA))
+united_states = UsagePattern(
+    "US users", {journey: SourceValue(1 * u.dimensionless)},
+    [Device.laptop()], Network.wifi_network(), Countries.UNITED_STATES(),
+    ExplainableHourlyQuantitiesFromFormInputs(demand, source=Sources.USER_DATA))
+system = System("Two-country service", [france, united_states], edge_usage_patterns=[])
+```
+
+Fold the cached period matrix by country and job. The country node includes the end-user device,
+network and server-side impacts. A job-to-country link counts the paths through that job, including
+its network traffic.
+
+```python
+from efootprint.core.country import Country
+
+by_phase = node_totals_and_links_by_phase_in_kg(
+    system, tuple(LifeCyclePhases), (JobBase, Country))
+for phase, (totals, links) in by_phase.items():
+    print(phase.value)
+    for country in (france.country, united_states.country):
+        print("Country", country.name, totals.get(country, 0.0), "kg CO2e")
+    for job in (web_job, inference_job):
+        print("Job", job.name, totals.get(job, 0.0), "kg CO2e")
+    for (job, country), value in links.items():
+        if country.id == france.country.id:
+            print("France job path", job.name, value, "kg CO2e")
+```
+
 A system's footprint can answer two different questions:
 
 - **Per tenant** — *who caused the impact?* Demand-side: attribute the
