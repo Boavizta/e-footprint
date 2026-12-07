@@ -6,8 +6,18 @@ from efootprint.modeling_examples import HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
 
 DOCUMENTATION = Path(__file__).resolve().parents[1] / "documentation"
 EXPLANATION_TOPICS = (
-    "why_efootprint", "efootprint_scope", "methodology", "web_vs_edge", "attributing_footprint",
-    "hardware_edge_index", "usage_edge_index", "serverless_modeling", "modeling_from_python", "modeling_with_ai",
+    "why_efootprint", "efootprint_scope", "methodology", "web_vs_edge",
+    # @planned agent-guidance-modeling-recipes#country-and-job-totals Build a runnable two-country model with a web job and a hosted inference job.
+
+    # @planned agent-guidance-modeling-recipes#country-and-job-totals Show period totals by usage pattern and job, then read the job links for one country by lifecycle phase.
+
+    # @planned agent-guidance-modeling-recipes#inference-sources Group one country's hosted inference matrix rows by physical source ID and lifecycle phase in a separate result.
+    "attributing_footprint",
+    "hardware_edge_index", "usage_edge_index", "serverless_modeling",
+    # @planned agent-guidance-modeling-recipes#reuse-assumptions Assign a copy of a country's existing electricity carbon intensity as a server input.
+
+    # @planned agent-guidance-modeling-recipes#reuse-assumptions Wrap the same lifespan assumption in a fresh SourceValue for each device.
+    "modeling_from_python", "modeling_with_ai",
 )
 SCENARIO_TOPICS = {entry.id: entry for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)}
 DOC_TOPICS = {name: f"{name}.md" for name in EXPLANATION_TOPICS}

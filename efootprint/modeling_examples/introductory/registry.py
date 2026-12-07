@@ -24,6 +24,7 @@ INTRODUCTORY_EXAMPLES: tuple[IntroductoryExample, ...] = (
         id="ecommerce", name="E-commerce web and database",
         description="A shopping journey with a web application and shared product database.",
         json_path=HERE / "ecommerce.json",
+        # @planned agent-guidance-modeling-recipes#reopen-exports Extend the authoring source after export to reopen the model and the ordered comparison in Python.
         source_path=HERE / "_authoring" / "ecommerce.py",
         reading_path=HERE / "ecommerce.md", doc_path="tutorial.md",
     ),
