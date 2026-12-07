@@ -1,0 +1,3 @@
+- Extend `efootprint/documentation/attributing_footprint.md` with a system-scoped country breakdown grouped by `UsagePattern`. Use `footprint_per_node()` to show how to read that breakdown.
+- Extend the save-and-reopen workflow in the e-commerce tutorial's authoring source, `efootprint/modeling_examples/introductory/_authoring/ecommerce.py`. Show `load_system()` for a single model and `load_systems()` for a comparison.
+- Extend `efootprint/documentation/modeling_from_python.md` with two input ownership examples. Copy an existing explainable value, such as a country grid factor assigned to a server, and create a fresh `SourceValue` for each owner of a repeated assumption such as a device lifespan.
