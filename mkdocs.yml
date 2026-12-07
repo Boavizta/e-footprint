@@ -24,6 +24,20 @@ plugins:
 extra:
   interface_base_url: https://e-footprint.boavizta.org
 
+not_in_nav: |
+  /EdgeComponent.md
+  /ExternalAPI.md
+  /ExternalAPIServer.md
+  /JobBase.md
+  /ServerBase.md
+  /Service.md
+  /Source.md
+  /SourceHourlyValues.md
+  /SourceObject.md
+  /SourceRecurrentValues.md
+  /SourceTimezone.md
+  /SourceValue.md
+
 nav:
 - Introduction: index.md
 - Modeling guide for AI agents: agent_guide.md
