@@ -1,5 +1,7 @@
 from typing import Type
 
+from efootprint.narrate import planned
+
 _NOT_CACHED = object()  # Sentinel for distinguishing "not cached" from "cached as None"
 
 # Attributes that ObjectLinkedToModelingObj instances need
@@ -17,6 +19,11 @@ _OBJECT_LINKED_SLOTS = (
     '_cached_indexes_in_list',
     '_reactive_slot',
 )
+
+
+def _check_input_ownership(value, current_owner, destination):
+    planned("agent-guidance-modeling-recipes#reject-reused-assumption:ownership-error", "Keep the ownership rejection and name both inputs with a .copy() hint for SourceValue.")
+    raise NotImplementedError("planned: agent-guidance-modeling-recipes#reject-reused-assumption")
 
 
 def peek_attribute_value(container, attr_name):
@@ -70,6 +77,7 @@ class ObjectLinkedToModelingObjBase:
                 f"Here new_parent_modeling_object is {new_parent_modeling_object} and attr_name is {attr_name}.")
         if (self.modeling_obj_container is not None and new_parent_modeling_object is not None and
                 new_parent_modeling_object != self.modeling_obj_container):
+            planned("agent-guidance-modeling-recipes#reject-reused-assumption:check-at-attachment", "Use `_check_input_ownership` with the current and destination inputs before changing ownership.")
             raise PermissionError(
                 f"A {self.__class__.__name__} can’t be attributed to more than one ModelingObject. Here "
                 f"{self} is trying to be linked to {new_parent_modeling_object.name} but is already linked to "

@@ -2,7 +2,7 @@ import unittest
 from typing import Annotated, get_args, get_type_hints
 from unittest.mock import MagicMock, PropertyMock, patch
 
-from comprehension_harness.python.declare import titled
+from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.explainable_hourly_quantities import ExplainableHourlyQuantities
@@ -56,6 +56,21 @@ class SignedOptionalDuration(OptionalDuration):
     @classmethod
     def attributes_that_can_have_negative_values(cls):
         return ["duration"]
+
+
+@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]")
+def test_reused_source_value_points_to_copy():
+    pass
+
+
+@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]")
+def test_rejected_source_value_reuse_preserves_inputs():
+    pass
+
+
+@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")
+def test_source_value_can_move_in_ordered_batch():
+    pass
 
 
 class TestModelingUpdate(unittest.TestCase):

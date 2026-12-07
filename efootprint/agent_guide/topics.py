@@ -15,11 +15,7 @@ EXPLANATION_TOPICS = (
 
     # @planned agent-guidance-modeling-recipes#inference-sources Sum live attribution atom values by source and phase for the same country and inference job.
     "attributing_footprint",
-    "hardware_edge_index", "usage_edge_index", "serverless_modeling",
-    # @planned agent-guidance-modeling-recipes#reuse-assumptions Assign a copy of a country's existing electricity carbon intensity as a server input.
-
-    # @planned agent-guidance-modeling-recipes#reuse-assumptions Wrap the same lifespan assumption in a fresh SourceValue for each device.
-    "modeling_from_python", "modeling_with_ai",
+    "hardware_edge_index", "usage_edge_index", "serverless_modeling", "modeling_from_python", "modeling_with_ai",
 )
 SCENARIO_TOPICS = {entry.id: entry for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)}
 DOC_TOPICS = {name: f"{name}.md" for name in EXPLANATION_TOPICS}

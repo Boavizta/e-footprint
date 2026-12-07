@@ -13,7 +13,7 @@ from efootprint.abstract_modeling_classes.modeling_object import (
 from efootprint.abstract_modeling_classes.reactive_core import (
     collect_invalidated_slots, computed_slots, invalidate, prune_stale_computed_dict_keys, slot_of_attached_value)
 from efootprint.logger import logger
-from efootprint.narrate import narrate
+from efootprint.narrate import narrate, planned
 
 
 class ModelingUpdate:
@@ -126,6 +126,7 @@ class ModelingUpdate:
 
         for index in sorted(indexes_to_skip, reverse=True):
             del self.changes_list[index]
+        planned("agent-guidance-modeling-recipes#reject-reused-assumption:check-before-apply", "Project SourceValue owners by identity through normalized scalar and input dictionary changes in application order, checking each attachment with `_check_input_ownership`.")
 
     def apply_changes(self):
         narrate("**Every change is applied before anything recomputes**: each old value detaches and the new "
