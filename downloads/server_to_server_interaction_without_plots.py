@@ -38,6 +38,9 @@
 # run the example in order.
 
 # %% {"tags": ["section:imports"]}
+import json
+
+from efootprint.api_utils.json_to_system import load_system, load_systems
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
 from efootprint.constants.units import u
@@ -67,17 +70,22 @@ from efootprint.core.usage.usage_journey_step import UsageJourneyStep
 # Idle power defaults to zero in this example; replace that assumption with a
 # measurement when accounting for idle electricity. Storage accounts for its own
 # hardware and energy, so those volumes should not be counted again on the server.
+# Each model object owns its own explainable input. Reuse this quantity, then wrap
+# it separately for each server. The database lifespan is copied to web storage
+# as a snapshot, so changing one storage object leaves the other independent.
 
 # %% {"tags": ["section:database"]}
+grid_intensity = 100 * u.g / u.kWh
 db_storage = Storage.from_defaults(
-    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored))
+    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored),
+    lifespan=SourceValue(6 * u.years))
 db_server = BoaviztaCloudServer.from_defaults(
     "Product database server", server_type=ServerTypes.on_premise(),
     provider=SourceObject("scaleway"),
     instance_type=SourceObject("ent1-l"),
     base_ram_consumption=SourceValue(2 * u.GB_ram),
     base_compute_consumption=SourceValue(0.1 * u.cpu_core),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    average_carbon_intensity=SourceValue(grid_intensity),
     storage=db_storage)
 
 # %% [markdown] {"tags": ["section:database"]}
@@ -129,14 +137,15 @@ write_order = Job(
 
 # %% {"tags": ["section:web"]}
 web_storage = Storage.from_defaults(
-    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored))
+    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored),
+    lifespan=db_storage.lifespan.copy())
 web_server = BoaviztaCloudServer.from_defaults(
     "Web application server", server_type=ServerTypes.autoscaling(),
     provider=SourceObject("scaleway"),
     instance_type=SourceObject("ent1-s"),
     base_ram_consumption=SourceValue(4 * u.GB_ram),
     base_compute_consumption=SourceValue(0.2 * u.cpu_core),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    average_carbon_intensity=SourceValue(grid_intensity),
     storage=web_storage)
 
 # %% [markdown] {"tags": ["section:web"]}

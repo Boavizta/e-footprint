@@ -1,25 +1,25 @@
 {
-    "efootprint_version": "27.2.0",
+    "efootprint_version": "27.3.0",
     "Sources": {
-        "5d45813e-75a": {
-            "id": "5d45813e-75a",
+        "9faa46c1-4d0": {
+            "id": "9faa46c1-4d0",
+            "name": "DATA.AI - STATE OF MOBILE",
+            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        },
+        "c73aca77-196": {
+            "id": "c73aca77-196",
             "name": "Traficom study",
             "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
         },
-        "8067cf29-1c4": {
-            "id": "8067cf29-1c4",
-            "name": "Base ADEME_V19",
-            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
-        },
-        "eb3a5c2c-95e": {
-            "id": "eb3a5c2c-95e",
+        "e30b90ef-ed6": {
+            "id": "e30b90ef-ed6",
             "name": "Our world in data (2024)",
             "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
         },
-        "ecba2c85-bda": {
-            "id": "ecba2c85-bda",
-            "name": "DATA.AI - STATE OF MOBILE",
-            "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+        "fbcfec98-5d2": {
+            "id": "fbcfec98-5d2",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
         },
         "hypothesis": {
             "id": "hypothesis",
@@ -33,21 +33,21 @@
         }
     },
     "System": {
-        "3f52e180-10c": {
+        "43e63290-19c": {
             "name": "Factory sensors and analysis system",
-            "id": "3f52e180-10c",
+            "id": "43e63290-19c",
             "usage_patterns": [
-                "10f78b2f-040"
+                "c19640be-250"
             ],
             "edge_usage_patterns": [
-                "bcd208c7-42f"
+                "83301a3b-85a"
             ]
         }
     },
     "UsagePattern": {
-        "10f78b2f-040": {
+        "c19640be-250": {
             "name": "Daily analyst sessions",
-            "id": "10f78b2f-040",
+            "id": "c19640be-250",
             "hourly_occurrences": {
                 "form_inputs": {
                     "start_date": "2025-01-01",
@@ -62,7 +62,7 @@
                 "source": "user_data"
             },
             "usage_journeys": {
-                "1f264bff-a3b": {
+                "a5f27de4-2ce": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "unnamed source",
@@ -70,21 +70,21 @@
                 }
             },
             "devices": [
-                "82b2ef4f-8fe"
+                "f9cdb515-5de"
             ],
-            "network": "2d1f7003-2bc",
-            "country": "d4828520-7a7"
+            "network": "9a773eb3-e82",
+            "country": "11d12f98-d64"
         }
     },
     "Device": {
-        "82b2ef4f-8fe": {
+        "f9cdb515-5de": {
             "name": "Default laptop",
-            "id": "82b2ef4f-8fe",
+            "id": "f9cdb515-5de",
             "carbon_footprint_manufacturing": {
                 "value": 156.0,
                 "unit": "kilogram",
                 "label": "Carbon footprint manufacturing",
-                "source": "8067cf29-1c4"
+                "source": "fbcfec98-5d2"
             },
             "power": {
                 "value": 50.0,
@@ -102,32 +102,32 @@
                 "value": 7.0,
                 "unit": "hour / day",
                 "label": "Fraction of usage time",
-                "source": "ecba2c85-bda"
+                "source": "9faa46c1-4d0"
             }
         }
     },
     "Network": {
-        "2d1f7003-2bc": {
+        "9a773eb3-e82": {
             "name": "Default wifi network",
-            "id": "2d1f7003-2bc",
+            "id": "9a773eb3-e82",
             "bandwidth_energy_intensity": {
                 "value": 0.05,
                 "unit": "kilowatt_hour / gigabyte",
                 "label": "bandwith energy intensity",
-                "source": "5d45813e-75a"
+                "source": "c73aca77-196"
             }
         }
     },
     "Country": {
-        "d4828520-7a7": {
+        "11d12f98-d64": {
             "name": "France",
-            "id": "d4828520-7a7",
+            "id": "11d12f98-d64",
             "short_name": "FRA",
             "average_carbon_intensity": {
                 "value": 44.0,
                 "unit": "gram / kilowatt_hour",
                 "label": "Average carbon intensity",
-                "source": "eb3a5c2c-95e",
+                "source": "e30b90ef-ed6",
                 "confidence": "high"
             },
             "timezone": {
@@ -138,9 +138,9 @@
         }
     },
     "EdgeUsagePattern": {
-        "bcd208c7-42f": {
+        "83301a3b-85a": {
             "name": "Factory sites starting up",
-            "id": "bcd208c7-42f",
+            "id": "83301a3b-85a",
             "hourly_deployment_starts": {
                 "form_inputs": {
                     "start_date": "2025-01-01",
@@ -155,7 +155,7 @@
                 "source": "user_data"
             },
             "edge_usage_journeys": [
-                "542890a5-bcb"
+                "a8e4e539-096"
             ],
             "usage_span": {
                 "value": 6.0,
@@ -163,41 +163,41 @@
                 "label": "Usage span",
                 "source": "hypothesis"
             },
-            "network": "2d1f7003-2bc",
-            "country": "d4828520-7a7"
+            "network": "9a773eb3-e82",
+            "country": "11d12f98-d64"
         }
     },
     "EdgeUsageJourney": {
-        "542890a5-bcb": {
+        "a8e4e539-096": {
             "name": "Sensor working week",
-            "id": "542890a5-bcb",
+            "id": "a8e4e539-096",
             "edge_functions": [
-                "3095016a-cf0"
+                "772b757a-84a"
             ]
         }
     },
     "EdgeFunction": {
-        "3095016a-cf0": {
+        "772b757a-84a": {
             "name": "Sensor records and uploads readings",
-            "id": "3095016a-cf0",
+            "id": "772b757a-84a",
             "recurrent_edge_device_needs": [
-                "2f8d1d39-0c0",
-                "fa322897-df6"
+                "030d3d4d-7e0",
+                "49aa7e79-470"
             ],
             "recurrent_server_needs": [
-                "1df0697a-5db"
+                "330c6fe0-297"
             ]
         }
     },
     "RecurrentEdgeProcess": {
-        "2f8d1d39-0c0": {
+        "030d3d4d-7e0": {
             "name": "Measure temperature and vibration",
-            "id": "2f8d1d39-0c0",
-            "edge_device": "1d57bce9-911",
+            "id": "030d3d4d-7e0",
+            "edge_device": "3bb8be35-73d",
             "recurrent_edge_component_needs": [
-                "ad0ae410-89f",
-                "6332ee0f-a36",
-                "701fcfda-e4a"
+                "b7b9dff0-8a6",
+                "f7407a26-a16",
+                "c638a42f-f5f"
             ],
             "recurrent_compute_needed": {
                 "form_inputs": {
@@ -224,14 +224,14 @@
                 "source": "hypothesis"
             }
         },
-        "fa322897-df6": {
+        "49aa7e79-470": {
             "name": "Keep recent readings on the sensor",
-            "id": "fa322897-df6",
-            "edge_device": "1d57bce9-911",
+            "id": "49aa7e79-470",
+            "edge_device": "3bb8be35-73d",
             "recurrent_edge_component_needs": [
-                "fb65a03b-9ed",
-                "3456a32f-df0",
-                "02345ca8-9f5"
+                "ab36dbac-7dd",
+                "634aa0af-c96",
+                "55ebeb96-e6c"
             ],
             "recurrent_compute_needed": {
                 "form_inputs": {
@@ -260,9 +260,9 @@
         }
     },
     "EdgeComputer": {
-        "1d57bce9-911": {
+        "3bb8be35-73d": {
             "name": "Factory sensor",
-            "id": "1d57bce9-911",
+            "id": "3bb8be35-73d",
             "lifespan": {
                 "value": 6.0,
                 "unit": "year",
@@ -270,11 +270,11 @@
                 "source": "hypothesis"
             },
             "components": [
-                "81b470c4-3f2",
-                "d3141d6f-4cf",
-                "cc4dddf1-00c"
+                "ac3ad688-279",
+                "bd424c8c-38f",
+                "99ddee9d-7fe"
             ],
-            "storage": "cc4dddf1-00c",
+            "storage": "99ddee9d-7fe",
             "carbon_footprint_manufacturing": {
                 "value": 60.0,
                 "unit": "kilogram",
@@ -320,9 +320,9 @@
         }
     },
     "EdgeComputerCPUComponent": {
-        "81b470c4-3f2": {
+        "ac3ad688-279": {
             "name": "Factory sensor CPU",
-            "id": "81b470c4-3f2",
+            "id": "ac3ad688-279",
             "carbon_footprint_manufacturing_per_unit": {
                 "value": 0.0,
                 "unit": "kilogram",
@@ -338,9 +338,9 @@
         }
     },
     "EdgeComputerRAMComponent": {
-        "d3141d6f-4cf": {
+        "bd424c8c-38f": {
             "name": "Factory sensor RAM",
-            "id": "d3141d6f-4cf",
+            "id": "bd424c8c-38f",
             "carbon_footprint_manufacturing_per_unit": {
                 "value": 0.0,
                 "unit": "kilogram",
@@ -368,9 +368,9 @@
         }
     },
     "EdgeStorage": {
-        "cc4dddf1-00c": {
+        "99ddee9d-7fe": {
             "name": "Sensor local storage",
-            "id": "cc4dddf1-00c",
+            "id": "99ddee9d-7fe",
             "carbon_footprint_manufacturing_per_unit": {
                 "value": 0.0,
                 "unit": "kilogram",
@@ -422,46 +422,46 @@
         }
     },
     "RecurrentEdgeProcessRAMNeed": {
-        "ad0ae410-89f": {
+        "b7b9dff0-8a6": {
             "name": "Measure temperature and vibration RAM need",
-            "id": "ad0ae410-89f",
-            "edge_component": "d3141d6f-4cf"
+            "id": "b7b9dff0-8a6",
+            "edge_component": "bd424c8c-38f"
         },
-        "fb65a03b-9ed": {
+        "ab36dbac-7dd": {
             "name": "Keep recent readings on the sensor RAM need",
-            "id": "fb65a03b-9ed",
-            "edge_component": "d3141d6f-4cf"
+            "id": "ab36dbac-7dd",
+            "edge_component": "bd424c8c-38f"
         }
     },
     "RecurrentEdgeProcessCPUNeed": {
-        "6332ee0f-a36": {
+        "f7407a26-a16": {
             "name": "Measure temperature and vibration CPU need",
-            "id": "6332ee0f-a36",
-            "edge_component": "81b470c4-3f2"
+            "id": "f7407a26-a16",
+            "edge_component": "ac3ad688-279"
         },
-        "3456a32f-df0": {
+        "634aa0af-c96": {
             "name": "Keep recent readings on the sensor CPU need",
-            "id": "3456a32f-df0",
-            "edge_component": "81b470c4-3f2"
+            "id": "634aa0af-c96",
+            "edge_component": "ac3ad688-279"
         }
     },
     "RecurrentEdgeProcessStorageNeed": {
-        "701fcfda-e4a": {
+        "c638a42f-f5f": {
             "name": "Measure temperature and vibration storage need",
-            "id": "701fcfda-e4a",
-            "edge_component": "cc4dddf1-00c"
+            "id": "c638a42f-f5f",
+            "edge_component": "99ddee9d-7fe"
         },
-        "02345ca8-9f5": {
+        "55ebeb96-e6c": {
             "name": "Keep recent readings on the sensor storage need",
-            "id": "02345ca8-9f5",
-            "edge_component": "cc4dddf1-00c"
+            "id": "55ebeb96-e6c",
+            "edge_component": "99ddee9d-7fe"
         }
     },
     "RecurrentServerNeed": {
-        "1df0697a-5db": {
+        "330c6fe0-297": {
             "name": "Upload sensor readings",
-            "id": "1df0697a-5db",
-            "edge_device": "1d57bce9-911",
+            "id": "330c6fe0-297",
+            "edge_device": "3bb8be35-73d",
             "recurrent_volume_per_edge_device": {
                 "form_inputs": {
                     "constant_value": 1,
@@ -471,13 +471,13 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "d5292201-4c9": {
+                "d0827df2-22e": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per occurrence",
                     "source": "hypothesis"
                 },
-                "d5bb471d-de4": {
+                "9c16a6c5-b91": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per occurrence",
@@ -487,23 +487,23 @@
         }
     },
     "UsageJourney": {
-        "1f264bff-a3b": {
+        "a5f27de4-2ce": {
             "name": "Analyst reviews sensor data",
-            "id": "1f264bff-a3b",
+            "id": "a5f27de4-2ce",
             "uj_steps": {
-                "09bee2be-a76": {
+                "bf22fa43-b2a": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
                     "source": "hypothesis"
                 },
-                "ca8ba11a-cc3": {
+                "f1974f25-117": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
                     "source": "hypothesis"
                 },
-                "7afe2bea-92c": {
+                "28335943-e0b": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per journey",
@@ -513,12 +513,12 @@
         }
     },
     "EdgeDeviceGroup": {
-        "bcc21609-2c0": {
+        "dbb1e0d5-537": {
             "name": "Factory site",
-            "id": "bcc21609-2c0",
+            "id": "dbb1e0d5-537",
             "sub_group_counts": {},
             "edge_device_counts": {
-                "1d57bce9-911": {
+                "3bb8be35-73d": {
                     "value": 50.0,
                     "unit": "dimensionless",
                     "label": "unnamed source",
@@ -528,9 +528,9 @@
         }
     },
     "Job": {
-        "d5292201-4c9": {
+        "d0827df2-22e": {
             "name": "Receive sensor upload",
-            "id": "d5292201-4c9",
+            "id": "d0827df2-22e",
             "data_transferred": {
                 "value": 30.0,
                 "unit": "kilobyte",
@@ -561,11 +561,11 @@
                 "label": "cpu cores needed on server Sensor data server during job processing",
                 "source": "hypothesis"
             },
-            "server": "b612658a-a54"
+            "server": "b1b73aa5-1ba"
         },
-        "d5bb471d-de4": {
+        "9c16a6c5-b91": {
             "name": "Store sensor reading",
-            "id": "d5bb471d-de4",
+            "id": "9c16a6c5-b91",
             "data_transferred": {
                 "value": 8.0,
                 "unit": "kilobyte",
@@ -596,11 +596,11 @@
                 "label": "cpu cores needed on server Sensor data server during job processing",
                 "source": "hypothesis"
             },
-            "server": "b612658a-a54"
+            "server": "b1b73aa5-1ba"
         },
-        "8cd20ee0-af7": {
+        "05877da9-5d8": {
             "name": "Open analysis dashboard",
-            "id": "8cd20ee0-af7",
+            "id": "05877da9-5d8",
             "data_transferred": {
                 "value": 800.0,
                 "unit": "kilobyte",
@@ -631,11 +631,11 @@
                 "label": "cpu cores needed on server Sensor data server during job processing",
                 "source": "hypothesis"
             },
-            "server": "b612658a-a54"
+            "server": "b1b73aa5-1ba"
         },
-        "99db170c-4c5": {
+        "6ab06776-8f8": {
             "name": "Load recent sensor readings",
-            "id": "99db170c-4c5",
+            "id": "6ab06776-8f8",
             "data_transferred": {
                 "value": 2.0,
                 "unit": "megabyte",
@@ -666,11 +666,11 @@
                 "label": "cpu cores needed on server Sensor data server during job processing",
                 "source": "hypothesis"
             },
-            "server": "b612658a-a54"
+            "server": "b1b73aa5-1ba"
         },
-        "f0099cea-43e": {
+        "c89f63f7-889": {
             "name": "Prepare daily analysis report",
-            "id": "f0099cea-43e",
+            "id": "c89f63f7-889",
             "data_transferred": {
                 "value": 1.0,
                 "unit": "megabyte",
@@ -701,13 +701,13 @@
                 "label": "cpu cores needed on server Sensor data server during job processing",
                 "source": "hypothesis"
             },
-            "server": "b612658a-a54"
+            "server": "b1b73aa5-1ba"
         }
     },
     "BoaviztaCloudServer": {
-        "b612658a-a54": {
+        "b1b73aa5-1ba": {
             "name": "Sensor data server",
-            "id": "b612658a-a54",
+            "id": "b1b73aa5-1ba",
             "lifespan": {
                 "value": 6.0,
                 "unit": "year",
@@ -765,7 +765,7 @@
                 "value": null,
                 "label": "User defined number of instances"
             },
-            "storage": "cbe8414f-d99",
+            "storage": "fe667644-8e3",
             "provider": {
                 "value": "scaleway",
                 "label": "Cloud provider",
@@ -780,9 +780,9 @@
         }
     },
     "Storage": {
-        "cbe8414f-d99": {
+        "fe667644-8e3": {
             "name": "Sensor readings storage",
-            "id": "cbe8414f-d99",
+            "id": "fe667644-8e3",
             "power": {
                 "value": 0.0,
                 "unit": "watt",
@@ -838,9 +838,9 @@
         }
     },
     "UsageJourneyStep": {
-        "09bee2be-a76": {
+        "bf22fa43-b2a": {
             "name": "Open the dashboard",
-            "id": "09bee2be-a76",
+            "id": "bf22fa43-b2a",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -848,7 +848,7 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "8cd20ee0-af7": {
+                "05877da9-5d8": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
@@ -856,9 +856,9 @@
                 }
             }
         },
-        "ca8ba11a-cc3": {
+        "f1974f25-117": {
             "name": "Review recent readings",
-            "id": "ca8ba11a-cc3",
+            "id": "f1974f25-117",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -866,7 +866,7 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "99db170c-4c5": {
+                "6ab06776-8f8": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",
@@ -874,9 +874,9 @@
                 }
             }
         },
-        "7afe2bea-92c": {
+        "28335943-e0b": {
             "name": "Create a daily report",
-            "id": "7afe2bea-92c",
+            "id": "28335943-e0b",
             "user_time_spent": {
                 "value": 1.0,
                 "unit": "minute",
@@ -884,7 +884,7 @@
                 "source": "hypothesis"
             },
             "jobs": {
-                "f0099cea-43e": {
+                "c89f63f7-889": {
                     "value": 1.0,
                     "unit": "dimensionless",
                     "label": "Times per step",

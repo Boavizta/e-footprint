@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork_77572c {
+                 width: 1800px;
+                 height: 900px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork_77572c" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork_77572c');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": null, "id": "Total energy consumed across usage patterns", "label": "Total energy\nconsumed across\nusage patterns", "shape": "dot", "size": 15, "title": "Total energy consumed across usage patterns\n=\nHourly energy consumed by instances for Office building rollout\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=17.4 mWh, last=17.4 mWh, mean=288 Wh, min=17.4 mWh, max=460 Wh, std=127 Wh\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=17.4 mWh, last=17.4 mWh, mean=288 Wh, min=17.4 mWh, max=460 Wh, std=127 Wh", "x": 0.0, "y": 1350}, {"color": null, "id": "Hourly energy consumed by instances for Office building rollout", "label": "Hourly energy\nconsumed by\ninstances for Office\nbuilding rollout", "shape": "dot", "size": 15, "title": "Hourly energy consumed by instances for Office building rollout\n=\n(Hourly energy consumed by per edge device for Office building rollout + Hourly\nenergy consumed by per edge device for Office building rollout + Hourly energy\nconsumed by per edge device for Office building rollout) * Total nb per ensemble\n=\n(87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=7.99 mWh, last=7.99 mWh, mean=143 Wh, min=7.99 mWh, max=248 Wh, std=70.3\nWh + 87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=5.71 mWh, last=5.71 mWh, mean=80 Wh, min=5.71 mWh, max=100 Wh, std=30.5 Wh\n+ 87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=3.65 mWh, last=3.65 mWh, mean=64.9 Wh, min=3.65 mWh, max=112 Wh, std=31.7\nWh) * 1\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=17.4 mWh, last=17.4 mWh, mean=288 Wh, min=17.4 mWh, max=460 Wh, std=127 Wh", "x": 0.0, "y": 1200}, {"color": null, "id": "Hourly energy consumed by per edge device for Office building rollout", "label": "Hourly energy\nconsumed by per edge\ndevice for Office\nbuilding rollout", "shape": "dot", "size": 15, "title": "Hourly energy consumed by per edge device for Office building rollout\n=\nHourly nb of deployments in parallel * Unitary power for Office building rollout\n* one hour\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.00228 , last=0.00228 , mean=32 , min=0.00228 , max=40 , std=12.2 * 87647\nvalues from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00: first=3.5 W,\nlast=3.5 W, mean=4.46 W, min=3.5 W, max=6.2 W, std=1.29 W * 1 h\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=7.99 mWh, last=7.99 mWh, mean=143 Wh, min=7.99 mWh, max=248 Wh, std=70.3\nWh", "x": -337.5, "y": 1050}, {"color": null, "id": "Hourly nb of deployments in parallel", "label": "Hourly nb of\ndeployments in\nparallel", "shape": "dot", "size": 15, "title": "Hourly nb of deployments in parallel\n=\nHourly nb of deployment starts (UTC) hourly occurrences average Usage span\n=\n17520 values from 2026-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00228 , last=0.00228 , mean=0.00228 , min=0.00228 , max=0.00228 , std=0\nhourly occurrences average 8 yr\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.00228 , last=0.00228 , mean=32 , min=0.00228 , max=40 , std=12.2", "x": -385.7142857142857, "y": 450}, {"color": null, "id": "Hourly nb of deployment starts (UTC)", "label": "Hourly nb of\ndeployment starts\n(UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of deployment starts (UTC)\n=\nHourly nb of deployment starts converted to UTC from Timezone\n=\n17520 values from 2026-01-01 00:00:00 to 2028-01-01 00:00:00: first=0.00228 ,\nlast=0.00228 , mean=0.00228 , min=0.00228 , max=0.00228 , std=0 converted to UTC\nfrom Europe/Berlin\n=\n17520 values from 2026-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.00228 , last=0.00228 , mean=0.00228 , min=0.00228 , max=0.00228 , std=0", "x": -540.0, "y": 300}, {"color": "darkred", "id": "Hourly nb of deployment starts", "label": "Hourly nb of\ndeployment starts", "shape": "dot", "size": 15, "title": "Hourly nb of deployment starts = 17520 values from 2026-01-01 00:00:00 to\n2028-01-01 00:00:00: first=0.00228 , last=0.00228 , mean=0.00228 , min=0.00228 ,\nmax=0.00228 , std=0", "x": -337.5, "y": 150}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Berlin", "x": 337.5, "y": 150}, {"color": "darkred", "id": "Usage span", "label": "Usage span", "shape": "dot", "size": 15, "title": "Usage span = 8 yr", "x": -270.0, "y": 300}, {"color": null, "id": "Unitary power for Office building rollout", "label": "Unitary power for\nOffice building\nrollout", "shape": "dot", "size": 15, "title": "Unitary power for Office building rollout\n=\n((Hourly compute need for Office building rollout + Base compute consumption) /\nCompute) * (Power - Idle power) + Idle power\n=\n((87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.3 cpu core, last=0.3 cpu core, mean=0.621 cpu core, min=0.3 cpu core,\nmax=1.2 cpu core, std=0.431 cpu core + 0.2 cpu core) / 2 cpu core) * (8 W - 2 W)\n+ 2 W\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=3.5 W, last=3.5 W, mean=4.46 W, min=3.5 W, max=6.2 W, std=1.29 W", "x": -506.25, "y": 900}, {"color": null, "id": "Hourly compute need for Office building rollout", "label": "Hourly compute need\nfor Office building\nrollout", "shape": "dot", "size": 15, "title": "Hourly compute need for Office building rollout\n=\nUnitary hourly need for Office building rollout logically dependent on Available\ncompute per instance\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.3 cpu core, last=0.3 cpu core, mean=0.621 cpu core, min=0.3 cpu core,\nmax=1.2 cpu core, std=0.431 cpu core logically dependent on 1.8 cpu core\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.3 cpu core, last=0.3 cpu core, mean=0.621 cpu core, min=0.3 cpu core,\nmax=1.2 cpu core, std=0.431 cpu core", "x": -600.0, "y": 750}, {"color": null, "id": "Unitary hourly need for Office building rollout", "label": "Unitary hourly need\nfor Office building\nrollout", "shape": "dot", "size": 15, "title": "Unitary hourly need for Office building rollout\n=\n(Recurrent need expanded over timespan Hourly nb of deployments in parallel\nconverted to UTC from Timezone) * Occurrences within Office building rollout\n=\n(168 values: first=0.3 cpu core, last=0.3 cpu core, mean=0.621 cpu core, min=0.3\ncpu core, max=1.2 cpu core, std=0.431 cpu core expanded over timespan 87647\nvalues from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.00228 , last=0.00228 , mean=32 , min=0.00228 , max=40 , std=12.2\nconverted to UTC from Europe/Berlin) * 1\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.3 cpu core, last=0.3 cpu core, mean=0.621 cpu core, min=0.3 cpu core,\nmax=1.2 cpu core, std=0.431 cpu core", "x": -590.625, "y": 600}, {"color": "darkred", "id": "Recurrent need", "label": "Recurrent need", "shape": "dot", "size": 15, "title": "Recurrent need = 168 values: first=0.3 cpu core, last=0.3 cpu core, mean=0.621\ncpu core, min=0.3 cpu core, max=1.2 cpu core, std=0.431 cpu core", "x": -578.5714285714287, "y": 450}, {"color": null, "id": "Available compute per instance", "label": "Available compute\nper instance", "shape": "dot", "size": 15, "title": "Available compute per instance\n=\nCompute - Base compute consumption\n=\n2 cpu core - 0.2 cpu core\n=\n1.8 cpu core", "x": -421.875, "y": 600}, {"color": null, "id": "Compute", "label": "Compute", "shape": "dot", "size": 15, "title": "Compute\n=\nCompute per unit * Number of units\n=\n2 cpu core * 1\n=\n2 cpu core", "x": -192.85714285714286, "y": 450}, {"color": "darkred", "id": "Compute per unit", "label": "Compute per unit", "shape": "dot", "size": 15, "title": "Compute per unit = 2 cpu core", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Number of units", "label": "Number of units", "shape": "dot", "size": 15, "title": "Number of units = 1", "x": 270.0, "y": 300}, {"color": "darkred", "id": "Base compute consumption", "label": "Base compute\nconsumption", "shape": "dot", "size": 15, "title": "Base compute consumption = 0.2 cpu core", "x": 0.0, "y": 450}, {"color": null, "id": "Power", "label": "Power", "shape": "dot", "size": 15, "title": "Power\n=\nPower per unit * Number of units\n=\n8 W * 1\n=\n8 W", "x": -150.0, "y": 750}, {"color": "darkred", "id": "Power per unit", "label": "Power per unit", "shape": "dot", "size": 15, "title": "Power per unit = 8 W", "x": -84.375, "y": 600}, {"color": null, "id": "Idle power", "label": "Idle power", "shape": "dot", "size": 15, "title": "Idle power\n=\nIdle power per unit * Number of units\n=\n2 W * 1\n=\n2 W", "x": 0.0, "y": 750}, {"color": "darkred", "id": "Idle power per unit", "label": "Idle power per unit", "shape": "dot", "size": 15, "title": "Idle power per unit = 2 W", "x": 84.375, "y": 600}, {"color": null, "id": "Hourly RAM need for Office building rollout", "label": "Hourly RAM need for\nOffice building\nrollout", "shape": "dot", "size": 15, "title": "Hourly RAM need for Office building rollout\n=\nUnitary hourly need for Office building rollout logically dependent on Available\nRAM per instance\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=2 GB ram, last=2 GB ram, mean=2 GB ram, min=2 GB ram, max=2 GB ram, std=0\nlogically dependent on 3 GB ram\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=2 GB ram, last=2 GB ram, mean=2 GB ram, min=2 GB ram, max=2 GB ram, std=0", "x": 150.0, "y": 750}, {"color": null, "id": "Available RAM per instance", "label": "Available RAM per\ninstance", "shape": "dot", "size": 15, "title": "Available RAM per instance\n=\nRAM - Base RAM consumption\n=\n4 GB ram - 1 GB ram\n=\n3 GB ram", "x": 253.125, "y": 600}, {"color": null, "id": "RAM", "label": "RAM", "shape": "dot", "size": 15, "title": "RAM\n=\nRAM per unit * Number of units\n=\n4 GB ram * 1\n=\n4 GB ram", "x": 192.85714285714286, "y": 450}, {"color": "darkred", "id": "RAM per unit", "label": "RAM per unit", "shape": "dot", "size": 15, "title": "RAM per unit = 4 GB ram", "x": 540.0, "y": 300}, {"color": "darkred", "id": "Base RAM consumption", "label": "Base RAM consumption", "shape": "dot", "size": 15, "title": "Base RAM consumption = 1 GB ram", "x": 385.7142857142857, "y": 450}, {"color": null, "id": "no value", "label": "no value", "shape": "dot", "size": 15, "title": "no value = no value", "x": -168.75, "y": 900}, {"color": null, "id": "Hourly workload for Office building rollout", "label": "Hourly workload for\nOffice building\nrollout", "shape": "dot", "size": 15, "title": "Hourly workload for Office building rollout\n=\nUnitary hourly need for Office building rollout\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.2 , last=0.2 , mean=0.343 , min=0.2 , max=0.6 , std=0.192\n=\n87647 values from 2026-01-01 00:00:00+00:00 to 2035-12-31 23:00:00+00:00:\nfirst=0.2 , last=0.2 , mean=0.343 , min=0.2 , max=0.6 , std=0.192", "x": 600.0, "y": 750}, {"color": null, "id": "Total nb per ensemble", "label": "Total nb per\nensemble", "shape": "dot", "size": 15, "title": "Total nb per ensemble\n=\nunnamed source * root group count of 1\n=\n1 * 1\n=\n1", "x": 337.5, "y": 1050}, {"color": "darkred", "id": "unnamed source", "label": "unnamed source", "shape": "dot", "size": 15, "title": "unnamed source = 1", "x": 168.75, "y": 900}, {"color": null, "id": "root group count of 1", "label": "root group count of\n1", "shape": "dot", "size": 15, "title": "root group count of 1 = 1", "x": 506.25, "y": 900}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Hourly energy consumed by instances for Office building rollout", "to": "Total energy consumed across usage patterns"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Office building rollout", "to": "Hourly energy consumed by instances for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Unitary power for Office building rollout", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly compute need for Office building rollout", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Unitary hourly need for Office building rollout", "to": "Hourly compute need for Office building rollout"}, {"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Available compute per instance", "to": "Hourly compute need for Office building rollout"}, {"arrows": "to", "from": "Compute", "to": "Available compute per instance"}, {"arrows": "to", "from": "Compute per unit", "to": "Compute"}, {"arrows": "to", "from": "Number of units", "to": "Compute"}, {"arrows": "to", "from": "Base compute consumption", "to": "Available compute per instance"}, {"arrows": "to", "from": "Base compute consumption", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Compute", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Compute per unit", "to": "Compute"}, {"arrows": "to", "from": "Number of units", "to": "Compute"}, {"arrows": "to", "from": "Power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Power per unit", "to": "Power"}, {"arrows": "to", "from": "Number of units", "to": "Power"}, {"arrows": "to", "from": "Idle power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Idle power per unit", "to": "Idle power"}, {"arrows": "to", "from": "Number of units", "to": "Idle power"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Office building rollout", "to": "Hourly energy consumed by instances for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Unitary power for Office building rollout", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly RAM need for Office building rollout", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Unitary hourly need for Office building rollout", "to": "Hourly RAM need for Office building rollout"}, {"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Available RAM per instance", "to": "Hourly RAM need for Office building rollout"}, {"arrows": "to", "from": "RAM", "to": "Available RAM per instance"}, {"arrows": "to", "from": "RAM per unit", "to": "RAM"}, {"arrows": "to", "from": "Number of units", "to": "RAM"}, {"arrows": "to", "from": "Base RAM consumption", "to": "Available RAM per instance"}, {"arrows": "to", "from": "Base RAM consumption", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "RAM", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "RAM per unit", "to": "RAM"}, {"arrows": "to", "from": "Number of units", "to": "RAM"}, {"arrows": "to", "from": "Power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Power per unit", "to": "Power"}, {"arrows": "to", "from": "Number of units", "to": "Power"}, {"arrows": "to", "from": "Idle power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Idle power per unit", "to": "Idle power"}, {"arrows": "to", "from": "Number of units", "to": "Idle power"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Office building rollout", "to": "Hourly energy consumed by instances for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "no value", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly energy consumed by per edge device for Office building rollout", "to": "Hourly energy consumed by instances for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Unitary power for Office building rollout", "to": "Hourly energy consumed by per edge device for Office building rollout"}, {"arrows": "to", "from": "Hourly workload for Office building rollout", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Unitary hourly need for Office building rollout", "to": "Hourly workload for Office building rollout"}, {"arrows": "to", "from": "Recurrent need", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployments in parallel", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Hourly nb of deployment starts (UTC)", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Hourly nb of deployment starts", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of deployment starts (UTC)"}, {"arrows": "to", "from": "Usage span", "to": "Hourly nb of deployments in parallel"}, {"arrows": "to", "from": "Timezone", "to": "Unitary hourly need for Office building rollout"}, {"arrows": "to", "from": "Power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Power per unit", "to": "Power"}, {"arrows": "to", "from": "Number of units", "to": "Power"}, {"arrows": "to", "from": "Idle power", "to": "Unitary power for Office building rollout"}, {"arrows": "to", "from": "Idle power per unit", "to": "Idle power"}, {"arrows": "to", "from": "Number of units", "to": "Idle power"}, {"arrows": "to", "from": "Total nb per ensemble", "to": "Hourly energy consumed by instances for Office building rollout"}, {"arrows": "to", "from": "unnamed source", "to": "Total nb per ensemble"}, {"arrows": "to", "from": "root group count of 1", "to": "Total nb per ensemble"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": false,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

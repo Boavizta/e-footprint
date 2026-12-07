@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork_360bfb {
+                 width: 1800px;
+                 height: 900px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork_360bfb" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork_360bfb');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly average occurrences across usage patterns", "label": "Hourly average\noccurrences across\nusage patterns", "shape": "dot", "size": 15, "title": "Hourly average occurrences across usage patterns\n=\nAverage hourly occurrences in Video production users\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.000167 , last=0.000167 , mean=0.000167 , min=0.000167 , max=0.000167 ,\nstd=0\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.000167 , last=0.000167 , mean=0.000167 , min=0.000167 , max=0.000167 ,\nstd=0", "x": 0.0, "y": 1200}, {"color": null, "id": "Average hourly occurrences in Video production users", "label": "Average hourly\noccurrences in Video\nproduction users", "shape": "dot", "size": 15, "title": "Average hourly occurrences in Video production users\n=\nHourly occurrences in Video production users hourly occurrences average\nEcologits generation_latency for seedance-1.5-pro\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.0178 , last=0.0178 , mean=0.0178 , min=0.0178 , max=0.0178 , std=0\nhourly occurrences average 33.8 s\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.000167 , last=0.000167 , mean=0.000167 , min=0.000167 , max=0.000167 ,\nstd=0", "x": 0.0, "y": 1050}, {"color": null, "id": "Hourly occurrences in Video production users", "label": "Hourly occurrences\nin Video production\nusers", "shape": "dot", "size": 15, "title": "Hourly occurrences in Video production users\n=\n(Hourly nb of pattern occurrences (UTC) shifted by Times per journey * Time\nspent by user) * unnamed source * Times per journey * Times per step\n=\n(8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.00594 , last=0.00594 , mean=0.00594 , min=0.00594 , max=0.00594 , std=0\nshifted by 1 * 5 min) * 1 * 1 * 3\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.0178 , last=0.0178 , mean=0.0178 , min=0.0178 , max=0.0178 , std=0", "x": 0.0, "y": 900}, {"color": null, "id": "Hourly nb of pattern occurrences (UTC)", "label": "Hourly nb of pattern\noccurrences (UTC)", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences (UTC)\n=\nHourly nb of pattern occurrences converted to UTC from Timezone\n=\n8760 values from 2026-01-01 00:00:00 to 2027-01-01 00:00:00: first=0.00594 ,\nlast=0.00594 , mean=0.00594 , min=0.00594 , max=0.00594 , std=0 converted to UTC\nfrom Europe/Paris\n=\n8760 values from 2026-01-01 00:00:00+00:00 to 2027-01-01 00:00:00+00:00:\nfirst=0.00594 , last=0.00594 , mean=0.00594 , min=0.00594 , max=0.00594 , std=0", "x": -437.50000000000006, "y": 750}, {"color": "gold", "id": "Hourly nb of pattern occurrences", "label": "Hourly nb of pattern\noccurrences", "shape": "dot", "size": 15, "title": "Hourly nb of pattern occurrences = 8760 values from 2026-01-01 00:00:00 to\n2027-01-01 00:00:00: first=0.00594 , last=0.00594 , mean=0.00594 , min=0.00594 ,\nmax=0.00594 , std=0", "x": -350.0, "y": 600}, {"color": "gold", "id": "Timezone", "label": "Timezone", "shape": "dot", "size": 15, "title": "Timezone = Europe/Paris", "x": 0.0, "y": 600}, {"color": "darkred", "id": "Times per journey", "label": "Times per journey", "shape": "dot", "size": 15, "title": "Times per journey = 1", "x": -262.5, "y": 750}, {"color": "darkred", "id": "Time spent by user", "label": "Time spent by user", "shape": "dot", "size": 15, "title": "Time spent by user = 5 min", "x": -87.5, "y": 750}, {"color": "darkred", "id": "unnamed source", "label": "unnamed source", "shape": "dot", "size": 15, "title": "unnamed source = 1", "x": 87.5, "y": 750}, {"color": "darkred", "id": "Times per step", "label": "Times per step", "shape": "dot", "size": 15, "title": "Times per step = 3", "x": 262.5, "y": 750}, {"color": null, "id": "Ecologits generation_latency for seedance-1.5-pro", "label": "Ecologits\ngeneration_latency\nfor seedance-1.5-pro", "shape": "dot", "size": 15, "title": "Ecologits generation_latency for seedance-1.5-pro\n=\nduplicate (Ecologits generation_latency for seedance-1.5-pro)\n=\nduplicate (33.8 s)\n=\n33.8 s", "x": 437.50000000000006, "y": 750}, {"color": null, "id": "Ecologits video impacts", "label": "Ecologits video\nimpacts", "shape": "dot", "size": 15, "title": "Ecologits video impacts\n=\nResolution compute impacts with EcoLogits compute_video_impacts_dag function\nVideo duration logically dependent on Generates audio logically dependent on\nDatacenter PUE for bytedance logically dependent on Average carbon intensity of\nelectricity mix for bytedance logically dependent on Provider logically\ndependent on Model used\n=\n720p (1280 x 720) compute impacts with EcoLogits compute_video_impacts_dag\nfunction 8 s logically dependent on False logically dependent on 1.2 logically\ndependent on 0.497 kg/kWh logically dependent on bytedance logically dependent\non seedance-1.5-pro\n=\n{\u0027video_width\u0027: 1280.0, \u0027video_height\u0027: 720.0, \u0027video_frames...", "x": 350.0, "y": 600}, {"color": "darkred", "id": "Resolution", "label": "Resolution", "shape": "dot", "size": 15, "title": "Resolution = 720p (1280 x 720)", "x": -450.0, "y": 450}, {"color": "darkred", "id": "Video duration", "label": "Video duration", "shape": "dot", "size": 15, "title": "Video duration = 8 s", "x": -300.0, "y": 450}, {"color": "darkred", "id": "Generates audio", "label": "Generates audio", "shape": "dot", "size": 15, "title": "Generates audio = False", "x": -150.0, "y": 450}, {"color": null, "id": "Datacenter PUE for bytedance", "label": "Datacenter PUE for\nbytedance", "shape": "dot", "size": 15, "title": "Datacenter PUE for bytedance\n=\nquery EcoLogits video provider config (Provider)\n=\nquery EcoLogits video provider config (bytedance)\n=\n1.2", "x": 0.0, "y": 450}, {"color": "darkred", "id": "Provider", "label": "Provider", "shape": "dot", "size": 15, "title": "Provider = bytedance", "x": 0.0, "y": 150}, {"color": null, "id": "Average carbon intensity of electricity mix for bytedance", "label": "Average carbon\nintensity of\nelectricity mix for\nbytedance", "shape": "dot", "size": 15, "title": "Average carbon intensity of electricity mix for bytedance\n=\nquery EcoLogits electricity mix repository with datacenter location (Datacenter\nlocation for bytedance)\n=\nquery EcoLogits electricity mix repository with datacenter location (SGP)\n=\n0.497 kg/kWh", "x": 150.0, "y": 450}, {"color": null, "id": "Datacenter location for bytedance", "label": "Datacenter location\nfor bytedance", "shape": "dot", "size": 15, "title": "Datacenter location for bytedance\n=\nquery EcoLogits video provider config (Provider)\n=\nquery EcoLogits video provider config (bytedance)\n=\nSGP", "x": 0.0, "y": 300}, {"color": "darkred", "id": "Model used", "label": "Model used", "shape": "dot", "size": 15, "title": "Model used = seedance-1.5-pro", "x": 450.0, "y": 450}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "Average hourly occurrences in Video production users", "to": "Hourly average occurrences across usage patterns"}, {"arrows": "to", "from": "Hourly occurrences in Video production users", "to": "Average hourly occurrences in Video production users"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences (UTC)", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "Hourly nb of pattern occurrences", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Timezone", "to": "Hourly nb of pattern occurrences (UTC)"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "Time spent by user", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "unnamed source", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "Times per journey", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "Times per step", "to": "Hourly occurrences in Video production users"}, {"arrows": "to", "from": "Ecologits generation_latency for seedance-1.5-pro", "to": "Average hourly occurrences in Video production users"}, {"arrows": "to", "from": "Ecologits generation_latency for seedance-1.5-pro", "to": "Ecologits generation_latency for seedance-1.5-pro"}, {"arrows": "to", "from": "Ecologits video impacts", "to": "Ecologits generation_latency for seedance-1.5-pro"}, {"arrows": "to", "from": "Resolution", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Video duration", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Generates audio", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Datacenter PUE for bytedance", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Provider", "to": "Datacenter PUE for bytedance"}, {"arrows": "to", "from": "Average carbon intensity of electricity mix for bytedance", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Datacenter location for bytedance", "to": "Average carbon intensity of electricity mix for bytedance"}, {"arrows": "to", "from": "Provider", "to": "Datacenter location for bytedance"}, {"arrows": "to", "from": "Provider", "to": "Ecologits video impacts"}, {"arrows": "to", "from": "Model used", "to": "Ecologits video impacts"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": false,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

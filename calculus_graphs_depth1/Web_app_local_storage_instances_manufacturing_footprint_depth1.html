@@ -31,7 +31,7 @@
         </center>
         <style type="text/css">
 
-             #mynetwork_5f1063 {
+             #mynetwork_86d6b8 {
                  width: 760px;
                  height: 300px;
                  background-color: #ffffff;
@@ -53,7 +53,7 @@
         <div class="card" style="width: 100%">
             
             
-            <div id="mynetwork_5f1063" class="card-body"></div>
+            <div id="mynetwork_86d6b8" class="card-body"></div>
         </div>
 
         
@@ -83,12 +83,12 @@
 
               // This method is responsible for drawing the graph, returns the drawn network
               function drawGraph() {
-                  var container = document.getElementById('mynetwork_5f1063');
+                  var container = document.getElementById('mynetwork_86d6b8');
 
                   
 
                   // parsing and collecting nodes and edges from the python
-                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 160 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": 0.0, "y": 1650}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -250.0, "y": 1500}, {"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 1500}, {"color": "darkred", "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 250.0, "y": 1500}]);
+                  nodes = new vis.DataSet([{"color": null, "id": "Hourly instances manufacturing footprint", "label": "Hourly instances\nmanufacturing\nfootprint", "shape": "dot", "size": 15, "title": "Hourly instances manufacturing footprint\n=\nHourly number of instances * Carbon footprint * one hour / Lifespan\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0 * 160 kg * 1 h / 6 yr\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=3.04 g, last=3.04 g, mean=3.04 g, min=3.04 g, max=3.04 g, std=0.000466 mg", "x": 0.0, "y": 1650}, {"color": null, "id": "Hourly number of instances", "label": "Hourly number of\ninstances", "shape": "dot", "size": 15, "title": "Hourly number of instances\n=\nceil (Hourly raw number of instances) logically dependent on User defined number\nof instances logically dependent on Server type\n=\nceil (26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=0.001 , last=0.001 , mean=0.001 , min=0.001 , max=0.001 , std=0) logically\ndependent on no value logically dependent on autoscaling\n=\n26280 values from 2025-01-01 00:00:00+00:00 to 2028-01-01 00:00:00+00:00:\nfirst=1 , last=1 , mean=1 , min=1 , max=1 , std=0", "x": -250.0, "y": 1500}, {"color": null, "id": "Carbon footprint", "label": "Carbon footprint", "shape": "dot", "size": 15, "title": "Carbon footprint\n=\nManufacturing carbon footprint per storage capacity * Storage capacity\n=\n160 kg/TB stored * 1 TB stored\n=\n160 kg", "x": 0.0, "y": 1500}, {"color": null, "id": "Lifespan", "label": "Lifespan", "shape": "dot", "size": 15, "title": "Lifespan = 6 yr", "x": 250.0, "y": 1500}]);
                   edges = new vis.DataSet([{"arrows": "to", "from": "Hourly number of instances", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Carbon footprint", "to": "Hourly instances manufacturing footprint"}, {"arrows": "to", "from": "Lifespan", "to": "Hourly instances manufacturing footprint"}]);
 
                   nodeColors = {};

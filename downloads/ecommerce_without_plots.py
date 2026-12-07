@@ -15,6 +15,12 @@
 # The values are illustrative. Both countries use the same laptop, network and
 # shopping journey; their electricity mixes differ. Use measurements for your
 # service when turning this example into an assessment.
+#
+# ## Before running
+#
+# Install `efootprint`. Server sizing calls https://api.boavizta.org by default.
+# For offline execution, install `efootprint[boaviztapi]` and set
+# `USE_BOAVIZTAPI_PACKAGE=1`.
 
 # %% [markdown]
 # ## Read the modeling inputs
@@ -30,6 +36,9 @@
 # that are not numeric quantities.
 
 # %% {"tags": ["section:imports"]}
+import json
+
+from efootprint.api_utils.json_to_system import load_system, load_systems
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
 from efootprint.constants.units import u
@@ -78,17 +87,22 @@ include_calculated_values = False
 # Idle power defaults to zero in this example; replace that assumption with a
 # measurement when accounting for idle electricity. Storage accounts for its own
 # hardware and energy, so those volumes should not be counted again on the server.
+# Each model object owns its own explainable input. Reuse this quantity, then wrap
+# it separately for each server. The database lifespan is copied to web storage
+# as a snapshot, so changing one storage object leaves the other independent.
 
 # %% {"tags": ["section:database"]}
+grid_intensity = 100 * u.g / u.kWh
 db_storage = Storage.from_defaults(
-    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored))
+    "Product database storage", base_storage_need=SourceValue(200 * u.GB_stored),
+    lifespan=SourceValue(6 * u.years))
 db_server = BoaviztaCloudServer.from_defaults(
     "Product database server", server_type=ServerTypes.on_premise(),
     provider=SourceObject("scaleway"),
     instance_type=SourceObject("ent1-l"),
     base_ram_consumption=SourceValue(2 * u.GB_ram),
     base_compute_consumption=SourceValue(0.1 * u.cpu_core),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    average_carbon_intensity=SourceValue(grid_intensity),
     storage=db_storage)
 
 # %% [markdown] {"tags": ["section:database"]}
@@ -140,14 +154,15 @@ write_order = Job(
 
 # %% {"tags": ["section:web"]}
 web_storage = Storage.from_defaults(
-    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored))
+    "Web app local storage", base_storage_need=SourceValue(1 * u.GB_stored),
+    lifespan=db_storage.lifespan.copy())
 web_server = BoaviztaCloudServer.from_defaults(
     "Web application server", server_type=ServerTypes.autoscaling(),
     provider=SourceObject("scaleway"),
     instance_type=SourceObject("ent1-s"),
     base_ram_consumption=SourceValue(4 * u.GB_ram),
     base_compute_consumption=SourceValue(0.2 * u.cpu_core),
-    average_carbon_intensity=SourceValue(100 * u.g / u.kWh),
+    average_carbon_intensity=SourceValue(grid_intensity),
     storage=web_storage)
 
 # %% [markdown] {"tags": ["section:web"]}
@@ -352,6 +367,10 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 #
 # Open the single-model file to inspect or edit one scenario, or the comparison
 # file to examine the change side by side.
+# In Python, `load_system` returns the single `System`; `load_systems` returns the
+# comparison systems in file order, with the reference first. Use
+# `load_system_document` when you need every reconstructed object and the upgraded
+# document as well.
 
 # %%
 from efootprint.api_utils.system_to_json import (
@@ -370,3 +389,21 @@ systems_to_json(
     [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 )
 print("Exported model and reference-first comparison to", output_dir)
+
+# %% [markdown]
+# ## Reopen the exported models in Python
+#
+# The exported JSON can be read into dictionaries and loaded back into model
+# objects. Read the single model and comparison separately, then inspect each
+# loaded system's period footprint. The first comparison system remains the
+# reference and the second is the smaller-page variant.
+
+# %%
+single_document = json.loads((output_dir / "ecommerce.json").read_text())
+comparison_document = json.loads((output_dir / "ecommerce_comparison.json").read_text())
+reopened_system = load_system(single_document)
+reopened_comparison = load_systems(comparison_document)
+
+print("Reopened model:", reopened_system.total_footprint.sum().display_quantity)
+print("Comparison reference:", reopened_comparison[0].total_footprint.sum().display_quantity)
+print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum().display_quantity)
