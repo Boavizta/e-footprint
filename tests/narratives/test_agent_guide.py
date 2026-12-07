@@ -10,7 +10,7 @@ from comprehension_harness.python.declare import canonical, narrative, titled
 from efootprint.agent_guide.__main__ import main
 
 
-@titled("agent-guidance#command: An unknown name lists every available lookup, ordered by similarity, without a traceback [unknown-name-helps]")
+@titled("An unknown name lists every available lookup, ordered by similarity, without a traceback")
 def test_unknown_lookup(capsys):
     import difflib
     from efootprint.agent_guide.reference import LOOKUP_CLASSES
@@ -24,7 +24,7 @@ def test_unknown_lookup(capsys):
     assert captured.err.splitlines() == ["Unknown lookup 'Servre'. Available names, closest first:", *expected]
 
 
-@titled("agent-guidance#class-reference: Every modeling class, including abstract canonical classes, renders in-process without constructing a model [every-class-answers]")
+@titled("Every modeling class, including abstract canonical classes, renders in-process without constructing a model")
 def test_every_modeling_class_answers(monkeypatch):
     from efootprint.abstract_modeling_classes.modeling_object import AfterInitMeta
     from efootprint.abstract_modeling_classes.reactive_core import computed_slots
@@ -53,7 +53,7 @@ def test_every_modeling_class_answers(monkeypatch):
         assert not re.search(r"\{(?:class|param|calc|doc):", output)
 
 
-@titled("agent-guidance#canonical-topics: Topics preserve published prose and Python blocks in order, allowing for link presentation and omitted outputs and plots [one-text-per-topic]")
+@titled("Topics preserve published prose and Python blocks in order, allowing for link presentation and omitted outputs and plots")
 def test_shared_topic_text():
     from efootprint.agent_guide.reference import render_lookup_links
     from efootprint.agent_guide.topics import DOC_TOPICS, EXPLANATION_TOPICS, TOPIC_PATHS, read_topic
@@ -86,7 +86,7 @@ def test_shared_topic_text():
     assert "value = '{class:Server}'" in rendered
 
 
-@titled("agent-guidance#guide-assembly: The default guide preserves canonical prose and every tutorial Python block in order [one-text-per-explanation]")
+@titled("The default guide preserves canonical prose and every tutorial Python block in order")
 def test_canonical_guide_sections():
     from pathlib import Path
     from efootprint.agent_guide.guide import read_bug_report_checklist, render_guide
@@ -118,7 +118,7 @@ def test_canonical_guide_sections():
     assert 'write_text(render_guide(target="website"))' in source
 
 
-@titled("agent-guidance#guide-assembly: Installed links resolve locally, including Smart building links from Industrial IoT and Edge hardware [references-resolve]")
+@titled("Installed links resolve locally, including Smart building links from Industrial IoT and Edge hardware")
 def test_emitted_lookups(capsys):
     from efootprint.agent_guide.guide import render_guide
     from efootprint.agent_guide.reference import LOOKUP_CLASSES, render_class_reference
@@ -140,7 +140,7 @@ def test_emitted_lookups(capsys):
         assert "](smart_building.md)" in read_topic(topic, target="website")
 
 
-@titled("agent-guidance#example-discovery: Every packaged example appears with a description and existing absolute script and JSON paths [every-example-listed]")
+@titled("Every packaged example appears with a description and existing absolute script and JSON paths")
 def test_example_catalogue(monkeypatch):
     from efootprint.agent_guide.examples import read_example_classes, render_examples
     from efootprint.api_utils import json_to_system
@@ -162,7 +162,7 @@ def test_example_catalogue(monkeypatch):
         assert all(re.search(rf"\b{class_name}\b", output) for class_name in classes)
 
 
-@titled("agent-guidance#class-reference: Registered scenarios appear by JSON class in both lookups, with explanations ranked first and shared guides using their own prose [examples-by-class]")
+@titled("Registered scenarios appear by JSON class in both lookups, with explanations ranked first and shared guides using their own prose")
 def test_example_lookup_by_class(tmp_path, monkeypatch):
     from efootprint.agent_guide import examples, reference
     from efootprint.modeling_examples import HOW_TO_EXAMPLES, HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
@@ -197,7 +197,7 @@ def test_example_lookup_by_class(tmp_path, monkeypatch):
     assert job.index("First guide") < job.index("E-commerce web and database") < job.index("Second guide")
 
 
-@titled("agent-guidance#entry-pointers: README URLs are absolute and repository destinations match tracked files [readme-links-resolve]")
+@titled("README URLs are absolute and repository destinations match tracked files")
 def test_readme_links():
     import subprocess
     from pathlib import Path
@@ -229,7 +229,7 @@ class TestClassMetadata:
     """A class lookup reads the installed class metadata and prints a reference with usable lookup links."""
 
     @canonical(steps=("class-metadata:resolve-class", "class-metadata:read-metadata", "class-metadata:format-reference"))
-    @titled("agent-guidance#command: Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes [one-text-per-class]")
+    @titled("Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes")
     def test_shared_class_reference(self, tmp_path, monkeypatch, capsys):
         pytest.importorskip("jinja2")
         from docs_sources.doc_utils import generate_object_reference as website

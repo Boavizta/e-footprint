@@ -4,7 +4,6 @@ from pathlib import Path
 
 from efootprint.agent_guide.topics import DOC_TOPICS, EXPLANATION_TOPICS, read_topic
 from efootprint.agent_guide.guide import render_guide
-from efootprint.narrate import built
 
 from docs_sources.doc_utils.generate_object_reference import (
     build_doc_placeholder_handlers, generate_object_reference)
@@ -44,10 +43,8 @@ with open(os.path.join(generated_mkdocs_sourcefiles, "Changelog.md"), "w") as fi
     file.write(changelog)
 
 # Copy the entire directory tree, resolving placeholders in hand-written .md files
-built("agent-guidance#canonical-topics:website-topics")
 for topic in EXPLANATION_TOPICS:
     (Path(generated_mkdocs_sourcefiles) / DOC_TOPICS[topic]).write_text(read_topic(topic, target="website"))
-built("agent-guidance#guide-assembly:website-guide")
 (Path(generated_mkdocs_sourcefiles) / "agent_guide.md").write_text(render_guide(target="website"))
 placeholder_handlers = build_doc_placeholder_handlers()
 for root, _, files in os.walk(mkdocs_sourcefiles):

@@ -119,7 +119,7 @@ class TestModelingUpdate(unittest.TestCase):
         ModelingUpdate([[signed.duration, negative]])
         self.assertIs(signed.duration, negative)
 
-    @titled("agent-guidance#trial-errors: Assigning a bare number to a live optional quantity names the input and unit-bearing replacement, preserving its value")
+    @titled("Assigning a bare number to a live optional quantity names the input and unit-bearing replacement, preserving its value")
     def test_plain_number_on_live_optional_quantity(self):
         """Test a plain number is refused before replacing a live optional quantity."""
         model = OptionalDuration("Plain-number duration", SourceValue(2 * u.hour))

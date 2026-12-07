@@ -2,7 +2,6 @@
 from pathlib import Path
 
 from efootprint.modeling_examples import HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
-from efootprint.narrate import built
 
 
 DOCUMENTATION = Path(__file__).resolve().parents[1] / "documentation"
@@ -18,7 +17,6 @@ TOPIC_PATHS.update({name: entry.reading_path for name, entry in SCENARIO_TOPICS.
 
 
 def read_topic(name: str, *, target: str = "command") -> str:
-    built("agent-guidance#canonical-topics:topic-text")
     from efootprint.agent_guide.reference import render_lookup_links
 
     return render_lookup_links(TOPIC_PATHS[name].read_text(), target=target)

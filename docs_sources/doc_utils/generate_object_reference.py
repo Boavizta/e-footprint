@@ -3,7 +3,6 @@ import os
 from inspect import cleandoc, isclass
 
 from efootprint.agent_guide.reference import LOOKUP_CLASSES, class_reference_metadata, render_lookup_links
-from efootprint.narrate import built
 
 from jinja2 import Template
 import ruamel.yaml
@@ -26,7 +25,6 @@ generated_mkdocs_sourcefiles_path = os.path.join(doc_utils_path, "..", "generate
 
 
 def _build_placeholder_handlers() -> dict:
-    built("agent-guidance#class-reference:website-links")
     return {kind: (lambda name, kind=kind: render_lookup_links(
         "{" + kind + ":" + name + "}", target="website"))
         for kind in ("class", "param", "calc", "doc")}
@@ -161,7 +159,6 @@ def calc_attr_to_md(owning_class, input_obj: ExplainableObject, attr_name):
 
 
 def write_object_reference_file(mod_obj, example_origin=None):
-    built("agent-guidance#class-reference:website-reference")
     if isinstance(mod_obj, ContextualModelingObjectAttribute):
         mod_obj = mod_obj._value
     cls = mod_obj if isclass(mod_obj) else type(mod_obj)
@@ -223,7 +220,6 @@ def build_doc_placeholder_handlers() -> dict:
     """Build the placeholder handler dict used to resolve ``{class:}``/``{param:}``/
     ``{calc:}``/``{doc:}`` tokens in mkdocs sources — both auto-generated object
     reference pages and hand-written explanation pages."""
-    built("agent-guidance#class-reference:website-class-names")
     return _build_placeholder_handlers()
 
 
@@ -237,7 +233,6 @@ def generate_object_reference(automatically_update_yaml=False):
         filename = write_object_reference_file(mod_obj, example_origin)
         nav_items.append(filename)
 
-    built("agent-guidance#class-reference:metadata-only-pages")
     documented_classes = {type(obj).__name__ for obj, _ in mod_objs_to_document}
     for name, cls in LOOKUP_CLASSES.items():
         if name not in documented_classes:

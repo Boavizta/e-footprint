@@ -86,7 +86,7 @@ def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch)
 
 
 @needs_viz
-@titled("agent-guidance#class-reference: Every class lookup has a website page, and the timeseries pages share nested form fields with the command")
+@titled("Every class lookup has a website page, and the timeseries pages share nested form fields with the command")
 def test_website_class_lookup_pages(tmp_path, monkeypatch):
     import re
     from pathlib import Path

@@ -47,7 +47,7 @@ class TestModelConstruction:
         assert computed_slots(System)["total_footprint"].peek(system) is None
         assert system.total_footprint.sum().to(u.kg).magnitude > 0
 
-    @titled("agent-guidance#trial-errors: A plain quantity input names its parameter and explains the unit-bearing value to pass [number-needs-a-unit]")
+    @titled("A plain quantity input names its parameter and explains the unit-bearing value to pass")
     def test_a_plain_number_fails_before_quantity_validation(self):
         server = Server.from_defaults("server", storage=Storage.from_defaults("storage"))
 
@@ -58,7 +58,7 @@ class TestModelConstruction:
         assert "SourceValue(number * unit)" in str(error.value)
         assert server.jobs == []
 
-    @titled("agent-guidance#trial-errors: Reusing the first model's objects names duplicate_system and preserves its links [second-system-says-duplicate]")
+    @titled("Reusing the first model's objects names duplicate_system and preserves its links")
     def test_a_second_system_is_refused_and_leaves_the_first_model_linked(self):
         pattern, server, _ = build_pattern()
         original = System("original", [pattern], edge_usage_patterns=[])

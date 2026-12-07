@@ -16,7 +16,6 @@ from efootprint.core.hardware.server import Server
 from efootprint.core.hardware.server_base import ServerTypes
 from efootprint.core.hardware.storage import Storage
 from efootprint.logger import logger
-from efootprint.narrate import built
 from efootprint.abstract_modeling_classes.reactive_core import computed_attribute
 
 # Provider / instance-type enums are loaded from a bundled snapshot instead of the live Boavizta
@@ -163,8 +162,6 @@ class BoaviztaCloudServer(Server):
         return ExplainableQuantity(
             nb_vcpu * u.cpu_core, "Compute",
             left_parent=self.api_call_response, operator="data extraction from", source=self.api_call_response.source)
-
-built("agent-guidance#trial-errors:quiet-import")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import nbformat
 from nbclient import NotebookClient
 from nbconvert import MarkdownExporter
 
-from efootprint.narrate import built, narrate
+from efootprint.narrate import narrate
 
 
 def read_example_notebook(source_path: Path):
@@ -227,7 +227,6 @@ def regenerate_example(example, *, output_path: Path):
 
 def registered_presentations():
     """Return the tutorials and prerequisite-complete guides the website publishes."""
-    built("agent-guidance#scenario-readings:package-focused-readings")
     from efootprint.modeling_examples.how_to.registry import HOW_TO_EXAMPLES, HOW_TO_GUIDES
     from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
 
@@ -273,7 +272,6 @@ def main():
             paths = write_example_presentations(entry, output_dir=arguments.output_dir or repository / "notebooks",
                                                 check=arguments.check)
             if arguments.output_dir is None:
-                built("agent-guidance#scenario-readings:convert-readings")
                 content = paths["reading"].read_text()
                 if arguments.check:
                     if entry.reading_path.read_text() != content:

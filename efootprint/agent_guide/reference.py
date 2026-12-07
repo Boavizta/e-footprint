@@ -17,7 +17,7 @@ from efootprint.builders.timeseries import (
     ExplainableRecurrentQuantitiesFromWeeklyPattern,
 )
 from efootprint.modeling_examples import HOW_TO_EXAMPLES, HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
-from efootprint.narrate import built, narrate
+from efootprint.narrate import narrate
 from efootprint.utils.placeholder_resolver import resolve_placeholders
 from efootprint.utils.tools import get_init_signature_params
 
@@ -37,7 +37,6 @@ _MARKDOWN_LINK = re.compile(r"(?<!!)\[(?P<label>[^\]]+)\]\((?P<url><[^>\n]+>|[^)
 
 
 def render_lookup_links(text: str, *, target: str = "command") -> str:
-    built("agent-guidance#class-reference:lookup-links")
     if target not in {"command", "website"}:
         raise ValueError(f"Unknown reference target {target!r}")
     topic_for_page = {path.removesuffix(".md"): name for name, path in DOC_TOPICS.items()}
@@ -169,7 +168,6 @@ def class_reference_metadata(cls, *, target="command"):
 
 
 def render_class_reference(cls) -> str:
-    built("agent-guidance#class-reference:reference-text")
     narrate("The class supplies its **inherited descriptions, inputs, defaults and computed docstrings** without constructing an example.", step="class-metadata:read-metadata")
     metadata = class_reference_metadata(cls)
     narrate("The reference **formats that metadata for the command**, with lookup commands for linked classes and topics.", step="class-metadata:format-reference")
@@ -182,7 +180,6 @@ def render_class_reference(cls) -> str:
     if metadata["calculated_attrs"]:
         sections.append("## Calculated attributes\n\n" + "\n\n".join(
             f"### {name}\n\n{description}" for name, description in metadata["calculated_attrs"].items()))
-    built("agent-guidance#class-reference:class-examples")
     scenarios = {example.id: example for example in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES)}
     readings = [entry for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)
                 if cls.__name__ in read_example_classes(scenarios[getattr(entry, "example_id", entry.id)])]

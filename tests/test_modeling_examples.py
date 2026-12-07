@@ -231,7 +231,7 @@ def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
-@titled("agent-guidance#command: `main` answers every form offline from a core-only wheel that also supports passive catalogue reading [core-install-is-enough]")
+@titled("`main` answers every form offline from a core-only wheel that also supports passive catalogue reading")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
     import subprocess
