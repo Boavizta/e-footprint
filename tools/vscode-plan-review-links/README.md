@@ -6,7 +6,7 @@ A local VS Code extension behind the right-click menu of a plan or narrative pag
 |---|---|
 | `open` | Opens a file at a line. A plain click from a page served over HTTP goes through it |
 | `diff` | **Open diff vs main**: a linked source file's working copy beside its `main` revision. A file absent from `main` is compared against empty content |
-| `commit` | Opens a commit, every file it changed in one editor: a page's link on a commit's hash |
+| `commit` | Opens a commit, every file it changed in one editor: a page's link on a commit's hash; or one file it changed: a page's link on that file |
 | `commits` | Opens several commits as the one diff they come to, each file once: a page's link on the commits of a piece |
 | `debug-test` | **Debug this test**, on a link into a test file: starts the one test at the linked line under the debugger of its runner, vitest for a JavaScript or TypeScript file, pytest for a Python one |
 | `debug-pytest` | **Debug reproduction**, on a link that names its pytest test itself: starts that test under the Python debugger |
@@ -20,7 +20,7 @@ No route sets a breakpoint: set your own before clicking. The browser or VS Code
 ```bash
 cd tools/vscode-plan-review-links
 npx --yes @vscode/vsce package --allow-missing-repository
-code --install-extension plan-review-links-0.0.14.vsix
+code --install-extension plan-review-links-0.0.15.vsix
 ```
 
 If `code` is not on your PATH, use `"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"`. `code --list-extensions | grep plan` confirms it: `local.plan-review-links`.
@@ -35,7 +35,7 @@ The local `main` commit against the working tree, uncommitted edits included. It
 
 ## What `commit` opens
 
-`vscode://local.plan-review-links/commit?sha=<hash>`, seven hex digits of the hash or more. The link carries no path: the route looks for the commit in each open workspace folder, so the same link works from a page opened as a file and from a served one. It opens VS Code's multi-file diff editor (`vscode.changes`) on every file the commit changed, each as the commit's first parent held it beside what the commit left. A file the commit added or deleted has an empty side, and a rename reads as a file gone and a file come. It never fetches and never changes the checkout.
+`vscode://local.plan-review-links/commit?sha=<hash>`, seven hex digits of the hash or more. The link carries no path: the route looks for the commit in each open workspace folder, so the same link works from a page opened as a file and from a served one. It opens VS Code's multi-file diff editor (`vscode.changes`) on every file the commit changed, each as the commit's first parent held it beside what the commit left. A file the commit added or deleted has an empty side, and a rename reads as a file gone and a file come. With `file=<path from the repository root>`, and optionally `line=`, it opens that one file in the two-sided diff editor (`vscode.diff`) instead, at the line: a page's link on a file of a commit. It never fetches and never changes the checkout.
 
 ## What `commits` opens
 

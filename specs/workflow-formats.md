@@ -295,8 +295,8 @@ unchanged. Unchanged context alone does not justify a Changed paragraph.
 **A paragraph names the commits that did what it says**: `commit` and seven digits of the hash
 or more, after the same ` → `: `→ test "a wrapped order"; commit 1a2b3c4d`. A `To confirm:`
 names commits the same way, and no line: what was built the proposed way. The pages list under the paragraph what each
-commit changed; its hash opens the commit in the editor, every file in one diff
-(`tools/vscode-plan-review-links`, the `commit` route). The commit is named whatever piece its
+commit changed; its hash opens the commit in the editor, every file in one diff, and each file
+what the commit changed in that file alone (`tools/vscode-plan-review-links`, the `commit` route). The commit is named whatever piece its
 message names: a fix is often a commit of another piece. The check fails a hash that no commit
 of the feature has, or that two open with.
 

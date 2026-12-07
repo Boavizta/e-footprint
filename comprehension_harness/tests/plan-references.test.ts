@@ -209,6 +209,33 @@ describe('affected work on review pages', () => {
   });
 });
 
+describe('lines a Changed paragraph names', () => {
+  it('stand open beside its affected work, and the lines it only holds fold', () => {
+    const { plan: source, index } = example();
+    const sites = source.pieces.flatMap((p) => p.sites);
+    const [hook, convert] = [{ ...sites[0], slug: 'website', place: 'hook' }, { ...sites[1], slug: 'website', place: 'convert' }];
+    const todo = (title: string, line: number): PlanTodo => ({ feature: 'gift-cards', slug: 'website', file: 'tests/test_checkout.py', line, column: 1, title, rule: null, tier: 'unit', written: true, reproduction: false, run: null, body: null });
+    const md = (changed: string) => `# Examples\n\n## #website\n\nPublish examples.\n${changed}\n## Delivery\n\n- **publication** #website — last\n`;
+    const build = (todos: PlanTodo[], text: string, baseline?: ReturnType<typeof assemblePlans>[number]) => assemblePlans({
+      sites: [hook, convert], statics: [], todos, narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(text, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    })[0];
+    const before = build([], md(''));
+    const current = build([todo('a copied value is rejected', 4), todo('an unnamed extra case', 9)], md('\nChanged: **Cover copies.** Copies bypassed the check. → test "a copied value"; affects #website:hook\n'), before);
+    // The edit alone: the piece's tests below it list every test of the piece.
+    const page = renderDeliveryPage(current, [], index);
+    const html = page.slice(page.indexOf('<p class="chg">'), page.indexOf('class="pbox ledger"'));
+    const fold = html.indexOf('<summary>Additional changes</summary>');
+    const named = html.indexOf('a copied value is rejected');
+    expect(fold).toBeGreaterThan(-1);
+    expect(named).toBeGreaterThan(-1);
+    expect(named).toBeLessThan(fold);
+    expect(html.indexOf('an unnamed extra case')).toBeGreaterThan(fold);
+  });
+});
+
 describe('written updates beside Changed explanations', () => {
   function revision(beforeWords: string, afterWords: string, annotationOnly = false, decision = false) {
     const { plan: source, index } = example();
@@ -423,7 +450,7 @@ describe('a piece that is new since the approval', () => {
     }
   });
 
-  it('leaves its statement and the tests its lot lists out of its delivery rows', () => {
+  it('lists its tests in its card, and leaves them and its statement out of its delivery rows', () => {
     const { plan, index } = joined();
     const html = renderDeliveryPage(plan, [], index);
     const piece = card(html);
@@ -431,15 +458,17 @@ describe('a piece that is new since the approval', () => {
     expect(piece).toContain('The customer keeps one balance.');
     expect(piece).toContain('Return the amount.');
     expect(piece).toContain('The page tells the refund.');
-    const ledger = html.slice(html.indexOf('class="pbox ledger"'), html.indexOf('<section', html.indexOf('class="pbox ledger"')));
+    expect(html.indexOf('class="pbox ledger"')).toBeGreaterThan(html.indexOf('id="piece-refund-to-card"'));
+    const ledger = piece.slice(piece.indexOf('class="pbox ledger"'));
+    const delta = piece.slice(0, piece.indexOf('class="pbox ledger"'));
     for (const text of [REPRODUCED, TO_WRITE, 'The override goes.']) expect(ledger).toContain(text);
-    for (const text of [TO_WRITE, 'The override goes.']) expect(piece).not.toContain(text);
-    // The lot draws no comment that stands on a reproduction: the piece keeps it, with the reproduction's title.
+    for (const text of [TO_WRITE, 'The override goes.']) expect(delta).not.toContain(text);
+    // The tests draw no comment that stands on a reproduction: the delta keeps it, with the reproduction's title.
     const kinds = rows(piece);
     expect(kinds.filter((k) => ['statement', 'reproduction', 'test written', 'test to write', 'test goes'].includes(k))).toEqual([]);
     expect(kinds.filter((k) => k === 'test changes')).toHaveLength(1);
     expect(ledger).not.toContain('It also reads the balance.');
-    expect(piece).toContain('It also reads the balance.');
+    expect(delta).toContain('It also reads the balance.');
   });
 
   it('keeps the lines of its own edit beside the answer on the delivery page', () => {

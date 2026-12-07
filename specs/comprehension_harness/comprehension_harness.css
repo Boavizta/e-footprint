@@ -202,7 +202,7 @@
   .flag { font-weight: 700; color: #b91c1c; }
   .node.plan.static { color: var(--dom); border-color: var(--faint); background: var(--dom-bg); }
   .note.red { border: 1px solid #ef4444; background: #fef2f2; color: #b91c1c; border-radius: 8px; padding: .4rem .7rem; font-size: .86rem; margin: .5rem 0 0; }
-  /* The delivery page: the delta's lines and a lot's test ledger. */
+  /* The delivery page: the delta's lines and a piece's tests. */
   .dl { display: grid; grid-template-columns: 1.9rem 6.4rem 1fr; gap: .5rem; padding: .14rem .3rem; font-size: .88rem; align-items: baseline; border-radius: 4px; }
   .dl .sign { font: 700 .9rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; } .dl .facet { color: var(--muted); font-size: .76rem; } .dl small { color: var(--muted); }
   .dl.add { background: #f0fdf4; } .dl.add .sign { color: #15803d; } .dl.rem { background: #fef2f2; color: var(--muted); } .dl.rem .sign { color: #b91c1c; }

@@ -1853,6 +1853,10 @@ const claims = (claim: PlanChange['claims'][number], l: DeltaLine, piece: PlanPi
   ? l.sign === '−' && (l.facet === 'sites' || l.facet === 'comments') && (piece?.takenBack[l.facet].includes(l.text) ?? false)
   : claim.kind === kindOfLine(l)) && heldBy(l, piece).includes(claim.fragment);
 
+/** Whether a `Changed:` paragraph names a line itself, by one of its claims: what it says it did, not a line it
+ *  holds only for being the unit's one paragraph. */
+export const namesLine = (change: PlanChange, l: DeltaLine, piece: PlanPiece | undefined) => change.claims.some((claim) => claims(claim, l, piece));
+
 /**
  * Takes back the built places a piece's `Changed:` paragraphs name: each line of `built` that holds the fragment
  * of an `unbuilt` claim leaves it for `takenBack`. Run before the plan is read as a snapshot, so that the line

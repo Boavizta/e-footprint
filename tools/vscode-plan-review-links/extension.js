@@ -148,18 +148,29 @@ async function openChanges(repoRoot, title, changes) {
 }
 
 /** A commit, every file it changed in one editor: each file as it was at the commit's first
- *  parent beside what the commit left, a side empty where the file is not. */
+ *  parent beside what the commit left, a side empty where the file is not. With `file`, a path
+ *  from the repository root, that file alone, in the two-sided diff editor at `line` if given. */
 async function handleCommit(uri) {
   if (uri.path !== "/commit") return false;
-  const sha = new URLSearchParams(uri.query).get("sha") || "";
+  const query = new URLSearchParams(uri.query);
+  const sha = query.get("sha") || "";
   if (!/^[0-9a-f]{7,40}$/.test(sha)) throw new Error("The link names a commit by seven hex digits of its hash or more.");
   const { repoRoot, commit } = await repositoryHolding(sha);
   const { parent, files } = await changedBy(repoRoot, commit);
   if (files.length === 0) throw new Error(`The commit ${sha} changed no file.`);
+  const sides = ({ status, relativePath }) => ({ relativePath, was: status === "A" ? null : parent, now: status === "D" ? null : commit });
+  const only = query.get("file");
+  if (only) {
+    const change = files.find(({ relativePath }) => relativePath === only);
+    if (!change) throw new Error(`The commit ${sha} did not change ${only}.`);
+    const { relativePath, was, now } = sides(change);
+    const at = (ref) => vscode.Uri.file(path.join(repoRoot, relativePath)).with({ scheme: originalScheme, query: JSON.stringify({ repoRoot, relativePath, ref }) });
+    const selection = selectionAt(query);
+    await vscode.commands.executeCommand("vscode.diff", at(was), at(now), `${path.basename(relativePath)} · ${commit.slice(0, 8)}`, selection ? { selection } : undefined);
+    return true;
+  }
   const { stdout: subject } = await git("git", ["-C", repoRoot, "show", "-s", "--format=%s", commit]);
-  await openChanges(repoRoot, `${commit.slice(0, 8)} · ${subject.trim()}`, files.map(({ status, relativePath }) => (
-    { relativePath, was: status === "A" ? null : parent, now: status === "D" ? null : commit }
-  )));
+  await openChanges(repoRoot, `${commit.slice(0, 8)} · ${subject.trim()}`, files.map(sides));
   return true;
 }
 

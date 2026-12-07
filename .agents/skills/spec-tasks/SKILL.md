@@ -106,8 +106,7 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
   The listing is the map's; the judgement is a reading of the bodies.
 - **Check each journey case against the behaviour's test owners** the same way: a case that
   restates one leaves, a state worth seeing stays as a screen, and what a leaving case alone
-  held gets an appropriate narrative or ordinary owner first. One decision of `plan.md` says
-  which case holds what.
+  held gets an appropriate narrative or ordinary owner first.
 
 What `reach` cannot see: a comment on code that runs (make it a call), a test that throws before
 any site, a helper called on the line before a site. Search for those.
