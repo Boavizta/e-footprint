@@ -60,23 +60,21 @@ united_states = UsagePattern(
 system = System("Two-country service", [france, united_states], edge_usage_patterns=[])
 ```
 
-Fold the cached period matrix by country and job. The country node includes the end-user device,
-network and server-side impacts. A job-to-country link counts the paths through that job, including
-its network traffic.
+Fold the cached period matrix by usage pattern and job, with one usage pattern per country. Each
+pattern includes the end-user device, network and server-side impacts. A job-to-pattern link counts
+the paths through that job, including its network traffic.
 
 ```python
-from efootprint.core.country import Country
-
 by_phase = node_totals_and_links_by_phase_in_kg(
-    system, tuple(LifeCyclePhases), (JobBase, Country))
+    system, tuple(LifeCyclePhases), (JobBase, UsagePattern))
 for phase, (totals, links) in by_phase.items():
     print(phase.value)
-    for country in (france.country, united_states.country):
-        print("Country", country.name, totals.get(country, 0.0), "kg CO2e")
+    for pattern in (france, united_states):
+        print("Country", pattern.country.name, totals.get(pattern, 0.0), "kg CO2e")
     for job in (web_job, inference_job):
         print("Job", job.name, totals.get(job, 0.0), "kg CO2e")
-    for (job, country), value in links.items():
-        if country.id == france.country.id:
+    for (job, pattern), value in links.items():
+        if pattern.id == france.id:
             print("France job path", job.name, value, "kg CO2e")
 ```
 
