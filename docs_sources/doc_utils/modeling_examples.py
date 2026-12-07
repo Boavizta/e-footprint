@@ -55,9 +55,10 @@ def _presentation_notebook(example, *, website_links: bool = False):
         notebook.cells = [nbformat.v4.new_markdown_cell(introduction.strip(), id=f"{prefix}-introduction"),
                           *notebook.cells,
                           nbformat.v4.new_markdown_cell(pitfalls.strip(), id=f"{prefix}-pitfalls")]
-    if getattr(example, "section_ids", ()):
+    tutorial_doc_path = getattr(example, "tutorial_doc_path", None)
+    if getattr(example, "section_ids", ()) and tutorial_doc_path:
         notebook.cells.append(nbformat.v4.new_markdown_cell(
-            f"Continue with the [complete tutorial]({example.tutorial_doc_path}#geographic-demand) "
+            f"Continue with the [complete tutorial]({tutorial_doc_path}#geographic-demand) "
             "to add demand and inspect the model's footprint.",
             id="guide-continuation"))
     if not website_links:
@@ -231,13 +232,14 @@ def registered_presentations():
     from efootprint.modeling_examples.introductory.registry import INTRODUCTORY_EXAMPLES
 
     examples = {example.id: example for example in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES)}
-    return (*INTRODUCTORY_EXAMPLES, *(
-        SimpleNamespace(id=guide.id, name=guide.name, source_path=examples[guide.example_id].source_path,
-                        doc_path=guide.doc_path, section_ids=guide.section_ids,
-                        tutorial_doc_path=getattr(examples[guide.example_id], "doc_path", None),
-                        reading_path=guide.reading_path)
-        for guide in HOW_TO_GUIDES
-    ))
+    presentations = list(INTRODUCTORY_EXAMPLES)
+    for guide in HOW_TO_GUIDES:
+        example = examples[guide.example_id] if guide.example_id is not None else None
+        presentations.append(SimpleNamespace(
+            id=guide.id, name=guide.name, doc_path=guide.doc_path, section_ids=guide.section_ids,
+            source_path=guide.source_path if example is None else example.source_path,
+            tutorial_doc_path=getattr(example, "doc_path", None), reading_path=guide.reading_path))
+    return tuple(presentations)
 
 
 def main():

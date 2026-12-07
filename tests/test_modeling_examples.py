@@ -136,26 +136,31 @@ def test_example_metadata_schema():
 def test_guide_metadata_schema():
     ids_seen: set[str] = set()
     for guide in HOW_TO_GUIDES:
-        for field in ("id", "name", "doc_path", "example_id"):
+        for field in ("id", "name", "doc_path"):
             value = getattr(guide, field)
             assert isinstance(value, str) and value.strip(), (
                 f"{guide.id}.{field} must be a non-empty string")
+        assert (guide.example_id is None) != (guide.source_path is None), (
+            f"{guide.id} must declare a picker example or a standalone Python source.")
         assert guide.id not in ids_seen, f"Duplicate guide id {guide.id}"
         ids_seen.add(guide.id)
 
 
 @_guide_params
 def test_guide_example_id_resolves_to_a_loadable_example(guide: HowToGuide):
-    assert guide.example_id in LOADABLE_EXAMPLE_IDS, (
-        f"Guide {guide.id} points at example {guide.example_id!r}, which is neither a how-to "
-        f"nor an introductory example; the interface would 404 its 'Load this scenario' link.")
+    if guide.example_id is not None:
+        assert guide.example_id in LOADABLE_EXAMPLE_IDS, (
+            f"Guide {guide.id} points at missing picker example {guide.example_id!r}.")
 
 
 @_guide_params
 
 def test_guide_doc_path_exists(guide: HowToGuide):
-    example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
-    assert example.source_path.is_file() and example.reading_path.is_file()
+    if guide.example_id is None:
+        assert guide.source_path.is_file()
+    else:
+        example = next(entry for entry in [*HOW_TO_EXAMPLES, *INTRODUCTORY_EXAMPLES] if entry.id == guide.example_id)
+        assert example.source_path.is_file() and example.reading_path.is_file()
     assert guide.reading_path.is_file()
     assert guide.doc_path.endswith(".md") and not Path(guide.doc_path).is_absolute()
 
@@ -164,7 +169,7 @@ def test_guide_doc_path_exists(guide: HowToGuide):
 @_guide_params
 
 def test_how_to_page_references_its_example(guide: HowToGuide):
-    """The How-to page must deep-link to the picker example it walks through."""
+    """Only guides associated with scenarios link to the picker."""
     pytest.importorskip("nbconvert")
     pytest.importorskip("jupytext")
     from nbconvert import MarkdownExporter
@@ -172,8 +177,11 @@ def test_how_to_page_references_its_example(guide: HowToGuide):
     presentation = next(entry for entry in registered_presentations() if entry.id == guide.id)
     selected = select_example_cells(_presentation_notebook(presentation, website_links=True), without_plots=True)
     text, _ = MarkdownExporter().from_notebook_node(selected)
-    assert f"https://e-footprint.boavizta.org/example/{guide.example_id}/" in text, (
-        f"How-to page {guide.doc_path} does not link directly to example {guide.example_id}.")
+    if guide.example_id is None:
+        assert "https://e-footprint.boavizta.org/example/" not in text
+    else:
+        assert f"https://e-footprint.boavizta.org/example/{guide.example_id}/" in text, (
+            f"How-to page {guide.doc_path} does not link directly to example {guide.example_id}.")
     assert "{{ config.extra.interface_base_url }}" not in text
 
 
@@ -285,7 +293,12 @@ for example in examples:
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
 guides = list_how_to_guides()
-assert len(guides) == 7
+assert len(guides) == 8
+attribution = next(guide for guide in guides if guide.id == "attributing_footprint")
+assert attribution.example_id is None
+assert pathlib.Path(sys.argv[1]) in attribution.source_path.parents
+assert "# %%" in attribution.source_path.read_text()
+assert "Hosted inference by physical source" in attribution.reading_path.read_text()
 assert [(guide.id, guide.name, guide.doc_path, guide.example_id, guide.section_ids)
         for guide in guides if guide.id in {"ai_chatbot", "genai_video", "smart_building"}] == [
     ("ai_chatbot", "How to model calls to a hosted language model", "ai_chatbot.md", "ai_chatbot", ()),

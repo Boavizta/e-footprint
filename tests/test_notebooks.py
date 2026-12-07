@@ -56,6 +56,14 @@ def test_published_sequences_execute_from_fresh_sessions(tmp_path):
                         label for line in output.splitlines() for label in expected_summary_labels
                         if line.strip().startswith(label))
                     assert observed_labels == expected_summary_labels
+            if presentation.id == "attributing_footprint":
+                for output in (printed, python_result.stdout):
+                    for label in ("Country France", "Country United States", "Job Serve a page",
+                                  "France job path Answer with the hosted model"):
+                        assert label in output
+                    hosted_use = [line for line in output.splitlines() if line.startswith("Use Hosted model server ")]
+                    assert any(line.endswith("kg CO2e") for line in hosted_use)
+                    assert any(line.endswith("kg CO2e per hour") for line in hosted_use)
             if presentation.id == "smart_building":
                 for output in (printed, python_result.stdout):
                     for summary in (

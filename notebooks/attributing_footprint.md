@@ -3,10 +3,11 @@
 ## Runnable example: countries, jobs and hosted inference
 
 This example builds a small web service and a hosted language-model call. Each country gets its own
-{class:UsagePattern}; both patterns trigger the same journey and share the web server. The values are
+[UsagePattern](https://boavizta.github.io/e-footprint/UsagePattern/); both patterns trigger the same journey and share the web server. The values are
 illustrative inputs, while the infrastructure and hosted-model data come from local defaults.
 
-```python
+
+```
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.external_apis.ecologits.ecologits_external_api import (
     EcoLogitsGenAIExternalAPI, EcoLogitsGenAIExternalAPIJob)
@@ -64,7 +65,8 @@ Fold the cached period matrix by usage pattern and job, with one usage pattern p
 pattern includes the end-user device, network and server-side impacts. A job-to-pattern link counts
 the paths through that job, including its network traffic.
 
-```python
+
+```
 by_phase = node_totals_and_links_by_phase_in_kg(
     system, tuple(LifeCyclePhases), (JobBase, UsagePattern))
 for phase, (totals, links) in by_phase.items():
@@ -84,7 +86,8 @@ The system matrix holds period sums in kilograms. Filter its rows by the French 
 the hosted inference job, then group into a separate result keyed by source and lifecycle phase.
 The matrix rows remain unchanged.
 
-```python
+
+```
 from collections import defaultdict
 
 period_by_source_and_phase = defaultdict(float)
@@ -103,7 +106,8 @@ The attribution API yields the unsummed hourly values. Add the series by source 
 and job, then inspect the first few hours. Each value in `hourly_by_source` remains a full modeled
 period series.
 
-```python
+
+```
 from efootprint.core import attribution
 
 hourly_by_source = {}
@@ -133,7 +137,7 @@ for the second.
 
 ## Per tenant (demand-side)
 
-Model **one {class:UsagePattern} per tenant** to attribute impact across
+Model **one [UsagePattern](https://boavizta.github.io/e-footprint/UsagePattern/) per tenant** to attribute impact across
 end-user devices, network, servers and storage.
 
 ```python
@@ -151,8 +155,8 @@ Sum the hourly attributed footprint with `.sum()` for a period total.
 
 ## Per provider (supply-side)
 
-Group {class:BoaviztaCloudServer} objects by their `provider` key and include
-their attached {class:Storage}. This key identifies the hardware profile's
+Group [BoaviztaCloudServer](https://boavizta.github.io/e-footprint/BoaviztaCloudServer/) objects by their `provider` key and include
+their attached [Storage](https://boavizta.github.io/e-footprint/Storage/). This key identifies the hardware profile's
 provider. When a profile is only a sizing proxy for on-premise hardware,
 use your own operator labels for a hosting-provider breakdown.
 
@@ -185,7 +189,7 @@ to distinguish their contributions.
 
 ### Boundary
 
-A plain {class:Server} has no `provider` attribute and is skipped by this
+A plain [Server](https://boavizta.github.io/e-footprint/Server/) has no `provider` attribute and is skipped by this
 grouping. Add your own labels to include it and its storage. Network and
 end-user devices are also outside this breakdown; use the per-tenant view
 for the full footprint across all tiers.

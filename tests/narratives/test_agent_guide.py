@@ -172,7 +172,8 @@ def test_example_lookup_by_class(tmp_path, monkeypatch):
     for class_name, cls in reference.LOOKUP_CLASSES.items():
         output = reference.render_class_reference(cls)
         expected = {entry.id for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)
-                    if class_name in examples.read_example_classes(scenarios[getattr(entry, "example_id", entry.id)])}
+                    if (scenario := scenarios.get(getattr(entry, "example_id", entry.id))) is not None
+                    and class_name in examples.read_example_classes(scenario)}
         actual = set(re.findall(r"^- .*`python -m efootprint.agent_guide (\w+)`", output, re.MULTILINE))
         assert actual == expected
 

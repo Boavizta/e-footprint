@@ -7,7 +7,6 @@ from efootprint.modeling_examples import HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
 DOCUMENTATION = Path(__file__).resolve().parents[1] / "documentation"
 EXPLANATION_TOPICS = (
     "why_efootprint", "efootprint_scope", "methodology", "web_vs_edge",
-    "attributing_footprint",
     "hardware_edge_index", "usage_edge_index", "serverless_modeling", "modeling_from_python", "modeling_with_ai",
 )
 SCENARIO_TOPICS = {entry.id: entry for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)}

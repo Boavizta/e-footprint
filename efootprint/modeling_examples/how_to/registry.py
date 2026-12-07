@@ -4,11 +4,9 @@ Two decoupled concepts:
 
 - ``HowToExample`` — a loadable reference ``System`` (serialized JSON) that backs
   the interface's example picker.
-- ``HowToGuide`` — a how-to documentation page. Each guide references the
-  ``example_id`` of the scenario it walks through; several guides can share one
-  example (the database and server-to-server guides both read the ``ecommerce``
-  scenario from different angles), which is why a guide is not the same thing as a
-  example.
+- ``HowToGuide`` — a documentation page with its own Python source or a source
+  shared with a picker example. The database and server-to-server guides use
+  different sections of the same e-commerce source.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -72,8 +70,9 @@ class HowToGuide:
     id: str
     name: str
     doc_path: str
-    example_id: str  # the picker example the guide walks through (guides may share one)
+    example_id: str | None = None
     section_ids: tuple[str, ...] = ()
+    source_path: Path | None = None
 
     @property
     def reading_path(self) -> Path:
@@ -112,4 +111,6 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
 
     HowToGuide(id="smart_building", name="How to model edge hardware",
                doc_path="smart_building.md", example_id="smart_building"),
+    HowToGuide(id="attributing_footprint", name="How to attribute a footprint",
+               doc_path="attributing_footprint.md", source_path=HERE / "_authoring" / "attributing_footprint.py"),
 )

@@ -24,7 +24,7 @@ def list_how_to_examples() -> list[HowToExample]:
 
 
 def list_how_to_guides() -> list[HowToGuide]:
-    """Return the how-to documentation guides with the example id each one walks through."""
+    """Return how-to documentation guides with their scenario or standalone source."""
     return list(HOW_TO_GUIDES)
 
 

@@ -182,7 +182,8 @@ def render_class_reference(cls) -> str:
             f"### {name}\n\n{description}" for name, description in metadata["calculated_attrs"].items()))
     scenarios = {example.id: example for example in (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES)}
     readings = [entry for entry in (*INTRODUCTORY_EXAMPLES, *HOW_TO_GUIDES)
-                if cls.__name__ in read_example_classes(scenarios[getattr(entry, "example_id", entry.id)])]
+                if (scenario := scenarios.get(getattr(entry, "example_id", entry.id))) is not None
+                and cls.__name__ in read_example_classes(scenario)]
     explained, other = [], []
     for entry in readings:
         prose = _CODE_BLOCK.sub("", entry.reading_path.read_text())
