@@ -1,6 +1,6 @@
 {
   "feature": "agent-guidance-modeling-recipes",
-  "base": "9e0ba92415a77fddfa8b5ada98737216939a0698",
+  "base": "970f73bc1523d27e04c80fef57ae0f2daf754080",
   "approvedOn": "2026-12-07",
   "units": [
     {
@@ -20,9 +20,11 @@
         ],
         "comments": [],
         "tests": [
+          "unit tests/abstract_modeling_classes/test_explainable_object_dict.py — Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners",
           "unit tests/abstract_modeling_classes/test_modeling_update.py — Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]",
           "unit tests/abstract_modeling_classes/test_modeling_update.py — A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]",
-          "unit tests/abstract_modeling_classes/test_modeling_update.py — An ordered batch can attach a SourceValue after the previous owner releases it"
+          "unit tests/abstract_modeling_classes/test_modeling_update.py — An ordered batch can attach a SourceValue after the previous owner releases it",
+          "unit tests/abstract_modeling_classes/test_modeling_update.py — A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities"
         ],
         "reproductions": [],
         "helpers": [],
@@ -108,9 +110,12 @@
         ],
         "sites": [],
         "comments": [
-          "changes efootprint/modeling_examples/introductory/registry.py — Extend the authoring source after export to reopen the model and the ordered comparison in Python."
+          "changes efootprint/modeling_examples/introductory/registry.py — Extend the authoring source after export to reopen the model and the ordered comparison in Python.",
+          "changes tests/test_modeling_examples.py — Extend the export case above to verify the printed e-commerce footprints for the reopened model and ordered comparison. No case is added."
         ],
-        "tests": [],
+        "tests": [
+          "unit tests/test_modeling_examples.py — Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints"
+        ],
         "reproductions": [],
         "helpers": [],
         "question": [],
@@ -124,6 +129,17 @@
         "text": [
           "Run the published attribution snippets for #country-and-job-totals and #inference-sources directly in Python. Use the existing example execution and conversion checks for #reuse-assumptions and #reopen-exports, including the database and server-to-server guides drawn from the tutorial. The documentation build publishes the recipes to the website, and the packaged guide reads the same sources or generated readings.",
           "The documentation site annotations sit at the source registrations. The guide reads topic Markdown verbatim and the example converter includes source comments in generated artifacts."
+        ]
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "ownership-check #reject-reused-assumption — Review the shared ownership error and the batch check together. The check follows releases and attachments in order for scalar and dictionary inputs.",
+          "attribution-guide (easy) #country-and-job-totals #inference-sources — Build the runnable model first so the source breakdowns can use the same country and inference job.",
+          "ecommerce-tutorial (easy) #reuse-assumptions #reopen-exports — The two additions share the tutorial source and its generated outputs. Establish and regenerate the baseline with the assumption examples, then add the cells that reopen the tutorial exports."
         ]
       }
     },
