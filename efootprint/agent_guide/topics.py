@@ -12,6 +12,8 @@ EXPLANATION_TOPICS = (
     # @planned agent-guidance-modeling-recipes#country-and-job-totals Show period totals by usage pattern and job, then read the job links for one country by lifecycle phase.
 
     # @planned agent-guidance-modeling-recipes#inference-sources Group one country's hosted inference matrix rows by physical source ID and lifecycle phase in a separate result.
+
+    # @planned agent-guidance-modeling-recipes#inference-sources Sum live attribution atom values by source and phase for the same country and inference job.
     "attributing_footprint",
     "hardware_edge_index", "usage_edge_index", "serverless_modeling",
     # @planned agent-guidance-modeling-recipes#reuse-assumptions Assign a copy of a country's existing electricity carbon intensity as a server input.

@@ -10,9 +10,9 @@ Use local server and storage defaults and the hosted API pattern from the chatbo
 
 ## #inference-sources
 
-Break down one country's hosted inference by the physical sources that contribute and the lifecycle phases in which they contribute.
+Show period totals and hourly footprints for one country's hosted inference, grouped by physical source and lifecycle phase in the same how-to.
 
-`System.impact_repartition_matrix` retains the physical source, including the hosted API's internal server. Filter by `up` and optional `job` IDs. Sum `value` as period kg CO₂e by `source` and `phase`, leaving cached rows read-only. Resolve source names for display after grouping by ID.
+Filter the cached `System.impact_repartition_matrix` rows by `up` and optional `job` IDs. Sum period kg CO₂e by source ID and phase without changing the rows. An **Hourly breakdown** subsection uses `attribution.atoms(system, phase)` for the same selection and sums `atom.value` by source, preserving the hourly series. Resolve source names for display.
 
 ## #reopen-exports
 
