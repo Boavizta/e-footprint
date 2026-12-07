@@ -2,7 +2,9 @@ import operator
 import unittest
 from unittest.mock import MagicMock, patch
 
-from comprehension_harness.python.declare import planned_test
+import pytest
+
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectDictKey
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
 from efootprint.abstract_modeling_classes.explainable_object_dict import (
@@ -87,9 +89,32 @@ class ModelingObjectWithComputedDictForContainerTest(ModelingObject):
         return []
 
 
-@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners")
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners")
 def test_reused_source_value_does_not_replace_input_dict():
-    pass
+    source_key = ModelingObject("Source key")
+    existing_key = ModelingObject("Existing key")
+    new_key = ModelingObject("New key")
+    source = ModelingObjectWithInputDictForContainerTest("Source", {
+        source_key: SourceValue(1 * u.dimensionless)})
+    destination = ModelingObjectWithInputDictForContainerTest("Destination", {
+        existing_key: SourceValue(2 * u.dimensionless)})
+    original_dict = destination.input_dict
+    original_value = original_dict[existing_key]
+    reused = source.input_dict[source_key]
+
+    with pytest.raises(PermissionError):
+        destination.input_dict[new_key] = reused
+
+    assert destination.input_dict is original_dict
+    assert list(original_dict) == [existing_key]
+    assert original_dict[existing_key] is original_value
+    assert original_value.modeling_obj_container is destination
+    assert source.input_dict[source_key] is reused
+    assert reused.modeling_obj_container is source
+    assert original_dict.modeling_obj_container is destination
+    destination.input_dict[new_key] = reused.copy()
+    assert destination.input_dict[new_key].value == reused.value
+    assert destination.input_dict[new_key].modeling_obj_container is destination
 
 
 class TestExplainableObjectDict(unittest.TestCase):

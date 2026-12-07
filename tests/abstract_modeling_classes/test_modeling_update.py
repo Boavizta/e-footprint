@@ -2,11 +2,14 @@ import unittest
 from typing import Annotated, get_args, get_type_hints
 from unittest.mock import MagicMock, PropertyMock, patch
 
-from comprehension_harness.python.declare import planned_test, titled
+import pytest
+
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.explainable_hourly_quantities import ExplainableHourlyQuantities
 from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
+from efootprint.abstract_modeling_classes.explainable_object_dict import ExplainableObjectDict
 from efootprint.abstract_modeling_classes.list_linked_to_modeling_obj import ListLinkedToModelingObj
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.modeling_update import ModelingUpdate
@@ -58,24 +61,96 @@ class SignedOptionalDuration(OptionalDuration):
         return ["duration"]
 
 
-@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]")
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]")
 def test_reused_source_value_points_to_copy():
-    pass
+    original = OptionalDuration("Original model", SourceValue(2 * u.hour))
+
+    with pytest.raises(PermissionError) as error:
+        OptionalDuration("New model", original.duration)
+
+    assert all(fragment in str(error.value) for fragment in (
+        "Original model.duration", "New model.duration", ".copy()"))
+    assert original.duration.modeling_obj_container is original
+    copied = OptionalDuration("New model", original.duration.copy())
+    assert copied.duration is not original.duration
+    assert copied.duration.value == original.duration.value
 
 
-@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]")
+class DurationAndWeights(ModelingObject):
+    def __init__(self, name, duration: ExplainableQuantity, weights: ExplainableObjectDict):
+        super().__init__(name)
+        self.duration = duration
+        self.weights = weights
+
+
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]")
 def test_rejected_source_value_reuse_preserves_inputs():
-    pass
+    source = OptionalDuration("Source", SourceValue(2 * u.hour))
+    destination = OptionalDuration("Destination", SourceValue(3 * u.hour))
+    sibling = OptionalDuration("Sibling", SourceValue(4 * u.hour))
+    originals = (source.duration, destination.duration, sibling.duration)
+    replacement = SourceValue(5 * u.hour)
+
+    with pytest.raises(PermissionError):
+        destination.duration = source.duration
+    with pytest.raises(PermissionError):
+        ModelingUpdate([[sibling.duration, replacement], [destination.duration, source.duration]])
+
+    for model, original in zip((source, destination, sibling), originals):
+        assert model.duration is original
+        assert original.modeling_obj_container is model
+        assert original.attr_name_in_mod_obj_container == "duration"
+    assert replacement.modeling_obj_container is None
+
+    copied = source.duration.copy()
+    ModelingUpdate([[sibling.duration, replacement], [destination.duration, copied]])
+    assert sibling.duration is replacement
+    assert destination.duration is copied
+    assert source.duration is originals[0]
 
 
-@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")
 def test_source_value_can_move_in_ordered_batch():
-    pass
+    source = DurationAndWeights("Source", SourceValue(2 * u.hour), ExplainableObjectDict({
+        "original": SourceValue(1 * u.dimensionless)}))
+    destination = DurationAndWeights("Destination", SourceValue(3 * u.hour), ExplainableObjectDict({
+        "original": SourceValue(2 * u.dimensionless)}))
+    duration, weight = source.duration, source.weights["original"]
+
+    ModelingUpdate([
+        [source.duration, SourceValue(4 * u.hour)],
+        [destination.duration, duration],
+        [source.weights, {"replacement": SourceValue(3 * u.dimensionless)}],
+        [destination.weights, {"moved": weight}],
+    ])
+
+    assert destination.duration is duration
+    assert duration.modeling_obj_container is destination
+    assert destination.weights["moved"] is weight
+    assert weight.modeling_obj_container is destination
+    assert weight.attr_name_in_mod_obj_container == "weights"
+    assert list(source.weights) == ["replacement"]
 
 
-@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities")
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities")
 def test_batch_distinguishes_shared_and_equal_source_values():
-    pass
+    first = OptionalDuration("First", SourceValue(1 * u.hour))
+    second = OptionalDuration("Second", SourceValue(2 * u.hour))
+    originals = first.duration, second.duration
+    shared = SourceValue(3 * u.hour)
+
+    with pytest.raises(PermissionError):
+        ModelingUpdate([[first.duration, shared], [second.duration, shared]])
+
+    assert first.duration is originals[0]
+    assert second.duration is originals[1]
+    assert shared.modeling_obj_container is None
+    equal = SourceValue(3 * u.hour)
+    ModelingUpdate([[first.duration, shared], [second.duration, equal]])
+    assert first.duration is shared
+    assert second.duration is equal
+    assert shared.modeling_obj_container is first
+    assert equal.modeling_obj_container is second
 
 
 class TestModelingUpdate(unittest.TestCase):

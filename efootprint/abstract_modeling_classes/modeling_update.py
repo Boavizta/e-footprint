@@ -5,7 +5,8 @@ from efootprint.abstract_modeling_classes.conditional_inputs import dependent_in
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import (
-    ObjectLinkedToModelingObj, ObjectLinkedToModelingObjBase)
+    ObjectLinkedToModelingObj, ObjectLinkedToModelingObjBase, _check_input_ownership)
+from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.input_values import input_values_match
 from efootprint.abstract_modeling_classes.modeling_object import (
@@ -13,7 +14,7 @@ from efootprint.abstract_modeling_classes.modeling_object import (
 from efootprint.abstract_modeling_classes.reactive_core import (
     collect_invalidated_slots, computed_slots, invalidate, prune_stale_computed_dict_keys, slot_of_attached_value)
 from efootprint.logger import logger
-from efootprint.narrate import narrate, planned
+from efootprint.narrate import narrate, built
 
 
 class ModelingUpdate:
@@ -68,7 +69,8 @@ class ModelingUpdate:
     def parse_changes_list(self):
         narrate("Each change is **checked and normalized before anything moves**: a list, a dict or a modeling "
                 "object is wrapped in the container that links it to its owner, and a change to an equal value "
-                "is dropped.", lambda: {"changes": len(self.changes_list)})
+                "is dropped. Numeric input ownership follows releases and attachments in application order.",
+                lambda: {"changes": len(self.changes_list)})
         indexes_to_skip = []
         index = 0
         while index < len(self.changes_list):
@@ -126,7 +128,21 @@ class ModelingUpdate:
 
         for index in sorted(indexes_to_skip, reverse=True):
             del self.changes_list[index]
-        planned("agent-guidance-modeling-recipes#reject-reused-assumption:check-before-apply", "Project SourceValue owners by identity through normalized scalar and input dictionary changes in application order, checking each attachment with `_check_input_ownership`.")
+        built("agent-guidance-modeling-recipes#reject-reused-assumption:check-before-apply")
+        projected_owners = {}
+        for old_value, new_value in self.changes_list:
+            destination = (old_value.modeling_obj_container, old_value.attr_name_in_mod_obj_container)
+            released_values = dict.values(old_value) if isinstance(old_value, dict) else (old_value,)
+            for value in released_values:
+                if isinstance(value, SourceValue):
+                    projected_owners[id(value)] = (None, None)
+            attached_values = dict.values(new_value) if isinstance(new_value, dict) else (new_value,)
+            for value in attached_values:
+                if isinstance(value, SourceValue):
+                    current_owner = projected_owners.get(
+                        id(value), (value.modeling_obj_container, value.attr_name_in_mod_obj_container))
+                    _check_input_ownership(value, current_owner, destination)
+                    projected_owners[id(value)] = destination
 
     def apply_changes(self):
         narrate("**Every change is applied before anything recomputes**: each old value detaches and the new "
