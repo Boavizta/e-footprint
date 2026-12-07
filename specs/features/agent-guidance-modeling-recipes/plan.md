@@ -4,11 +4,11 @@ The examples use the same APIs as Python modelers and build on the existing publ
 
 ## #country-and-job-totals
 
-Use one runnable model in the [attribution how-to](./../../../efootprint/documentation/attributing_footprint.md) to show period footprints by country and by job, then show each job’s contribution to one country.
+Use one runnable model in the [attribution how-to](./../../../efootprint/modeling_examples/how_to/_authoring/attributing_footprint.py) to show period footprints by country and by job, then show each job’s contribution to one country.
 
 Use local server and storage defaults and the hosted API pattern from the chatbot guide for offline execution. Fold both phases with `node_totals_and_links_by_phase_in_kg()` using one `UsagePattern` per country and `JobBase` for jobs. Country totals include end-user device emissions. Job-to-country links count paths through a job, including its network traffic.
 
-Changed: **Put the runnable example and totals in the shared how-to.** The annotations marked the Python registration. The packaged guide and website already read `efootprint/documentation/attributing_footprint.md`, so the recipe goes there and the registration keeps its existing behavior. → affects #country-and-job-totals "Build a runnable two-country model"; affects #country-and-job-totals "Show period totals by usage pattern and job"; commit 56b68727
+Changed: **Generate the attribution how-to and downloads from Python.** The first implementation put the model and totals in the shared Markdown topic. The standalone Python source now generates the packaged reading and website downloads through the how-to registry. The guide declares its own source path and publishes independently of the picker. → statement "attribution how-to"; affects #country-and-job-totals "Build a runnable two-country model"; affects #country-and-job-totals "Show period totals by usage pattern and job"; commit 56b68727; commit 18a73373
 
 ## #inference-sources
 
@@ -16,7 +16,7 @@ Show period totals and hourly footprints for one country's hosted inference, gro
 
 Filter the cached `System.impact_repartition_matrix` rows by `up` and optional `job` IDs. Sum period kg CO₂e by source ID and phase without changing the rows. An **Hourly breakdown** subsection uses `attribution.atoms(system, phase)` for the same selection and sums `atom.value` by source, preserving the hourly series. Resolve source names for display.
 
-Changed: **Put both inference breakdowns beside the model they use.** The annotations marked the Python registration. The examples continue the same model in `efootprint/documentation/attributing_footprint.md`, which the packaged guide and website already share. → affects #inference-sources "hosted inference matrix rows"; affects #inference-sources "Sum live attribution atom values"; commit 460cde21
+Changed: **Run both inference breakdowns in the attribution script.** The period and hourly breakdowns move from the shared Markdown into successive code cells after the model and totals. The generator publishes those cells in the reading, Python downloads, and notebooks. → affects #inference-sources "hosted inference matrix rows"; affects #inference-sources "Sum live attribution atom values"; commit 460cde21; commit 18a73373
 
 ## #reuse-assumptions
 
@@ -48,9 +48,11 @@ Changed: **Publish the reopen cells from the tutorial authoring source.** The an
 
 ## Verification
 
-Run the published attribution snippets for #country-and-job-totals and #inference-sources directly in Python. Use the existing example execution and conversion checks for #reuse-assumptions and #reopen-exports, including the database and server-to-server guides drawn from the tutorial. The documentation build publishes the recipes to the website, and the packaged guide reads the same sources or generated readings.
+Run the generated attribution scripts and notebooks for #country-and-job-totals and #inference-sources to confirm the country and job totals and both hosted-inference breakdowns. Use the existing example execution and conversion checks for #reuse-assumptions and #reopen-exports, including the database and server-to-server guides. The website publishes the executed attribution reading and its downloads. The packaged guide reads the generated plot-free Markdown.
 
-The documentation site annotations sit at the source registrations. The guide reads topic Markdown verbatim and the example converter includes source comments in generated artifacts.
+The documentation site annotations sit at the source registrations. The example converter includes the Python source's prose in generated readings.
+
+Changed: **Verify the published attribution downloads.** The attribution recipe now goes through the presentation generator. Check the generated files for freshness and execute the Python and notebook versions to verify the totals and both inference breakdowns. → commit 18a73373
 
 ## Delivery
 
