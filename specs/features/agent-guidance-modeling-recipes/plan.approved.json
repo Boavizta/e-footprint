@@ -1,0 +1,171 @@
+{
+  "feature": "agent-guidance-modeling-recipes",
+  "base": "9e0ba92415a77fddfa8b5ada98737216939a0698",
+  "approvedOn": "2026-12-07",
+  "units": [
+    {
+      "kind": "piece",
+      "name": "#reject-reused-assumption",
+      "facets": {
+        "statement": [
+          "When a `SourceValue` has another owner, reject the proposed attachment with a `.copy()` hint. A rejected live edit leaves the model ready to retry."
+        ],
+        "reason": [
+          "Today the live replacement writes the new reference before the ownership check and outside rollback. Validate the normalized batch in application order so a value can still move after its owner releases it. Share the ownership check with construction to give both paths the same error."
+        ],
+        "sites": [
+          "changed efootprint/abstract_modeling_classes/modeling_update.py in ModelingUpdate.parse_changes_list — Project SourceValue owners by identity through normalized scalar and input dictionary changes in application order, checking each attachment with `_check_input_ownership`.",
+          "added efootprint/abstract_modeling_classes/object_linked_to_modeling_obj.py in _check_input_ownership — Keep the ownership rejection and name both inputs with a .copy() hint for SourceValue.",
+          "changed efootprint/abstract_modeling_classes/object_linked_to_modeling_obj.py in ObjectLinkedToModelingObjBase.set_modeling_obj_container — Use `_check_input_ownership` with the current and destination inputs before changing ownership."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/abstract_modeling_classes/test_modeling_update.py — Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]",
+          "unit tests/abstract_modeling_classes/test_modeling_update.py — A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]",
+          "unit tests/abstract_modeling_classes/test_modeling_update.py — An ordered batch can attach a SourceValue after the previous owner releases it"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#country-and-job-totals",
+      "facets": {
+        "statement": [
+          "Use one runnable model in the [attribution how-to](./../../../efootprint/documentation/attributing_footprint.md) to show period footprints by country and by job, then show each job’s contribution to one country."
+        ],
+        "reason": [
+          "Use local server and storage defaults and the hosted API pattern from the chatbot guide for offline execution. Fold both phases with `node_totals_and_links_by_phase_in_kg()` using one `UsagePattern` per country and `JobBase` for jobs. Country totals include end-user device emissions. Job-to-country links count paths through a job, including its network traffic."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/agent_guide/topics.py — Build a runnable two-country model with a web job and a hosted inference job.",
+          "changes efootprint/agent_guide/topics.py — Show period totals by usage pattern and job, then read the job links for one country by lifecycle phase."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#inference-sources",
+      "facets": {
+        "statement": [
+          "Show period totals and hourly footprints for one country's hosted inference, grouped by physical source and lifecycle phase in the same how-to."
+        ],
+        "reason": [
+          "Filter the cached `System.impact_repartition_matrix` rows by `up` and optional `job` IDs. Sum period kg CO₂e by source ID and phase without changing the rows. An **Hourly breakdown** subsection uses `attribution.atoms(system, phase)` for the same selection and sums `atom.value` by source, preserving the hourly series. Resolve source names for display."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/agent_guide/topics.py — Group one country's hosted inference matrix rows by physical source ID and lifecycle phase in a separate result.",
+          "changes efootprint/agent_guide/topics.py — Sum live attribution atom values by source and phase for the same country and inference job."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#reuse-assumptions",
+      "facets": {
+        "statement": [
+          "Teach assumption reuse where the [e-commerce tutorial](./../../../efootprint/modeling_examples/introductory/_authoring/ecommerce.py) builds the database and web tiers. Demonstrate a fresh input and a copy of an existing input."
+        ],
+        "reason": [
+          "Each explainable input has an owner. Both servers use the same grid-intensity quantity with fresh wrappers. Copy the database storage lifespan to the web storage as a snapshot. Regenerate the packaged baseline because inputs-only JSON retains the copied lifespan's value and unit while omitting its explanation."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/introductory/registry.py — Wrap a common grid-intensity quantity separately for the database and web servers.",
+          "changes efootprint/modeling_examples/introductory/registry.py — Pass a copy of the database storage lifespan when constructing web storage."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#reopen-exports",
+      "facets": {
+        "statement": [
+          "Continue the e-commerce tutorial in Python by reopening the single model and the reference-first comparison and reading the loaded models' period footprints."
+        ],
+        "reason": [
+          "Read the saved JSON into dictionaries. `load_system()` returns a `System` and `load_systems()` returns the systems in file order. `load_system_document()` serves callers that need the full import result. Add the cells in [the authoring source](./../../../efootprint/modeling_examples/introductory/_authoring/ecommerce.py) and regenerate its notebooks, scripts and readings through the existing conversion command."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/introductory/registry.py — Extend the authoring source after export to reopen the model and the ordered comparison in Python."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "decision",
+      "name": "Verification",
+      "facets": {
+        "text": [
+          "Run the published attribution snippets for #country-and-job-totals and #inference-sources directly in Python. Use the existing example execution and conversion checks for #reuse-assumptions and #reopen-exports, including the database and server-to-server guides drawn from the tutorial. The documentation build publishes the recipes to the website, and the packaged guide reads the same sources or generated readings.",
+          "The documentation site annotations sit at the source registrations. The guide reads topic Markdown verbatim and the example converter includes source comments in generated artifacts."
+        ]
+      }
+    },
+    {
+      "kind": "story",
+      "name": "An edit voids what read it and recomputes what is asked",
+      "facets": {
+        "steps": [
+          "ModelingUpdate.parse_changes_list — Each change is **checked and normalized before anything moves**: a list, a dict or a modeling object is wrapped in the container that links it to its owner, and a change to an equal value is dropped.",
+          "ModelingUpdate.collect_newly_linked_mod_objs — The objects the changes link into the model are collected **with everything they point to**: their slots were never computed, so no wave can reach their guards.",
+          "ModelingUpdate.__init__#1 — The slot of each replaced value is found by `slot_of_attached_value` **before the value detaches**: these are the nodes the wave starts from.",
+          "ModelingUpdate.apply_changes — **Every change is applied before anything recomputes**: each old value detaches and the new one attaches at the same owner and attribute.",
+          "ModelingUpdate.__init__#2 — `invalidate` runs the deletion wave: **the changed slots and every slot that read them, transitively, lose their cached value**. Nothing is recomputed yet.",
+          "ModelingUpdate.__init__#3 — With the whole batch in place, each changed input, and each input whose allowed values depend on one, is **checked against its authorized values**.",
+          "ModelingUpdate.pull_eagerly#1 — **Guards run at update time**: `pull_guard_slots` recomputes every guard the wave voided, then every guard of a newly linked object is pulled, so an invalid state fails here.",
+          "ModelingUpdate.pull_eagerly#2 — **Ordinary computations stay void until read**, unless the caller named eager outputs, which are pulled now."
+        ]
+      }
+    }
+  ],
+  "landings": {
+    "reject-reused-assumption": [
+      {
+        "line": "changed efootprint/abstract_modeling_classes/modeling_update.py in ModelingUpdate.parse_changes_list — Project SourceValue owners by identity through normalized scalar and input dictionary changes in application order, checking each attachment with `_check_input_ownership`.",
+        "crossedBy": [
+          {
+            "narrative": "An edit voids what read it and recomputes what is asked",
+            "step": {
+              "label": "ModelingUpdate.parse_changes_list",
+              "sentence": "Each change is **checked and normalized before anything moves**: a list, a dict or a modeling object is wrapped in the container that links it to its owner, and a change to an equal value is dropped.",
+              "how": "in"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "reject-reused-assumption": {
+      "check-before-apply": "changed efootprint/abstract_modeling_classes/modeling_update.py in ModelingUpdate.parse_changes_list — Project SourceValue owners by identity through normalized scalar and input dictionary changes in application order, checking each attachment with `_check_input_ownership`.",
+      "ownership-error": "added efootprint/abstract_modeling_classes/object_linked_to_modeling_obj.py in _check_input_ownership — Keep the ownership rejection and name both inputs with a .copy() hint for SourceValue.",
+      "check-at-attachment": "changed efootprint/abstract_modeling_classes/object_linked_to_modeling_obj.py in ObjectLinkedToModelingObjBase.set_modeling_obj_container — Use `_check_input_ownership` with the current and destination inputs before changing ownership."
+    }
+  }
+}
