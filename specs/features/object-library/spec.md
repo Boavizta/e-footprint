@@ -13,13 +13,13 @@ A team that models several services describes the same infrastructure each time:
 - Hardware enters and leaves a library by copy. Adding an object, even one in use in a model, stores a copy of it. Making an object from an entry gives a new object, ready to be used in a model like one built by hand. What a library holds is never part of a model.
 - An entry keeps what the modeler said of each value: its source, its confidence and its comment.
 - A library is saved to a file of its own and loaded back.
-- A system file can carry a library beside its system. Loading the file gives back both.
+- A workspace file, which holds systems side by side, can carry a library beside them. Loading the file gives back both.
 
 ## Behavioral requirements
 
 - **independent-copies** An entry, the object it was added from and each object made from it share nothing, down to the hardware they are built from: changing one changes none of the others.
 - **distinct-names** Two entries of a library never share a name: adding an object under a name already taken is refused, and the library is unchanged.
-- **survives-upgrades** A library saved by an earlier version of e-footprint loads in a later one, alone or within a system file, upgraded as a system file is.
+- **survives-upgrades** A library saved by an earlier version of e-footprint loads in a later one, alone or within a workspace file, upgraded as a system file is.
 
 ## Not doing
 

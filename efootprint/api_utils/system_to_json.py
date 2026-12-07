@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import event, narrate
+from efootprint.narrate import event, narrate, planned
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -267,6 +267,13 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
     return output_dict
 
 
+def inputs_only_document(roots) -> dict:
+    planned("object-library#entry-copy:inputs-only",
+            "Writes the roots and what their inputs reach, inputs only, stamped and with their Sources: never an "
+            "object linked to them through a dict.")
+    raise NotImplementedError("planned: object-library#entry-copy")
+
+
 def systems_to_json(systems, output_filepath=None):
     """Writes ``systems`` in order, the first being the reference, as a comparison file: a dict whose ``models``
     key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused."""
@@ -281,6 +288,12 @@ def systems_to_json(systems, output_filepath=None):
                              f"id. Make the variant with duplicate_system(reference), which gives the copy its own "
                              f"System id.")
         seen_system_ids.add(system.id)
+    planned("object-library#workspace-rename:writer",
+            "Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their "
+            "generated pages follow the new names.")
+    planned("object-library#workspace-library:write",
+            "Takes an optional object_library and writes `object_library_to_json` of it under an object_library "
+            "key, beside models.")
     comparison_dict = {"models": [system_to_json(system) for system in systems]}
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
