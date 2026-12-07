@@ -15,6 +15,7 @@ from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyE
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.explainable_hourly_quantities import ExplainableHourlyQuantities
 from efootprint.abstract_modeling_classes.explainable_recurrent_quantities import ExplainableRecurrentQuantities
+from efootprint.api_utils.json_to_system import load_system, load_systems
 from efootprint.api_utils.system_to_json import system_to_json
 from efootprint.builders.timeseries import (
     ExplainableHourlyQuantitiesFromFormInputs,
@@ -346,7 +347,9 @@ assert set(stderr.getvalue().splitlines()[1:]) == {"examples", *LOOKUP_CLASSES, 
 
 
 @titled("agent-guidance-modeling-recipes#reopen-exports: Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
-def test_tutorial_exports_keep_models_comparable(tmp_path):
+def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
+    import efootprint.builders.hardware.boavizta_cloud_server as cloud
+    monkeypatch.setattr(cloud, "call_boaviztapi", _fixed_cloud_response)
     for example_id, reference_name, variant_name in (
         ("ecommerce", "E-commerce web and database system", "E-commerce with smaller catalogue pages"),
         ("iot_industrial", "Factory sensors and analysis system", "Factory sensors with fewer uploads"),
@@ -364,7 +367,8 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
             assert {path.name for path in destination.iterdir()} == {f"{example_id}.json", f"{example_id}_comparison.json"}
             assert not (work_dir / f"{example_id}_outputs").exists()
             single = json.loads((destination / f"{example_id}.json").read_text())
-            reference, variant = json.loads((destination / f"{example_id}_comparison.json").read_text())["models"]
+            comparison = json.loads((destination / f"{example_id}_comparison.json").read_text())
+            reference, variant = comparison["models"]
             reference_system = next(iter(reference["System"].values()))
             variant_system = next(iter(variant["System"].values()))
             assert reference_system["name"] == reference_name
@@ -387,13 +391,13 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
                 output_text = "\n".join(
                     output.text for cell in executed.cells for output in cell.get("outputs", ())
                     if output.output_type == "stream")
-                result_lines = [
-                    next(line for line in output_text.splitlines() if line.startswith(label))
-                    for label in ("Reopened model:", "Comparison reference:", "Smaller-page variant:")
+                labels = ("Reopened model:", "Comparison reference:", "Smaller-page variant:")
+                result_lines = [line for line in output_text.splitlines() if line.startswith(labels)]
+                loaded_models = [load_system(single), *load_systems(comparison)]
+                assert result_lines == [
+                    f"{label} {model.total_footprint.sum().display_quantity}"
+                    for label, model in zip(labels, loaded_models, strict=True)
                 ]
-                assert all(line.partition(":")[2].strip() for line in result_lines)
-                assert [output_text.index(line) for line in result_lines] == sorted(
-                    output_text.index(line) for line in result_lines)
             else:
                 upload = next(iter(reference["RecurrentServerNeed"].values()))
                 changed_upload = next(iter(variant["RecurrentServerNeed"].values()))
@@ -482,10 +486,7 @@ def _ecommerce_presentation():
     return _scenario_presentation("ecommerce")
 
 
-_FIXED_BOAVIZTA_RESPONSE_SETUP = """
-import efootprint.builders.hardware.boavizta_cloud_server as cloud
-
-def fixed_cloud_response(url, params):
+def _fixed_cloud_response(url, params):
     assert url == "https://api.boavizta.org/v1/cloud/instance"
     assert params["provider"] == "scaleway"
     assert params["instance_type"] in ("ent1-s", "ent1-l", "dev1-s")
@@ -500,8 +501,12 @@ def fixed_cloud_response(url, params):
         },
     }
 
-cloud.call_boaviztapi = fixed_cloud_response
-"""
+
+_FIXED_BOAVIZTA_RESPONSE_SETUP = (
+    "import efootprint.builders.hardware.boavizta_cloud_server as cloud\n\n"
+    + inspect.getsource(_fixed_cloud_response)
+    + "\ncloud.call_boaviztapi = _fixed_cloud_response\n"
+)
 
 
 def _scenario_presentation(example_id):
