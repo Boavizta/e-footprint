@@ -77,32 +77,18 @@ starts_utc._reactive_slot is S_utc</code></pre>
 
 <h2 id="value-edit">3 · Numerical input change follows the calculus edge</h2>
 <pre><code>pattern.hourly_occurrences = revised_starts</code></pre>
-<ol>
-<li>Because construction has finished and the instance is live, <a href="../../../efootprint/abstract_modeling_classes/modeling_object.py"><code>ModelingObject.__setattr__</code></a> creates a <a href="../../../efootprint/abstract_modeling_classes/modeling_update.py"><code>ModelingUpdate</code></a> containing the old attached input and the new value.</li>
-<li>Before replacing anything, <code>slot_of_attached_value(old_starts)</code> follows the old value's backpointer and captures <code>S_starts</code> as the changed node.</li>
-<li><code>apply_changes()</code> detaches the old input and attaches <code>revised_starts</code> at the same <code>(pattern, attribute)</code> address. Detaching clears the old value's backpointer; the stable <code>S_starts</code> node remains in <code>pattern._reactive_slots</code>.</li>
-<li><code>invalidate(S_starts)</code> marks <code>S_starts</code>, follows <code>S_starts._dependents</code> to <code>S_utc</code>, and drops <code>S_utc._value</code>. The drop callback unlinks the obsolete computed explainable from <code>pattern</code>. Dependency sets remain in place so later waves can still cross void slots.</li>
-</ol>
+<p>The <a href="../../comprehension_harness/mechanisms/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> follows the transaction. In this example, <code>S_starts</code> keeps the same address in <code>pattern._reactive_slots</code> when its input value is replaced. Its calculus edge brings the deletion wave to <code>S_utc</code>.</p>
 <pre><code># State after the deletion wave, before any post-update pull
 S_starts._wave_passed is True
 S_utc._wave_passed is True
 S_utc.has_cached_value is False
-S_utc._calculus_dependencies == {S_starts, S_timezone}  # topology retained</code></pre>
-<ol start="5">
-<li><code>ModelingUpdate.pull_eagerly()</code> pulls invalidated guards. Ordinary outputs stay void by default; a caller may explicitly request selected <code>(object, attribute)</code> pairs through <code>eager_outputs</code>.</li>
-<li>When <code>S_utc</code> is pulled again, the getter uses <code>revised_starts</code>. <code>slot_of_attached_value(revised_starts)</code> resolves its address back to the existing <code>S_starts</code> node and writes that backpointer onto the new value.</li>
-<li>The successful computation atomically refreshes both edge sets, caches a fresh result, and clears wave markers on the dependencies and output. Nothing retains the old computed value.</li>
-</ol>
+S_utc._calculus_dependencies == set()
+S_utc._structural_dependencies == set()</code></pre>
+<p>On its next read, the getter uses <code>revised_starts</code> through the same <code>S_starts</code> slot and builds fresh edges.</p>
 
 <h2 id="relationship-edit">4 · Relationship change follows the structural edge—and rewires calculus</h2>
 <pre><code>pattern.country = japan</code></pre>
-<ol>
-<li><code>ModelingUpdate.parse_changes_list()</code> wraps Japan in a new <code>ContextualModelingObjectAttribute</code>. The old Country wrapper resolves to the stable <code>S_country_link</code> node for <code>(pattern, "country")</code>.</li>
-<li><code>apply_changes()</code> detaches the France wrapper and attaches the Japan wrapper. The wrapper's container transition also bumps affected reverse-relationship nodes; the explicit changed node here remains <code>S_country_link</code>.</li>
-<li><code>invalidate(S_country_link)</code> follows its structural dependent to <code>S_utc</code> and drops the cached UTC series exactly as in the numerical-input case.</li>
-<li>On recomputation, reading <code>self.country.timezone</code> records the same stable structural dependency on <code>S_country_link</code>, but the returned timezone now belongs to Japan.</li>
-<li><code>replace_dependencies()</code> removes <code>S_utc</code> from France's timezone node, adds it to Japan's timezone node, and replaces the calculus set with <code>{S_starts, S_japan_timezone}</code>. Future edits to France no longer invalidate this pattern; edits to Japan do.</li>
-</ol>
+<p>The deletion wave follows the structural edge from <code>S_country_link</code> to <code>S_utc</code>. On recomputation, <code>self.country.timezone</code> records a structural dependency on the same country slot and a calculus dependency on Japan's timezone. Subsequent edits to Japan's timezone can invalidate this pattern.</p>
 <p>If the relationship stays unchanged and only <code>country.timezone</code> changes, the calculus edge from that Country's timezone node invalidates <code>S_utc</code> directly. This is why <code>self.country.timezone</code> creates both edge kinds.</p>
 
 <h2 id="persistence-boundary">5 · What persists versus what is runtime-only</h2>
@@ -125,14 +111,12 @@ S_utc._calculus_dependencies == {S_starts, S_timezone}  # topology retained</cod
 </ol></div></details>
 
 <h2 id="invalidation">Deletion wave and partial state</h2>
-<p><code>ModelingObject.__setattr__</code> routes live writes through <code>ModelingUpdate</code>, which normalizes list, dict, and modeling-object links and skips equal changes before applying relationship bookkeeping. The walkthrough above follows both a numerical edit and a relationship edit through that transaction.</p>
-<p>After normalization, the transaction captures each changed input's owner and attribute before the old value detaches.
-After the complete batch attaches and invalidates, it validates each changed input and each
+<p>The <a href="../../comprehension_harness/mechanisms/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> shows normalization, attachment, invalidation and rollback.</p>
+<p>After the complete batch attaches and invalidates, the transaction validates each changed input and each
 <a href="../relationships.html#conditional-inputs">declared conditional dependent</a> once against the final graph,
 before pulling guards or eager outputs. A controller-only edit that leaves an incompatible dependent rejects;
 a batch correcting both accepts in either order. Relationship replacements use the same lookup, including intermediate
-links and shared controllers, without relying on prior computed dependencies. Rejection restores inputs and backlinks,
-then invalidates and pulls the restored eager boundary, including the guards the forward wave visited.</p>
+links and shared controllers, without relying on prior computed dependencies.</p>
 <p>Passive constructor assignments use a one-entry proposed-change map to validate the new value and already assigned
 dependents before attachment. Unassigned dependents are skipped; assigning a dependent before its required controller
 is available fails with the full path. Failed-construction cleanup is told by
