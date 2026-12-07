@@ -83,8 +83,6 @@ excerpt in the existing guide parity and installed-wheel cases.
 
 Assemble the same default guide for the command and website, including the complete output-free e-commerce tutorial and catalogue lookups.
 
-Changed: **Keep the e-commerce tutorial prerequisites in the published reading.** The approved guide used the canonical output-free reading. Its conversion dropped the notebook-only setup, leaving readers without the hosted Boavizta API requirement or the offline `efootprint[boaviztapi]` option. The tutorial now states both in its canonical prose, and the guide test checks that they survive conversion and assembly. This affects #guide-assembly:default-guide. → commit 36bd7ab3
-
 Use the preview's reading order and canonical sources. One renderer selects the sections and
 adapts links for each presentation. Link to builder references for exact timeseries inputs.
 Check the Smart building links from Industrial IoT and Edge hardware in both presentations.

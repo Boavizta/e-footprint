@@ -11,7 +11,15 @@ The active Codex chat used `gpt-6.2-sol` with high reasoning for supervision.
 1. Build the completed delivery with `poetry build --format wheel`. In a directory outside the checkout, install the resulting wheel in a fresh virtual environment and confirm `python -m efootprint.agent_guide` prints the guide.
 2. Give each brief to a fresh modeling session with access to that installation and no access to the repository. Record modeling mistakes, commands and source reads, and whether the model runs. Open each emitted model file in the interface and record the result. Compare the three sessions with the trial observations in the plan.
 
-Verdict:
+Verdict: Passed. The 27.2.0 wheel built from `0de664b7` printed the guide from an
+installation outside the checkout. The Web, GenAI and Edge briefs each ran with
+an upfront guide instruction, with an available guide and no instruction, and
+with the guide unavailable. Worker sandboxes blocked the checkout. All nine
+submitted models ran independently, all 15 exports opened in the local
+interface, and all five comparison dashboards rendered. The guide displaced
+direct source reading in every brief. Upfront instructions also reduced
+full-session tool calls and tokens in every same-wheel pair. One run per brief
+and condition leaves final quality and overall effort effects uncertain.
 
 ## Leads for the global review
 

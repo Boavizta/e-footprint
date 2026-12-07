@@ -9,7 +9,6 @@ questions in [`modeling_logic_roadmap.md`](modeling_logic_roadmap.md).
 ## agent-guidance
 
 - 2.2 **e-footprint-interface** library-owned-examples — [release gate](backlog/interface-example-catalogue/)
-- 3 [agent-guidance](features/agent-guidance/) — can proceed alongside 2.2
 
 ## Alone
 
