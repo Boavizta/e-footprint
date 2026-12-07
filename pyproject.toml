@@ -58,6 +58,13 @@ include = ["efootprint/constants/custom_units.txt",
     {path = "efootprint/modeling_examples/how_to/*.md", format = ["sdist", "wheel"]},
     {path = "efootprint/modeling_examples/introductory/*.md", format = ["sdist", "wheel"]}]
 
+[tool.pytest.ini_options]
+# The comprehension harness and sync script tests are synced copies, tested in e-footprint-interface.
+testpaths = ["tests"]
+# Packaging tests build and install a wheel from the network: CI runs them (`pytest -m packaging`).
+addopts = "-m 'not packaging'"
+markers = ["packaging: builds and installs the wheel; run in CI with `pytest -m packaging`"]
+
 [tool.black]
 line-length = 120
 target-version = ['py312']

@@ -207,6 +207,7 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
+@pytest.mark.packaging
 @titled("`main` answers every form offline from a core-only wheel that also supports passive catalogue reading")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil

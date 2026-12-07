@@ -66,3 +66,6 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+      - name: Run packaging tests
+        run: pytest -m packaging
