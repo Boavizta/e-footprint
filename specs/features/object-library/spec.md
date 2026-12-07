@@ -1,6 +1,6 @@
 # Object library
 
-Let a modeler keep reference servers, storage and edge hardware in a library that belongs to no model, save it, and copy its entries into the models they build.
+Let a modeler keep reference servers and edge devices in a library that belongs to no model, save it, and copy its entries into the models they build.
 
 ## Problem
 
@@ -8,8 +8,8 @@ A team that models several services describes the same infrastructure each time:
 
 ## The change
 
-- An **object library** holds reference hardware as entries: servers of every kind, storage, edge devices of every kind and edge components.
-- An entry comes with the hardware it is built from, and nothing else: a server with its storage, an edge device with its components. It has no job, no service, no group and no usage.
+- An **object library** holds reference hardware as entries: servers and edge devices, of every kind.
+- An entry is whole, and holds nothing else: a server comes with its storage, an edge device with its components. It has no job, no service, no group and no usage.
 - Hardware enters and leaves a library by copy. Adding an object, even one in use in a model, stores a copy of it. Making an object from an entry gives a new object, ready to be used in a model like one built by hand. What a library holds is never part of a model.
 - An entry keeps what the modeler said of each value: its source, its confidence and its comment.
 - A library is saved to a file of its own and loaded back.
@@ -25,5 +25,6 @@ A team that models several services describes the same infrastructure each time:
 - Countries, networks and end-user devices as entries. They come with editable references, a later feature.
 - A library shipped with e-footprint.
 - An entry that stays linked to the objects made from it, so that changing it changes them.
+- A storage alone or an edge component alone as an entry. Parked in `specs/backlog/object-library-lone-parts/`.
 - Edge device groups, services and jobs as entries.
 - Loading a library and picking from it in the interface: `object-library-picking`, in e-footprint-interface. Managing a library there comes after.
