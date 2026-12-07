@@ -6,6 +6,9 @@ stability against its authoring script.
 """
 import inspect
 import json
+import os
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -30,7 +33,6 @@ from efootprint.modeling_examples.introductory.registry import (
     IntroductoryExample,
 )
 from comprehension_harness.python.declare import planned_test, titled
-from tests.optional_dependencies import needs_viz
 
 MKDOCS_SOURCEFILES = (
     Path(__file__).resolve().parent.parent / "docs_sources" / "mkdocs_sourcefiles")
@@ -204,47 +206,10 @@ def test_introductory_example_input_timeseries_are_editable_builders(example: In
     _assert_input_timeseries_are_editable_builders(load_introductory_example_system(example.id), example.id)
 
 
-@needs_viz
-@titled("Example sources regenerate the packaged models, and full runs preserve their inputs with and without plots")
-def test_example_runs_preserve_packaged_model_inputs(tmp_path, monkeypatch):
-    """Test that construction regenerates packaged models and full runs preserve their inputs."""
-    _ecommerce_presentation()  # Skip execution-only checks when notebook tooling is absent.
-    examples = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
-    from docs_sources.doc_utils import modeling_examples
-    from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
-    from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
-
-    flags_before = ModelingObject._use_name_as_id, Source._use_name_as_id
-    execute = modeling_examples._execute_notebook
-
-    def execute_with_fixed_external_responses(notebook, *, work_dir, setup):
-        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
-
-    for example in examples:
-        with monkeypatch.context() as baseline_patch:
-            baseline_patch.setattr(modeling_examples, "_execute_notebook", execute_with_fixed_external_responses)
-            generated = modeling_examples.regenerate_example(example, output_path=tmp_path / f"{example.id}.json")
-        registry = [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES]
-        committed = json.loads(next(entry.json_path for entry in registry if entry.id == example.id).read_text())
-        assert json.loads(generated.read_text()) == committed
-        assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags_before
-        for without_plots in (False, True):
-            work = tmp_path / f"{example.id}-{without_plots}"
-            work.mkdir()
-            _run_example_sequence(example, work, without_plots=without_plots, after=(
-                "system_to_json(system, save_computed_state=False, output_filepath='retained-original.json')"
-            ))
-            retained = json.loads((work / "retained-original.json").read_text())
-            assert _normalize_generated_ids(retained) == _normalize_generated_ids(committed)
-
-
-
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.
 @titled("`main` answers every form offline from a core-only wheel that also supports passive catalogue reading")
 def test_installed_example_reading_is_passive(tmp_path):
     import shutil
-    import subprocess
-    import sys
     import zipfile
 
     poetry = shutil.which("poetry")
@@ -372,11 +337,10 @@ def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
             chosen = Path(f"chosen-{example_id}") if not materialized else tmp_path / f"chosen-{example_id}"
             destination = work_dir / chosen
             work_dir.mkdir()
-            executed = _run_example_sequence(_scenario_presentation(example_id), work_dir, without_plots=True, output_dir=chosen,
-                                    materialized=materialized)
-            export_message = next(output.text for cell in executed.cells for output in cell.get("outputs", ())
-                                  if output.output_type == "stream" and "Exported model and reference-first comparison" in output.text)
-            assert export_message.strip() == f"Exported model and reference-first comparison to {chosen}"
+            printed = _run_example_sequence(_scenario_presentation(example_id), work_dir, output_dir=chosen,
+                                            materialized=materialized).splitlines()
+            assert [line for line in printed if line.startswith("Exported model and reference-first comparison")] == [
+                f"Exported model and reference-first comparison to {chosen}"]
             assert {path.name for path in destination.iterdir()} == {f"{example_id}.json", f"{example_id}_comparison.json"}
             assert not (work_dir / f"{example_id}_outputs").exists()
             single = json.loads((destination / f"{example_id}.json").read_text())
@@ -401,11 +365,8 @@ def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
                 variant_jobs = {job["name"]: job for job in variant["Job"].values()}
                 assert jobs["Serve catalog page"]["data_transferred"]["value"] != (
                     variant_jobs["Serve catalog page"]["data_transferred"]["value"])
-                output_text = "\n".join(
-                    output.text for cell in executed.cells for output in cell.get("outputs", ())
-                    if output.output_type == "stream")
                 labels = ("Reopened model:", "Comparison reference:", "Smaller-page variant:")
-                result_lines = [line for line in output_text.splitlines() if line.startswith(labels)]
+                result_lines = [line for line in printed if line.startswith(labels)]
                 loaded_models = [load_system(single), *load_systems(comparison)]
                 assert result_lines == [
                     f"{label} {model.total_footprint.sum().display_quantity}"
@@ -419,9 +380,8 @@ def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
 
 
 @titled("Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
-@needs_viz
 def test_iot_site_grouping_preserves_deployment_assumptions(tmp_path):
-    _run_example_sequence(_scenario_presentation("iot_industrial"), tmp_path, without_plots=True, after="""
+    _run_example_sequence(_scenario_presentation("iot_industrial"), tmp_path, after="""
 import numpy as np
 assert len(site.edge_device_counts) == 1 and not site.sub_group_counts
 assert site.edge_device_counts[factory_sensor].value.magnitude == 50
@@ -441,47 +401,23 @@ assert upload_sensor_data.recurrent_volume_per_edge_device.form_inputs == {"cons
 """)
 
 
-@titled("IoT analysis publishes attribution, site relationships and hourly/cumulative footprints while plot-free views retain numerical results")
-@needs_viz
-def test_iot_analysis_publications(tmp_path, monkeypatch):
+@titled("IoT conversion keeps attribution and hourly/cumulative footprint sections in complete views and plot-free views keep numerical results without them")
+def test_iot_analysis_publications(tmp_path):
     example = _scenario_presentation("iot_industrial")
     from docs_sources.doc_utils import modeling_examples
-    execute = modeling_examples._execute_notebook
-
-    def execute_fixed(notebook, *, work_dir, setup):
-        return execute(notebook, work_dir=work_dir, setup=setup + "\n" + _FIXED_BOAVIZTA_RESPONSE_SETUP)
-
-    monkeypatch.setattr(modeling_examples, "_execute_notebook", execute_fixed)
-    example = _scenario_presentation("iot_industrial")
-    docs = modeling_examples.build_example_documentation(example, output_dir=tmp_path / "docs")
-    reading = docs["reading"].read_text()
-    for filename in ("iot_sankey.html", "iot_relationships.html", "iot_hourly_use.png", "iot_cumulative_use.png"):
-        assert (docs["resources"] / filename).is_file()
-    graph_html = (docs["resources"] / "iot_relationships.html").read_text()
-    import re
-    nodes = json.loads(re.search(r"nodes = new vis.DataSet\((\[.*?\])\);", graph_html)[1])
-    labels = {node["label"].replace("\n", " ") for node in nodes}
-    for name in ("Factory site", "Factory sensor", "Upload sensor readings", "Sensor data server"):
-        assert name in labels
-    assert reading.count("<iframe") == 2
-    assert "Follow fleet and cloud attribution" in reading and "Period total:" in reading
-    assert "Read hourly and cumulative fleet footprints" in reading
-    assert reading.count("![png](tutorial_edge_files/") == 2
     converted = modeling_examples.write_example_presentations(example, output_dir=tmp_path / "converted")
+    complete = converted["python"].read_text()
     plot_free = converted["python_without_plots"].read_text()
-    for absent in ("IPython", "ImpactRepartitionSankey", "build_object_relationships_graph", ".plot(",
-                   "Follow fleet and cloud attribution", "Read hourly and cumulative fleet footprints"):
-        assert absent not in plot_free
+    for plot_only in ("ImpactRepartitionSankey", "build_object_relationships_graph", ".plot(",
+                      "Follow fleet and cloud attribution", "Read hourly and cumulative fleet footprints"):
+        assert plot_only in complete and plot_only not in plot_free
+    assert "IPython" not in plot_free
     assert "Period total:" in plot_free and "Fewer uploads:" in plot_free
-    work = tmp_path / "plot-free"
-    work.mkdir()
-    _run_example_sequence(example, work, without_plots=True)
 
 
 @titled("Training retains twelve annual runs with uniform hourly demand and editable inference growth")
 def test_ml_example_retains_annual_training_volume(tmp_path):
-    executed = _run_example_sequence(_scenario_presentation("machine_learning_workflow"), tmp_path,
-                                     without_plots=True, after="""
+    _run_example_sequence(_scenario_presentation("machine_learning_workflow"), tmp_path, after="""
 import numpy as np
 assert training_pattern.hourly_occurrences.form_inputs["initial_volume"] == 12
 assert training_pattern.hourly_occurrences.form_inputs["initial_volume_timespan"] == "year"
@@ -492,7 +428,6 @@ assert np.isclose(values[0], 12 / (365 * 24))
 assert inference_pattern.hourly_occurrences.form_inputs["net_growth_rate_in_percentage"] == 25
 assert inference_pattern.hourly_occurrences.value.magnitude[-1] > inference_pattern.hourly_occurrences.value.magnitude[0]
 """)
-    assert executed.cells
 
 
 def _ecommerce_presentation():
@@ -529,27 +464,27 @@ def _scenario_presentation(example_id):
     return next(entry for entry in [*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES] if entry.id == example_id)
 
 
-def _run_ecommerce_sequence(work_dir, **kwargs):
-    return _run_example_sequence(_ecommerce_presentation(), work_dir, **kwargs)
+def _run_python(code, work_dir):
+    """Run code after the fixed Boavizta responses in a fresh Python process; return its stdout."""
+    repository = str(Path(__file__).resolve().parents[1])
+    environment = {**os.environ, "MPLBACKEND": "Agg",
+                   "PYTHONPATH": os.pathsep.join(filter(None, (repository, os.environ.get("PYTHONPATH"))))}
+    result = subprocess.run([sys.executable, "-c", _FIXED_BOAVIZTA_RESPONSE_SETUP + "\n" + code],
+                            cwd=work_dir, env=environment, capture_output=True, text=True, timeout=300)
+    assert result.returncode == 0, result.stderr
+    return result.stdout
 
 
-def _run_example_sequence(example, work_dir, *, without_plots, after="", output_dir=None, materialized=False):
-    import nbformat
+def _run_example_sequence(example, work_dir, *, after="", output_dir=None, materialized=False):
+    """Run the example's plot-free cells, then ``after``, as a Python script; return its stdout."""
     from docs_sources.doc_utils import modeling_examples
     notebook = modeling_examples.select_example_cells(
-        modeling_examples.read_example_notebook(example.source_path), without_plots=without_plots)
+        modeling_examples.read_example_notebook(example.source_path), without_plots=True)
+    code = "\n\n".join(cell.source for cell in notebook.cells if cell.cell_type == "code")
     if output_dir is not None:
-        for cell in notebook.cells:
-            cell.source = cell.source.replace(f'output_dir = Path("{example.id}_outputs")',
-                                              f"output_dir = Path({str(output_dir)!r})")
-    for cell in notebook.cells:
-        cell.source = cell.source.replace("include_calculated_values = False",
-                                          f"include_calculated_values = {materialized!r}")
-    notebook.cells.append(nbformat.v4.new_code_cell(
-        "from efootprint.api_utils.system_to_json import system_to_json\n" + after))
-    return modeling_examples._execute_notebook(
-        notebook, work_dir=work_dir,
-        setup=("%matplotlib inline\n" if not without_plots else "") + _FIXED_BOAVIZTA_RESPONSE_SETUP)
+        code = code.replace(f'output_dir = Path("{example.id}_outputs")', f"output_dir = Path({str(output_dir)!r})")
+    code = code.replace("include_calculated_values = False", f"include_calculated_values = {materialized!r}")
+    return _run_python(code + "\n\n" + after, work_dir)
 
 
 def _normalize_generated_ids(document):

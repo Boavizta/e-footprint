@@ -279,7 +279,7 @@ raise AssertionError("notebook setup executed")
     assert not missing.exists()
 
 
-@titled("Documentation execution isolates kernels and output directories, embeds generated resources and propagates cell failures")
+@titled("Documentation execution isolates its output directory, embeds generated resources and propagates cell failures")
 @needs_viz
 def test_documentation_execution_is_isolated_and_retains_resources(tmp_path):
     source = tmp_path / "source.py"
@@ -306,25 +306,22 @@ display(IFrame("graphs/graph with spaces.html", width=700, height=400))
 # After graph
 ''')
     example = SimpleNamespace(id="lesson", source_path=source, doc_path="lesson.md")
-    first = build_example_documentation(example, output_dir=tmp_path / "first")
-    second = build_example_documentation(example, output_dir=tmp_path / "second", website_links=True)
-    assert "](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface)" in first["reading"].read_text()
-    assert "](tutorial.md#export-to-the-interface)" in second["reading"].read_text()
-    assert "](tutorial.md#export-to-the-interface)" in nbformat.read(second["notebook"], as_version=4).cells[0].source
-    for artifacts in (first, second):
-        markdown = artifacts["reading"].read_text()
-        assert "fresh session: 1" in markdown
-        assert "fresh session: 2" not in markdown
-        iframe = 'src="lesson_files/graphs/graph%20with%20spaces.html"'
-        assert markdown.count(iframe) == 1
-        assert markdown.index("Before graph") < markdown.index(iframe) < markdown.index("After graph")
-        assert "![shape]" not in markdown
-        assert (artifacts["resources"] / "graphs/shape.svg").is_file()
-        assert (artifacts["resources"] / "graphs/graph.js").read_text() == "window.graphLoaded = true;"
-        assert list(artifacts["resources"].glob("*.png"))
-        executed = nbformat.read(artifacts["notebook"], as_version=4)
-        assert any(cell.get("outputs") for cell in executed.cells)
-        assert not any(cell.source == "%matplotlib inline" for cell in executed.cells)
+    artifacts = build_example_documentation(example, output_dir=tmp_path / "first")
+    markdown = artifacts["reading"].read_text()
+    assert "](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface)" in markdown
+    website_prose = modeling_examples._presentation_notebook(example, website_links=True).cells[0].source
+    assert "](tutorial.md#export-to-the-interface)" in website_prose
+    assert "fresh session: 1" in markdown
+    iframe = 'src="lesson_files/graphs/graph%20with%20spaces.html"'
+    assert markdown.count(iframe) == 1
+    assert markdown.index("Before graph") < markdown.index(iframe) < markdown.index("After graph")
+    assert "![shape]" not in markdown
+    assert (artifacts["resources"] / "graphs/shape.svg").is_file()
+    assert (artifacts["resources"] / "graphs/graph.js").read_text() == "window.graphLoaded = true;"
+    assert list(artifacts["resources"].glob("*.png"))
+    executed = nbformat.read(artifacts["notebook"], as_version=4)
+    assert any(cell.get("outputs") for cell in executed.cells)
+    assert not any(cell.source == "%matplotlib inline" for cell in executed.cells)
     assert not (tmp_path / "graphs").exists()
     assert not Path("graphs/graph with spaces.html").exists()
     source.write_text("# %%\nraise RuntimeError('authoring failure')\n")
@@ -366,14 +363,13 @@ raise AssertionError("baseline ran plots")
 ''')
     flags = ModelingObject._use_name_as_id, Source._use_name_as_id
     example = SimpleNamespace(id="lesson", source_path=source)
-    first = regenerate_example(example, output_path=tmp_path / "first.json")
-    second = regenerate_example(example, output_path=tmp_path / "second.json")
-    assert first.read_bytes() == second.read_bytes()
+    regenerated = regenerate_example(example, output_path=tmp_path / "regenerated.json")
     assert (ModelingObject._use_name_as_id, Source._use_name_as_id) == flags
-    document = json.loads(first.read_text())
+    document = json.loads(regenerated.read_text())
+    assert {group: list(objects) for group, objects in document.items() if group not in ("efootprint_version", "Sources")} == {
+        "System": ["tiny-system"], "UsagePattern": ["visits"], "Network": ["network"], "Country": ["France"],
+        "UsageJourney": ["visit"]}
     loaded = load_system(document)
-    assert loaded.id == "tiny-system"
-    assert loaded.usage_patterns[0].network.id == "network"
     assert loaded.usage_patterns[0].network.bandwidth_energy_intensity.source.id == "measured-network-energy"
     assert document == system_to_json(loaded, save_computed_state=False)
     assert not (tmp_path / "lesson.md").exists()

@@ -48,7 +48,7 @@ python -m pytest --cov=tests
 
 ## Update [README.md](README.md) if needed
 
-## Update canonical example sources if needed and regenerate documentation
+## Update canonical example sources if needed and regenerate documentation (required check)
 
 ```shell
 python -m docs_sources.doc_utils.modeling_examples convert
@@ -57,6 +57,11 @@ python -m docs_sources.doc_utils.main
 ```
 
 (Module mode puts the repo root on `sys.path`, so the local `efootprint` is imported even if the venv's editable install points elsewhere.)
+
+`main` executes every tutorial and guide with plots in a fresh Jupyter kernel against live data
+(the same execution as `modeling_examples build-docs`) and fails on any cell error. The test suite
+only runs the plot-free scripts, so this run is the only check of the plotted, notebook-executed
+examples: do not release until it passes.
 
 ## Check locally that new doc version is correct (changelog has been updated, tutorial and builders notebooks have been updated, etc.)
 

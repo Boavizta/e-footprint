@@ -4,11 +4,16 @@ This is the canonical testing guide. `tests/AGENTS.md` is a thin pointer to this
 
 ## Test layers
 
-Generated example coverage lives in `tests/test_notebooks.py`: every published tutorial
-and focused guide runs as a committed notebook and Python script in a fresh session,
-with and without plotting. Fixed external API responses are installed only by tests;
-authors and documentation builds use normal data-backed builders. The source-to-package
-baseline case separately checks that later experiments preserve the initial model.
+Per-commit tests run only cheap, deterministic, plot-free examples. `tests/test_notebooks.py`
+runs every published tutorial and focused guide's committed plot-free Python script in a fresh
+process with fixed external API responses; a packaged scenario's script must end on the packaged
+model (ids normalized), so later experiments preserve the initial model. Other example tests run
+plot-free cells as plain Python scripts (`_run_example_sequence`), not Jupyter kernels. Executing
+the presentations with plots and in Jupyter, against live data, belongs to the documentation
+build (`python -m docs_sources.doc_utils.main`), a required release check that fails on any cell
+error; the e-commerce publication narrative is the one test that builds real tutorial docs.
+Fixed external API responses are installed only by tests; authors and documentation builds use
+normal data-backed builders.
 `tests/test_example_presentations.py` and `python -m docs_sources.doc_utils.modeling_examples
 convert --check` verify committed conversions without execution or network requests.
 
