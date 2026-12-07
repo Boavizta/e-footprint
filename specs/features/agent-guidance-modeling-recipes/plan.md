@@ -28,15 +28,17 @@ Changed: **Teach assumption reuse in the executable tutorial source.** The annot
 
 ## #reject-reused-assumption
 
-When a scalar `ExplainableQuantity` belongs to a different model object instance, reject the proposed attachment with a `.copy()` hint. A rejected live edit leaves the model ready to retry.
+Reject explainable values and input dictionaries owned by another model object instance before applying a live edit. Suggest `.copy()` for scalar quantities and missing inputs.
 
-Today the live replacement writes the new reference before the ownership check and outside rollback. Validate the normalized batch in application order so a value can still move after its owner releases it. Share the ownership check with construction to give both paths the same error.
+The preflight follows releases and attachments in batch order. It checks each dictionary and its entries. Direct and list relationships create fresh contextual wrappers around shared targets. Construction uses the same ownership guard.
 
 Comparison models can contain distinct objects with the same stable ID.
 
-Changed: **Check ownership for copied and loaded scalar inputs too.** The approved plan checked `SourceValue`. Copies and loaded scalars use `ExplainableQuantity` and could bypass the preflight, leaving the destination input detached after rejection. A regression test exercises construction and live editing with an owned copy. → statement "scalar"; test "A copied numeric assumption is rejected safely"; affects #reject-reused-assumption:check-before-apply; affects #reject-reused-assumption:ownership-error; commit acd82211
+Changed: **Check ownership for copied and loaded scalar inputs too.** The approved plan checked `SourceValue`. Copies and loaded scalars use `ExplainableQuantity` and could bypass the preflight, leaving the destination input detached after rejection. A regression test exercises construction and live editing with an owned copy. → test "A copied numeric assumption is rejected safely"; affects #reject-reused-assumption:check-before-apply; affects #reject-reused-assumption:ownership-error; commit acd82211
 
 Changed: **Distinguish owners by instance for numeric inputs.** Comparison models can contain separate objects with the same ID. The previous comparison accepted sharing between them and redirected later edits to the wrong model. The regression test exercises real comparison counterparts. The performance test now creates a fresh scalar for each loaded model. → reason "same stable ID"; test "Comparison counterparts with equal IDs"; affects #reject-reused-assumption:check-at-attachment; commit acd82211
+
+Changed: **Validate missing values and dictionaries before applying a live edit.** The ownership guard still accepted non-scalar values from a separate owner with the same ID. Check before mutation so rejection preserves the destination. The regressions cover a missing input, an owned empty dictionary, and a shallow copy carrying an owned missing value. The dictionary error suggests rebuilding it with fresh entries. Each performance trial receives its own time series. → statement "missing inputs"; reason "Today the live replacement"; reason "fresh contextual wrappers"; test "Equal-ID owners reject missing input reuse"; test "Equal-ID owners reject reuse of an attached empty input dictionary"; test "A fresh input dictionary cannot carry a missing value"; affects #reject-reused-assumption:check-before-apply; affects #reject-reused-assumption:ownership-error; commit 40f9090
 
 ## #reopen-exports
 
@@ -54,6 +56,6 @@ The documentation site annotations sit at the source registrations. The guide re
 
 ## Delivery
 
-- **ownership-check** #reject-reused-assumption — Review the shared ownership error and the batch check together. The check follows releases and attachments in order for scalar and dictionary inputs.
+- **ownership-check** #reject-reused-assumption — Review the shared ownership error and the batch check together. The check follows releases and attachments in order for explainable inputs, input dictionaries, and their entries.
 - **attribution-guide** (easy) #country-and-job-totals #inference-sources — Build the runnable model first so the source breakdowns can use the same country and inference job.
 - **ecommerce-tutorial** (easy) #reuse-assumptions #reopen-exports — The two additions share the tutorial source and its generated outputs. Establish and regenerate the baseline with the assumption examples, then add the cells that reopen the tutorial exports.
