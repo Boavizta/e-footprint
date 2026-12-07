@@ -43,7 +43,7 @@ poetry export -f requirements.txt --without-hashes --only dev -o requirements-de
 
 ```shell
 export PYTHONPATH="./:$PYTHONPATH"
-python -m pytest --cov=tests
+python -m pytest
 ```
 
 ## Update [README.md](README.md) if needed
