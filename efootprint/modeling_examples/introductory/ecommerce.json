@@ -656,8 +656,7 @@
             "lifespan": {
                 "value": 6.0,
                 "unit": "year",
-                "label": "Lifespan",
-                "source": "hypothesis"
+                "label": "Lifespan"
             },
             "fraction_of_usage_time": {
                 "value": 1.0,
