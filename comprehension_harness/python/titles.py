@@ -18,7 +18,8 @@ commit.
   comments can bind across blank lines and from inside the decorator header.
 - A journey case is ``@planned_case("<feature>", "<screen>", "<title>")`` on a test with an empty body, in a
   class under ``@journey("<name>", …)`` (``journey.py``): a case a feature will add to that journey. It is no
-  test of the file until it is written. The feature is a string, or a constant of the file holding one.
+  test of the file until it is written. A written case carries the journey's name in ``journey``.
+  The feature is a string, or a constant of the file holding one.
 
 A file that is not Python has no test and no stand. A Python file the parser refuses, or a title that is not
 one string, stops the command with the file and the line.
@@ -242,6 +243,8 @@ def read(file: str, text: str) -> dict:
                     line, column = name_position(node, lines)
                     answer["tests"].append({"title": title, "line": line, "column": column,
                                             "planned": declared_by == "planned_test",
+                                            **({"journey": journey} if journey is not None and declared_by == "titled"
+                                               and not has_empty_body(node) else {}),
                                             **({"reproduction": True} if declared_by == "reproduces" else {}),
                                             **({"body": body_hash(node, lines), "helpers": rests_on(node, top, lines)}
                                                if declared_by in ("titled", "reproduces") else {})})

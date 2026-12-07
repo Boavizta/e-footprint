@@ -317,6 +317,8 @@ export interface TestTitle {
   column: number;
   /** Declared with no body: a test to write. */
   planned: boolean;
+  /** The journey a written, titled case belongs to. */
+  journey?: string;
   /** Written, and declared to fail today for a bug its piece fixes. */
   reproduction?: boolean;
   /** A short hash of a written test's own lines, its declaration left out: the same once a reproduction is

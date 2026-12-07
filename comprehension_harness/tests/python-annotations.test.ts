@@ -32,4 +32,43 @@ describe('Python planned annotation binding', () => {
       deleted: ['test_round_trip'],
     });
   });
+
+  it('recognizes a written case by its approved title and journey', () => {
+    const journeyFile = 'tests/e2e/journeys/test_examples.py';
+    const before = `@journey("Choose an example")
+class TestChoose:
+    @planned_case("demo", "picker", "opens the picker")
+    def test_opens_picker(self):
+        pass
+
+    @planned_case("demo", "picker", "keeps the active model")
+    def test_keeps_active(self):
+        pass
+
+    @planned_case("other", "picker", "keeps Close visible")
+    def test_keeps_close(self):
+        pass
+`;
+    const after = `@journey("Choose an example")
+class TestChoose:
+    @titled("opens the picker")
+    def test_opens_picker(self):
+        assert True
+
+    @titled("keeps Close visible")
+    def test_keeps_close(self):
+        assert True
+
+@journey("Edit a model")
+class TestEdit:
+    @titled("keeps the active model")
+    def test_keeps_active(self):
+        assert True
+`;
+    expect(testChanges('demo', journeyFile, before, after, titles)).toMatchObject({
+      came: ['opens the picker', 'keeps Close visible', 'keeps the active model'],
+      untagged: ['keeps Close visible', 'keeps the active model'],
+      deleted: [],
+    });
+  });
 });

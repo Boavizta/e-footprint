@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PlanFeedback } from '../plan';
 import { reviewHtml } from '../review-answers';
 import { oneAtATime, staleRuns } from '../dev';
+import { renderIndexPage } from '../render';
 import { OUTDATED_NOTE, pagesServer, type PagesApp } from '../serve';
 
 // The local app's server over a temporary folder, its render and its answers file in memory; then what keeps
@@ -36,6 +37,7 @@ beforeEach(async () => {
     },
     approve: vi.fn(async () => 'plan.approved.json written'),
     rerender: vi.fn(),
+    runJourneys: vi.fn(),
   };
   served = pagesServer(app);
   await new Promise<void>((listening) => { served.server.listen(0, '127.0.0.1', listening); });
@@ -227,4 +229,34 @@ it('waits for the approval of a plan, which the app answers later, and says a re
   const refused = await send('/__approve', { feature: 'gift-cards' });
   expect({ status: refused.status, said: await refused.text() }).toEqual({ status: 400, said: '2 items are not approved' });
   expect(app.rerender).toHaveBeenCalledTimes(1);
+});
+
+it('starts a journey run asked from the list of pages, and sends the page back to the list', async () => {
+  const asked = await fetch(`${base}/__journeys`, { method: 'POST', headers: { origin: base }, redirect: 'manual' });
+  expect({ status: asked.status, to: asked.headers.get('location') }).toEqual({ status: 303, to: '/' });
+  expect(app.runJourneys).toHaveBeenCalledTimes(1);
+
+  expect((await fetch(`${base}/__journeys`, { method: 'POST', headers: { origin: 'http://elsewhere.example' } })).status).toBe(403);
+  expect(app.runJourneys).toHaveBeenCalledTimes(1);
+});
+
+it('names on the list of pages the specs that wait for a journey run, and offers the run where a server can make it', () => {
+  const drawn = [{ kind: 'Specs', pages: [{ href: 'features/gift-cards/spec.html', title: 'Gift cards' }] }];
+  expect(renderIndexPage(drawn)).not.toContain('No spec page yet');
+
+  // In the page a render writes: the commands to type, and no button, which nothing would answer.
+  const written = renderIndexPage(drawn, '', { features: ['refunds'] });
+  expect(written).toContain('No spec page yet for <code>refunds</code>');
+  expect(written).toContain('npm run journey:render');
+  expect(written).not.toContain('<button');
+
+  // Under a heading of their own when no spec page is drawn yet.
+  const offered = renderIndexPage([], '/', { features: ['refunds'], run: 'offered', failure: 'exit 1' });
+  expect(offered).toContain('<h2>Specs</h2>');
+  expect(offered).toContain('<form method="post" action="/__journeys"><button>');
+  expect(offered).toContain('The last run ended on exit 1');
+
+  const running = renderIndexPage([], '/', { features: ['refunds'], run: 'running' });
+  expect(running).toContain('this page loads again');
+  expect(running).not.toContain('<button');
 });

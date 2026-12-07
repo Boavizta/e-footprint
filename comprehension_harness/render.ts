@@ -2856,6 +2856,34 @@ ${narrativeHtml(mechanism, stories, narratives, index, MECHANISM_LINKS, backlink
 /** A generated page, as the index lists it: its path from the folder the list is read from, and its own title. */
 export interface ListedPage { href: string; title: string; scope?: NarrativeScope }
 
+const SPECS = 'Specs';
+const isGeneratedSpec = (file: string) => existsSync(file) && readFileSync(file, 'utf8').includes('<meta name="generator"');
+
+/**
+ * The features whose spec page waits for a journey run, among those the journey tests declare cases for
+ * (`PlanSources.journeyCases`): the folder holds a `spec.md` and no generated `spec.html`. A spec page is drawn from
+ * the captures of a run (`journey-render.ts`), and the captures are not committed: a fresh checkout has none.
+ */
+export function specsAwaited(planned: Iterable<string>): string[] {
+  // With no journeys' command the integration is off: a spec is its `spec.md` alone.
+  if (config.commands.journeys.length === 0) return [];
+  return [...new Set(planned)].filter((feature) => existsSync(join(ROOT, featureFolder(feature), 'spec.md')) && !isGeneratedSpec(join(ROOT, featureFolder(feature), 'spec.html'))).sort();
+}
+
+/** What the index says of the spec pages still to draw. `run` is given where a server can run the journeys
+ *  itself (`dev.ts`): `offered` draws the button that asks it to, `running` says a run is under way, and `failure`
+ *  what the last one ended on. */
+export interface AwaitedSpecs { features: string[]; run?: 'offered' | 'running'; failure?: string | null }
+
+function awaitedHtml({ features, run, failure }: AwaitedSpecs): string {
+  if (features.length === 0) return '';
+  const command = `<code>${esc(typed(config.commands.journeys))}</code>`;
+  const said = `<p>No spec page yet for ${features.map((f) => `<code>${esc(f)}</code>`).join(', ')}: ${features.length === 1 ? 'its journey has' : 'their journeys have'} no run on this checkout.`;
+  if (run === undefined) return `${said} Run ${command}, then <code>npm run journey:render</code>.</p>`;
+  if (run === 'running') return `${said} Running ${command}: this page loads again when the pages are drawn.</p>`;
+  return `${said} Run ${command}: this app draws the pages after it.</p>${failure ? `<p class="failed">The last run ended on ${esc(failure)}; the terminal says why.</p>` : ''}<form method="post" action="/__journeys"><button>Run the journeys</button></form>`;
+}
+
 /** Every generated page on disk, by kind, each with the path from `from` and the title it gives itself. A spec page
  *  is listed when it is a generated one: a feature folder may hold a hand-written `spec.html` of an earlier method. */
 export function generatedPages(from: string): Array<{ kind: string; pages: ListedPage[] }> {
@@ -2867,23 +2895,26 @@ export function generatedPages(from: string): Array<{ kind: string; pages: Liste
       ...(narrativePage && html.includes('data-narrative-scope="doc"') ? { scope: 'doc' as const } : {}) };
   };
   const features = join(ROOT, FEATURES);
-  const specs = existsSync(features) ? readdirSync(features).map((f) => join(features, f, 'spec.html')).filter((f) => existsSync(f) && readFileSync(f, 'utf8').includes('<meta name="generator"')).sort() : [];
+  const specs = existsSync(features) ? readdirSync(features).map((f) => join(features, f, 'spec.html')).filter(isGeneratedSpec).sort() : [];
   return [
     { kind: 'Narratives', pages: htmlOf(NARRATIVES_DIR) },
     { kind: 'Mechanisms', pages: htmlOf(MECHANISMS_DIR) },
     { kind: 'Plans', pages: htmlOf(PLANS_DIR, (f) => !f.endsWith('-delivery.html')) },
     { kind: 'Deliveries', pages: htmlOf(PLANS_DIR, (f) => f.endsWith('-delivery.html')) },
     { kind: 'Journeys', pages: htmlOf(join(ROOT, JOURNEYS)) },
-    { kind: 'Specs', pages: specs },
+    { kind: SPECS, pages: specs },
   ].map(({ kind, pages }) => ({ kind, pages: pages.map((file) => titled(file, kind === "Narratives" || kind === "Mechanisms")) })).filter((group) => group.pages.length > 0);
 }
 
 /** The list of every generated page, by kind. `prefix` goes before each path: `/` where a server serves it from the
  *  documents' folder, nothing in the file under the pages' folder. */
-export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[] }>, prefix = ''): string {
-  const list = groups.map(({ kind, pages }) => `<h2>${kind}</h2><ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${scopeBadge(x.scope)} <small>${esc(x.href)}</small></li>`).join('')}</ul>`).join('');
+export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[] }>, prefix = '', awaited: AwaitedSpecs = { features: [] }): string {
+  // The spec pages still to draw are said under the specs' heading, which is there for them alone when none is drawn.
+  const note = awaitedHtml(awaited);
+  const shown = note && !groups.some((group) => group.kind === SPECS) ? [...groups, { kind: SPECS, pages: [] }] : groups;
+  const list = shown.map(({ kind, pages }) => `<h2>${kind}</h2>${pages.length ? `<ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${scopeBadge(x.scope)} <small>${esc(x.href)}</small></li>`).join('')}</ul>` : ''}${kind === SPECS ? note : ''}`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="${esc(SELF)}"><title>${esc(config.name)} — generated pages</title>
-<style>body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}h2{font-size:1rem;margin:1.4rem 0 .3rem}ul{margin:0;padding-left:1.2rem}small{color:#6b7280;margin-left:.4rem}</style></head>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}h2{font-size:1rem;margin:1.4rem 0 .3rem}ul{margin:0;padding-left:1.2rem}small{color:#6b7280;margin-left:.4rem}p{margin:.4rem 0}.failed{color:#b91c1c}button{font:inherit;padding:.25rem .7rem;cursor:pointer}</style></head>
 <body><h1>${esc(config.name)} — generated pages</h1>${HUB ? `<p>${HUB}</p>` : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
 `;
 }
@@ -2947,7 +2978,7 @@ function renderPages(source: SourceReader, diffs: DbDiffs, sources: PlanSources)
     writePage(delivery, renderDeliveryPage(p, stories, index));
     pages.push(relative(ROOT, delivery));
   }
-  writePage(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE))));
+  writePage(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE)), '', { features: specsAwaited(sources.journeyCases.map((c) => c.feature)) }));
   pages.push(relative(ROOT, INDEX_PAGE));
   return { stories: stories.length, pages };
 }

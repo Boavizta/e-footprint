@@ -20,6 +20,12 @@
  *    `SourceReader.narrativeTestFiles`), so every save of a narrated file or of a test re-runs it and the
  *    collector rewrites its stories.
  *
+ * Where screen journeys are configured, the app also keeps the journey pages and the specs' drawn
+ * (`journey-render.ts`, run as a process of its own): after the first render, then when a journey run wrote a
+ * case, and when a feature's `spec.md` or a mockup is saved. It makes no journey run by itself, which starts a
+ * browser: a feature whose spec page still waits for one is named on the terminal and on the list of pages, with
+ * the command, and the list offers to run it (`POST /__journeys`).
+ *
  * A render stops on a story older than the source (a call it crossed is gone), and the tests' watcher runs few of
  * the files that have stories. So the app runs the others' test files again itself, once until a save, and
  * removes the stories of a test file that is gone (`staleRuns`). What is still stale after that is named, with
@@ -34,9 +40,9 @@ import { fork, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, watch } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { FEATURES, PAGES, ROOT, STORIES_DIR, config, storyFile, testCommandOf, typed } from './config';
+import { FEATURES, JOURNEYS, PAGES, ROOT, STORIES_DIR, config, storyFile, testCommandOf, typed } from './config';
 import { openSource, toolSources } from './project-stack';
-import { approveFromPage, generatedPages, planDbDiffs, readFeedback, readPlanSources, readStories, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, staleTestFiles } from './render';
+import { approveFromPage, generatedPages, planDbDiffs, readFeedback, readPlanSources, readStories, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited, staleTestFiles } from './render';
 import { OUTDATED_NOTE, pagesServer } from './serve';
 import { SourceIndex } from './source-index';
 
@@ -46,7 +52,8 @@ type Asked = { kind: 'render'; reason: string } | { kind: 'approve'; id: number;
 /** What the renders say to the app. `ready` comes once, first, with the test files to keep running. */
 type Said =
   | { kind: 'ready'; tests: string[] }
-  | { kind: 'rendered'; reason: string; stories: number; pages: number }
+  /** `planned`: the features the journey tests declare cases for, whose spec page a journey run gives. */
+  | { kind: 'rendered'; reason: string; stories: number; pages: number; planned: string[] }
   /** `stale`: the test files whose stories are stale (`staleTestFiles`). */
   | { kind: 'failed'; reason: string; stale: string[]; error: string }
   | { kind: 'approved'; id: number; said: string }
@@ -119,6 +126,12 @@ export function staleRuns(runnable: (file: string) => boolean): {
   };
 }
 
+/** What a command the app started failed on, once it ended; null when it did not fail. */
+const ended = (child: ReturnType<typeof spawn>) => new Promise<string | null>((resolve) => {
+  child.on('error', (err) => resolve(err.message));
+  child.on('close', (code, signal) => resolve(code === 0 ? null : `exit ${code ?? signal}`));
+});
+
 /** The renders: the process that holds the source reader, and answers what the app asks, one thing at a time. */
 function renders(): void {
   const say = (said: Said) => { process.send!(said); };
@@ -140,7 +153,7 @@ function renders(): void {
       // The database diff of a plan's proposed migration is drawn once per SQL text, so a re-render pays nothing for it.
       const sources = readPlanSources();
       const { stories, pages } = render(source, await planDbDiffs(sources), sources);
-      return { kind: 'rendered', reason, stories, pages: pages.length };
+      return { kind: 'rendered', reason, stories, pages: pages.length, planned: [...new Set(sources.journeyCases.map((c) => c.feature))] };
     } catch (err) {
       return { kind: 'failed', reason, stale, error: err instanceof Error ? err.stack ?? err.message : String(err) };
     }
@@ -213,10 +226,58 @@ function app(): void {
     queue.ask(reason);
   }
 
+  // ── The journey pages and the specs' ──
+  /** The features the journey tests declare cases for, as the last render read them. */
+  let planned: string[] = [];
+  /** Whether the journey pages were asked for once: the first render asks. */
+  let journeysAsked = false;
+  /** The run of the journeys the list of pages asked for, and what the last one failed on. */
+  let journeyRun: ReturnType<typeof spawn> | null = null;
+  let journeyFailure: string | null = null;
+  let drawing: ReturnType<typeof spawn> | null = null;
+  /** The spec pages last said to wait for a run, so that the terminal says a wait once. */
+  let saidAwaited = '';
+
+  /** Draws the journey pages and the specs' from the captures on disk, in a process of its own: it reads the
+   *  whole source, and is the renderer as it is now. What it says of each page is left out: a page is listed. */
+  const journeyPages = oneAtATime((reason) => {
+    const [tool, ...toolArgs] = config.commands.tool;
+    drawing = spawn(tool, [...toolArgs, fileURLToPath(new URL('./journey-render.ts', import.meta.url))], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+    void ended(drawing).then((failure) => {
+      drawing = null;
+      if (stopping) return;
+      if (failure) console.error(`[comprehension] journey and spec pages not drawn (${reason}): ${failure}`);
+      else console.log(`[comprehension] journey and spec pages drawn (${reason})`);
+      const awaited = specsAwaited(planned);
+      if (awaited.length && awaited.join() !== saidAwaited) console.log(`[comprehension] no spec page for ${awaited.join(', ')}: no journey run on this checkout — ${typed(config.commands.journeys)}, or from the list of pages${base ? ` (${base})` : ''}`);
+      saidAwaited = awaited.join();
+      reload();
+      journeyPages.done();
+    });
+  });
+
+  /** Runs the journeys as the list of pages asked, unless a run is under way; its pages are drawn when it ends,
+   *  failed or not: a case that fails leaves the others' captures. */
+  function runJourneys(): void {
+    if (journeyRun) return;
+    const [program, ...args] = config.commands.journeys;
+    console.log(`[comprehension] running the journeys — ${typed(config.commands.journeys)}`);
+    journeyFailure = null;
+    journeyRun = spawn(program, args, { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] });
+    void ended(journeyRun).then((failure) => {
+      journeyRun = null;
+      if (stopping) return;
+      journeyFailure = failure;
+      if (failure) console.error(`[comprehension] the journeys' run failed (${failure}): ${typed(config.commands.journeys)}`);
+      journeyPages.ask('the journeys ran');
+    });
+  }
+
   const { server, reload } = pagesServer({
     root: SERVE_ROOT,
-    // The page at the server's own address: the index the render writes, its paths from the served folder.
-    index: () => renderIndexPage(generatedPages(SERVE_ROOT), '/'),
+    // The page at the server's own address: the index the render writes, its paths from the served folder, and
+    // the offer to run the journeys while a spec page waits for one.
+    index: () => renderIndexPage(generatedPages(SERVE_ROOT), '/', { features: specsAwaited(planned), run: journeyRun ? 'running' : 'offered', failure: journeyFailure }),
     outdated,
     answers: readFeedback,
     save: (answer) => saveFeedback(answer.feature, answer),
@@ -226,6 +287,7 @@ function app(): void {
       ask({ kind: 'approve', id: asked, feature });
     }),
     rerender,
+    runJourneys,
   });
 
   /** Starts the watch command of the configuration on the test files: one that keeps running with no TTY, or the
@@ -249,11 +311,8 @@ function app(): void {
       const asTyped = typed(command, ...ofCommand);
       console.log(`[comprehension] stories older than the source — running ${asTyped}`);
       const [program, ...args] = command;
-      const failure = await new Promise<string | null>((resolve) => {
-        rerun = spawn(program, [...args, ...ofCommand], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-        rerun.on('error', (err) => resolve(err.message));
-        rerun.on('close', (code, signal) => resolve(code === 0 ? null : `exit ${code ?? signal}`));
-      });
+      rerun = spawn(program, [...args, ...ofCommand], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+      const failure = await ended(rerun);
       rerun = null;
       if (stopping) return;
       if (failure) console.error(`[comprehension] that run failed (${failure}): ${asTyped}`);
@@ -285,6 +344,8 @@ function app(): void {
   function stop(code: number): never {
     stopping = true;
     rerun?.kill('SIGINT');
+    journeyRun?.kill('SIGINT');
+    drawing?.kill();
     renderer.kill();
     server.close();
     process.exit(code);
@@ -302,6 +363,10 @@ function app(): void {
         // The address is said again at each render: the tests' watcher redraws the terminal under its own lines,
         // and what this process printed while it ran can be erased with them.
         console.log(`[comprehension] rendered ${said.stories} stories → ${said.pages} pages (${said.reason})${base ? ` · ${base}` : ''}`);
+        planned = said.planned;
+        // The journey pages link the narratives' steps: they are first drawn once the stories render.
+        if (config.commands.journeys.length && !journeysAsked) journeyPages.ask('start');
+        journeysAsked = true;
         reload();
         queue.done();
         return;
@@ -353,6 +418,25 @@ function app(): void {
       if (!file || !reads.test(file.toString())) return;
       stales.saved();
       soon(`${folder}/${file.toString()} changed`);
+    });
+  }
+
+  // What the journey pages and the specs' are drawn from: a case a journey run wrote, which it writes once its
+  // captures are (the pages themselves are written beside the journeys' folders, and ask for nothing); a feature's
+  // `spec.md` and its mockups. A run the app started draws at its end.
+  if (config.commands.journeys.length) {
+    let journeysPending: NodeJS.Timeout | null = null;
+    const journeysSoon = (reason: string) => {
+      if (journeyRun || !journeysAsked) return;
+      if (journeysPending) clearTimeout(journeysPending);
+      journeysPending = setTimeout(() => journeyPages.ask(reason), 1000);
+    };
+    mkdirSync(join(ROOT, JOURNEYS), { recursive: true });
+    watch(join(ROOT, JOURNEYS), { recursive: true }, (_event, file) => {
+      if (file && /^[^/]+\/cases\/[^/]+\.json$/.test(file.toString())) journeysSoon('a journey ran');
+    });
+    watch(join(ROOT, FEATURES), { recursive: true }, (_event, file) => {
+      if (file && /(?:^|\/)(?:spec\.md|mockups\/[^/]+)$/.test(file.toString())) journeysSoon(`${FEATURES}/${file.toString()} changed`);
     });
   }
 

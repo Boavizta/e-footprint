@@ -251,6 +251,10 @@ A test of a plan carries its piece in its title, planned or written:
 Where a stack keeps such a title when a function name cannot hold it is the stack's own choice,
 under the rule above: a test has one title, the same in its story.
 
+A written journey case keeps its unprefixed title and carries optional `journey` metadata in the
+test record. The lot check matches it to a planned case of the same feature, journey and title
+that left the same file.
+
 The JSON form: the command reads `[{ file, text }]` on its input and prints
 `[{ file, tests, stands, journeyCases }]` in the same order, one process for the whole batch
 ([`json-titles.ts`](json-titles.ts): a render says at once which files it will ask for).

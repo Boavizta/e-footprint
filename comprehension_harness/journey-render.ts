@@ -5,7 +5,8 @@
  *   npm run journey:render                      # writes specs/design/journeys-generated/<journey>.html
  *                                               # and specs/features/<feature>/spec.html
  *
- * `npm run docs` runs it last, after the narrative pages. With no run on disk it renders nothing and says so.
+ * `npm run comprehension` runs it too, and keeps these pages drawn (`dev.ts`). With no run on disk it renders
+ * nothing and says so; a feature whose journeys have no run is named, with the command that gives one.
  *
  * Reads what the stack's journey helper wrote for each journey — `journey.json`, one JSON per case
  * under `cases/`, the screens captured as HTML under `captures/`, the stylesheet under `css/` — and draws
@@ -54,7 +55,7 @@ import { blocksHtml, parseIntent } from './intent-md';
 import { renderStamp } from './render-stamp';
 import { FEATURES as FEATURES_FOLDER, JOURNEYS, MAP_DIR, PAGES, ROOT, config, featureFolder, typed } from './config';
 import { openSource } from './project-stack';
-import { INDEX_PAGE, NO_STORIES, SourceIndex, deriveNarratives, generatedPages, homeLink, readStories, renderIndexPage, type Narrative } from './render';
+import { INDEX_PAGE, NO_STORIES, SourceIndex, deriveNarratives, generatedPages, homeLink, readPlanSources, readStories, renderIndexPage, specsAwaited, type Narrative } from './render';
 
 const OUT = join(ROOT, JOURNEYS);
 /** This script, from the root: an input of what it writes. */
@@ -842,7 +843,7 @@ ${rides.html()}
 }
 
 // A checkout no journey test has run on has nothing to draw. That is a cold start, not a failure:
-// `npm run docs` ends with this script and makes no browser run, as it makes no unit run for the narratives.
+// this script makes no browser run, as the render of the narratives makes no unit run.
 if (config.commands.journeys.length === 0) {
   console.log('journey-render: screen journeys are not configured in this repository; nothing to render');
   process.exit(0);
@@ -879,5 +880,8 @@ for (const feature of [...new Set(loaded.flatMap((J) => [...featuresOf(J)]))].so
   console.log(`journey-render: ${out} (${screens} screen${screens === 1 ? '' : 's'}, ${cases} case${cases === 1 ? '' : 's'}, ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB)`);
 }
 
-// The index lists the pages this render wrote beside the narratives' and the plans'.
-writeFileSync(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE))));
+// The index lists the pages this render wrote beside the narratives' and the plans', and names the features
+// whose spec page still waits: the journey tests declare cases for them, and no run of those is on disk.
+const awaited = specsAwaited(readPlanSources().journeyCases.map((c) => c.feature));
+if (awaited.length) console.log(`journey-render: no spec page for ${awaited.join(', ')}, whose journeys have no run on this checkout — ${typed(config.commands.journeys)}, then npm run journey:render`);
+writeFileSync(INDEX_PAGE, renderIndexPage(generatedPages(dirname(INDEX_PAGE)), '', { features: awaited }));

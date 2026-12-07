@@ -40,7 +40,7 @@
  */
 import { sluggedItems, type Intent, type MdBlock, type MdSection } from './intent-md';
 import type { Layout, Tier } from './layout';
-import type { NarrativeKind, PlannedChange, Stand, StoryFailure, TestTitle, TitleReader } from './stack';
+import type { NarrativeKind, PlannedChange, Stand, StoryFailure, TestFile, TestTitle, TitleReader } from './stack';
 
 /** The piece of a plan a site belongs to: `<feature>#<slug>`, both kebab-case. */
 export interface PlannedTag {
@@ -1152,9 +1152,21 @@ export function todosByTier(piece: PlanPiece): Record<Tier, PlanTodo[]> {
 
 // ── The tests a commit added and deleted ───────────────────────────────────────
 
-/** The titles of one test file's tests that run, in file order: a test to write is left out. */
-export function scanTitles(file: string, text: string, titles: TitleReader): string[] {
-  return titles.read(file, text).tests.filter((t) => !t.planned).map((t) => t.title);
+/** Planned cases replaced by written tests of the same journey and title. */
+function completedJourneyTitles(feature: string, before: TestFile, after: TestFile): string[] {
+  const key = (c: { journey?: string; title: string }) => JSON.stringify([c.journey, c.title]);
+  const planned = (file: TestFile) => file.journeyCases.filter((c) => c.feature === feature);
+  const cases = planned(before);
+  const removed = linesOver(cases.map(key), planned(after).map(key));
+  const written = (file: TestFile) => file.tests.filter((t) => t.journey !== undefined).map(key);
+  const added = linesOver(written(after), written(before));
+  const titles = new Map(cases.map((c) => [key(c), c.title]));
+  return removed.flatMap((id) => {
+    const index = added.indexOf(id);
+    if (index < 0) return [];
+    added.splice(index, 1);
+    return [titles.get(id)!];
+  });
 }
 
 /**
@@ -1168,14 +1180,18 @@ export function scanTitles(file: string, text: string, titles: TitleReader): str
  *    deletions as such titles were written are not counted;
  *  - `untagged`: a title that came in with no `<feature>#<piece>:` tag. A test a comment planned to change may
  *    be retitled: as many arrivals as such tests lost their title are not counted. A tagged title is the plan's:
- *    planned, it was a todo; not planned, it is a line of the piece's delta.
+ *    planned, it was a todo; not planned, it is a line of the piece's delta. A written journey case keeps
+ *    its approved title without a piece tag.
  *
  * `came` and `gone` are every title that arrived and left, with no judgement: which commit moved a title.
  * `edited` is every written test of the feature it left under its title and edited (`testsEdited`).
  */
 export function testChanges(feature: string, file: string, before: string, after: string, titles: TitleReader): { untagged: string[]; deleted: string[]; planned: Array<{ title: string; removes: boolean; text: string }>; came: string[]; gone: string[]; edited: NonNullable<PieceCommit['edited']> } {
-  const was = scanTitles(file, before, titles);
-  const now = scanTitles(file, after, titles);
+  const beforeFile = titles.read(file, before);
+  const afterFile = titles.read(file, after);
+  const writtenTitles = (read: TestFile) => read.tests.filter((t) => !t.planned).map((t) => t.title);
+  const was = writtenTitles(beforeFile);
+  const now = writtenTitles(afterFile);
   const gone = linesOver(was, now);
   const came = linesOver(now, was);
   const key = (c: StaticSite) => `${c.removes} ${c.slug} ${c.on} ${c.text}`;
@@ -1189,7 +1205,8 @@ export function testChanges(feature: string, file: string, before: string, after
   const extended = done.filter(({ site, stand }) => !site.removes && /\bno case is added\b/.test(site.text) && came.includes(stand?.test ?? '')).length;
   const retitled = onTest.filter((c) => !c.removes && gone.includes(c.title)).length;
   const deleted = linesOver(gone, onTest.map((c) => c.title));
-  const untagged = came.filter((title) => !TODO_TAG.test(title));
+  const untagged = linesOver(came, completedJourneyTitles(feature, beforeFile, afterFile))
+    .filter((title) => !TODO_TAG.test(title));
   return { planned: onTest, deleted: deleted.length <= extended ? [] : deleted, untagged: untagged.length <= retitled ? [] : untagged, came, gone, edited: testsEdited(feature, file, before, after, titles) };
 }
 
