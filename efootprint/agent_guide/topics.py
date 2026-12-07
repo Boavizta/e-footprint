@@ -7,9 +7,6 @@ from efootprint.modeling_examples import HOW_TO_GUIDES, INTRODUCTORY_EXAMPLES
 DOCUMENTATION = Path(__file__).resolve().parents[1] / "documentation"
 EXPLANATION_TOPICS = (
     "why_efootprint", "efootprint_scope", "methodology", "web_vs_edge",
-    # @planned agent-guidance-modeling-recipes#inference-sources Group one country's hosted inference matrix rows by physical source ID and lifecycle phase in a separate result.
-
-    # @planned agent-guidance-modeling-recipes#inference-sources Sum live attribution atom values by source and phase for the same country and inference job.
     "attributing_footprint",
     "hardware_edge_index", "usage_edge_index", "serverless_modeling", "modeling_from_python", "modeling_with_ai",
 )

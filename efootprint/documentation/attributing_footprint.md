@@ -80,6 +80,47 @@ for phase, (totals, links) in by_phase.items():
             print("France job path", job.name, value, "kg CO2e")
 ```
 
+### Hosted inference by physical source
+
+The system matrix holds period sums in kilograms. Filter its rows by the French usage pattern and
+the hosted inference job, then group into a separate result keyed by source and lifecycle phase.
+The matrix rows remain unchanged.
+
+```python
+from collections import defaultdict
+
+period_by_source_and_phase = defaultdict(float)
+for row in system.impact_repartition_matrix:
+    if row["up"] == france.id and row.get("job") == inference_job.id:
+        period_by_source_and_phase[(row["source"], row["phase"])] += row["value"]
+
+objects_by_id = {obj.id: obj for obj in system.all_linked_objects}
+for (source_id, phase), kg in sorted(period_by_source_and_phase.items(), key=lambda item: item[0][1:]):
+    print(phase, objects_by_id[source_id].name, kg, "kg CO2e")
+```
+
+### Hourly breakdown
+
+The attribution API yields the unsummed hourly values. Add the series by source for the same country
+and job, then inspect the first few hours. Each value in `hourly_by_source` remains a full modeled
+period series.
+
+```python
+from efootprint.core import attribution
+
+hourly_by_source = {}
+for phase in LifeCyclePhases:
+    for atom in attribution.atoms(system, phase):
+        if atom.up.id != france.id or atom.job is None or atom.job.id != inference_job.id:
+            continue
+        key = (atom.source.id, phase)
+        hourly_by_source[key] = hourly_by_source[key] + atom.value if key in hourly_by_source else atom.value
+
+for (source_id, phase), series in hourly_by_source.items():
+    first_hours = series.to(u.kg).value.magnitude[:3]
+    print(phase.value, objects_by_id[source_id].name, first_hours, "kg CO2e per hour")
+```
+
 A system's footprint can answer two different questions:
 
 - **Per tenant** — *who caused the impact?* Demand-side: attribute the
