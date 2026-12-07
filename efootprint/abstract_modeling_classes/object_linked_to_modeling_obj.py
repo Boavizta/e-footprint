@@ -25,15 +25,17 @@ def _check_input_ownership(value, current_owner, destination):
     built("agent-guidance-modeling-recipes#reject-reused-assumption:ownership-error")
     current_object, current_attribute = current_owner
     destination_object, destination_attribute = destination
-    if current_object is None or destination_object is None or current_object == destination_object:
+    if current_object is None or destination_object is None or current_object is destination_object:
         return
-    from efootprint.abstract_modeling_classes.source_objects import SourceValue
+    from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 
-    if isinstance(value, SourceValue):
+    if isinstance(value, ExplainableQuantity):
         raise PermissionError(
-            f"A SourceValue cannot be shared by inputs. {destination_object.name}.{destination_attribute} "
+            f"A numeric input cannot be shared by model objects. {destination_object.name}.{destination_attribute} "
             f"is trying to reuse the value owned by {current_object.name}.{current_attribute}. "
             f"Pass value.copy() to give the destination input its own copy.")
+    if current_object == destination_object:
+        return
     raise PermissionError(
         f"A {value.__class__.__name__} can’t be attributed to more than one ModelingObject. Here "
         f"{value} is trying to be linked to {destination_object.name} but is already linked to "
@@ -89,10 +91,12 @@ class ObjectLinkedToModelingObjBase:
             assert new_parent_modeling_object == attr_name, (
                 f"Both new_parent_modeling_object and attr_name should be None or not None. "
                 f"Here new_parent_modeling_object is {new_parent_modeling_object} and attr_name is {attr_name}.")
-        built("agent-guidance-modeling-recipes#reject-reused-assumption:check-at-attachment")
-        _check_input_ownership(
-            self, (self.modeling_obj_container, self.attr_name_in_mod_obj_container),
-            (new_parent_modeling_object, attr_name))
+        if (self.modeling_obj_container is not None and new_parent_modeling_object is not None
+                and self.modeling_obj_container is not new_parent_modeling_object):
+            built("agent-guidance-modeling-recipes#reject-reused-assumption:check-at-attachment")
+            _check_input_ownership(
+                self, (self.modeling_obj_container, self.attr_name_in_mod_obj_container),
+                (new_parent_modeling_object, attr_name))
         self.former_modeling_obj_container_id = self.modeling_obj_container.id \
             if self.modeling_obj_container is not None else None
         self.former_attr_name_in_mod_obj_container = self.attr_name_in_mod_obj_container

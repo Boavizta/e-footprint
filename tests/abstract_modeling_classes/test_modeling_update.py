@@ -26,6 +26,7 @@ from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServ
 from efootprint.builders.hardware.boavizta_server_from_config import BoaviztaServerFromConfig
 from efootprint.constants.countries import Countries
 from efootprint.constants.units import u
+from efootprint.comparison.duplication import duplicate_system
 from efootprint.core.hardware.edge.edge_storage import EdgeStorage
 from efootprint.core.hardware.server import Server
 from efootprint.core.hardware.server_base import ServerBase, ServerTypes
@@ -34,6 +35,7 @@ from efootprint.core.hardware.storage import Storage
 from efootprint.core.hardware.network import Network
 from efootprint.core.usage.usage_journey import UsageJourney
 from efootprint.core.usage.usage_pattern import UsagePattern
+from efootprint.modeling_examples import load_introductory_example_system
 from efootprint.utils.tools import InputUnit, get_expected_input_unit, get_init_signature_params
 
 
@@ -107,6 +109,65 @@ def test_rejected_source_value_reuse_preserves_inputs():
     assert sibling.duration is replacement
     assert destination.duration is copied
     assert source.duration is originals[0]
+
+
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A copied numeric assumption is rejected safely in construction and live updates with a copy hint")
+def test_rejected_copied_numeric_input_preserves_inputs():
+    original = OptionalDuration("Original", SourceValue(2 * u.hour))
+    source = OptionalDuration("Source", original.duration.copy())
+    destination = OptionalDuration("Destination", SourceValue(3 * u.hour))
+    sibling = OptionalDuration("Sibling", SourceValue(4 * u.hour))
+    originals = source.duration, destination.duration, sibling.duration
+    replacement = SourceValue(5 * u.hour)
+
+    with pytest.raises(PermissionError, match=r"\.copy\(\)") as error:
+        OptionalDuration("New model", source.duration)
+    assert "Source.duration" in str(error.value)
+    assert "New model.duration" in str(error.value)
+    with pytest.raises(PermissionError, match=r"\.copy\(\)"):
+        destination.duration = source.duration
+    with pytest.raises(PermissionError, match=r"\.copy\(\)"):
+        ModelingUpdate([[sibling.duration, replacement], [destination.duration, source.duration]])
+
+    for model, value in zip((source, destination, sibling), originals):
+        assert model.duration is value
+        assert value.modeling_obj_container is model
+    assert replacement.modeling_obj_container is None
+    copied = source.duration.copy()
+    ModelingUpdate([[sibling.duration, replacement], [destination.duration, copied]])
+    assert sibling.duration is replacement
+    assert destination.duration is copied
+    assert copied.modeling_obj_container is destination
+    assert source.duration is originals[0]
+
+
+@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Comparison counterparts with equal IDs reject numeric input sharing and remain independently editable")
+def test_equal_id_model_instances_reject_numeric_input_sharing():
+    reference = load_introductory_example_system("ecommerce")
+    variant = duplicate_system(reference)
+    source = reference.storages[0]
+    destination = next(storage for storage in variant.storages if storage.id == source.id)
+    source.lifespan = SourceValue(7 * u.year)
+    original_source = source.lifespan
+    original_destination = destination.lifespan
+    source_owner = original_source.modeling_obj_container
+    destination_owner = original_destination.modeling_obj_container
+    assert source_owner is not destination_owner
+    assert source_owner.id == destination_owner.id
+
+    with pytest.raises(PermissionError, match=r"\.copy\(\)"):
+        destination.lifespan = source.lifespan
+
+    assert source.lifespan is original_source
+    assert destination.lifespan is original_destination
+    assert original_source.modeling_obj_container is source_owner
+    assert original_destination.modeling_obj_container is destination_owner
+    destination.lifespan = source.lifespan.copy()
+    source.lifespan = SourceValue(8 * u.year)
+    assert source.lifespan.value == 8 * u.year
+    assert destination.lifespan.value == 7 * u.year
+    assert source.lifespan.modeling_obj_container is source_owner
+    assert destination.lifespan.modeling_obj_container is destination_owner
 
 
 @titled("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")

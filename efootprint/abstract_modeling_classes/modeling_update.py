@@ -4,9 +4,9 @@ from typing import List
 from efootprint.abstract_modeling_classes.conditional_inputs import dependent_inputs
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
+from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import (
     ObjectLinkedToModelingObj, ObjectLinkedToModelingObjBase, _check_input_ownership)
-from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.input_values import input_values_match
 from efootprint.abstract_modeling_classes.modeling_object import (
@@ -134,11 +134,11 @@ class ModelingUpdate:
             destination = (old_value.modeling_obj_container, old_value.attr_name_in_mod_obj_container)
             released_values = dict.values(old_value) if isinstance(old_value, dict) else (old_value,)
             for value in released_values:
-                if isinstance(value, SourceValue):
+                if isinstance(value, ExplainableQuantity):
                     projected_owners[id(value)] = (None, None)
             attached_values = dict.values(new_value) if isinstance(new_value, dict) else (new_value,)
             for value in attached_values:
-                if isinstance(value, SourceValue):
+                if isinstance(value, ExplainableQuantity):
                     current_owner = projected_owners.get(
                         id(value), (value.modeling_obj_container, value.attr_name_in_mod_obj_container))
                     _check_input_ownership(value, current_owner, destination)

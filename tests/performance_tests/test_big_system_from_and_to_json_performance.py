@@ -4,6 +4,7 @@ import gc
 from collections import Counter
 
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
+from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.object_linked_to_modeling_obj import ObjectLinkedToModelingObj
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
@@ -34,15 +35,20 @@ def log_number_of_live_objects(sleep_duration=0.5):
 
 def update_on_system(
         nb_system_loadings: 10, system_dict: dict, object_type: str, attr_to_change: str, new_value: ExplainableObject):
+    # Each reloaded model owns its scalar input. Prepare those values outside the timed operations.
+    if isinstance(new_value, ExplainableQuantity):
+        new_values = [new_value.copy() for _ in range(nb_system_loadings)]
+    else:
+        new_values = [new_value] * nb_system_loadings
     start = perf_counter()
     json_to_system_duration = 0
     system_to_json_duration = 0
-    for i in range(nb_system_loadings):
+    for replacement in new_values:
         json_to_system_start = perf_counter()
         class_obj_dict_computed, flat_obj_dict_computed, _ = load_system_document(system_dict)
         json_to_system_duration += perf_counter() - json_to_system_start
         first_object = next(iter(class_obj_dict_computed[object_type].values()))
-        first_object.__setattr__(attr_to_change, new_value)
+        first_object.__setattr__(attr_to_change, replacement)
         system_to_json_start = perf_counter()
         system_to_json(next(iter(class_obj_dict_computed["System"].values())), output_filepath=None)
         system_to_json_duration += perf_counter() - system_to_json_start
