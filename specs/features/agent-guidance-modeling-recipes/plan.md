@@ -24,7 +24,7 @@ Teach assumption reuse where the [e-commerce tutorial](./../../../efootprint/mod
 
 Each explainable input has an owner. Both servers use the same grid-intensity quantity with fresh wrappers. Copy the database storage lifespan to the web storage as a snapshot. Regenerate the packaged baseline because inputs-only JSON retains the copied lifespan's value and unit while omitting its explanation.
 
-Changed: **Teach assumption reuse in the executable tutorial source.** The annotations marked the introductory-example registration. The code belongs in `_authoring/ecommerce.py`, where both the tutorial and its derived guides get their cells. The conversion regenerates the notebooks, scripts, and readings. Regenerating the packaged baseline captures the copied lifespan. → affects #reuse-assumptions "Wrap a common grid-intensity quantity"; affects #reuse-assumptions "Pass a copy of the database storage lifespan"; commit ef1eb57d
+Changed: **Teach assumption reuse in the executable tutorial source.** The annotations marked the introductory-example registration. `_authoring/ecommerce.py` supplies the cells for the main tutorial, database guide, and server-to-server guide. The conversion regenerates the notebooks, scripts, and readings for all three. Regenerating the packaged baseline captures the copied lifespan. → affects #reuse-assumptions "Wrap a common grid-intensity quantity"; affects #reuse-assumptions "Pass a copy of the database storage lifespan"; commit ef1eb57d; commit c08d3021
 
 ## #reject-reused-assumption
 
@@ -44,7 +44,7 @@ Continue the e-commerce tutorial in Python by reopening the single model and the
 
 Read the saved JSON into dictionaries. `load_system()` returns a `System` and `load_systems()` returns the systems in file order. `load_system_document()` serves callers that need the full import result. Add the cells in [the authoring source](./../../../efootprint/modeling_examples/introductory/_authoring/ecommerce.py) and regenerate its notebooks, scripts and readings through the existing conversion command.
 
-Changed: **Publish the reopen cells from the tutorial authoring source.** The annotation marked the registration. The executable cells and their explanation follow the export cells in `_authoring/ecommerce.py` and reach the packaged reading and notebooks through conversion. The existing export test checks both saved-file modes. → affects #reopen-exports "Extend the authoring source after export"; commit 1dfe6437
+Changed: **Publish the reopen cells from the tutorial authoring source.** The annotation marked the registration. The executable cells follow the export cells in `_authoring/ecommerce.py` and reach the packaged reading and notebooks through conversion. The existing export test takes the planned title, keeps its original assertions, and checks the printed footprints in both saved-file modes. → affects #reopen-exports "Extend the authoring source after export"; commit 1dfe6437; commit 08c406a5
 
 ## Verification
 
