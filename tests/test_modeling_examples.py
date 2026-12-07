@@ -391,6 +391,12 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
                 assert changed_upload["recurrent_volume_per_edge_device"]["form_inputs"]["constant_value"] == 0.5
 
 
+# @planned agent-guidance-modeling-recipes#reopen-exports Extend the export case above to verify the printed e-commerce footprints for the reopened model and ordered comparison. No case is added.
+
+@planned_test("agent-guidance-modeling-recipes#reopen-exports: Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
+def test_tutorial_exports_keep_models_comparable_and_reopen():
+    pass
+
 
 @titled("Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")
 @needs_viz

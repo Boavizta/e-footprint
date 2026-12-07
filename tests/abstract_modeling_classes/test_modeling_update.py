@@ -73,6 +73,11 @@ def test_source_value_can_move_in_ordered_batch():
     pass
 
 
+@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities")
+def test_batch_distinguishes_shared_and_equal_source_values():
+    pass
+
+
 class TestModelingUpdate(unittest.TestCase):
     def test_accepted_list_update_unregisters_old_wrappers_and_round_trips(self):
         device = EdgeComputer.from_defaults("List update device", storage=EdgeStorage.from_defaults("List update storage"))

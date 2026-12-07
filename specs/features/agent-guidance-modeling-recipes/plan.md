@@ -37,3 +37,9 @@ Read the saved JSON into dictionaries. `load_system()` returns a `System` and `l
 Run the published attribution snippets for #country-and-job-totals and #inference-sources directly in Python. Use the existing example execution and conversion checks for #reuse-assumptions and #reopen-exports, including the database and server-to-server guides drawn from the tutorial. The documentation build publishes the recipes to the website, and the packaged guide reads the same sources or generated readings.
 
 The documentation site annotations sit at the source registrations. The guide reads topic Markdown verbatim and the example converter includes source comments in generated artifacts.
+
+## Delivery
+
+- **ownership-check** #reject-reused-assumption — Review the shared ownership error and the batch check together. The check follows releases and attachments in order for scalar and dictionary inputs.
+- **attribution-guide** (easy) #country-and-job-totals #inference-sources — Build the runnable model first so the source breakdowns can use the same country and inference job.
+- **ecommerce-tutorial** (easy) #reuse-assumptions #reopen-exports — The two additions share the tutorial source and its generated outputs. Establish and regenerate the baseline with the assumption examples, then add the cells that reopen the tutorial exports.

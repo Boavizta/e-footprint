@@ -2,6 +2,7 @@ import operator
 import unittest
 from unittest.mock import MagicMock, patch
 
+from comprehension_harness.python.declare import planned_test
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectDictKey
 from efootprint.abstract_modeling_classes.explainable_object_base_class import ExplainableObject
 from efootprint.abstract_modeling_classes.explainable_object_dict import (
@@ -84,6 +85,11 @@ class ModelingObjectWithComputedDictForContainerTest(ModelingObject):
     @property
     def systems(self):
         return []
+
+
+@planned_test("agent-guidance-modeling-recipes#reject-reused-assumption: Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners")
+def test_reused_source_value_does_not_replace_input_dict():
+    pass
 
 
 class TestExplainableObjectDict(unittest.TestCase):
