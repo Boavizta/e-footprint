@@ -18,6 +18,7 @@ A team that models several services describes the same infrastructure each time:
 ## Behavioral requirements
 
 - **independent-copies** An entry, the object it was added from and each object made from it share nothing, down to the hardware they are built from: changing one changes none of the others.
+- **distinct-names** Two entries of a library never share a name: adding an object under a name already taken is refused, and the library is unchanged.
 - **survives-upgrades** A library saved by an earlier version of e-footprint loads in a later one, alone or within a system file, upgraded as a system file is.
 
 ## Not doing
