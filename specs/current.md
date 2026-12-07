@@ -10,6 +10,11 @@ questions in [`modeling_logic_roadmap.md`](modeling_logic_roadmap.md).
 
 - 2.2 **e-footprint-interface** library-owned-examples — [release gate](backlog/interface-example-catalogue/)
 
+## object-library
+
+- 1 [object-library](features/object-library/)
+- 2 **e-footprint-interface** object-library-picking
+
 ## Alone
 
 - [edge-networks](features/edge-networks/) — part of **e-footprint-interface** edge-networks

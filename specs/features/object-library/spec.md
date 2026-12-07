@@ -1,0 +1,29 @@
+# Object library
+
+Let a modeler keep reference servers, storage and edge hardware in a library that belongs to no model, save it, and copy its entries into the models they build.
+
+## Problem
+
+A team that models several services describes the same infrastructure each time: its servers, their storage, the devices it deploys. Hardware described for one model stays in that model. A saved file holds one system and only what that system uses, so nothing carries a set of reference hardware from one model to the next, or from one team to another. Reusing a server means rebuilding it by hand from its values, with its sources.
+
+## The change
+
+- An **object library** holds reference hardware as entries: servers of every kind, storage, edge devices of every kind and edge components.
+- An entry comes with the hardware it is built from, and nothing else: a server with its storage, an edge device with its components. It has no job, no service, no group and no usage.
+- Hardware enters and leaves a library by copy. Adding an object, even one in use in a model, stores a copy of it. Making an object from an entry gives a new object, ready to be used in a model like one built by hand. What a library holds is never part of a model.
+- An entry keeps what the modeler said of each value: its source, its confidence and its comment.
+- A library is saved to a file of its own and loaded back.
+- A system file can carry a library beside its system. Loading the file gives back both.
+
+## Behavioral requirements
+
+- **independent-copies** An entry, the object it was added from and each object made from it share nothing, down to the hardware they are built from: changing one changes none of the others.
+- **survives-upgrades** A library saved by an earlier version of e-footprint loads in a later one, alone or within a system file, upgraded as a system file is.
+
+## Not doing
+
+- Countries, networks and end-user devices as entries. They come with editable references, a later feature.
+- A library shipped with e-footprint.
+- An entry that stays linked to the objects made from it, so that changing it changes them.
+- Edge device groups, services and jobs as entries.
+- Loading a library and picking from it in the interface: `object-library-picking`, in e-footprint-interface. Managing a library there comes after.
