@@ -22,9 +22,15 @@ Each explainable input has an owner. Both servers use the same grid-intensity qu
 
 ## #reject-reused-assumption
 
-When a `SourceValue` has another owner, reject the proposed attachment with a `.copy()` hint. A rejected live edit leaves the model ready to retry.
+When a scalar `ExplainableQuantity` belongs to a different model object instance, reject the proposed attachment with a `.copy()` hint. A rejected live edit leaves the model ready to retry.
 
 Today the live replacement writes the new reference before the ownership check and outside rollback. Validate the normalized batch in application order so a value can still move after its owner releases it. Share the ownership check with construction to give both paths the same error.
+
+Comparison models can contain distinct objects with the same stable ID.
+
+Changed: **Check ownership for copied and loaded scalar inputs too.** The approved plan checked `SourceValue`. Copies and loaded scalars use `ExplainableQuantity` and could bypass the preflight, leaving the destination input detached after rejection. A regression test exercises construction and live editing with an owned copy. → statement "scalar"; test "A copied numeric assumption is rejected safely"; affects #reject-reused-assumption:check-before-apply; affects #reject-reused-assumption:ownership-error; commit acd82211
+
+Changed: **Distinguish owners by instance for numeric inputs.** Comparison models can contain separate objects with the same ID. The previous comparison accepted sharing between them and redirected later edits to the wrong model. The regression test exercises real comparison counterparts. The performance test now creates a fresh scalar for each loaded model. → reason "same stable ID"; test "Comparison counterparts with equal IDs"; affects #reject-reused-assumption:check-at-attachment; commit acd82211
 
 ## #reopen-exports
 
