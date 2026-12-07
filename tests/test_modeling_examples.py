@@ -345,7 +345,7 @@ assert set(stderr.getvalue().splitlines()[1:]) == {"examples", *LOOKUP_CLASSES, 
                    check=True, capture_output=True, text=True)
 
 
-@titled("Tutorial exports use matching duplicate ids, reference-first comparison order and reader-chosen directories with inputs-only and materialized values")
+@titled("agent-guidance-modeling-recipes#reopen-exports: Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
 def test_tutorial_exports_keep_models_comparable(tmp_path):
     for example_id, reference_name, variant_name in (
         ("ecommerce", "E-commerce web and database system", "E-commerce with smaller catalogue pages"),
@@ -384,18 +384,21 @@ def test_tutorial_exports_keep_models_comparable(tmp_path):
                 variant_jobs = {job["name"]: job for job in variant["Job"].values()}
                 assert jobs["Serve catalog page"]["data_transferred"]["value"] != (
                     variant_jobs["Serve catalog page"]["data_transferred"]["value"])
+                output_text = "\n".join(
+                    output.text for cell in executed.cells for output in cell.get("outputs", ())
+                    if output.output_type == "stream")
+                result_lines = [
+                    next(line for line in output_text.splitlines() if line.startswith(label))
+                    for label in ("Reopened model:", "Comparison reference:", "Smaller-page variant:")
+                ]
+                assert all(line.partition(":")[2].strip() for line in result_lines)
+                assert [output_text.index(line) for line in result_lines] == sorted(
+                    output_text.index(line) for line in result_lines)
             else:
                 upload = next(iter(reference["RecurrentServerNeed"].values()))
                 changed_upload = next(iter(variant["RecurrentServerNeed"].values()))
                 assert upload["recurrent_volume_per_edge_device"]["form_inputs"]["constant_value"] == 1
                 assert changed_upload["recurrent_volume_per_edge_device"]["form_inputs"]["constant_value"] == 0.5
-
-
-# @planned agent-guidance-modeling-recipes#reopen-exports Extend the export case above to verify the printed e-commerce footprints for the reopened model and ordered comparison. No case is added.
-
-@planned_test("agent-guidance-modeling-recipes#reopen-exports: Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
-def test_tutorial_exports_keep_models_comparable_and_reopen():
-    pass
 
 
 @titled("Fifteen grouped sites retain 750 sensors, one-month starts, six-year usage and three-year dashboard demand with editable recurrent inputs")

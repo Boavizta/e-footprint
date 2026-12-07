@@ -36,6 +36,9 @@
 # that are not numeric quantities.
 
 # %% {"tags": ["section:imports"]}
+import json
+
+from efootprint.api_utils.json_to_system import load_system, load_systems
 from efootprint.abstract_modeling_classes.source_objects import SourceObject, SourceValue
 from efootprint.builders.hardware.boavizta_cloud_server import BoaviztaCloudServer
 from efootprint.constants.units import u
@@ -364,6 +367,10 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 #
 # Open the single-model file to inspect or edit one scenario, or the comparison
 # file to examine the change side by side.
+# In Python, `load_system` returns the single `System`; `load_systems` returns the
+# comparison systems in file order, with the reference first. Use
+# `load_system_document` when you need every reconstructed object and the upgraded
+# document as well.
 
 # %%
 from efootprint.api_utils.system_to_json import (
@@ -382,3 +389,21 @@ systems_to_json(
     [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 )
 print("Exported model and reference-first comparison to", output_dir)
+
+# %% [markdown]
+# ## Reopen the exported models in Python
+#
+# The exported JSON can be read into dictionaries and loaded back into model
+# objects. Read the single model and comparison separately, then inspect each
+# loaded system's period footprint. The first comparison system remains the
+# reference and the second is the smaller-page variant.
+
+# %%
+single_document = json.loads((output_dir / "ecommerce.json").read_text())
+comparison_document = json.loads((output_dir / "ecommerce_comparison.json").read_text())
+reopened_system = load_system(single_document)
+reopened_comparison = load_systems(comparison_document)
+
+print("Reopened model:", reopened_system.total_footprint.sum().display_quantity)
+print("Comparison reference:", reopened_comparison[0].total_footprint.sum().display_quantity)
+print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum().display_quantity)
