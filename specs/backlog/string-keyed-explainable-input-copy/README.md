@@ -15,4 +15,4 @@ ancestry, and allow the copy to attach independently. Preserve existing IDs for
 modeling-object keys.
 
 Review notes are available with
-`git show 3953b8e9:specs/features/agent-guidance-modeling-recipes/gates.md`.
+`git show d5535f76:specs/features/agent-guidance-modeling-recipes/gates.md`.

@@ -63,7 +63,7 @@ class SignedOptionalDuration(OptionalDuration):
         return ["duration"]
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Reusing a SourceValue in construction names both inputs and suggests making a copy [reuse-hint]")
+@titled("Reusing a SourceValue in construction names both inputs and suggests making a copy")
 def test_reused_source_value_points_to_copy():
     original = OptionalDuration("Original model", SourceValue(2 * u.hour))
 
@@ -85,7 +85,7 @@ class DurationAndWeights(ModelingObject):
         self.weights = weights
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy [reject-reuse-safely]")
+@titled("A batch rejected for reusing a SourceValue preserves the inputs and accepts a retry with a copy")
 def test_rejected_source_value_reuse_preserves_inputs():
     source = OptionalDuration("Source", SourceValue(2 * u.hour))
     destination = OptionalDuration("Destination", SourceValue(3 * u.hour))
@@ -111,7 +111,7 @@ def test_rejected_source_value_reuse_preserves_inputs():
     assert source.duration is originals[0]
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A copied numeric assumption is rejected safely in construction and live updates with a copy hint")
+@titled("A copied numeric assumption is rejected safely in construction and live updates with a copy hint")
 def test_rejected_copied_numeric_input_preserves_inputs():
     original = OptionalDuration("Original", SourceValue(2 * u.hour))
     source = OptionalDuration("Source", original.duration.copy())
@@ -141,7 +141,7 @@ def test_rejected_copied_numeric_input_preserves_inputs():
     assert source.duration is originals[0]
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Comparison counterparts with equal IDs reject numeric input sharing and remain independently editable")
+@titled("Comparison counterparts with equal IDs reject numeric input sharing and remain independently editable")
 def test_equal_id_model_instances_reject_numeric_input_sharing():
     reference = load_introductory_example_system("ecommerce")
     variant = duplicate_system(reference)
@@ -170,7 +170,7 @@ def test_equal_id_model_instances_reject_numeric_input_sharing():
     assert destination.lifespan.modeling_obj_container is destination_owner
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Equal-ID owners reject missing input reuse and accept a retry with a copy")
+@titled("Equal-ID owners reject missing input reuse and accept a retry with a copy")
 def test_equal_id_model_instances_reject_missing_input_reuse():
     source = OptionalDuration("Same model", EmptyExplainableObject())
     destination = OptionalDuration("Same model", SourceValue(2 * u.hour))
@@ -192,7 +192,7 @@ def test_equal_id_model_instances_reject_missing_input_reuse():
     assert missing.modeling_obj_container is source
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Equal-ID owners reject reuse of an attached empty input dictionary")
+@titled("Equal-ID owners reject reuse of an attached empty input dictionary")
 def test_equal_id_model_instances_reject_empty_input_dictionary_reuse():
     source = DurationAndWeights("Same model", SourceValue(1 * u.hour), ExplainableObjectDict())
     destination = DurationAndWeights("Same model", SourceValue(2 * u.hour), ExplainableObjectDict({
@@ -212,7 +212,7 @@ def test_equal_id_model_instances_reject_empty_input_dictionary_reuse():
     assert previous_weight.modeling_obj_container is destination
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A fresh input dictionary cannot carry a missing value owned by another model")
+@titled("A fresh input dictionary cannot carry a missing value owned by another model")
 def test_input_dictionary_rejects_reuse_of_owned_missing_value():
     source = DurationAndWeights("Same model", SourceValue(1 * u.hour), ExplainableObjectDict({
         "missing": EmptyExplainableObject()}))
@@ -233,7 +233,7 @@ def test_input_dictionary_rejects_reuse_of_owned_missing_value():
     assert previous.modeling_obj_container is destination
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: An ordered batch can attach a SourceValue after the previous owner releases it")
+@titled("An ordered batch can attach a SourceValue after the previous owner releases it")
 def test_source_value_can_move_in_ordered_batch():
     source = DurationAndWeights("Source", SourceValue(2 * u.hour), ExplainableObjectDict({
         "original": SourceValue(1 * u.dimensionless)}))
@@ -256,7 +256,7 @@ def test_source_value_can_move_in_ordered_batch():
     assert list(source.weights) == ["replacement"]
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities")
+@titled("A batch rejects one fresh SourceValue shared by two owners and accepts distinct values with equal quantities")
 def test_batch_distinguishes_shared_and_equal_source_values():
     first = OptionalDuration("First", SourceValue(1 * u.hour))
     second = OptionalDuration("Second", SourceValue(2 * u.hour))

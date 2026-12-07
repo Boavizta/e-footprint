@@ -14,7 +14,7 @@ from efootprint.abstract_modeling_classes.modeling_object import (
 from efootprint.abstract_modeling_classes.reactive_core import (
     collect_invalidated_slots, computed_slots, invalidate, prune_stale_computed_dict_keys, slot_of_attached_value)
 from efootprint.logger import logger
-from efootprint.narrate import narrate, built
+from efootprint.narrate import narrate
 
 
 def _owned_input_values(value):
@@ -136,7 +136,6 @@ class ModelingUpdate:
 
         for index in sorted(indexes_to_skip, reverse=True):
             del self.changes_list[index]
-        built("agent-guidance-modeling-recipes#reject-reused-assumption:check-before-apply")
         projected_owners = {}
         for old_value, new_value in self.changes_list:
             destination = (old_value.modeling_obj_container, old_value.attr_name_in_mod_obj_container)

@@ -1,7 +1,5 @@
 from typing import Type
 
-from efootprint.narrate import built
-
 _NOT_CACHED = object()  # Sentinel for distinguishing "not cached" from "cached as None"
 
 # Attributes that ObjectLinkedToModelingObj instances need
@@ -22,7 +20,6 @@ _OBJECT_LINKED_SLOTS = (
 
 
 def _check_input_ownership(value, current_owner, destination):
-    built("agent-guidance-modeling-recipes#reject-reused-assumption:ownership-error")
     current_object, current_attribute = current_owner
     destination_object, destination_attribute = destination
     if current_object is None or destination_object is None or current_object is destination_object:
@@ -97,7 +94,6 @@ class ObjectLinkedToModelingObjBase:
                 f"Here new_parent_modeling_object is {new_parent_modeling_object} and attr_name is {attr_name}.")
         if (self.modeling_obj_container is not None and new_parent_modeling_object is not None
                 and self.modeling_obj_container is not new_parent_modeling_object):
-            built("agent-guidance-modeling-recipes#reject-reused-assumption:check-at-attachment")
             _check_input_ownership(
                 self, (self.modeling_obj_container, self.attr_name_in_mod_obj_container),
                 (new_parent_modeling_object, attr_name))

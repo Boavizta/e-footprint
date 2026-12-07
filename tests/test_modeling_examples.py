@@ -359,7 +359,7 @@ assert set(stderr.getvalue().splitlines()[1:]) == {"examples", *LOOKUP_CLASSES, 
                    check=True, capture_output=True, text=True)
 
 
-@titled("agent-guidance-modeling-recipes#reopen-exports: Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
+@titled("Tutorial exports stay comparable and e-commerce prints the reopened model and reference-first comparison footprints")
 def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
     import efootprint.builders.hardware.boavizta_cloud_server as cloud
     monkeypatch.setattr(cloud, "call_boaviztapi", _fixed_cloud_response)

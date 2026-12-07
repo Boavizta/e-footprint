@@ -89,7 +89,7 @@ class ModelingObjectWithComputedDictForContainerTest(ModelingObject):
         return []
 
 
-@titled("agent-guidance-modeling-recipes#reject-reused-assumption: Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners")
+@titled("Adding a dictionary key with a reused SourceValue preserves the original dictionary and both owners")
 def test_reused_source_value_does_not_replace_input_dict():
     source_key = ModelingObject("Source key")
     existing_key = ModelingObject("Existing key")
