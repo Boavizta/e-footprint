@@ -1,10 +1,9 @@
 """Coverage of documentation example completeness and reader context."""
-import pytest
-
 from comprehension_harness.python.declare import titled
-from tests.optional_dependencies import needs_viz
+from tests.optional_dependencies import needs_docs_tooling, needs_viz
 
 
+@needs_docs_tooling
 @titled("Every registered concrete class has exactly one reference example from a packaged scenario")
 def test_packaged_reference_examples_cover_all_concrete_classes():
     import json
@@ -34,10 +33,10 @@ def test_packaged_reference_examples_cover_all_concrete_classes():
 
 
 @needs_viz
+@needs_docs_tooling
 @titled("Reference pages name their example and link to its tutorial or guide, including all eleven smart-building classes")
 def test_reference_pages_link_to_packaged_scenario_guides(tmp_path, monkeypatch):
     """Test real reference pages link their selected scenario and guide."""
-    pytest.importorskip("jinja2")
     from docs_sources.doc_utils import generate_object_reference as reference
 
     examples = reference._get_mod_objs_to_document()

@@ -8,6 +8,7 @@ import pytest
 
 from comprehension_harness.python.declare import canonical, narrative, titled
 from efootprint.agent_guide.__main__ import main
+from tests.optional_dependencies import needs_docs_tooling
 
 
 @titled("An unknown name lists every available lookup, ordered by similarity, without a traceback")
@@ -229,10 +230,10 @@ def test_readme_links():
 class TestClassMetadata:
     """A class lookup reads the installed class metadata and prints a reference with usable lookup links."""
 
+    @needs_docs_tooling
     @canonical(steps=("class-metadata:resolve-class", "class-metadata:read-metadata", "class-metadata:format-reference"))
     @titled("Command and website references agree on descriptions, defaults, allowed values and pitfalls, retaining docstrings for empty calculated attributes")
     def test_shared_class_reference(self, tmp_path, monkeypatch, capsys):
-        pytest.importorskip("jinja2")
         from docs_sources.doc_utils import generate_object_reference as website
         from efootprint.abstract_modeling_classes.reactive_core import computed_slots
         from efootprint.agent_guide.reference import LOOKUP_CLASSES, class_reference_metadata, render_lookup_links
