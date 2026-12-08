@@ -430,6 +430,8 @@ export interface Cause {
 export interface ScreenRecord {
   id: string;
   why: string;
+  /** The line of the case's `screen(…)` call. */
+  line: number;
   url: string;
   /** A planned change of this screen: the feature and its mockup fragment (repo-relative), which carries the screen's address. */
   planned?: { feature: string; mockup: string; what: string };

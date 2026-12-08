@@ -37,8 +37,8 @@
  * the cases to add, the unchanged ones named and linked; then what those screens ride on (`Rides`): the narrative
  * steps crossed, what no narrative tells, the server steps a stub answered. A feature with no `spec.md` gets none.
  *
- * The page is a grid of cells, one per spine screen, as many per row as the window fits: on top of a cell what
- * led to the screen, under it the capture scaled down (the frame stays 400 × 800, the capture's viewport) with
+ * The page is a grid of cells, one per spine screen, as many per row as the window fits: on top of a cell the
+ * screen's number and id, then what led to it, under it the capture scaled down (the frame stays 400 × 800, the capture's viewport) with
  * its text in a narrow column beside it. What hangs under a screen — its planned comparison, its variants — is
  * a band across the row below that screen's, headed with the screen's number. A journey of one or two screens
  * is centred and drawn larger.
@@ -334,18 +334,42 @@ interface Pair { what: string; lines: number; changed: number }
 const featuresAt = (c: JourneyCase, s: ScreenRecord): string[] =>
   [...new Set([...(s.planned ? [s.planned.feature] : []), ...(c.journey.todos ?? []).filter((t) => t.screen === s.id).map((t) => t.feature)])];
 
+/** A feature, linked to its spec page in a new tab when it has one (a `spec.md`). */
+function specLink(feature: string): string {
+  const folder = join(ROOT, featureFolder(feature));
+  return existsSync(join(folder, 'spec.md'))
+    ? `<a href="${esc(relative(OUT, join(folder, 'spec.html')))}" target="_blank"><code>${esc(feature)}</code></a>`
+    : `<code>${esc(feature)}</code>`;
+}
+
+/** What a capture could not keep of the live screen, counted while it was taken; nothing when it kept everything. */
+function lossy(s: ScreenRecord): string {
+  const n = (count: number | undefined, one: string, many: string) => (count ? `${count} ${count === 1 ? one : many}` : null);
+  const lost = [
+    n(s.counts.blobUrls, 'blob URL dropped', 'blob URLs dropped'),
+    n(s.counts.unreadableSheets, 'stylesheet unreadable', 'stylesheets unreadable'),
+    n(s.counts.runningAnimations, 'endless animation caught mid-run', 'endless animations caught mid-run'),
+    n(s.counts.media, 'audio or video element, not playing', 'audio or video elements, not playing'),
+  ].filter(Boolean);
+  return lost.length ? `<small class="facts bad">⚠ the capture may differ from the live screen: ${lost.join(' · ')}</small>` : '';
+}
+
 /**
  * What a feature plans at a screen: today's capture against the mockup, the elements that differ outlined on both
  * sides, then the cases the feature will add there (`todo`). `base` is the path from the page to the journey's folder.
+ * The feature is said where the block sits — a band's heading, the feature's own spec page — so the block names it
+ * only when `named`: when several features plan the same screen. What the mockup plans is said under it; what the
+ * screen is today, under its capture, only when `today` (a spec page: no cell of the screen tells it beside).
  */
-function plannedBlock(J: Loaded, c: JourneyCase, s: ScreenRecord, feature: string, base: string): { html: string; pair: Pair | null } {
+function plannedBlock(J: Loaded, c: JourneyCase, s: ScreenRecord, feature: string, base: string, { named = false, today = false } = {}): { html: string; pair: Pair | null } {
   const planned = s.planned?.feature === feature ? s.planned : undefined;
   const todos = (c.journey.todos ?? []).filter((t) => t.feature === feature && t.screen === s.id);
   const cases = todos.length === 0 ? '' : `<div class="todos"><b>${todos.length} case${todos.length === 1 ? '' : 's'} to add here</b> <small>${src(c.journey.file)}</small><ul>${todos.map((t) => `<li>${lite(t.title)} <small>${src(c.journey.file, t.line, `line ${t.line}`)}</small></li>`).join('')}</ul></div>`;
-  const head = `<h4>Planned — <code>${esc(feature)}</code></h4>`;
-  if (!planned) return { html: `<div class="planned"><div class="note">${head}<p>No mockup of this screen.</p>${cases}</div></div>`, pair: null };
+  const head = named ? `<h4>Planned — <code>${esc(feature)}</code></h4>` : '';
+  const now = today ? `<p>Today — ${esc(s.why)}</p>` : '';
+  if (!planned) return { html: `<div class="planned"><div class="note">${head}${now}<p>No mockup of this screen.</p>${cases}</div></div>`, pair: null };
   const path = join(ROOT, planned.mockup);
-  if (!existsSync(path)) return { html: `<div class="planned"><div class="note">${head}<p class="bad">The mockup ${src(planned.mockup)} does not exist.</p>${cases}</div></div>`, pair: null };
+  if (!existsSync(path)) return { html: `<div class="planned"><div class="note">${head}${now}<p class="bad">The mockup ${src(planned.mockup)} does not exist.</p>${cases}</div></div>`, pair: null };
   // A mockup is an edited copy of a capture and links the stylesheet of the day it was copied: it is drawn with today's.
   const mockup = readFileSync(path, 'utf8').replace(/<!--[\s\S]*?-->\n?/, '').replace(/css\/app-[a-f0-9]+\.css/, s.css);
   const address = `${J.slug}#${s.id}`;
@@ -353,9 +377,9 @@ function plannedBlock(J: Loaded, c: JourneyCase, s: ScreenRecord, feature: strin
   const cmp = compare(J.html(c, s), mockup);
   return {
     pair: { what: `${s.id} today → its ${feature} mockup`, lines: cmp.linesA, changed: cmp.onlyA + cmp.onlyB },
-    html: `<div class="planned"><div class="pair"><figure><figcaption>today (captured)</figcaption>${frame(cmp.a, base, `${s.id} today`)}</figure><figure><figcaption>planned (mockup)</figcaption>${frame(cmp.b, base, `${s.id} planned`)}</figure></div>
-      <div class="note">${head}<p>${esc(planned.what)}</p>${cases}
-      <p class="facts"><small>mockup ${src(planned.mockup)} ${carries ? `carries <code>${esc(address)}</code>` : `<b class="bad">does not carry the address ${esc(address)}</b>`} · ${cmp.onlyA} line${cmp.onlyA === 1 ? '' : 's'} of today's capture gone, ${cmp.onlyB} new, of ${cmp.linesA} · the elements that differ are outlined</small></p></div></div>`,
+    html: `<div class="planned"><div class="pair"><figure><figcaption>today (captured)</figcaption>${frame(cmp.a, base, `${s.id} today`)}${today ? `<p class="says">${esc(s.why)}</p>` : ''}</figure><figure><figcaption>planned (mockup) · differences outlined</figcaption>${frame(cmp.b, base, `${s.id} planned`)}<p class="says">${esc(planned.what)}</p></figure></div>
+      <div class="note">${head}${cases}
+      <p class="facts"><small>mockup ${src(planned.mockup)}</small></p>${carries ? '' : `<p class="bad"><small>The mockup does not carry the address <code>${esc(address)}</code>: it may be a copy of another screen.</small></p>`}${cmp.onlyA + cmp.onlyB === 0 ? `<p class="bad"><small>The mockup is today's capture, unedited: it plans no change.</small></p>` : ''}</div></div>`,
   };
 }
 
@@ -434,10 +458,10 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
   };
 
   const facts = (c: JourneyCase, s: ScreenRecord) =>
-    `<small class="facts"><code>${esc(s.url)}</code> · capture ${(s.bytes / 1024).toFixed(1)} kB · ${s.counts.elements} elements · ${s.counts.media} audio${s.counts.canvases ? ` · ${s.counts.canvases} canvas` : ''}${s.capture ? ` · <a href="${esc(`${slug}/${s.capture}`)}">open the capture</a>` : ''} · ${src(c.journey.file, c.line, `case line ${c.line}`)}</small>`;
+    `<small class="facts"><code>${esc(s.url)}</code>${s.capture ? ` · <a href="${esc(`${slug}/${s.capture}`)}">open the capture</a>` : ''} · ${src(c.journey.file, s.line, `line ${s.line}`)}</small>${lossy(s)}`;
 
-  const plannedHtml = (c: JourneyCase, s: ScreenRecord): string[] => featuresAt(c, s).map((feature) => {
-    const { html, pair } = plannedBlock(J, c, s, feature, slug);
+  const plannedHtml = (c: JourneyCase, s: ScreenRecord, features: string[]): string[] => features.map((feature) => {
+    const { html, pair } = plannedBlock(J, c, s, feature, slug, { named: features.length > 1 });
     if (pair) pairs.push(pair);
     return html;
   });
@@ -454,20 +478,26 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
         pairs.push({ what: `${s.id}: spine → variant “${v.title}”`, lines: cmp.linesA, changed: cmp.onlyA + cmp.onlyB });
         attach(s.id, `<div class="variant data">${frame(cmp.b, slug, `${s.id} — ${v.title}`)}
           <div class="note"><h4>Data variant — ${esc(v.title)}</h4><p class="why">${esc(s.why)}</p>
-          <p class="facts"><small>same screen, other data · ${cmp.onlyB} line${cmp.onlyB === 1 ? '' : 's'} differ from the spine's capture (${cmp.linesB} lines), outlined in the frame · ${facts(v, s)}</small></p></div></div>`);
+          <p class="facts"><small>same screen, other data · what differs from the spine's capture is outlined</small></p>${facts(v, s)}</div></div>`);
       } else {
         const from = k > 0 ? v.screens[k - 1] : null;
         const at = from && firstVisit.has(from.id) ? from.id : from ? from.id : spine.screens[0].id;
         attach(at, `<div class="variant action" id="${esc(s.id)}"><h4>Action branch — ${esc(v.title)}</h4>
-          <div class="segment">${s.before.filter((c) => c.kind === 'action' || k === 0).map((c) => causeHtml(c, from, s.url)).join('')}</div>
-          <div class="screen-body">${frame(J.html(v, s), slug, s.id)}<div class="side"><h3><code>${esc(slug)}#${esc(s.id)}</code></h3><p class="why">${esc(s.why)}</p>${facts(v, s)}${controlsHtml(s)}</div></div></div>`);
+          <div class="segment"><h3 class="step">${esc(s.id)}</h3>${s.before.filter((c) => c.kind === 'action' || k === 0).map((c) => causeHtml(c, from, s.url)).join('')}</div>
+          <div class="screen-body">${frame(J.html(v, s), slug, s.id)}<div class="side"><p class="why">${esc(s.why)}</p>${facts(v, s)}${controlsHtml(s)}</div></div></div>`);
       }
     });
   }
 
-  /** What hangs under a screen — its planned comparison, its variants — as one band across the row its cell is on. */
-  const under = (label: string, items: string[]): string =>
-    items.length === 0 ? '' : `<section class="under"><h4 class="of">Under ${label} — ${items.length} comparison${items.length === 1 ? '' : 's'}</h4><div class="items">${items.join('')}</div></section>`;
+  /** What hangs under a screen — its planned comparisons, its variants — as one band across the row its cell is on,
+   *  headed with what it holds: the features planning the screen, each linked to its spec, and how many variants. */
+  const under = (label: string, features: string[], planned: string[], variants: string[]): string => {
+    const holds = [
+      features.length ? `planned in ${features.map(specLink).join(', ')}` : null,
+      variants.length ? `${variants.length} variant${variants.length === 1 ? '' : 's'}` : null,
+    ].filter(Boolean).join(' · ');
+    return holds ? `<section class="under"><h4 class="of">Under ${label} — ${holds}</h4><div class="items">${[...planned, ...variants].join('')}</div></section>` : '';
+  };
 
   // One cell per screen: what led to it on top, then the frame with its text beside. The cells flow in rows.
   const spineHtml = spine.screens.map((s, k) => {
@@ -479,22 +509,22 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
     }
     if (s.returnsTo !== null) {
       const moved = s.movedSinceFirstVisit;
-      return `<section class="screen return"><div class="segment">${led}</div>
+      return `<section class="screen return"><div class="segment"><h3 class="step">↩ back at <a href="#${esc(s.id)}">${esc(s.id)}</a></h3>${led}</div>
         <div class="screen-body">${s.identicalToFirstVisit ? '' : frame(J.html(spine, s), slug, `${s.id} (return)`)}
-          <div class="side"><h3>↩ back at <a href="#${esc(s.id)}"><code>${esc(s.id)}</code></a></h3><p class="why">${esc(s.why)}</p>
+          <div class="side"><p class="why">${esc(s.why)}</p>
           <p class="facts"><small>${s.identicalToFirstVisit ? 'the DOM is the first visit\'s, element for element' : '<b class="bad">the DOM differs from the first visit</b>'}${moved?.focus ? ' · the focus is no longer where it was' : ''}${moved?.scroll ? ' · the scroll offset moved' : ''}</small></p></div>
         </div></section>`;
     }
-    return `<section class="screen" id="${esc(s.id)}"><div class="segment">${led}</div>
+    return `<section class="screen" id="${esc(s.id)}"><div class="segment"><h3 class="step"><span class="n">${k + 1}</span> ${esc(s.id)}</h3>${led}</div>
         <div class="screen-body">${frame(J.html(spine, s), slug, s.id)}
-          <div class="side"><h3><span class="n">${k + 1}</span> <code>${esc(slug)}#${esc(s.id)}</code></h3><p class="why">${esc(s.why)}</p>${facts(spine, s)}${controlsHtml(s)}</div>
+          <div class="side"><p class="why">${esc(s.why)}</p>${facts(spine, s)}${controlsHtml(s)}</div>
         </div></section>
-      ${under(`<span class="n">${k + 1}</span> <a href="#${esc(s.id)}"><code>${esc(s.id)}</code></a>`, [...plannedHtml(spine, s), ...(attached.get(s.id) ?? [])])}`;
+      ${under(`<span class="n">${k + 1}</span> <a href="#${esc(s.id)}"><code>${esc(s.id)}</code></a>`, featuresAt(spine, s), plannedHtml(spine, s, featuresAt(spine, s)), attached.get(s.id) ?? [])}`;
   }).join('\n');
 
   // An action branch can itself be branched from: its attachments hang in a band of their own, after the spine.
   const orphans = [...attached.keys()].filter((id) => !firstVisit.has(id))
-    .map((id) => under(`the branch <a href="#${esc(id)}"><code>${esc(id)}</code></a>`, attached.get(id)!)).join('');
+    .map((id) => under(`the branch <a href="#${esc(id)}"><code>${esc(id)}</code></a>`, [], [], attached.get(id)!)).join('');
 
   const path = [...spine.screens.map((s) => `<a href="#${esc(s.id)}">${esc(s.id)}</a>${s.returnsTo !== null ? ' ↩' : ''}`)].join(' → ');
   const branches = variants.map((v) => `<li>${esc(v.title)} <small>— ${v.screens.map((s) => esc(s.id)).join(' → ')}</small></li>`).join('');
@@ -545,7 +575,7 @@ a.src{color:inherit;text-decoration:underline dotted;font:12px ui-monospace,mono
 .screen{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-margin-top:8px}
 .screen.return{background:transparent;border-style:dashed}
 .segment{padding:6px 12px 8px;background:var(--bg);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.segment::before{content:"What led here";display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.segment .step{font-size:16px;margin:0 0 4px}
 .cause{padding:3px 0;font-size:13px;line-height:1.4}.cause .what{font-weight:600}.ctl{background:#fef3c7;border-radius:4px;padding:0 4px;font-weight:600}
 .event,.crossed,.server{margin-left:12px;color:#44403c}.server{border-left:3px solid #0369a1;padding-left:8px;margin-top:4px}.server summary{cursor:pointer}.server>small{display:block;line-height:1.35}.server small code{font-size:11px}.crossed.mechanism,.crossed.none{color:var(--mute);font-size:12px}
 .screen-body{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;padding:12px;min-width:0}
@@ -570,6 +600,8 @@ tr.walked td{background:#f0fdf4}.notwalked{color:var(--mute);white-space:nowrap}
 .variant.action{display:block;flex-basis:600px;max-width:720px;scroll-margin-top:8px}.variant.action .segment{border:1px solid var(--line);border-radius:8px}.variant.action .screen-body{padding:12px 0 0}
 .variant h4{color:var(--var)}.planned h4{color:var(--plan)}.bad{color:#b91c1c}
 .pair{display:flex;gap:8px;flex-wrap:wrap}figure{margin:0}figcaption{font-size:12px;color:var(--mute);margin-bottom:2px}
+/* Under a frame, wrapped at its width: the paragraph asks no width of its own. */
+.says{contain:inline-size;margin:6px 0 0;font-size:13.5px}
 .end{margin-top:28px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:0 32px}.end h2{font-size:16px}.end>div{min-width:0;overflow-wrap:anywhere}
 /* One screen per row and too narrow for text beside the frame: the text goes under it, at its full height. */
 @media (max-width:560px){.side,.note{max-height:none;background:none}}
@@ -802,15 +834,15 @@ function renderSpec(feature: string, journeys: Loaded[], linkOf: (site: StorySit
       })),
       unreached: unreached.map((t) => ({ screen: t.screen, title: t.title, line: t.line })),
     });
-    const path = spine.screens.map((s) => (changed.some((c) => c.id === s.id) && s.returnsTo === null
-      ? `<b><a href="#${esc(J.slug)}--${esc(s.id)}">${esc(s.id)}</a></b>`
-      : `<a href="${page}#${esc(s.id)}">${esc(s.id)}</a>${s.returnsTo !== null ? ' ↩' : ''}`)).join(' → ');
+    /** The journey's path, its screen `at` marked and linked to its cell on the journey page. */
+    const path = (at: ScreenRecord | null) => spine.screens.map((s) => (s === at
+      ? `<b><a href="${page}#${esc(s.id)}">${esc(s.id)}</a></b>`
+      : `${esc(s.id)}${s.returnsTo !== null ? ' ↩' : ''}`)).join(' → ');
     const later = unreached.length === 0 ? '' : `<div class="todos"><b>At a screen this journey does not reach yet</b><ul>${unreached.map((t) => `<li><code>${esc(t.screen)}</code> — ${lite(t.title)} <small>${src(meta.file, t.line, `line ${t.line}`)}</small></li>`).join('')}</ul></div>`;
-    if (changed.length === 0) return `<section class="change"><h3><a href="${page}">${esc(meta.name)}</a> <small>— ${path}</small></h3>${later}</section>`;
+    if (changed.length === 0) return `<section class="change"><h3><a href="${page}">${esc(meta.name)}</a> <small>— ${path(null)}</small></h3>${later}</section>`;
     return changed.map((s, k) => `<section class="change" id="${esc(J.slug)}--${esc(s.id)}">
-        <h3><a href="${page}">${esc(meta.name)}</a> <small>— ${path}</small></h3>
-        <p class="lead"><code>${esc(J.slug)}#${esc(s.id)}</code>, screen ${spine.screens.indexOf(s) + 1} of ${first.length} (${src(meta.file, spine.line, `case line ${spine.line}`)}). Today — ${esc(s.why)}</p>
-        ${plannedBlock(J, spine, s, feature, base).html}${k === changed.length - 1 ? later : ''}</section>`).join('\n');
+        <h3><a href="${page}">${esc(meta.name)}</a> <small>— ${path(s)}</small></h3>
+        ${plannedBlock(J, spine, s, feature, base, { today: true }).html}${k === changed.length - 1 ? later : ''}</section>`).join('\n');
   }).join('\n');
   const html = `<!doctype html>
 <html lang="en"${viewportStyle(journeys[0]?.cases[0].journey ?? {})}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${GENERATED}

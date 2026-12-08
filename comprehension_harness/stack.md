@@ -275,7 +275,7 @@ folder per journey, `<journeys>/<journey-slug>/`, `<journeys>` being
 | `cases/<line, 4 digits>-<case-slug>.json` | One case: `{ journey, title, slug, line, status, screens, after }`. The first case of the file is the reference run |
 | `captures/<case-slug>/<nn>-<screen-id>.html` | The screen as a complete HTML document that opens with no server, `data-journey-screen="<journey-slug>#<id>"` on its root, its stylesheet linked under `css/` |
 
-A screen of a case: `{ id, why, url, capture, css, sha, bytes, counts, returnsTo,
+A screen of a case: `{ id, why, line, url, capture, css, sha, bytes, counts, returnsTo,
 identicalToFirstVisit, movedSinceFirstVisit, controls, before, planned }`. `before` is what led
 to it, a list of causes: `{ kind, url, type, key, control, on, elapsed, events, steps,
 navigations, server }`, `kind` being `open`, `action` or `time`. `events` and `steps` are the

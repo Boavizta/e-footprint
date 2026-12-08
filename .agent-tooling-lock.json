@@ -1,6 +1,6 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "f72760009b3810924b1907ebf5bdd4dd893b6047",
+  "commit": "7610c28d9bd22c3b69dba418cc83a2bea0a8c4c2",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
@@ -35,7 +35,7 @@
     "comprehension_harness/config.ts": "52c270f8526a52241305c8e02bed821f9fecf636333049cd191f32c02de2e392",
     "comprehension_harness/dev.ts": "c5158bfedf3ead9f1b18e7df5b4d80fc846fa7551e17a931edbb0c0c959a2673",
     "comprehension_harness/intent-md.ts": "0de9b0cbc86359273d4e77b2aa8cf84941a0fc87e9a693a24d34001bb76e1b8b",
-    "comprehension_harness/journey-render.ts": "69152c4bb7951551b5097eb6fa4a0764388c2518867e664e19cc0cdf12d96f20",
+    "comprehension_harness/journey-render.ts": "b639d8b0e9c4e68ac3e90a9c48ff4fcf456c7d8e2a9e1a59cd571a439a61eb73",
     "comprehension_harness/json-source.ts": "78659c25380ec76554878e77ed65e6c2230aa01323f4d77708e8fe152c2f0035",
     "comprehension_harness/json-strip.ts": "447cc6dfd7f0d51fd2302d5130901fc59bb5098b4a8ed31f0e7d6924455ecdc2",
     "comprehension_harness/json-titles.ts": "0bf1ea5bb121df2545ce3443c6799b3a12b901a64f5d8ecc38ecd5197531714e",
@@ -52,8 +52,8 @@
     "comprehension_harness/review-answers.ts": "2648882f79df8a39306a7f183814224d683d5ec5c3460e0d3b9fb4658f0e39d6",
     "comprehension_harness/serve.ts": "8305c30b720f7ec62eed7815fc94d18a39f3177bb6c755299bf592efc94c2cba",
     "comprehension_harness/source-index.ts": "4041ffa9c738d72de50ba2f2eae9dd245ecca6ac40c61ecbe9138df50b918345",
-    "comprehension_harness/stack.md": "54b704883e6f4cd6fd334d251989634f405c3cd2e95fbd07eaeb6ef8d6250af7",
-    "comprehension_harness/stack.ts": "3b3a038eb8d78ab14dcc0722662e3ee5994d8dd6814008caaacf04f73ebb7f37",
+    "comprehension_harness/stack.md": "e626ecc9f363b6a649f57b37e81a1bac11adfca8f1ef6987e5b63aa46aa249a1",
+    "comprehension_harness/stack.ts": "d2d16c74e7985a6a25e4790ae447b0dfd5dbe5b56cb839b33843c00296659dda",
     "comprehension_harness/tests/backlinks.test.ts": "97a7d31657204f7ec7ce15c423ac3ccce1d04148a5b5a4c2edb9563293f53be3",
     "comprehension_harness/tests/commits.test.ts": "4d995a85fec0fa15d7f7951cd4324735279564bda403732fcc0303310400180c",
     "comprehension_harness/tests/conftest.py": "4225d55a13b7319ab1dfd9bc8fc39052333926b49f2f3d3f561f3d02891c981d",
