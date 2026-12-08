@@ -78,12 +78,20 @@
  *    fainter. An arrival no step of the story needs is not drawn. A run holds the order, and the author alone says it is a cause: `--check` fails when
  *    the reference case crosses no such arrival before the step, when another case crosses it only after, and
  *    on a name no call or two calls carry, or no step needs;
- *  - nesting, from the call stack: a run of steps whose nearest enclosing `src/` frame is
- *    one function that is itself no step's site is rendered inside a "within" row naming
- *    that function. The row's claim is checked over every stop shown for the grouped steps:
- *    "only this caller at the stops shown" is emitted only when it holds, otherwise the
- *    other callers seen are named. (A link a collector may record through the async context
- *    is not used here: it does not survive every promise scheduler.);
+ *  - the call chain, from the call stack: a row is led by its number, then the functions that were running
+ *    when it was crossed, outermost first — the frames above the site, then the site's function — each with
+ *    the line it was at, linked. The chain is where a row says its place in the code: the text beside it
+ *    names its file only when no chain tells it (a cause written in a test), and says otherwise only what
+ *    the chain cannot — which visits a row holds when a step is visited more than once, how many variants
+ *    reach it. A row tells the chains of the stops it holds: stops that came through the same functions
+ *    share one chain and list their lines; paths that differ by one call share one chain too, which forks
+ *    at that call and names the stops that took each side; paths that differ by more are written one under
+ *    the other, each under the stops that took it. A chain is
+ *    read against the one written above it: a function that one was already in is drawn fainter, and the
+ *    calls it repeats line for line are folded into one line once there are more than two, which names
+ *    them when pointed at — so what changed from one row to the next stands out, however deep the stack.
+ *    The test's own frames are left out: the page names its test once. (A link a collector may record
+ *    through the async context is not used here: it does not survive every promise scheduler.);
  *  - backlinks: the pages that name code — `specs/backlog/tech-debt.md`, the constitution, the
  *    conventions — are indexed by `backlinks.ts` (their backticked tokens resolved with
  *    no step scope), and a step whose function, file or linked sentence symbol an entry names
@@ -124,6 +132,9 @@ const PAGE_CSS = join(ROOT, PAGES, 'comprehension_harness.css');
 export const NARRATIVES_DIR = join(ROOT, PAGES, 'narratives');
 export const MECHANISMS_DIR = join(ROOT, PAGES, 'mechanisms');
 export const PLANS_DIR = join(ROOT, PAGES, 'plans');
+/** The analysis pages: a stack writes them from a run on real data, and no render here draws or removes one
+ *  (`README.md` § "Analysis pages"). */
+export const ANALYSES_DIR = join(ROOT, PAGES, 'analyses');
 /** The list of every generated page, by kind. */
 export const INDEX_PAGE = join(ROOT, PAGES, 'index.html');
 /** From either page folder to the repository root, for `data-review-source-href`. */
@@ -417,22 +428,98 @@ const actor = (sentence: string) => (isActor(sentence) ? config.actor : 'world')
 /** A cause whose right answer is silence says so; then a step after it is the finding, not the absence of one. */
 const EXPECTS_SILENCE = /\bnothing follows\.?$/i;
 
-const frameKey = (f: StoryFrame) => `${f.file}::${f.fn ?? f.mappedFn ?? '(anonymous)'}`;
+const frameName = (f: StoryFrame) => f.fn ?? f.mappedFn ?? '(anonymous)';
 
-const callerFrame = (stop: StoryHit): StoryFrame | undefined => stop.stack.find((f) => layout.isApp(f.file));
+/** The functions that were running at a hit, outermost first: the frames above it, then its site, the test's own
+ *  left out. Each carries the line it was at. A site written in a test has no chain to tell. */
+const chainOf = (hit: StoryHit): StoryFrame[] => [...hit.stack].reverse().concat(hit.site).filter((f) => !layout.isTest(f.file));
 
-/** The nearest enclosing `src/` function of a stop, as `file::fn`; null when none (the test called the site). */
-function callerKey(stop: StoryHit): string | null {
-  const f = callerFrame(stop);
-  return f ? frameKey(f) : null;
+const sameFunction = (a: StoryFrame, b: StoryFrame | undefined) => b !== undefined && a.file === b.file && frameName(a) === frameName(b);
+
+/** A row's leading cell, its mark (a step's number, a cause's, the sign of another kind of row) then its call
+ *  chain, twice: with each line linked, and as plain text for a place that holds no link. `located` is whether
+ *  a chain tells where the row is. */
+type ChainCell = { linked: string; plain: string; located: boolean };
+/** What a row counts, and from which number: a step's stops as its watch numbers them, another row's hits. */
+type Counted = { noun: string; first: number };
+type ChainColumn = (hits: StoryHit[], mark: string | number, counted?: Counted) => ChainCell;
+
+/** How many calls a chain may repeat of the chain above, line for line, before they are folded into one line. */
+const REPEATED_CALLS_SHOWN = 2;
+
+/** "stop 2", "stops 1–3", "hits 1, 3–4": the hits of a row that took one path, as the row numbers them. */
+function countedLabel(members: number[], { noun, first }: Counted): string {
+  const runs: Array<[number, number]> = [];
+  for (const member of members) {
+    const run = runs.at(-1);
+    if (run && run[1] === first + member - 1) run[1] = first + member;
+    else runs.push([first + member, first + member]);
+  }
+  return `${noun}${members.length > 1 ? 's' : ''} ${runs.map(([from, to]) => (from === to ? `${from}` : `${from}–${to}`)).join(', ')}`;
 }
 
-/** A step is nested when its enclosing function is no step's own function. */
-function nestingFrame(stop: StoryHit, steps: Step[]): StoryFrame | undefined {
-  const frame = callerFrame(stop);
-  if (!frame?.fn || steps.some((s) => s.site.fn === frame.fn && s.site.file === frame.file)) return;
-  return frame;
+/** The call chains of one story's rows, asked row after row: a chain is compared with the one written above it. */
+function chainColumn(): ChainColumn {
+  let above: StoryFrame[] = [];
+  return (hits, mark, counted = { noun: 'hit', first: 1 }) => {
+    const chains = hits.map(chainOf);
+    // The hits that came through the same functions took one path.
+    const paths: number[][] = [];
+    chains.forEach((chain, hit) => {
+      const path = paths.find(([first]) => chains[first].length === chain.length && chain.every((f, depth) => sameFunction(f, chains[first][depth])));
+      if (path) path.push(hit);
+      else paths.push([hit]);
+    });
+    // Paths that differ by one call are told as one chain, which forks at that call and names who took each side.
+    // Paths that differ by more are told one under the other, each under the hits that took it.
+    const [shape = []] = chains;
+    const differing = paths.every(([first]) => chains[first].length === shape.length)
+      ? shape.flatMap((f, depth) => (paths.some(([first]) => !sameFunction(chains[first][depth], f)) ? [depth] : []))
+      : [];
+    const fork = paths.length > 1 && differing.length === 1 ? differing[0] : -1;
+    const blocks = paths.length > 1 && fork === -1
+      ? paths.map((members) => ({ members, heading: countedLabel(members, counted) }))
+      : [{ members: chains.map((_, hit) => hit), heading: '' }].filter(({ members }) => members.length > 0);
+    // What a block shares with the chain above it, from the outermost call and never its fork or its own function:
+    // the calls made from the same line are repeated, the others of the same functions are kept.
+    const told = blocks.map(({ members, heading }) => {
+      const own = members.map((hit) => chains[hit]);
+      const [first] = own;
+      const end = fork === -1 ? first.length - 1 : fork;
+      const leading = (same: (depth: number) => boolean) => {
+        const differs = first.findIndex((_, depth) => !same(depth));
+        return Math.max(0, Math.min(differs === -1 ? first.length : differs, end));
+      };
+      const kept = leading((depth) => sameFunction(first[depth], above[depth]));
+      const repeated = leading((depth) => own.every((chain) => sameFunction(chain[depth], above[depth]) && chain[depth].line === above[depth].line));
+      above = own.at(-1)!;
+      return { members, heading, first, kept, folded: repeated > REPEATED_CALLS_SHOWN ? repeated : 0 };
+    });
+    const cell = (linked: boolean) => {
+      const at = (frames: StoryFrame[]) => frames.filter((f, i, all) => all.findIndex((g) => g.line === f.line) === i)
+        .map((f) => (linked ? srcLink(f.file, f.line, f.column, `:${f.line}`, ` title="${esc(`${f.file}:${f.line}`)}"`) : `:${f.line}`)).join(' ');
+      // A qualified name breaks after a dot before it breaks anywhere else.
+      const call = (frame: StoryFrame, lines: string, depth: number, kind = '', taken = '') =>
+        `<span class="frame${kind}" style="--depth:${depth}"><span class="call"><span class="fn">${esc(frameName(frame)).replaceAll('.', '.<wbr>')}</span> ${lines}${taken}</span></span>`;
+      const frames = told.map(({ members, heading, first, kept, folded }, block) => {
+        const shown = (depth: number) => (folded ? depth - folded + 1 : depth);
+        const head = heading ? `<span class="heading${block > 0 ? ' path' : ''}">${esc(heading)}</span>` : '';
+        const fold = folded
+          ? `<span class="frame fold" style="--depth:0" title="${esc(first.slice(0, folded).map((f) => `${frameName(f)} :${f.line}`).join(' › '))}"><span class="call">⋮ ${folded} calls as above</span></span>`
+          : '';
+        return head + fold + first.map((frame, depth) => {
+          if (depth < folded) return '';
+          if (depth === fork) return paths.map((path) => call(chains[path[0]][depth], at(path.map((hit) => chains[hit][depth])), shown(depth), ' fork', ` <span class="taken">${esc(countedLabel(path, counted))}</span>`)).join('');
+          return call(frame, at(members.map((hit) => chains[hit][depth])), shown(depth), depth < kept ? ' kept' : '');
+        }).join('');
+      }).join('');
+      return `<span class="chain"><b>${mark}</b><span class="frames">${frames}</span></span>`;
+    };
+    return { linked: cell(true), plain: cell(false), located: told.some(({ first }) => first.length > 0) };
+  };
 }
+
+const LANE_HEAD = '<div class="lane-head"><span>step and call chain</span><span>what happens and the rule it enacts</span><span>where to stop, what to check</span></div>';
 
 /** The short label of a step in a variant's summary: the function, plus `#ordinal` when it has several sites. */
 function label(step: Step, index: SourceIndex): string {
@@ -672,19 +759,25 @@ function afterHtml(step: Step, links: ArrivalLink[], ctx: RenderContext): string
  *  linked to it. */
 type ArrivalCrossing = { name: string; hit: StoryHit; nth: number; total: number; linked: boolean };
 
+/** What a row says under its sentence: its place when no chain tells it, then what the chain cannot tell. */
+function rowFacts(site: SourceSite, chain: ChainCell, others: string[]): string {
+  const facts = [chain.located ? '' : `${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn)}</code>`, ...others].filter(Boolean);
+  return facts.length ? `\n      <span class="test">${facts.join(' · ')}</span>` : '';
+}
+
 /** An arrival's row, at one of its crossings. */
-function arrivalHtml({ name, hit, nth, total, linked }: ArrivalCrossing, ctx: RenderContext): string {
+function arrivalHtml({ name, hit, nth, total, linked }: ArrivalCrossing, chain: ChainCell, ctx: RenderContext): string {
   const source = ctx.index.identity(hit.site);
   return `
-  <div class="arrival${source.hasWatch ? '' : ' without-watch'}${linked ? '' : ' unlinked'}" data-arrival="${esc(name)}"${ctx.anchored === null ? '' : ` id="${esc(arrivalAnchor(ctx, name, nth))}"`}><b>◆</b>
-    <div><span class="node data">data arrives</span><code>${esc(name)}</code> ${sentenceHtml(hit.sentence, source, ctx.index).html}
-      <span class="test">${srcLink(source.file, source.line, source.column, `${source.file}:${source.line}`)} in <code>${esc(source.fn)}</code>${total > 1 ? ` · answer ${nth} of ${total}` : ''}${linked ? '' : ' · no step is linked to this answer'}</span></div>
+  <div class="arrival${source.hasWatch ? '' : ' without-watch'}${linked ? '' : ' unlinked'}" data-arrival="${esc(name)}"${ctx.anchored === null ? '' : ` id="${esc(arrivalAnchor(ctx, name, nth))}"`}>${chain.linked}
+    <div><span class="node data">data arrives</span><code>${esc(name)}</code> ${sentenceHtml(hit.sentence, source, ctx.index).html}${rowFacts(source, chain, [total > 1 ? `answer ${nth} of ${total}` : '', linked ? '' : 'no step is linked to this answer'])}</div>
     ${source.hasWatch ? `<div class="watch">${stopHtml(hit, 1, 1)}</div>` : `<small>+${hit.atMs} ms</small>`}
   </div>`;
 }
 
-/** The first row shows the full step; later rows expand to the same details for their own stops. */
-function stepHtml(step: Step, nested: boolean, story: Story, variants: Story[], ctx: RenderContext, stops: StoryHit[], links: ArrivalLink[]): string {
+/** The first row shows the full step; later rows expand to the same details for their own stops. A later row
+ *  tells its chain in its summary, where no link can stand, and linked in its place once opened. */
+function stepHtml(step: Step, chain: ChainCell, variants: Story[], ctx: RenderContext, stops: StoryHit[], links: ArrivalLink[]): string {
   const { index } = ctx;
   const { site } = step;
   const reach = variants.filter((v) => v.hits.some((h) => h.kind === 'step' && index.identity(h.site).id === step.id)).length;
@@ -703,21 +796,26 @@ function stepHtml(step: Step, nested: boolean, story: Story, variants: Story[], 
   const markers = markersHtml(named);
   const hasWatch = step.source.hasWatch;
   const watchClass = hasWatch ? '' : ' without-watch';
-  const nestedClass = nested ? ' nested' : '';
   const layer = chip(site.file);
+  // What the chain does not tell: the place when there is no chain, the visits of a step visited again, the variants.
+  const facts = [
+    chain.located ? '' : `${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn ?? site.mappedFn ?? '(anonymous)')}</code>`,
+    first === 1 && total > 1 ? visits : '',
+    variants.length ? `reached by ${reach} of ${variants.length} variant${variants.length === 1 ? '' : 's'}` : '',
+  ].filter(Boolean);
   const body = `
-    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? afterHtml(step, links, ctx) : ''}
-      <span class="test">${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn ?? site.mappedFn ?? '(anonymous)')}</code> · ${testLink(story)}${first === 1 ? ` · ${total === 1 ? '1 stop' : visits}` : ''}${variants.length ? ` · reached by ${reach} of ${variants.length} variant${variants.length === 1 ? '' : 's'}` : ''}</span></div>
+    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? afterHtml(step, links, ctx) : ''}${facts.length ? `
+      <span class="test">${facts.join(' · ')}</span>` : ''}</div>
     ${hasWatch ? `<div class="watch">${markers}Stop at ${srcLink(site.file, site.line, site.column, 'the call', ' data-watch')}.${shown}${folded}</div>` : ''}`;
   if (first === 1) {
     return `
-  <div class="step${nestedClass}${watchClass}" data-step="${esc(step.id)}"${anchor}><b>${step.n}</b>${body}
+  <div class="step${watchClass}" data-step="${esc(step.id)}"${anchor}>${chain.linked}${body}
   </div>`;
   }
   return `
-  <details class="step-revisit${nestedClass}" data-step="${esc(step.id)}">
-    <summary><span class="revisit-summary"><b>${step.n}</b>${layer}<span class="revisit-description">${inlineSentenceHtml(step.sentence)}</span><span class="revisit-number">${visits}</span></span></summary>
-    <div class="step step-revisit-body${watchClass}">${body}
+  <details class="step-revisit" data-step="${esc(step.id)}">
+    <summary><span class="revisit-summary">${chain.plain}${layer}<span class="revisit-description">${inlineSentenceHtml(step.sentence)}</span><span class="revisit-number">${visits}</span></span></summary>
+    <div class="step step-revisit-body${watchClass}">${chain.linked}${body}
     </div>
   </details>`;
 }
@@ -767,7 +865,7 @@ function namedByHtml(mechanism: Narrative, ctx: RenderContext): string {
 }
 
 /** The "rides on" disclosure keeps mechanism steps and timing out of the main story until opened. */
-function ridesHtml(mechanism: Narrative, hits: StoryHit[], nested: boolean, ctx: RenderContext): string {
+function ridesHtml(mechanism: Narrative, hits: StoryHit[], ctx: RenderContext): string {
   const crossed = new Map<Step, number>();
   const beyond = new Map<string, number>();
   for (const h of hits) {
@@ -780,7 +878,7 @@ function ridesHtml(mechanism: Narrative, hits: StoryHit[], nested: boolean, ctx:
   const steps = [...crossed].sort(([a], [b]) => a.n - b.n).map(([s, n]) => `<a href="${page}#${esc(mechanism.slug)}-step-${s.n}">step ${s.n}</a> <code>${esc(label(s, ctx.index))}</code>${n > 1 ? ` ×${n}` : ''}`).join(', ');
   const extra = beyond.size ? `${steps ? '; ' : ''}beyond its canonical: ${[...beyond].map(([l, n]) => `<code>${esc(l)}</code>${n > 1 ? ` ×${n}` : ''}`).join(', ')}` : '';
   return `
-  <details class="rides${nested ? ' nested' : ''}" data-rides-on="${esc(mechanism.slug)}">
+  <details class="rides" data-rides-on="${esc(mechanism.slug)}">
     <summary>Rides on <a href="${page}">${esc(mechanism.title)}</a></summary>
     <div class="ride-details">${steps}${extra}<span class="test">${hits.length} hit${hits.length === 1 ? '' : 's'} from +${hits[0].atMs} ms · the stops are on the mechanism's page</span></div>
   </details>`;
@@ -788,35 +886,18 @@ function ridesHtml(mechanism: Narrative, hits: StoryHit[], nested: boolean, ctx:
 
 /** The planned row: a `planned` site's hits in this segment, at the first — what this place will do once its
  *  piece of the feature's plan lands, linking the piece on the plan page. A removed site's row says so. */
-function plannedRowHtml(site: SourceSite, hits: StoryHit[], nested: boolean, ctx: RenderContext): string {
+function plannedRowHtml(site: SourceSite, hits: StoryHit[], chain: ChainCell, ctx: RenderContext): string {
   const p = site.planned!;
   const page = `${ctx.links.plan(p.feature)}#piece-${p.slug}`;
   const verb = p.change === 'removed' ? 'removed by' : 'planned';
   return `
-  <div class="planned${nested ? ' nested' : ''}" data-planned="${esc(site.id)}"><b>⋯</b>
-    <div><span class="node plan">${verb}</span><a href="${page}">${esc(p.feature)}#${esc(p.slug)}</a>${p.change === 'removed' ? ` — <code>${esc(site.fn)}</code> goes: ` : ': '}${sentenceHtml(p.sentence, site, ctx.index).html} <span class="test">${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn)}</code> · ${hits.length} hit${hits.length === 1 ? '' : 's'} from +${hits[0].atMs} ms</span></div>
+  <div class="planned" data-planned="${esc(site.id)}">${chain.linked}
+    <div><span class="node plan">${verb}</span><a href="${page}">${esc(p.feature)}#${esc(p.slug)}</a>${p.change === 'removed' ? ` — <code>${esc(site.fn)}</code> goes: ` : ': '}${sentenceHtml(p.sentence, site, ctx.index).html}${rowFacts(site, chain, [`${hits.length} hit${hits.length === 1 ? '' : 's'} from +${hits[0].atMs} ms`])}</div>
   </div>`;
 }
 
-/** The "within" row of a run of nested rows, checked over the stops shown there. */
-function withinHtml(group: StepItem[], w: StoryFrame, key: string): string {
-  const numbers = [...new Set(group.map(({ step }) => step.n))];
-  const first = numbers[0];
-  const consecutive = numbers.every((n, i) => n === first + i);
-  const range = numbers.length === 1 ? `Step ${first} runs`
-    : `Steps ${consecutive ? `${first} to ${numbers.at(-1)}` : numbers.join(', ')} run`;
-  const stops = group.flatMap((row) => row.stops);
-  const others = [...new Set(stops.map(callerKey).filter((k) => k !== key))].map((k) => (k === null ? `the test directly (no ${APP} frame)` : k.replace('::', ' · ')));
-  const claim = others.length === 0
-    ? `only this caller at the stops shown (${stops.length} checked)`
-    : `also called from ${others.map((o) => `<code>${esc(o)}</code>`).join(', ')} at the stops shown (${stops.length} checked)`;
-  return `\n  <div class="within">${range} inside ${srcLink(w.file, w.line, 1, w.fn ?? w.file)} (<code>${esc(w.file)}</code>); ${claim}.</div>`;
-}
-
-type StepItem = { kind: 'step'; step: Step; stops: StoryHit[]; within: StoryFrame | undefined };
-
 type Item =
-  | StepItem
+  | { kind: 'step'; step: Step; stops: StoryHit[] }
   | { kind: 'rides'; mechanism: Narrative; hits: StoryHit[] }
   | { kind: 'arrival'; crossing: ArrivalCrossing }
   | { kind: 'planned'; site: SourceSite; hits: StoryHit[] };
@@ -855,45 +936,21 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
     if (!step) throw new Error(`comprehension-render: ${id} fired in "${ctx.narrative.title}" but is no step of it — a site the canonical did not reach`);
     const open = items.at(-1);
     if (open?.kind === 'step' && open.step === step && open.stops.at(-1) === segment.hits[i - 1]) open.stops.push(hit);
-    else items.push({ kind: 'step', step, stops: [hit], within: nestingFrame(hit, steps) });
+    else items.push({ kind: 'step', step, stops: [hit] });
   }
   return items;
 }
 
-/** The rows of one segment; the within-row grouping runs over the step rows, a rides-on row or an arrival
- *  between two grouped steps stays inside the group. */
-function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], ctx: RenderContext): string {
-  const items = deriveItems(segment, steps, needed, story, ctx);
-  const out: string[] = [];
-  let openKey: string | null = null;
-  items.forEach((item, i) => {
-    if (item.kind === 'rides') {
-      out.push(ridesHtml(item.mechanism, item.hits, openKey !== null, ctx));
-      return;
-    }
-    if (item.kind === 'arrival') {
-      out.push(arrivalHtml(item.crossing, ctx));
-      return;
-    }
-    if (item.kind === 'planned') {
-      out.push(plannedRowHtml(item.site, item.hits, openKey !== null, ctx));
-      return;
-    }
-    const key = item.within ? frameKey(item.within) : null;
-    if (item.within && key !== null && key !== openKey) {
-      const group = [item];
-      for (let j = i + 1; j < items.length; j += 1) {
-        const next = items[j];
-        if (next.kind !== 'step') continue;
-        if (!next.within || frameKey(next.within) !== key) break;
-        group.push(next);
-      }
-      out.push(withinHtml(group, item.within, key));
-    }
-    openKey = key;
-    out.push(stepHtml(item.step, key !== null, story, variants, ctx, item.stops, needed.get(item.step) ?? []));
-  });
-  return out.join('');
+/** The rows of one segment, each led by its call chain; a mechanism's row tells the chains on its own page. */
+function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], chain: ChainColumn, ctx: RenderContext): string {
+  return deriveItems(segment, steps, needed, story, ctx).map((item) => {
+    if (item.kind === 'rides') return ridesHtml(item.mechanism, item.hits, ctx);
+    if (item.kind === 'arrival') return arrivalHtml(item.crossing, chain([item.crossing.hit], '◆'), ctx);
+    if (item.kind === 'planned') return plannedRowHtml(item.site, item.hits, chain(item.hits, '⋯'), ctx);
+    // A step's stops are numbered as its watch numbers them: over the whole story.
+    const stops = { noun: 'stop', first: item.step.stops.indexOf(item.stops[0]) + 1 };
+    return stepHtml(item.step, chain(item.stops, item.step.n, stops), variants, ctx, item.stops, needed.get(item.step) ?? []);
+  }).join('');
 }
 
 /** Where an event written in a test is linked from: the OUTERMOST frame still under `tests/` — the line in the
@@ -905,10 +962,10 @@ function eventFrames(e: StoryHit): { primary: StoryFrame; via: StoryFrame | null
   return outer ? { primary: outer, via: e.site } : { primary: e.site, via: null };
 }
 
-function eventHtml(segment: Segment, ctx: RenderContext, n: number): string {
+function eventHtml(segment: Segment, chain: ChainColumn, ctx: RenderContext, n: number): string {
   const e = segment.event;
   if (e === null) {
-    return `\n  <div class="event"><b>·</b><div><span class="node world">before any event</span>${answered(segment)} step hit${answered(segment) === 1 ? '' : 's'} fired before anything was said to cause them — a gap: narrate the cause as an <code>event</code>.</div></div>`;
+    return `\n  <div class="event">${chain([], '·').linked}<div><span class="node world">before any event</span>${answered(segment)} step hit${answered(segment) === 1 ? '' : 's'} fired before anything was said to cause them — a gap: narrate the cause as an <code>event</code>.</div></div>`;
   }
   const { index } = ctx;
   const watch = e.watch && typeof e.watch === 'object' ? Object.entries(e.watch as Record<string, unknown>) : [];
@@ -921,9 +978,10 @@ function eventHtml(segment: Segment, ctx: RenderContext, n: number): string {
   const { primary, via } = eventFrames(e);
   const alternates: Alternate[] = via ? [{ label: `via ${via.fn ?? via.mappedFn ?? '(anonymous)'}`, at: { file: via.file, line: via.line, column: via.column } }] : [];
   const inFn = via ? 'the case' : (primary.fn ?? primary.mappedFn ?? '(anonymous)');
-  return `\n  <div class="event" data-event="${esc(index.identity(e.site).id)}"><b>${n}</b>
+  const cell = chain([e], n);
+  return `\n  <div class="event" data-event="${esc(index.identity(e.site).id)}">${cell.linked}
     <div><span class="node ${isActor(e.sentence) ? 'actor' : 'world'}">${esc(actor(e.sentence))}</span>${sentenceHtml(e.sentence, index.identity(e.site), index).html}
-      <span class="test">${srcLink(primary.file, primary.line, primary.column, `${primary.file}:${primary.line}`, '', alternates)} in <code>${esc(inFn)}</code> · +${e.atMs} ms${after}</span></div>
+      <span class="test">${cell.located ? '' : `${srcLink(primary.file, primary.line, primary.column, `${primary.file}:${primary.line}`, '', alternates)} in <code>${esc(inFn)}</code> · `}+${e.atMs} ms${after}</span></div>
     <div class="watch">${rows || '<small>no watch</small>'}</div>
   </div>`;
 }
@@ -932,10 +990,11 @@ function eventHtml(segment: Segment, ctx: RenderContext, n: number): string {
 function stepsHtml(story: Story, steps: Step[], variants: Story[], ctx: RenderContext): string {
   const segments = deriveSegments(story);
   const needed: Needed = new Map(steps.map((step) => [step, arrivalLinks(story, step, ctx.index)]));
+  const chain = chainColumn();
   let n = 0;
   return segments.map((segment) => {
     if (segment.event) n += 1;
-    return `${eventHtml(segment, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, needed, story, variants, ctx)}\n  </div>`;
+    return `${eventHtml(segment, chain, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, needed, story, variants, chain, ctx)}\n  </div>`;
   }).join('');
 }
 
@@ -991,7 +1050,7 @@ function variantHtml(story: Story, ctx: RenderContext): string {
     ${testDescriptionHtml(story, index)}
     <p class="source-test">Source test: ${testLink(story)}</p>
     ${runDetailsHtml(story, steps, ctx, `<li>Steps reached: ${esc(reached)}</li>${missed.length ? '' : '<li>Every canonical step reached</li>'}`)}
-    <div class="lane-head"><span>step</span><span>what happens, who calls it, and the rule it enacts</span><span>where to stop, what to check</span></div>
+    ${LANE_HEAD}
     ${stepsHtml(story, steps, [], { ...ctx, anchored: null })}
   </div>
 </details>`;
@@ -1040,7 +1099,7 @@ function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narra
   </header>
   ${testDescriptionHtml(canonical, index)}
   ${runDetailsHtml(canonical, steps, ctx)}
-  <div class="lane-head"><span>step</span><span>what happens, who calls it, and the rule it enacts</span><span>where to stop, what to check</span></div>
+  ${LANE_HEAD}
 ${stepsHtml(canonical, steps, variants, ctx)}
 </section>
 ${variants.length ? `<small class="kicker">Variants</small>${variants.map((v) => variantHtml(v, ctx)).join('')}` : ''}
@@ -2902,6 +2961,7 @@ export function generatedPages(from: string): Array<{ kind: string; pages: Liste
     { kind: 'Plans', pages: htmlOf(PLANS_DIR, (f) => !f.endsWith('-delivery.html')) },
     { kind: 'Deliveries', pages: htmlOf(PLANS_DIR, (f) => f.endsWith('-delivery.html')) },
     { kind: 'Journeys', pages: htmlOf(join(ROOT, JOURNEYS)) },
+    { kind: 'Analyses', pages: htmlOf(ANALYSES_DIR) },
     { kind: SPECS, pages: specs },
   ].map(({ kind, pages }) => ({ kind, pages: pages.map((file) => titled(file, kind === "Narratives" || kind === "Mechanisms")) })).filter((group) => group.pages.length > 0);
 }

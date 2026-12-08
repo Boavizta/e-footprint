@@ -406,6 +406,9 @@ function app(): void {
     pending = setTimeout(() => rerender(reason), 400);
   };
   watch(STORIES_DIR, { recursive: true }, () => soon('stories changed'));
+  // A project that has specified no feature yet has no features folder, and git keeps no empty one: it is made
+  // here, as the stories' is, so that the first feature is seen without a restart.
+  mkdirSync(join(ROOT, FEATURES), { recursive: true });
   // What a plan is read from beside the stories: its markdown, its approval and its proposed migration; the test
   // files, for a title to write and a comment on a test; the source, for a `@planned` comment. The reviewer's
   // answers are not watched: a page is served with them, and no render draws them.

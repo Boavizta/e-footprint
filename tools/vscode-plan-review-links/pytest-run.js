@@ -50,9 +50,10 @@ function pytestIdAt(source, line) {
 
 /** The pytest arguments that run `test` (or the whole file) plainly: an expected failure runs,
  *  no coverage, no inherited option, output shown, stopping at the first failure. A browser test
- *  runs headed against the local server. */
+ *  runs headed against the local server. Coverage is turned off by leaving its plugin out
+ *  (`-p no:cov`), which an environment without pytest-cov accepts; it refuses `--no-cov`. */
 function pytestArgs(relativePath, test) {
-  const args = ["--runxfail", "--no-cov", "-o", "addopts=", "-s", "-vv", "--tb=long", "-x", test ? `${relativePath}::${test}` : relativePath];
+  const args = ["--runxfail", "-p", "no:cov", "-o", "addopts=", "-s", "-vv", "--tb=long", "-x", test ? `${relativePath}::${test}` : relativePath];
   if (relativePath.startsWith("tests/e2e/")) args.push("--base-url", "http://localhost:8000", "--headed");
   return args;
 }

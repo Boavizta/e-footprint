@@ -298,6 +298,33 @@ async function handleDebugPytest(uri) {
   return true;
 }
 
+/** The Python that runs a repository's tests: the one of its Poetry environment when it is a
+ *  Poetry project (a `pyproject.toml` at its root), else the interpreter selected in VS Code for
+ *  the file's folder (**Python: Select Interpreter**). */
+async function pythonOf(file, repoRoot) {
+  if (await fs.stat(path.join(repoRoot, "pyproject.toml")).then((s) => s.isFile(), () => false)) {
+    // Resolve Poetry in this repository even when the parent workspace or library is open.
+    const configuredPoetry = vscode.workspace.getConfiguration("python", file).get("poetryPath", "poetry");
+    const localPoetry = path.join(os.homedir(), ".local", "bin", "poetry");
+    const poetry = configuredPoetry === "poetry" && await fs.stat(localPoetry).then((s) => s.isFile(), () => false)
+      ? localPoetry : configuredPoetry;
+    const environment = await git(poetry, ["env", "info", "--executable"], { cwd: repoRoot });
+    const python = environment.stdout.trim();
+    if (!path.isAbsolute(python)) throw new Error("No Poetry environment found; run poetry install in the repository first.");
+    return python;
+  }
+
+  const select = "The repository has no pyproject.toml, so the test runs on the interpreter selected in VS Code";
+  const pythonExtension = vscode.extensions.getExtension("ms-python.python");
+  if (!pythonExtension) throw new Error(`${select}: install the Python extension (ms-python.python) first.`);
+  await pythonExtension.activate();
+  const { environments } = pythonExtension.exports;
+  const selected = await environments.resolveEnvironment(environments.getActiveEnvironmentPath(file));
+  const python = selected && selected.executable.uri && selected.executable.uri.fsPath;
+  if (!python) throw new Error(`${select}: run "Python: Select Interpreter" for this folder first.`);
+  return python;
+}
+
 /** Starts pytest under the Python debugger on the file a query names: on the test `testOf`
  *  answers for it, or on the whole file when it answers null. */
 async function debugPytest(query, testOf) {
@@ -317,14 +344,7 @@ async function debugPytest(query, testOf) {
   if (!debuggerExtension) throw new Error("Install the Python Debugger extension (ms-python.debugpy) first.");
   await debuggerExtension.activate();
 
-  // Resolve Poetry in this repository even when the parent workspace or library is open.
-  const configuredPoetry = vscode.workspace.getConfiguration("python", file).get("poetryPath", "poetry");
-  const localPoetry = path.join(os.homedir(), ".local", "bin", "poetry");
-  const poetry = configuredPoetry === "poetry" && await fs.stat(localPoetry).then((s) => s.isFile(), () => false)
-    ? localPoetry : configuredPoetry;
-  const environment = await git(poetry, ["env", "info", "--executable"], { cwd: repoRoot });
-  const python = environment.stdout.trim();
-  if (!path.isAbsolute(python)) throw new Error("No Poetry environment found; run poetry install in the repository first.");
+  const python = await pythonOf(file, repoRoot);
 
   await vscode.window.showTextDocument(file, { selection: selectionAt(query), preserveFocus: true });
   const started = await vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(file), {

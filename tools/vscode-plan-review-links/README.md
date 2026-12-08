@@ -20,7 +20,7 @@ No route sets a breakpoint: set your own before clicking. The browser or VS Code
 ```bash
 cd tools/vscode-plan-review-links
 npx --yes @vscode/vsce package --allow-missing-repository
-code --install-extension plan-review-links-0.0.15.vsix
+code --install-extension plan-review-links-0.0.16.vsix
 ```
 
 If `code` is not on your PATH, use `"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"`. `code --list-extensions | grep plan` confirms it: `local.plan-review-links`.
@@ -53,7 +53,7 @@ The case-finding and the arguments are in `vitest-run.js`, which needs no VS Cod
 
 ## Debugging a pytest test
 
-1. Install Microsoft's **Python Debugger** (`ms-python.debugpy`) extension and run `poetry install --with dev` in the repository. The workspace must be trusted.
+1. Install Microsoft's **Python Debugger** (`ms-python.debugpy`) extension. In a Poetry project, run `poetry install --with dev` in the repository; in a repository with no `pyproject.toml`, install Microsoft's **Python** extension (`ms-python.python`) and run **Python: Select Interpreter** for its folder, on an environment that has pytest. The workspace must be trusted.
 2. Open a file from a source link and set the breakpoints you want.
 3. Click **Debug reproduction**. Without breakpoints the test runs through and prints its failure in the **Terminal** and the **Debug Console**. With breakpoints, inspect **Variables**, **Watch** and the **Call Stack**.
 
@@ -61,7 +61,7 @@ If pausing on raised exceptions is enabled, VS Code may pause with no source bre
 
 On a Python file, `debug-test` reads the `def test_…` that opens at the linked line or one of the two lines after it, else the test whose body holds the line, and puts its `Test…` class in front; in no test, it runs the whole file. `debug-pytest` takes the selector from the link. Both then do the same.
 
-Each link runs only its pytest function (its parameter cases included) and stops at the first failure. It uses the repository's Poetry interpreter, loads its `.env`, sets `RAISE_EXCEPTIONS=1` and `COMPREHENSION_STORIES=off` (a debug run writes no story: the comprehension pages keep those of the last whole run), and runs with `--runxfail --no-cov -o addopts= -s -vv --tb=long -x`. `PYTEST_ADDOPTS` is cleared for the run, so inherited coverage or parallel execution does not interfere with breakpoints. The Python `poetryPath` setting of VS Code is respected; otherwise the route uses `~/.local/bin/poetry` when present, or `poetry` on the PATH. `justMyCode: false` lets the debugger step into an editable companion library.
+Each link runs only its pytest function (its parameter cases included) and stops at the first failure. It uses the interpreter of the repository's Poetry environment, or the one selected in VS Code for the file's folder when the repository has no `pyproject.toml` at its root; it loads the repository's `.env`, sets `RAISE_EXCEPTIONS=1` and `COMPREHENSION_STORIES=off` (a debug run writes no story: the comprehension pages keep those of the last whole run), and runs with `--runxfail -p no:cov -o addopts= -s -vv --tb=long -x` (`-p no:cov` leaves the coverage plugin out, in an environment that has pytest-cov or not). `PYTEST_ADDOPTS` is cleared for the run, so inherited coverage or parallel execution does not interfere with breakpoints. In a Poetry project, the Python `poetryPath` setting of VS Code is respected; otherwise the route uses `~/.local/bin/poetry` when present, or `poetry` on the PATH. `justMyCode: false` lets the debugger step into an editable companion library.
 
 A test under `tests/e2e/` gets `--base-url http://localhost:8000 --headed`: start the server there first. Python breakpoints apply to the pytest process; the server process and the browser's JavaScript each need their own debugger attached.
 

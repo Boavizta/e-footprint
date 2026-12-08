@@ -161,6 +161,7 @@ They are written for any project. What a project is to them is the three things 
    specs/comprehension_harness/narratives/*.html
    specs/comprehension_harness/mechanisms/*.html
    specs/comprehension_harness/plans/
+   specs/comprehension_harness/analyses/
    specs/design/journeys-generated/
    specs/features/*/plan-feedback.json
    ai-usage/.state/
@@ -193,6 +194,23 @@ They are written for any project. What a project is to them is the three things 
    install `tools/vscode-plan-review-links/` as its README says. A plain click on a source link
    of a page opened as a file works without it; the diff against the main branch, the debug
    entries (a vitest case, a pytest test) and a page served over HTTP need it.
+
+## Analysis pages
+
+A project whose product is an analysis has a second kind of run beside its tests: the analysis itself,
+on real data that is often out of git. Its pages are written by the project, not rendered here: one
+static HTML file a page under `<docs>/comprehension_harness/analyses/`, which the index lists under
+**Analyses** and the local app serves with the rest.
+
+- **A narrative tells the code on a small curated sample; an analysis page shows the result on the real
+  data.** Both runs cross the same `narrate` calls, so an analysis page names the steps its figures
+  crossed and links each to its anchor on the narrative's page (`<slug>-step-<n>`), which the map's
+  snapshot gives by call site.
+- **No render draws, checks or removes an analysis page**, and no save regenerates one: a run on real data
+  is the project's to start. A page therefore says when it was generated, from which commit and on which
+  inputs.
+- The page's `<title>` is `<project> comprehension — <its title> (generated)`, as every generated page's:
+  the index reads it.
 
 ## The Python stack
 
