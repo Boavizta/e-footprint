@@ -76,11 +76,14 @@ if (typeof document !== "undefined") (() => {
    *  the page's links; every source link of this repository is re-pointed at this machine's
    *  file, and a link into another checkout keeps its committed path. */
   const locations = new Map();
+  /** The links into this repository: those the commit a plan was written on can be compared with. */
+  const own = new Set();
   for (const link of document.querySelectorAll(selector)) {
-    const location = reviewSourceLocation(link.dataset.reviewSourceHref, document.baseURI, repoRoot)
-      || reviewCommittedLocation(link.getAttribute("href"));
+    const here = reviewSourceLocation(link.dataset.reviewSourceHref, document.baseURI, repoRoot);
+    const location = here || reviewCommittedLocation(link.getAttribute("href"));
     if (!location) continue;
     locations.set(link, location);
+    if (here) own.add(link);
     // A task's Debug reproduction button runs its test; every other source link opens its file.
     link.href = link.hasAttribute("data-debug-reproduction") && reviewDebugs(location)
       ? reviewDebugHref(location)
@@ -98,10 +101,18 @@ if (typeof document !== "undefined") (() => {
   const openDiff = document.createElement("a");
   openDiff.textContent = "Open diff vs main";
   openDiff.setAttribute("role", "menuitem");
+  /** A page of a plan names the commit the plan was written on (`data-review-plan-base` of its
+   *  body): a link into this repository also offers the file's difference from that commit, which
+   *  is what the feature did to it, where main may lack other work the branch holds. */
+  const planBase = document.body.dataset.reviewPlanBase;
+  const openPlanDiff = document.createElement("a");
+  openPlanDiff.textContent = "Open diff vs before the plan";
+  openPlanDiff.setAttribute("role", "menuitem");
+  if (planBase) openPlanDiff.title = `The working copy beside commit ${planBase.slice(0, 8)}, the last before plan.md`;
   const debugTest = document.createElement("a");
   debugTest.textContent = "Debug this test";
   debugTest.setAttribute("role", "menuitem");
-  menu.append(openFile, openDiff, debugTest);
+  menu.append(openFile, openDiff, openPlanDiff, debugTest);
   document.body.append(menu);
 
   let sourceLink = null;
@@ -175,6 +186,8 @@ if (typeof document !== "undefined") (() => {
       alternates.push(item);
     }
     openDiff.href = diffUrl(link);
+    openPlanDiff.hidden = !planBase || !own.has(link);
+    if (!openPlanDiff.hidden) openPlanDiff.href = `${diffUrl(link)}&base=${planBase}`;
     const debug = debugUrl(link);
     debugTest.hidden = !debug;
     if (debug) debugTest.href = debug;

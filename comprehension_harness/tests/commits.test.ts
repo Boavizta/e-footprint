@@ -131,6 +131,49 @@ describe('readPieceCommits', () => {
   });
 });
 
+describe('commitBeforePlan', () => {
+  let repo = '';
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const PLAN = 'specs/features/demo/plan.md';
+  const commit = (file: string, text: string, message: string) => {
+    mkdirSync(dirname(join(repo, file)), { recursive: true });
+    writeFileSync(join(repo, file), text);
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+    return git('rev-parse', 'HEAD');
+  };
+
+  beforeAll(() => {
+    repo = mkdtempSync(join(tmpdir(), 'comprehension-before-plan-'));
+    git('init', '-q');
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  it('names the last commit before the one that added the plan, and HEAD while no commit holds the plan', () => {
+    commit('src/reader.ts', 'export const cut = 1;\n', 'other work');
+    const before = commit('specs/features/demo/spec.md', '# Demo\n', 'the spec');
+    // The plan is written and not committed yet: what it adds is what the working tree holds beyond HEAD.
+    expect(commits.commitBeforePlan(PLAN, repo)).toBe(before);
+    commit(PLAN, '# Demo\n', 'the plan');
+    commit(PLAN, '# Demo\n\n## #cut\n', 'the plan, edited');
+    commit('src/reader.ts', 'export const cut = 2;\n', 'the piece is built');
+    expect(commits.commitBeforePlan(PLAN, repo)).toBe(before);
+  });
+
+  it('names none where the plan came with the root commit, and where there is no repository', () => {
+    const root = mkdtempSync(join(tmpdir(), 'comprehension-before-plan-root-'));
+    try {
+      expect(commits.commitBeforePlan(PLAN, root)).toBeNull();
+      execFileSync('git', ['init', '-q'], { cwd: root });
+      mkdirSync(dirname(join(root, PLAN)), { recursive: true });
+      writeFileSync(join(root, PLAN), '# Demo\n');
+      execFileSync('git', ['add', '-A'], { cwd: root });
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'the plan'], { cwd: root });
+      expect(commits.commitBeforePlan(PLAN, root)).toBeNull();
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+});
+
 describe('hunkReader', () => {
   let repo = '';
   const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();

@@ -751,6 +751,8 @@ export interface Plan {
   /** False when the commit of the approval is not in this branch's history: no commit can be told to come
    *  after it, and the lot check reads none. */
   baseKnown: boolean;
+  /** The commit the plan was written on (`commitBeforePlan`): what its pages offer a file's difference from. */
+  beforePlan: string | null;
   /** A waiver of `plan.md` that names no rule of `spec.md`. */
   unknownWaivers: PlanWaiver[];
   /** A `#slug` of `plan.md` that names no piece. */
@@ -2056,6 +2058,8 @@ export interface FeatureDocs {
   /** The commits whose message names a piece of the feature, oldest first, whether the commit of the
    *  approval is in this branch's history, and every commit of the branch from the oldest of them on. */
   commits?: { list: PieceCommit[]; baseKnown: boolean; history: CommitTouch[] } | null;
+  /** The commit `plan.md` was written on (`commitBeforePlan`); null with no `plan.md`, and where git cannot tell. */
+  beforePlan?: string | null;
   /** What a repository says of a piece of this feature it plans; null when no checkout of it is known. */
   pointed?: (repository: string, slug: string) => PointerTarget | null;
   /** What `file` changed at no place of the plan since the commit of the approval, as lines of `BESIDE`, given
@@ -2287,6 +2291,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
       history: docs.commits?.history ?? [],
       unknownCommitPieces: commits.flatMap((c) => c.pieces.filter((slug) => !bySlug.has(slug)).map((slug) => ({ sha: c.sha, slug }))),
       baseKnown: docs.commits?.baseKnown ?? true,
+      beforePlan: docs.beforePlan ?? null,
       unknownRefs: doc ? doc.sections.flatMap((s) => [...new Set([...(s.piece === null ? [] : [s.piece]), ...s.slugs])].filter((slug) => !named(slug)).map((slug) => ({ slug, section: s.title, line: s.line }))) : [],
     };
     const before = approved ? affectedVersions(approved.baseline, approved.baseline.ids ?? {}) : [];

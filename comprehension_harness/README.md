@@ -192,8 +192,9 @@ They are written for any project. What a project is to them is the three things 
 
 9. **Optional: the editor extension**, once per machine and not per project: package and
    install `tools/vscode-plan-review-links/` as its README says. A plain click on a source link
-   of a page opened as a file works without it; the diff against the main branch, the debug
-   entries (a vitest case, a pytest test) and a page served over HTTP need it.
+   of a page opened as a file works without it; the diffs against the main branch and against
+   the commit a plan was written on, the debug entries (a vitest case, a pytest test) and a page
+   served over HTTP need it.
 
 ## Analysis pages
 

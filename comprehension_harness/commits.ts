@@ -123,6 +123,22 @@ export function textAt(commit: string, file: string, cwd: string): string | null
   }
 }
 
+/**
+ * The commit a plan was written on: the parent of the oldest commit of `HEAD`'s history that added `planFile`,
+ * and `HEAD` while no commit holds the file yet. A file's difference from it to the working tree is everything
+ * the feature did to the file, its planned marks included, and nothing of the other work main does not hold yet.
+ * Null where the plan came with the root commit, and where git cannot tell.
+ */
+export function commitBeforePlan(planFile: string, cwd: string): string | null {
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const added = git('log', '--diff-filter=A', '--format=%H', '--', planFile).split('\n').filter(Boolean);
+    return git('rev-parse', '--verify', '--quiet', added.length ? `${added[added.length - 1]}^` : 'HEAD');
+  } catch {
+    return null;
+  }
+}
+
 /** A file's difference from the commit of an approval to the working tree; null where git cannot read that commit. */
 export type HunkReader = (file: string) => Hunk[] | null;
 

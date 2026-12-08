@@ -65,6 +65,15 @@ describe('plan review order', () => {
   });
 });
 
+describe('the commit a plan was written on', () => {
+  it('is named on the pages of the plan, for the diff their source links offer from it, and on no page without one', () => {
+    const { index, plan } = example();
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) expect(html).not.toContain('data-review-plan-base');
+    plan.beforePlan = '0123456789abcdef0123456789abcdef01234567';
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) expect(html).toContain('<body data-review-plan-base="0123456789abcdef0123456789abcdef01234567">');
+  });
+});
+
 describe('optional behavioral requirements', () => {
   it('omits an empty ownership panel without hiding undeclared rule claims', () => {
     const { index, plan } = example();

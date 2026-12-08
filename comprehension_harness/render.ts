@@ -117,7 +117,7 @@ import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
 import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
-import { commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
+import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
 export type { PlannedSite, Story, StoryFrame, StoryHit };
@@ -1149,7 +1149,9 @@ function pageStyle(): string {
 /** How the links of a narrative page and a mechanism page are used: the same on every page, so said once. */
 const LINK_HINT = '<details class="link-help"><summary>Links and debugging</summary><p>A dotted link opens VS Code at the line. Right-click it for the diff against <code>main</code>, or, on a test, to debug that case.</p><p>“▶ debug this narrative” runs the main test under the debugger. Set breakpoints at the watch points you want first, then continue from one stop to the next beside the steps.</p></details>';
 
-function pageHtml(title: string, crumb: string, body: string, footerNote: string, extraStyle = ''): string {
+/** A page of a plan names the commit the plan was written on (`beforePlan`): `review-links.js` then offers each
+ *  source link's difference from it beside its difference from main. */
+function pageHtml(title: string, crumb: string, body: string, footerNote: string, extraStyle = '', beforePlan: string | null = null): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1159,7 +1161,7 @@ function pageHtml(title: string, crumb: string, body: string, footerNote: string
 <style>
 ${pageStyle()}${extraStyle}</style>
 </head>
-<body>
+<body${beforePlan ? ` data-review-plan-base="${beforePlan}"` : ''}>
 
 <p class="crumb">${homeLink(MECHANISMS_DIR)}${HUB ? `${HUB} / ` : ''}${crumb} · ${stampOfRender ?? renderStamp()}</p>
 ${body}
@@ -1332,6 +1334,7 @@ function featureDocs(feature: string): FeatureDocs {
     approved,
     feedback: readFeedback(feature),
     commits: readPieceCommits(feature, approved?.baseline.base ?? null, ROOT, titles, layout),
+    beforePlan: existsSync(join(ROOT, dir, 'plan.md')) ? commitBeforePlan(`${dir}/plan.md`, ROOT) : null,
     pointed: (repository, slug) => pointerTarget(feature, repository, slug),
   };
 }
@@ -2321,7 +2324,7 @@ ${undrawn.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}
 ${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
-  return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, which step a change lands in from the reference case of each narrative`, dbCss);
+  return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, which step a change lands in from the reference case of each narrative`, dbCss, plan.beforePlan);
 }
 
 
@@ -2876,7 +2879,7 @@ ${loose.length && lots.length ? `<h2 id="loose">In no lot</h2>${piecesHtml(null,
 ${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} / delivery · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
-  return pageHtml(`Delivery — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), 'the lots hand-written in plan.md § "Delivery", each <code>Changed:</code> in its section; the approval read from plan.approved.json; every other line from the <code>planned</code> calls, the <code>@planned</code> comments and the tagged test titles; a piece\'s commits from git, by the line <code>Piece: feature#piece</code> of their message.');
+  return pageHtml(`Delivery — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), 'the lots hand-written in plan.md § "Delivery", each <code>Changed:</code> in its section; the approval read from plan.approved.json; every other line from the <code>planned</code> calls, the <code>@planned</code> comments and the tagged test titles; a piece\'s commits from git, by the line <code>Piece: feature#piece</code> of their message.', '', plan.beforePlan);
 }
 
 const anchorFor = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

@@ -5,7 +5,7 @@ A local VS Code extension behind the right-click menu of a plan or narrative pag
 | Route | What it does |
 |---|---|
 | `open` | Opens a file at a line. A plain click from a page served over HTTP goes through it |
-| `diff` | **Open diff vs main**: a linked source file's working copy beside its `main` revision. A file absent from `main` is compared against empty content |
+| `diff` | **Open diff vs main**: a linked source file's working copy beside its `main` revision. **Open diff vs before the plan**, on a page of a plan: beside its revision at the commit the plan was written on. A file that revision does not hold is compared against empty content |
 | `commit` | Opens a commit, every file it changed in one editor: a page's link on a commit's hash; or one file it changed: a page's link on that file |
 | `commits` | Opens several commits as the one diff they come to, each file once: a page's link on the commits of a piece |
 | `debug-test` | **Debug this test**, on a link into a test file: starts the one test at the linked line under the debugger of its runner, vitest for a JavaScript or TypeScript file, pytest for a Python one |
@@ -20,7 +20,7 @@ No route sets a breakpoint: set your own before clicking. The browser or VS Code
 ```bash
 cd tools/vscode-plan-review-links
 npx --yes @vscode/vsce package --allow-missing-repository
-code --install-extension plan-review-links-0.0.16.vsix
+code --install-extension plan-review-links-0.0.17.vsix
 ```
 
 If `code` is not on your PATH, use `"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"`. `code --list-extensions | grep plan` confirms it: `local.plan-review-links`.
@@ -32,6 +32,8 @@ Open the repository in VS Code before using the menu: the extension refuses a fi
 ## What `diff` compares
 
 The local `main` commit against the working tree, uncommitted edits included. It never fetches and never changes the checkout.
+
+With `base=<hash>`, seven hex digits or more, that commit takes the place of `main`. A page of a plan sends the commit the plan was written on (`commitBeforePlan`, `comprehension_harness/commits.ts`): the parent of the oldest commit that added the feature's `plan.md`, and `HEAD` while the plan is not committed. That diff is what the feature did to the file, its planned marks included, on a branch that holds other work `main` does not. The menu offers it on a link into the page's own repository only: the commit is none of another checkout's. An extension older than 0.0.17 ignores `base` and opens the diff against `main`, as the editor's title then says.
 
 ## What `commit` opens
 

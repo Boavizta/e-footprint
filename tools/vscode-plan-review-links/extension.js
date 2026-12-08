@@ -82,17 +82,27 @@ async function handleDiff(uri) {
   if (!isAllowedFile(file, repoRoot)) {
     throw new Error("Open e-footprint-interface, e-footprint, or their shared workspace in VS Code first.");
   }
-  await git("git", ["-C", repoRoot, "rev-parse", "--verify", "main^{commit}"]);
-
-  let existsOnMain = true;
+  // The other side is the file on main, or at the commit a link names (`base`): the one a plan was written on.
+  const base = query.get("base") ?? "main";
+  if (base !== "main" && !/^[0-9a-f]{7,40}$/.test(base)) {
+    throw new Error("The link names no commit to compare with.");
+  }
   try {
-    await git("git", ["-C", repoRoot, "cat-file", "-e", `main:${relativePath}`]);
+    await git("git", ["-C", repoRoot, "rev-parse", "--verify", `${base}^{commit}`]);
   } catch {
-    existsOnMain = false;
+    throw new Error(`${path.basename(repoRoot)} holds no commit ${base}.`);
+  }
+
+  // A file the base does not hold is compared with empty content.
+  let ref = base;
+  try {
+    await git("git", ["-C", repoRoot, "cat-file", "-e", `${base}:${relativePath}`]);
+  } catch {
+    ref = null;
   }
   const original = file.with({
     scheme: originalScheme,
-    query: JSON.stringify({ repoRoot, relativePath, existsOnMain }),
+    query: JSON.stringify({ repoRoot, relativePath, ref }),
   });
 
   const selection = selectionAt(query);
@@ -101,7 +111,7 @@ async function handleDiff(uri) {
     "vscode.diff",
     original,
     file,
-    `${path.basename(filePath)} (main ↔ working tree)`,
+    `${path.basename(filePath)} (${base === "main" ? base : base.slice(0, 8)} ↔ working tree)`,
     options,
   );
 }
@@ -370,12 +380,10 @@ async function debugPytest(query, testOf) {
 function activate(context) {
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(originalScheme, {
     async provideTextDocumentContent(uri) {
-      // A side of a commit's diff names its revision (`ref`), null where the file is not; the
-      // `diff` route's side is the file on main.
-      const { repoRoot, relativePath, existsOnMain, ref } = JSON.parse(uri.query);
-      const revision = ref === undefined ? (existsOnMain ? "main" : null) : ref;
-      if (revision === null) return "";
-      const { stdout } = await git("git", ["-C", repoRoot, "show", `${revision}:${relativePath}`], {
+      // A side of a diff names its revision (`ref`), null where that revision holds no such file.
+      const { repoRoot, relativePath, ref } = JSON.parse(uri.query);
+      if (ref === null) return "";
+      const { stdout } = await git("git", ["-C", repoRoot, "show", `${ref}:${relativePath}`], {
         maxBuffer: 10 * 1024 * 1024,
       });
       return stdout;
