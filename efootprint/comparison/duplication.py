@@ -5,8 +5,7 @@ from efootprint.narrate import event, narrate
 
 
 def assign_fresh_system_id(system) -> "System":
-    """Re-id the System in place. Under the name-as-id convention, a fresh uuid suffix keeps the new id
-    distinct from the old one even when the system's name is unchanged."""
+    """Re-id the System in place."""
     narrate("The System takes an id of its own, and every other object keeps its id: **two systems that share "
             "their objects' ids stay distinct**, and a comparison pairs their objects by id.",
             lambda: {"system": system.id})
