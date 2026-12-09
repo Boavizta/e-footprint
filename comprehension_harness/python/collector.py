@@ -22,10 +22,12 @@ A run started for a person and not for the pages writes no story and deletes non
 ever and the story files are left as the last whole run wrote them.
 
 Under pytest-xdist a file's tests run in several processes: each worker hands its stories to the controller,
-which writes the files when the run ends.
+which writes the files when the run ends. Two runs of one file at the same time each write it whole: the last to
+write leaves its stories, and none holds the other's.
 """
 import dataclasses
 import datetime
+import hashlib
 import importlib
 import itertools
 import json
@@ -51,6 +53,10 @@ TERMINAL_SEQUENCE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 # The environment of a run that writes no story: a debug run of one test would leave its file's stories with one.
 STORIES_SWITCH = "COMPREHENSION_STORIES"
 WORKER_OUTPUT = "narrate_stories"
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def find_root(start: Path) -> Path:
@@ -113,6 +119,8 @@ class StoryRecorder:
         # The stories of a run, by test file, until they are written.
         self.pending: dict[str, list[dict]] = {}
         self.started: set[str] = set()
+        # What this run last wrote of each test file, hashed: the file is this run's while it still holds that.
+        self.written: dict[str, str] = {}
         self.current: dict | None = None
 
     # ── Frames ──────────────────────────────────────────────────────────────────────────────────────
@@ -340,11 +348,18 @@ class StoryRecorder:
         if not stories or not self.writes:
             return
         target = self.story_file(file)
-        # Tests of one file that ran in two stretches of a run are one file's stories.
-        earlier = json.loads(target.read_text()) if target.exists() else []
+        # Tests of one file that ran in two stretches of a run are one file's stories: the earlier stretch is read
+        # back while the file is still as this run wrote it. Another run of the file at the same time may have
+        # written it since: its stories are replaced, never merged, or each test would be told twice.
+        text = target.read_text() if file in self.written and target.exists() else None
+        earlier = json.loads(text) if text is not None and digest(text) == self.written[file] else []
+        merged = json.dumps(sorted(earlier + stories, key=lambda story: story["order"]), indent=2, ensure_ascii=False)
         self.stories_dir.mkdir(parents=True, exist_ok=True)
-        merged = sorted(earlier + stories, key=lambda story: story["order"])
-        target.write_text(json.dumps(merged, indent=2, ensure_ascii=False))
+        # Whole or not at all: a run writing the same file at the same instant never leaves it half of each.
+        partial = target.with_name(f"{target.name}.{os.getpid()}.tmp")
+        partial.write_text(merged)
+        os.replace(partial, target)
+        self.written[file] = digest(merged)
 
     @pytest.hookimpl(optionalhook=True)
     def pytest_testnodedown(self, node, error):

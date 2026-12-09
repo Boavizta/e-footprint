@@ -76,9 +76,9 @@ TEST_FILE = "checks/test_checkout.py"
 CALLS, DECLARE = "from shop.narrate import", "from comprehension_harness.python.declare import"
 
 
-def run_tests(root, *options, environment: dict | None = None) -> subprocess.CompletedProcess:
+def run_tests(root, *options, environment: dict | None = None, paths=("checks",)) -> subprocess.CompletedProcess:
     environment = {**os.environ, "PYTHONPATH": str(ROOT), **(environment or {})}
-    command = [sys.executable, "-m", "pytest", "checks", "-q", "-p", "no:django", "-p", "no:cacheprovider", *options]
+    command = [sys.executable, "-m", "pytest", *paths, "-q", "-p", "no:django", "-p", "no:cacheprovider", *options]
     return subprocess.run(command, cwd=root, env=environment, capture_output=True, text=True)
 
 
@@ -364,6 +364,37 @@ def test_a_call_a_template_makes_is_a_hit_at_its_tag_under_the_frames_that_rende
     # The function that makes the call for the template is no frame of the story: the tag is the site.
     assert [(frame["file"], frame["fn"]) for frame in hit["stack"]] == [
         ("shop/pages.py", "render"), ("checks/test_checkout.py", "test_rows")]
+
+
+RACED = "cache/stories/checks__test_raced.py.json"
+
+
+def test_a_file_run_in_two_stretches_of_a_run_keeps_the_stories_of_both(project):
+    root = project({**PROJECT,
+                    "checks/test_raced.py": "from shop.checkout import pay\n\n\ndef test_first():\n    pay(1)\n\n\n"
+                                            "def test_second():\n    pay(2)\n"})
+    done = run_tests(root, paths=("checks/test_raced.py::test_first", TEST_FILE, "checks/test_raced.py::test_second"))
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    assert [story["test"] for story in json.loads((root / RACED).read_text())] == ["test_first", "test_second"]
+
+
+# Another run of the same file, started at the same time, writes its stories while this one runs: this run's own
+# stories replace them, and a test is never told twice.
+def test_the_stories_another_run_writes_meanwhile_are_replaced_never_merged(project):
+    foreign = '[{"file": "checks/test_raced.py", "test": "test_first", "order": 1, "hits": []}]'
+    root = project({**PROJECT,
+                    "checks/test_raced.py": "import pathlib\nfrom shop.checkout import pay\n\n\n"
+                                            "def test_first():\n    pay(1)\n\n\n"
+                                            "def test_second():\n"
+                                            f"    pathlib.Path({RACED!r}).write_text({foreign!r})\n"
+                                            "    pay(2)\n"})
+    done = run_tests(root, paths=("checks/test_raced.py",))
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    stories = json.loads((root / RACED).read_text())
+    assert [story["test"] for story in stories] == ["test_first", "test_second"]
+    assert all(story["hits"] for story in stories)
 
 
 def test_a_run_started_for_a_person_writes_no_story_and_leaves_those_on_file(project):

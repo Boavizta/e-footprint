@@ -46,7 +46,8 @@ every stack.
 
 One JSON array per test file, at `<stories>/<the test file, "/" written "__">.json`, `<stories>`
 being `<cache>/stories` of the configuration. A file's run deletes its story file when it starts
-and writes it when it ends, so a stale story is never read. A test that crosses no site has no
+and writes it when it ends, so a stale story is never read. Two runs of one file at the same time
+each write it whole: the last to write leaves its stories, and none holds the other's. A test that crosses no site has no
 story, but for a reproduction; a file with no story writes no file. Every test is recorded, in a declared narrative or
 not: the tests reaching a site are counted over all of them.
 
