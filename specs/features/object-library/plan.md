@@ -15,6 +15,8 @@ Confirmed: **`entries` gives each entry's name with its class name, and `make` i
 
 Changed: **`add` also refuses a server or edge device of a class no saved document holds, with the same `TypeError`.** The approved clause refused only what is neither a server nor an edge device. `BoaviztaServerFromConfig` is a server, yet not among the classes a document can hold: its copy loaded nothing and failed with an opaque `KeyError`. One test is added for it. Registering that class is left outside this plan. → test "a class no document can hold"; commit 5d16d157
 
+Changed: **The error of a server put in two models points at `ObjectLibrary` too.** It named `duplicate_system` alone, although one server reused in two models is the library's case. One clause is added to the message, in `efootprint/core/system.py`, a file no place of the plan names: a string, no import. No test holds the new clause. → code efootprint/core/system.py; commit b6c131ed
+
 To confirm: **`entries` lists the entries in name order.** The plan said no order. A library document stores its entries by class, so the order they were added in was lost on a load: three entries came back in another order. Name order is the same before a save and after its load, and the round-trip test now asserts it. The alternative: keep insertion order in memory, and say that a load gives class order. → commit edf3e0b7
 
 ## #entry-copy
@@ -28,6 +30,8 @@ object's hash is its id.
 
 Changed: **The fresh-id formula becomes `ModelingObject.fresh_id`, used by `with_fresh_ids` and by `assign_fresh_system_id` of the comparison.** The approved plan wrote the formula inside `with_fresh_ids`, where it repeated the one `duplicate_system` already had. One helper now serves both, in two files no place of the plan names: `modeling_object.py` and `comparison/duplication.py`. No id changes: an object built with a name keeps the id it had. → commit 1021119c
 
+Note: **`with_sources_block` of `system_to_json.py` adds the Sources block to a stamped document, for both writers.** The interface's `ModelWeb.to_json` spells the same filter by hand, and can call it instead.
+
 ## #library-file
 
 A library file is a system document without System, inputs only. `load_object_library` upgrades it through the
@@ -38,6 +42,12 @@ trust or keep as a baseline. Its blocks are those of system files, so one handle
 of its own would repeat each hardware migration and fail silently where one was forgotten.
 
 Confirmed: **Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks.**
+
+To confirm: **`load_object_library` keeps the objects it built as the entries, so a library file is unchanged by a load and a save.** The approved clause gave each loaded object to `ObjectLibrary.__init__`, which copied it again under fresh ids: every id of a file changed at each load and save. Nobody else holds what a load built, so entries stay independent; `add` and `make` still copy. Entries are written in name order. The alternative: copy on load too, and ids that change. → commit 97c8c280
+
+Changed: **`load_object_library` refuses a model's file: a document that holds a System.** The approved plan did not say what a system document gives. Since a load keeps what it built, its servers would be entries that are part of the loaded model, which the spec rules out. The error says how a model's hardware enters a library: load the model, then `add`. One test is added. → test "refuses a model's file"; commit 8af14aa8
+
+Note: **The whole workspace dict, passed to `load_object_library` by mistake, gives an empty library in silence.** The loader passes over keys that name no class: a caller passes the `object_library` key's document.
 
 ## #workspace-rename
 
@@ -52,7 +62,7 @@ does not depend on it. The persistence architecture page follows.
 
 Changed: **Three existing tests of `test_system_to_json.py` take new titles under this piece.** The approved plan gave the rename no test of its own. Each of the three named `systems_to_json` in its title, which the rename makes false: each now names `workspace_to_json`, and asserts what it did before. The check reads a retitled test as one the piece gained. → test "writes the dict it returns"; test "refuses two systems sharing"; test "come back from"; commit d5fbc801
 
-To confirm: **Each tutorial says once that `workspace_to_json` writes both systems to one workspace file, which the interface opens as a comparison.** The plan left the tutorials' prose alone: they would call the renamed function and still speak of a comparison file, while the how-to says workspace file. Filenames, printed labels and the rest of the prose keep "comparison". The alternative: no sentence added, and two words for one file across the published pages. → commit 58ef8093
+To confirm: **Each tutorial says once that `workspace_to_json` writes both systems to one workspace file, which the interface opens as a comparison.** The plan left the tutorials' prose alone: they would call the renamed function and still speak of a comparison file, while the how-to says workspace file. The e-commerce tutorial's two other sentences naming the file's type follow. Filenames, printed labels and "comparison" as the activity stay. The alternative: the prose untouched, and two words for one file across published pages. → commit 58ef8093; commit 3ed25caf
 
 ## #workspace-library
 
@@ -64,6 +74,8 @@ none. `load_systems` still gives the systems alone, and the caller loads the key
 workspace envelope is its own; its `object-library-picking` plan should use the same key.
 
 Note: **A workspace file written with a library holds an `object_library` key beside `models`.** Whatever restores a workspace from such a file, the interface's own restore included, reads that key or ignores it: `load_systems` ignores it.
+
+Note: **A workspace file carries one library, a single-system file none.** The interface's `object-library-picking` spec gives each model of a comparison its own library and has a downloaded model carry it: one of the two gives before the key is released.
 
 ## #guide
 

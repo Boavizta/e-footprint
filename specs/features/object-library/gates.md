@@ -14,12 +14,23 @@
   under the piece's tag still read as tests the piece gained, in person or not: they are answered
   on the delivery page (`plan.md` § `#workspace-rename`). If the harness should list them in
   person instead, that is the other session's to change.
-- **The stories cache is shared with the parallel session.** Once in lot `library` the map's
-  build refused a story of `tests/narratives/test_agent_guide.py` ("marks 2 cases canonical"),
-  a narrative this feature does not touch; running `tests/narratives` again cleared it. Nothing
-  was edited for it.
+- **The map's build refuses a story after some test runs.** Twice, after a reviewer ran
+  `tests/narratives` together with other test paths in one `pytest` command, the build refused a
+  story of `tests/narratives/test_agent_guide.py` ("An agent consults class metadata" marks 2
+  cases canonical), a narrative this feature does not touch. `poetry run pytest tests/narratives`
+  alone cleared it each time. Nothing was edited for it: it is the harness's, or the stories
+  cache shared with the parallel session.
 
 ## Checklist
+
+1. **Say where a library sits in a file, before the interface's `object-library-picking` is
+   planned and before the next release.** Read `plan.md` § `#workspace-library` (its second
+   note) beside `../e-footprint-interface/specs/features/object-library-picking/spec.md`, "The
+   library belongs to the model" and `travels-with-the-model`. Delivered here, as approved: one
+   library a workspace file, under `object_library` beside `models`, and none in a single-system
+   file. The published how-to teaches that shape. Either the interface's spec is amended, or
+   `#workspace-library` and the guide's last section are.
+   Verdict:
 
 ## Post-run operations
 
@@ -60,47 +71,59 @@
 
 Lot `workspace-rename`:
 
-- `CHANGELOG.md` — the lot opened `## [Unreleased]` with a `### Changed` entry for the rename.
-  At the end, one consolidated entry: the later lots' parts merged with it, nothing said twice.
+- ~~`CHANGELOG.md` — the lot opened `## [Unreleased]` with a `### Changed` entry for the rename.
+  At the end, one consolidated entry: the later lots' parts merged with it, nothing said twice.~~
+  Settled: `54b2f42c`.
 - `efootprint/modeling_examples/introductory/_authoring/{ecommerce,iot_industrial}.py` and
   `efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py` — once the how-to stands,
   the published pages use one word for the file `workspace_to_json` writes. The tutorials now
-  say "workspace file, which the interface opens as a comparison" once each.
+  say "workspace file, which the interface opens as a comparison" once each. Settled: the two
+  leftovers of the e-commerce tutorial, `3ed25caf`.
 - `specs/architecture/persistence.html:12` — the `@planned object-library#library-file` comment
   stands just above the sentence the rename edited. The text lot `library` writes there should
-  name the workspace file's `object_library` key beside `load_systems`.
+  name the workspace file's `object_library` key beside `load_systems`. Settled: done by lot
+  `library`; "library version" there made "efootprint version", `1f6d4528`.
 
 Lot `library`:
 
 - `CHANGELOG.md` — `## [Unreleased]` now holds an `### Added` entry (the library) and the
   `### Changed` entry of the rename, written lot by lot. One consolidated entry at the end; the
-  wording on which servers are accepted was corrected by the lot's fix (`5d16d157`).
+  wording on which servers are accepted was corrected by the lot's fix (`5d16d157`). Settled:
+  `54b2f42c`.
 - `efootprint/api_utils/system_to_json.py` — `inputs_only_document` is a new export others may
   reuse. It rests on the writer never draining a deferred queue it was handed; the contract is
   now said at `owns_deferred_queue` (`897b87c0`), and held by the edge-device copy test.
+  Settled: nothing to do, its only callers are in `object_library.py`.
 - `efootprint/abstract_modeling_classes/modeling_object.py`,
   `efootprint/comparison/duplication.py`, `efootprint/api_utils/object_library.py` —
   `ModelingObject.fresh_id` serves the copy and the comparison's re-id (`1021119c`), not
   `ModelingObject.__init__`, whose name-as-id form has no suffix. Is a third spelling left?
+  Settled: none; a stale docstring cut, `dc9a9609`.
 - `efootprint/api_utils/json_to_system.py:176` — each `add` and `make` crosses the loader, so the
   stories of a test that copies show `event("A system is loaded from its JSON form.")` and the
-  loader's steps. Harmless while no narrative crosses the library.
+  loader's steps. Harmless while no narrative crosses the library. Settled: nothing to do,
+  `duplicate_system` already nests the same event.
 - `efootprint/api_utils/version_upgrade_handlers.py:894`,
   `tests/api_utils_tests/test_object_library.py`, `tests/api_utils_tests/object_library_v27.json`
   — the comment and the upgrade test on the committed version-27 library document are what
   holds, for whoever writes the next handler, that a handler skips a class block a document
-  lacks.
+  lacks. Settled: they hold; the test's workspace leg now goes through the file's form,
+  `841ee8a8`. At the archive the test and its fixture stay.
 
 Lot `guide`:
 
 - `efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py:83` — the guide prints
   `total_footprint.sum().display_quantity`, "543.0 kilogram", as `genai_video` does;
   `smart_building` and `attributing_footprint` show "kg CO₂e". One wording across the guides?
+  Settled: nothing done here, three other guides print it the same way; a candidate for
+  `specs/backlog/tutorial-checks-before-publication/`, on your word.
 - `tests/test_modeling_examples.py:261` — `assert len(guides) == 9`, a bare count every new guide
-  bumps, run only under `-m packaging`.
+  bumps, run only under `-m packaging`. Settled: a loop over the guides that have a source of
+  their own, `8d16e68c`.
 - `efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py:117-137` — the guide does
   not say the interface opens a workspace file that carries a library: right until the
-  interface's `object-library-picking` lands.
+  interface's `object-library-picking` lands. Settled: right as written; today the interface's
+  restore reads `models` alone and drops the key in silence (Checklist 1).
 
 ## End-of-run gate
 
