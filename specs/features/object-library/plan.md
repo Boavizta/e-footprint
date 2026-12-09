@@ -100,7 +100,7 @@ To confirm: **The guide makes the edge device from the library once and prints i
 Kind: refactoring
 
 The persistence page's account of library documents becomes the narrative "Hardware is kept in a library and
-reused in another model", and the five tests its cases hold go.
+reused in another model", and the three tests its reference case holds go.
 
 The section tells by hand the steps of a flow the code runs: the rename already had to edit it. Each reason
 moves to the step a contributor reads before changing it; the handlers' rule already stands beside them. The

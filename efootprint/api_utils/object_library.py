@@ -7,7 +7,7 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import built, narrate, planned
+from efootprint.narrate import built, narrate
 
 
 class ObjectLibrary:
@@ -119,8 +119,6 @@ def load_object_library(document: dict) -> ObjectLibrary:
     holds a System is a model's file and is refused: its hardware would stay part of the model the load builds."""
     built("object-library#library-file:load")
     if "System" in document:
-        planned("object-library#library-narrative:refusal", "The refusal of a model's file is told as a step: its "
-                "hardware would stay part of the model the load builds.")
         raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
                          "model's hardware in a library, load the model with load_system and give its servers or "
                          "edge devices to ObjectLibrary.add, which keeps a copy of each.")
