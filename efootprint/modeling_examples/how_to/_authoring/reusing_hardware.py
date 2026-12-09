@@ -10,9 +10,10 @@
 #
 # Describe a server or an edge device once, then use it in every model that runs on it. An `ObjectLibrary`
 # keeps reference hardware as entries, by name, apart from any model. `add` stores a copy of the object with its
-# parts (a server with its storage, an edge device with its components), and `make` gives a new copy each time it
-# is called: call it once per model that uses the entry, so that each model owns its hardware and an edit in one
-# model leaves the others unchanged.
+# parts (a server with its storage, an edge device with its components), even of an object in use in a model, which
+# keeps its own; a name an entry already has is refused. `make` gives a new copy each time it is called: call it
+# once per model that uses the entry, so that each model owns its hardware and an edit in one model leaves the
+# others unchanged.
 #
 # A library holds servers and edge devices of every class a saved model can hold, such as
 # [Server](Server.md), [GPUServer](GPUServer.md), [BoaviztaCloudServer](BoaviztaCloudServer.md),
@@ -44,8 +45,7 @@ print(library.entries)
 # ## Make the hardware of two models
 #
 # Each model gets its own server from the library's entry. The models below are two small web services, a shop
-# and a blog, built the same way around the server they are given. An edge device entry is made the same way,
-# `library.make("Reference gateway")`, then used in an edge model like any [EdgeComputer](EdgeComputer.md).
+# and a blog, built the same way around the server they are given.
 
 # %%
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
@@ -95,6 +95,14 @@ print("Shop footprint after the edit:", shop.total_footprint.sum().display_quant
 print("Blog footprint after the edit:", blog.total_footprint.sum().display_quantity)
 
 # %% [markdown]
+# An entry comes with its parts: the gateway made from the library has its own copy of the entry's storage, and is
+# used in an edge model like any [EdgeComputer](EdgeComputer.md).
+
+# %%
+site_gateway = library.make("Reference gateway")
+print(site_gateway.name, "with its storage:", site_gateway.storage.name)
+
+# %% [markdown]
 # ## Save the library to a file of its own
 #
 # `object_library_to_json` writes the library to its own file, and `load_object_library` reads it back. Each
@@ -118,8 +126,7 @@ print(reloaded_library.entries)
 # ## Save the library with the models in a workspace file
 #
 # `workspace_to_json` writes several models to one workspace file, the first being the reference. Pass
-# `object_library` to write the library in the same file, beside the models. Two models in one workspace file
-# need distinct System ids: here each `System` was built on its own, so each has its own id.
+# `object_library` to write the library in the same file, beside the models.
 #
 # `load_systems` gives back the models alone; `load_object_library` reads the library from the file's
 # `object_library` key.
