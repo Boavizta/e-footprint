@@ -20,6 +20,12 @@
   cases canonical), a narrative this feature does not touch. `poetry run pytest tests/narratives`
   alone cleared it each time. Nothing was edited for it: it is the harness's, or the stories
   cache shared with the parallel session.
+- **Lot 4, `library-narrative`, run alone at your word, with no global review.** The approval
+  you gave on the page (base `464d76c3`) was found uncommitted, as the first one was; it is
+  committed as it stood in `82edd48f`, with the lot's two `Changed:` paragraphs on top. The
+  narrative retells the save/load steps under today's ownership rule, as agreed
+  (`../e-footprint-interface/specs/features/narrative-ownership/README.md`). The supervisor ran
+  on Opus 5.5, not on what `implementer-hard` pins (Fable 5.2).
 
 ## Checklist
 
@@ -66,6 +72,11 @@
   built site by the reviewer of lot `guide`. Executing the docs does not silence the efootprint
   logger (`docs_sources/doc_utils/modeling_examples.py`). It was so before the delivery, which
   adds one page that shows it.
+- **`pytest tests/narratives` run as one folder can write each story of a file twice** to the
+  stories cache, and the render then refuses "marks 2 cases canonical" (the class-metadata and the
+  published-examples narratives). Seen by both agents of lot `library-narrative`; running each
+  file alone rebuilt a clean cache, and after the end-of-run gate the check was clean. It is the
+  harness's story writer or the folder's collection, not this feature's. Nothing was edited for it.
 
 ## Leads for the global review
 
@@ -137,6 +148,10 @@ Green, run once on `65dac3b8`, after the global review's fixes:
 - `npx vitest run comprehension_harness`: 359 passed.
 - The tree holds nothing a run left behind.
 
+Lot `library-narrative`, run once on `82edd48f`: `MPLBACKEND=Agg poetry run pytest` 1780 passed,
+1 deselected, no failure, 47 s; `pytest tests/narratives` 21 passed; `render.ts --check` clean.
+No published page changed, so the documentation build was not run.
+
 ## Spend
 
 ```
@@ -153,3 +168,6 @@ Unassigned-to-task overhead: 16.5990. No inference about completed-task quality 
 
 The sub-agents alone: the supervisor's own requests are not in this summary. The reviews cost
 four times the implementation, a third of it in the fixes they then applied.
+
+Lot `library-narrative`: the ledger above barely moves (supervisor 1.12 added). The run's
+implementer, reviewer and gate spawns are not attributed in it: they were not labelled for the ledger.
