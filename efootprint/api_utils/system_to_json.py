@@ -310,9 +310,9 @@ def workspace_to_json(systems, output_filepath=None, object_library=None):
     workspace_dict = {"models": [system_to_json(system) for system in systems]}
     if object_library is not None:
         built("object-library#workspace-library:write")
-        narrate.planned("hardware-library:beside-models", "The library is written under the object_library key, "
-                        "beside the models and in none of them: **a library belongs to no model**, and loading the "
-                        "models leaves it.")
+        narrate("The library is written under the object_library key, beside the models and in none of them: **a "
+                "library belongs to no model**, and loading the models leaves it.",
+                step="hardware-library:beside-models")
         # Imported here: object_library.py builds on this module.
         from efootprint.api_utils.object_library import object_library_to_json
         workspace_dict["object_library"] = object_library_to_json(object_library)

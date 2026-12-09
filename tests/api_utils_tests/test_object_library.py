@@ -6,7 +6,6 @@ import pytest
 from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
-from efootprint.api_utils.json_to_system import load_system
 from efootprint.api_utils.object_library import (
     ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
 from efootprint.api_utils.system_to_json import (
@@ -23,25 +22,6 @@ from tests.integration_tests.integration_edge_device_group_base_class import Int
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 API_UTILS_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
-# @planned.remove object-library#library-narrative
-# This test goes: the narrative case "a server reused in another model through a workspace file's library" holds it, planned.
-@titled("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
-        "`ObjectLibrary.make` share no object, storages included [independent-copies]")
-def test_an_entry_and_its_copies_share_no_object():
-    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
-    server = system.servers[0]
-    library = ObjectLibrary([server])
-    entry = library._entries[server.name]
-    made = library.make(server.name)
-
-    objects = [server, server.storage, entry, entry.storage, made, made.storage]
-    assert len({id(obj) for obj in objects}) == len({obj.id for obj in objects}) == len(objects)
-
-    made.storage.data_storage_duration = SourceValue(7 * u.hours)
-    assert server.storage.data_storage_duration.value == 3 * u.hours
-    assert library.make(server.name).storage.data_storage_duration.value == 3 * u.hours
 
 
 @titled("object-library#library: `ObjectLibrary.add` refuses an object under a name an entry already "
@@ -96,27 +76,6 @@ def test_a_server_of_a_class_no_document_holds_is_refused():
         library.add(server)
 
     assert library.entries == {}
-
-
-# @planned.remove object-library#library-narrative
-# This test goes: the narrative case "a server reused in another model through a workspace file's library" holds it, planned.
-
-# Catches `with_fresh_ids` skipped, or a reference left under its old id: two copies sharing an id collide in a
-# model, since an object's hash is its id, and its save writes one of them.
-@titled("object-library#library: two servers made from one entry have ids of their own: a system using both "
-        "saves and loads both")
-def test_two_servers_made_from_one_entry_share_a_model():
-    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
-    library = ObjectLibrary([system.servers[0]])
-    first, second = library.make("Default server"), library.make("Default server")
-    job_1, job_2 = system.jobs
-    job_1.server = first
-    job_2.server = second
-
-    loaded = load_system(system_to_json(system))
-
-    assert first.id != second.id
-    assert {server.id for server in loaded.servers} == {first.id, second.id}
 
 
 # Catches a name set after the id is drawn: under the name-as-id convention the id would keep the entry's name.

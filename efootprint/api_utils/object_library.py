@@ -31,9 +31,9 @@ class ObjectLibrary:
         """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
         document holds (``ALL_EFOOTPRINT_CLASSES``), since the copy is a save and a load."""
         built("object-library#library:add")
-        narrate.planned("hardware-library:add", "The library keeps a copy of the server under its name, its storage "
-                        "included: **hardware enters a library by copy alone**, so an entry is never part of a "
-                        "model and no edit of the model reaches it.")
+        narrate("The library keeps a copy of the server under its name, its storage included: **hardware enters a "
+                "library by copy alone**, so an entry is never part of a model and no edit of the model reaches it.",
+                step="hardware-library:add")
         self._refuse_unless_new_entry(modeling_object)
         self._entries[modeling_object.name] = _copied_entry(modeling_object)
 
@@ -49,9 +49,9 @@ class ObjectLibrary:
         """A new copy of the entry named ``entry_name``, with its parts, ready to be used in a model. It takes
         ``name`` when given, the entry's name otherwise; its parts keep the names they have in the entry."""
         built("object-library#library:make")
-        narrate.planned("hardware-library:make", "The entry is copied again for the other model, under ids of its "
-                        "own: **two servers made from one entry can share a model**, since an object's hash is its "
-                        "id, and the entry stays as it was.")
+        narrate("The entry is copied again for the other model, under ids of its own: **two servers made from one "
+                "entry can share a model**, since an object's hash is its id, and the entry stays as it was.",
+                step="hardware-library:make")
         return _copied_entry(self._entries[entry_name], name)
 
 
@@ -59,9 +59,9 @@ def _copied_entry(modeling_object: ModelingObject, name: str | None = None) -> M
     """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id. The
     copy takes ``name`` when given, before its id is drawn, so that the id derives from it."""
     built("object-library#entry-copy:copy")
-    narrate.planned("hardware-library:copy", "The copy is an inputs-only document of the object and what its inputs "
-                    "reach, each object renamed by `with_fresh_ids`, then loaded by `load_system_document`: **each "
-                    "value keeps its source, confidence and comment, and no computed value travels**.")
+    narrate("The copy is an inputs-only document of the object and what its inputs reach, each object renamed by "
+            "`with_fresh_ids`, then loaded by `load_system_document`: **each value keeps its source, confidence and "
+            "comment, and no computed value travels**.", step="hardware-library:copy")
     document = inputs_only_document([modeling_object])
     if name is not None:
         document[modeling_object.class_as_simple_str][modeling_object.id]["name"] = name
@@ -99,12 +99,11 @@ def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
 
 
 def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=4) -> dict:
-    """The library document: `inputs_only_document` of every entry in name order, the shape of a system document
-    without System. Written to ``output_filepath`` when one is given."""
+    """The library document of ``library``, written to ``output_filepath`` when one is given."""
     built("object-library#library-file:save")
-    narrate.planned("hardware-library:save", "The library document is a system document without System: its "
-                    "entries' inputs in name order, stamped with the version. **An entry has no usage, so no "
-                    "computed value and no calculation graph is written.**")
+    narrate("The library document is a system document without System: its entries' inputs in name order, stamped with "
+            "the version. **An entry has no usage, so no computed value and no calculation graph is written.**",
+            step="hardware-library:save")
     document = inputs_only_document(library._entries[name] for name in library.entries)
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
@@ -113,19 +112,17 @@ def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=
 
 
 def load_object_library(document: dict) -> ObjectLibrary:
-    """The library of a library document, upgraded through the system upgrade handlers when of an earlier version.
-    Its entries are the servers and edge devices the load builds, kept under the document's ids and not copied
-    again: nothing else holds them, and a library saved back is the document it was loaded from. A document that
-    holds a System is a model's file and is refused: its hardware would stay part of the model the load builds."""
+    """The library of a library document, of this version or an earlier one. A document that holds a System is a
+    model's file and is refused: its hardware would stay part of the model the load builds."""
     built("object-library#library-file:load")
     if "System" in document:
         raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
                          "model's hardware in a library, load the model with load_system and give its servers or "
                          "edge devices to ObjectLibrary.add, which keeps a copy of each.")
-    narrate.planned("hardware-library:load", "The document is loaded by `load_system_document`, upgraded by the "
-                    "system handlers when of an earlier version, and the servers and edge devices it builds become "
-                    "the entries under the document's ids: **copied no further, since nothing else holds them**, so "
-                    "a library saved back is the document it was loaded from.")
+    narrate("The document is loaded by `load_system_document`, upgraded by the system handlers when of an earlier "
+            "version, and the servers and edge devices it builds become the entries under the document's ids: **copied "
+            "no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
+            step="hardware-library:load")
     _, flat_obj_dict, _ = load_system_document(document)
     library = ObjectLibrary()
     for modeling_object in flat_obj_dict.values():
