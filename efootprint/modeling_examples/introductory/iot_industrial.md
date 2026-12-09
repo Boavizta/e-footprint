@@ -411,7 +411,7 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 ## Export to the interface
 
 Set `output_dir` near the start to choose where to write the files.
-`system_to_json` saves the original fleet. `systems_to_json` saves a comparison
+`system_to_json` saves the original fleet. `workspace_to_json` saves a comparison
 whose first system is the reference and whose second is the fewer-upload variant.
 Their matching object IDs let the interface pair corresponding parts of the models.
 
@@ -424,7 +424,7 @@ options in more detail.
 
 ```
 from efootprint.api_utils.system_to_json import (
-    materialize_serialized_state, system_to_json, systems_to_json,
+    materialize_serialized_state, system_to_json, workspace_to_json,
 )
 
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -433,7 +433,7 @@ if include_calculated_values:
     materialize_serialized_state(fewer_uploads)
 system_to_json(system, save_computed_state=include_calculated_values,
                output_filepath=str(output_dir / "iot_industrial.json"))
-systems_to_json([system, fewer_uploads],
+workspace_to_json([system, fewer_uploads],
                 output_filepath=str(output_dir / "iot_industrial_comparison.json"))
 print("Exported model and reference-first comparison to", output_dir)
 ```

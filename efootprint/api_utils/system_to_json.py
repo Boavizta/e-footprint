@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import event, narrate, planned
+from efootprint.narrate import built, event, narrate, planned
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -274,8 +274,8 @@ def inputs_only_document(roots) -> dict:
     raise NotImplementedError("planned: object-library#entry-copy")
 
 
-def systems_to_json(systems, output_filepath=None):
-    """Writes ``systems`` in order, the first being the reference, as a comparison file: a dict whose ``models``
+def workspace_to_json(systems, output_filepath=None):
+    """Writes ``systems`` in order, the first being the reference, as a workspace file: a dict whose ``models``
     key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused."""
     narrate("The systems are written in order, the first the reference, each as its own `system_to_json` save: "
             "**a System id shared by two systems is refused, never renamed**, since the System id is what tells the "
@@ -284,18 +284,16 @@ def systems_to_json(systems, output_filepath=None):
     seen_system_ids = set()
     for system in systems:
         if system.id in seen_system_ids:
-            raise ValueError(f"Two systems share the System id {system.id!r}: a comparison file holds one system per "
+            raise ValueError(f"Two systems share the System id {system.id!r}: a workspace file holds one system per "
                              f"id. Make the variant with duplicate_system(reference), which gives the copy its own "
                              f"System id.")
         seen_system_ids.add(system.id)
-    planned("object-library#workspace-rename:writer",
-            "Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their "
-            "generated pages follow the new names.")
+    built("object-library#workspace-rename:writer")
     planned("object-library#workspace-library:write",
             "Takes an optional object_library and writes `object_library_to_json` of it under an object_library "
             "key, beside models.")
-    comparison_dict = {"models": [system_to_json(system) for system in systems]}
+    workspace_dict = {"models": [system_to_json(system) for system in systems]}
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
-            file.write(json.dumps(comparison_dict, indent=4))
-    return comparison_dict
+            file.write(json.dumps(workspace_dict, indent=4))
+    return workspace_dict

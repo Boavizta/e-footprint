@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/)
 
+## [Unreleased]
+
+### Changed
+
+- `efootprint.api_utils.system_to_json.systems_to_json` is renamed `workspace_to_json`, with the same arguments: it saves several systems to one workspace file, in the order given, the first being the reference. `efootprint.api_utils.json_to_system.load_systems` keeps its name and reads the workspace file's `models` key as before.
+
 ## [V27.3.0] - 2026-12-07
 
 ### Added

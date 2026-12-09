@@ -356,7 +356,7 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 #
 # You can continue exploring the model in the
 # [e-footprint interface](https://e-footprint.boavizta.org/). Set `output_dir` near
-# the start, then use `system_to_json` to write the original model. `systems_to_json`
+# the start, then use `system_to_json` to write the original model. `workspace_to_json`
 # writes the comparison: the first system is the reference and the second is the
 # smaller-page variant.
 #
@@ -374,7 +374,7 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 
 # %%
 from efootprint.api_utils.system_to_json import (
-    materialize_serialized_state, system_to_json, systems_to_json,
+    materialize_serialized_state, system_to_json, workspace_to_json,
 )
 
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -385,7 +385,7 @@ system_to_json(
     system, save_computed_state=include_calculated_values,
     output_filepath=str(output_dir / "ecommerce.json"),
 )
-systems_to_json(
+workspace_to_json(
     [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 )
 print("Exported model and reference-first comparison to", output_dir)

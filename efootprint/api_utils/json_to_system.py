@@ -13,7 +13,7 @@ from efootprint.api_utils.suppressed_efootprint_classes import ALL_SUPPRESSED_EF
 from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY
 from efootprint.constants.sources import Sources
 from efootprint.logger import logger
-from efootprint.narrate import event, narrate, planned
+from efootprint.narrate import built, event, narrate
 from efootprint.utils.tools import get_init_signature_params
 
 
@@ -271,12 +271,11 @@ def load_system(system_dict):
     return next(iter(class_obj_dict["System"].values()))
 
 
-def load_systems(comparison_dict):
-    """Loads the systems of a comparison file in the file's order: each document under the ``models`` key is loaded
+def load_systems(workspace_dict):
+    """Loads the systems of a workspace file in the file's order: each document under the ``models`` key is loaded
     by ``load_system_document``, as its own save and load would give it."""
-    planned("object-library#workspace-rename:reader",
-            "Its parameter and docstring name a workspace file, no longer a comparison file.")
-    return [load_system(system_dict) for system_dict in comparison_dict["models"]]
+    built("object-library#workspace-rename:reader")
+    return [load_system(system_dict) for system_dict in workspace_dict["models"]]
 
 
 def rebuild_dependency_graph(calculation_graph, flat_obj_dict):
