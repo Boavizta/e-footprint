@@ -1,27 +1,35 @@
 {
   "feature": "object-library",
-  "base": "8175fc53737d68e8e14827849baf5d86dd46a2bf",
+  "base": "464d76c35adab213cd2d029bd5c54e61b76c3eeb",
   "approvedOn": "2026-12-09",
   "units": [
     {
       "kind": "piece",
-      "name": "#workspace-rename",
+      "name": "#library-narrative",
       "facets": {
         "kind": [
           "refactoring"
         ],
         "statement": [
-          "The comparison file becomes the workspace file: `systems_to_json` is renamed `workspace_to_json`, and `load_systems` keeps its name."
+          "The persistence page's account of library documents becomes the narrative \"Hardware is kept in a library and reused in another model\", and the three tests its reference case holds go."
         ],
         "reason": [
-          "A file that holds a library beside its systems is no longer a comparison, and the interface already calls its own envelope a workspace. Renamed before the library key so the names are coherent from the start; the feature does not depend on it. The persistence architecture page follows."
+          "The section tells by hand the steps of a flow the code runs: the rename already had to edit it. Each reason moves to the step a contributor reads before changing it; the handlers' rule already stands beside them. The feature does not depend on it; it comes now, so the archive strips no library prose.",
+          "The library's flow is told by a narrative, and the persistence page keeps no prose about libraries."
         ],
-        "sites": [
-          "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
-          "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
+        "sites": [],
+        "comments": [
+          "changes specs/architecture/persistence.html — The rule links the library narrative beside the save and load one.",
+          "removes specs/architecture/persistence.html — The library documents section goes: the narrative \"Hardware is kept in a library and reused in another model\" holds it, planned.",
+          "changes specs/architecture/persistence.html — References and sources keeps its first sentence alone: the loaders' docstrings hold the rest, and the interface's two-model limit is no library fact.",
+          "changes specs/architecture/persistence.html — The footer claims neither library documents nor workspace files.",
+          "removes tests/api_utils_tests/test_object_library.py — This test goes: the narrative case \"a server reused in another model through a workspace file's library\" holds it, planned.",
+          "removes tests/api_utils_tests/test_object_library.py — This test goes: the narrative case \"a server reused in another model through a workspace file's library\" holds it, planned.",
+          "removes tests/api_utils_tests/test_system_to_json.py — This test goes: the narrative case \"a server reused in another model through a workspace file's library\" holds it, planned."
         ],
-        "comments": [],
-        "tests": [],
+        "tests": [
+          "narrative tests/narratives/test_object_library.py — a server reused in another model through a workspace file's library shares no object with the first or the library [independent-copies]"
+        ],
         "reproductions": [],
         "helpers": [],
         "question": [],
@@ -37,7 +45,8 @@
         ],
         "reason": [
           "The entries stay private, so a copy is the only way in and out: that is what keeps them independent. The library is no modeling object: it belongs to no model and has no footprint.",
-          "`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values."
+          "`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values.",
+          "`entries` lists the entries in name order."
         ],
         "sites": [
           "added efootprint/api_utils/object_library.py in ObjectLibrary.__init__ — Adds each object given with `ObjectLibrary.add`, none by default; entries are kept privately, by name.",
@@ -51,7 +60,9 @@
           "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object under a name an entry already has, leaving the library unchanged [distinct-names]",
           "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.entries` gives each entry's name with its own class name, a `GPUServer` and an `EdgeComputer` included",
           "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object neither a server nor an edge device, a storage alone among them, leaving the library unchanged",
-          "unit tests/api_utils_tests/test_object_library.py — two servers made from one entry have ids of their own: a system using both saves and loads both"
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses a server of a class no document can hold, a `BoaviztaServerFromConfig`, leaving the library unchanged",
+          "unit tests/api_utils_tests/test_object_library.py — two servers made from one entry have ids of their own: a system using both saves and loads both",
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.make` under a name of its own gives that name and an id derived from it"
         ],
         "reproductions": [],
         "helpers": [],
@@ -83,7 +94,9 @@
         "reproductions": [],
         "helpers": [],
         "question": [],
-        "notes": []
+        "notes": [
+          "**`with_sources_block` of `system_to_json.py` adds the Sources block to a stamped document, for both writers.** The interface's `ModelWeb.to_json` spells the same filter by hand, and can call it instead."
+        ]
       }
     },
     {
@@ -95,7 +108,8 @@
         ],
         "reason": [
           "An entry has no usage, so its computed values mean nothing: an inputs-only document leaves no saved value to trust or keep as a baseline. Its blocks are those of system files, so one handler chain upgrades both: a chain of its own would repeat each hardware migration and fail silently where one was forgotten.",
-          "Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks."
+          "Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks.",
+          "`load_object_library` keeps the objects it built as the entries, so a library file is unchanged by a load and a save."
         ],
         "sites": [
           "added efootprint/api_utils/object_library.py in object_library_to_json — Writes `inputs_only_document` of every entry, to the file when one is given.",
@@ -106,12 +120,15 @@
           "changes specs/architecture/persistence.html — A library document: the shape of a system document without System, inputs only, upgraded by the same handlers."
         ],
         "tests": [
-          "unit tests/api_utils_tests/test_object_library.py — a library written by `object_library_to_json` comes back from `load_object_library` with the same `ObjectLibrary.entries`"
+          "unit tests/api_utils_tests/test_object_library.py — a library written by `object_library_to_json` comes back from `load_object_library` with the same `ObjectLibrary.entries`",
+          "unit tests/api_utils_tests/test_object_library.py — `load_object_library` refuses a model's file, a document that holds a System"
         ],
         "reproductions": [],
         "helpers": [],
         "question": [],
-        "notes": []
+        "notes": [
+          "**The whole workspace dict, passed to `load_object_library` by mistake, gives an empty library in silence.** The loader passes over keys that name no class: a caller passes the `object_library` key's document."
+        ]
       }
     },
     {
@@ -135,6 +152,39 @@
         "reproductions": [],
         "helpers": [],
         "question": [],
+        "notes": [
+          "**A workspace file written with a library holds an `object_library` key beside `models`.** Whatever restores a workspace from such a file, the interface's own restore included, reads that key or ignores it: `load_systems` ignores it.",
+          "**A workspace file carries one library, a single-system file none.** The interface's `object-library-picking` spec gives each model of a comparison its own library and has a downloaded model carry it: one of the two gives before the key is released."
+        ]
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#workspace-rename",
+      "facets": {
+        "kind": [
+          "refactoring"
+        ],
+        "statement": [
+          "The comparison file becomes the workspace file: `systems_to_json` is renamed `workspace_to_json`, and `load_systems` keeps its name."
+        ],
+        "reason": [
+          "A file that holds a library beside its systems is no longer a comparison, and the interface already calls its own envelope a workspace. Renamed before the library key so the names are coherent from the start; the feature does not depend on it. The persistence architecture page follows.",
+          "Each tutorial says once that `workspace_to_json` writes both systems to one workspace file, which the interface opens as a comparison."
+        ],
+        "sites": [
+          "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
+          "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/api_utils_tests/test_system_to_json.py — `workspace_to_json` writes the dict it returns to the file it is given",
+          "unit tests/api_utils_tests/test_system_to_json.py — `workspace_to_json` refuses two systems sharing a System id, naming the id and duplicate_system",
+          "unit tests/api_utils_tests/test_system_to_json.py — systems written by `workspace_to_json` come back from `load_systems` in their order, each as its own save and load gives it"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
         "notes": []
       }
     },
@@ -146,7 +196,8 @@
           "A how-to on reusing hardware across models: add to an `ObjectLibrary`, make from it, save it alone or in a workspace file. A `HowToGuide` with its own source."
         ],
         "reason": [
-          "Registered like `attributing_footprint`: a how-to is a task, and its source runs under `tests/test_notebooks.py`, so a change to the library's API fails it. The agent guide lists every registered how-to, so it reaches agents without a word in `modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its scope."
+          "Registered like `attributing_footprint`: a how-to is a task, and its source runs under `tests/test_notebooks.py`, so a change to the library's API fails it. The agent guide lists every registered how-to, so it reaches agents without a word in `modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its scope.",
+          "The guide makes the edge device from the library once and prints its storage; only the server goes into two models."
         ],
         "sites": [],
         "comments": [
@@ -167,16 +218,27 @@
         "lots": [
           "workspace-rename (easy) #workspace-rename — First, so the library key lands in a function named for workspaces. A rename through the callers, the tests and the two tutorial sources, then `python -m docs_sources.doc_utils.modeling_examples convert` regenerates the pages built from them.",
           "library #entry-copy #library #library-file #workspace-library — The library and its files: a copy is a save and a load, and both files are those documents. Copying comes first, since `add` and `make` are built on it; saving needs the library, the workspace key its file.",
-          "guide #guide — Last, once the API it teaches stands, since its source runs with the suite. The presentations are converted, then the published documentation's command runs: the guide and its nav entry change what it publishes."
+          "guide #guide — Last, once the API it teaches stands, since its source runs with the suite. The presentations are converted, then the published documentation's command runs: the guide and its nav entry change what it publishes.",
+          "library-narrative #library-narrative — Last, once the API it tells and the guide stand. The narrative is written from the library as built, then the page's prose and the tests its cases hold go."
+        ]
+      }
+    },
+    {
+      "kind": "story",
+      "name": "Intended narrative — Hardware is kept in a library and reused in another model",
+      "facets": {
+        "steps": [
+          "hardware-library:add — The library keeps a copy of the server under its name, its storage included: **hardware enters a library by copy alone**, so an entry is never part of a model and no edit of the model reaches it.",
+          "hardware-library:copy — The copy is an inputs-only document of the object and what its inputs reach, each object renamed by `with_fresh_ids`, then loaded by `load_system_document`: **each value keeps its source, confidence and comment, and no computed value travels**.",
+          "hardware-library:beside-models — The library is written under the object_library key, beside the models and in none of them: **a library belongs to no model**, and loading the models leaves it.",
+          "hardware-library:save — The library document is a system document without System: its entries' inputs in name order, stamped with the version. **An entry has no usage, so no computed value and no calculation graph is written.**",
+          "hardware-library:load — The document is loaded by `load_system_document`, upgraded by the system handlers when of an earlier version, and the servers and edge devices it builds become the entries under the document's ids: **copied no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
+          "hardware-library:make — The entry is copied again for the other model, under ids of its own: **two servers made from one entry can share a model**, since an object's hash is its id, and the entry stays as it was."
         ]
       }
     }
   ],
   "ids": {
-    "workspace-rename": {
-      "reader": "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
-      "writer": "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
-    },
     "library": {
       "keep-entries": "added efootprint/api_utils/object_library.py in ObjectLibrary.__init__ — Adds each object given with `ObjectLibrary.add`, none by default; entries are kept privately, by name.",
       "listing": "added efootprint/api_utils/object_library.py in ObjectLibrary.entries — Gives each entry's name with its class name, never the entry itself.",
@@ -194,6 +256,10 @@
     },
     "workspace-library": {
       "write": "changed efootprint/api_utils/system_to_json.py in systems_to_json — Takes an optional object_library and writes `object_library_to_json` of it under an object_library key, beside models."
+    },
+    "workspace-rename": {
+      "reader": "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
+      "writer": "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
     }
   }
 }
