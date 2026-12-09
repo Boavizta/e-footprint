@@ -20,7 +20,7 @@ const load = createRequire(import.meta.url);
 function loadStack(): Stack {
   // A stack that does not run in Node: its two commands print what the readers of this folder answer from, and
   // a third, when it names one, strips a file.
-  if (typeof config.stack !== 'string') {
+  if (!('module' in config.stack)) {
     const { sourceIndex, titles, strip } = config.stack;
     return {
       openSource: () => openJsonSource(sourceIndex, ROOT, (file) => !layout.isTest(file)),
@@ -28,10 +28,10 @@ function loadStack(): Stack {
       ...(strip ? { strip: commandStrip(strip, ROOT) } : {}),
     };
   }
-  const module = load(join(ROOT, config.stack)) as { stack?: Partial<Stack> };
+  const module = load(join(ROOT, config.stack.module)) as { stack?: Partial<Stack> };
   const stack = module.stack;
   if (!stack || typeof stack.openSource !== 'function' || typeof stack.titles?.read !== 'function') {
-    throw new Error(`config: ${config.stack} (the "stack" of ${CONFIG_FILE}) must export \`stack\`, with \`openSource()\` and \`titles.read(file, text)\``);
+    throw new Error(`config: ${config.stack.module} (the "stack.module" of ${CONFIG_FILE}) must export \`stack\`, with \`openSource()\` and \`titles.read(file, text)\``);
   }
   return stack as Stack;
 }
@@ -63,6 +63,6 @@ export function loadPlanDiff(): PlanDiff | null {
  *  configuration and the files beside the stack's module, as paths from the root. */
 export function toolSources(): string[] {
   const code = (dir: string) => readdirSync(dir).filter((f) => /\.(?:ts|mjs)$/.test(f)).sort().map((f) => relative(ROOT, join(dir, f)));
-  const stackFiles = typeof config.stack === 'string' ? code(dirname(join(ROOT, config.stack))) : [];
+  const stackFiles = 'module' in config.stack ? code(dirname(join(ROOT, config.stack.module))) : [];
   return [...code(dirname(fileURLToPath(import.meta.url))), CONFIG_FILE, ...stackFiles];
 }

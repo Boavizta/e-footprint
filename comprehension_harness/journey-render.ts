@@ -43,7 +43,7 @@
  * a band across the row below that screen's, headed with the screen's number. A journey of one or two screens
  * is centred and drawn larger.
  *
- * The comparison of two captures is a line diff: a capture has one tag per line (`capture.ts`).
+ * The comparison of two captures is a line diff: a capture has one tag per line (the stack's journey helper writes it so).
  * Captures are embedded as `srcdoc` frames, so styles do not leak either way and the page can restore
  * the scroll offsets a capture carries as attributes. The page is not committed (`.gitignore`).
  */

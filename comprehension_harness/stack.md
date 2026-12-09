@@ -231,9 +231,9 @@ source by the test.
 - `imports` and `uses` give the declaration a name refers to, as far as the stack can tell; a
   reference it cannot place is left out, and so is what stands inside a `narrate`, `event`,
   `arrival` or `planned` call. Callers and callees are read from `uses`.
-- The project's configuration names the two commands in place of a module, and optionally a
-  third, `strip` ("The strip of an archive" below):
-  `"stack": { "sourceIndex": ["python3", "…"], "titles": ["python3", "…"] }`.
+- The project's configuration names the two commands in place of a module
+  (`"stack": { "module": "<its path>" }`), and optionally a third, `strip` ("The strip of an
+  archive" below): `"stack": { "sourceIndex": ["python3", "…"], "titles": ["python3", "…"] }`.
 
 ## 3. Test titles: planned and written
 

@@ -76,6 +76,7 @@ are always inert, even with a collector installed; promoted steps retain their s
 |---|---|
 | `comprehension_harness/` | The tools (the renderers, the plan model, the map, the local app) and their tests |
 | `comprehension_harness/python/` | The stack of a Python project and its tests. Its own list, `python`: a project in another language leaves it |
+| `comprehension_harness/typescript/` | The stack of a TypeScript project and its tests. Its own list, `typescript`, and `typescript-journeys` for its journey helper: a project in another language leaves both |
 | `specs/comprehension_harness/comprehension_harness.css` | The pages' stylesheet |
 | `specs/review-links.js` | The script the pages load: it points each source link at this checkout and adds the right-click menu |
 | `specs/workflow.md`, `specs/workflow-formats.md` | The method and its forms |
@@ -136,9 +137,10 @@ They are written for any project. What a project is to them is the three things 
    the collector, the declarations a test makes, the source index and the title reader. Only the
    calls are elsewhere, in the product's own package. A Python project that tests with
    pytest takes `python/` and writes none of the four: "The Python stack" below, its journey
-   helper included, for a project whose browser tests run on Playwright. A stack no other project uses yet is its project's own, in the same place
-   (`typescript/` for one written on the TypeScript compiler and vitest), and is in no shared
-   list until a second project takes it.
+   helper included, for a project whose browser tests run on Playwright. A TypeScript project
+   that tests with vitest takes `typescript/` the same way: "The TypeScript stack" below. A stack
+   no other project uses yet is its project's own, in the same place, and is in no shared list
+   until a second project takes it.
 
    Everything else of this list can be done before the stack exists. The tools then stop and
    name what is missing: the command of the configuration that failed, the narrative tests that
@@ -277,6 +279,65 @@ Python computes a call's arguments before the call, the source index refuses a s
 not a literal string and a watch that is not a lambda, in the project's own source at each
 pytest run.
 
+## The TypeScript stack
+
+`typescript/` is the stack of a project in TypeScript tested with vitest. It runs in Node: the
+tools load it as a module, and its source index is the TypeScript compiler's program of the
+project's `tsconfig.json`.
+
+| File | Gives |
+|---|---|
+| `narrate.ts` | The calls (`narrate`, `event`, `arrival`, `planned`, `built`, `canonical`), as the reference a project copies into its own code |
+| `declare.ts` | What a test declares: `narrative`, `narrative.mechanism`, `reproduction` |
+| `collector.ts`, `story.ts` | The setup file of the unit tests that writes the stories, and what it holds a story to |
+| `source.ts`, `titles.ts`, `strip.ts` | The source index, the title reader and the strip of an archive; `index.ts` hands them to the tools |
+| `project.ts` | What the stack reads of the project, in one place: where its calls are, the folders a call can stand in, the viewport of its journeys |
+| `server-steps.ts`, `server-fetch.ts` | A step the server takes in a flow, declared once with the test that pins the real server, and answered from a fixture in a test that stops at the network: here to a narrative test's `fetch`, in a journey to the browser's request |
+| `arrivals.md` | When a narrative on this stack marks an arrival, and how |
+| `journey.ts`, `journey-page.ts` | The journey helper over Playwright's tests, and what it runs in the page: `journey`, `screen`, `todo`, `seeded`, `serverStep`, `pauseClock`, `elapse` |
+
+What the project writes to use it, the same in every project:
+
+- **Its own copy of the calls**: `cp comprehension_harness/typescript/narrate.ts <its code>/narrate.ts`.
+  Its code imports the calls from that file, and every import leads to it: a second copy would be a
+  second module, which a collector installed in the first hears nothing of. Where a bundler builds
+  the product, a call is written `/* @__PURE__ */ narrate(…)` so that the build drops it with its
+  sentence and its watch.
+- In `comprehension.config.json`, `"stack": { "module": "comprehension_harness/typescript/index.ts",
+  "calls": "<its code>/narrate.ts" }`, the command of its unit tests under `commands.tests` and
+  their watch mode under `commands.watch`.
+- `comprehension_harness/typescript/collector.ts` among the `setupFiles` of its unit tests.
+- A test file that declares a narrative imports `narrative` from `declare.ts` by a relative path.
+  That import is how the source index finds the file, named `*.test.ts` or `*.test.tsx`, under
+  the folders of `source.app` and `tests.roots`.
+- `tsconfig.json` at the root is the program the index reads: a call stands in a file it includes,
+  or in one a narrative's test imports.
+
+What a project writes to draw journeys, on top of that:
+
+- `"viewport": { "width": …, "height": … }` beside `calls` under `stack`: the one size its
+  journeys are captured at, a phone's or a desktop's. A run writes it down, and the pages are
+  drawn at it.
+- Its journeys as Playwright tests that import the helper, the pattern of their files under
+  `tests.journeys` and the command that runs them under `commands.journeys`.
+- **A dev server that serves each module at its own URL, its source map inlined**, as Vite's does.
+  The page installs its collector by importing the calls' file by its URL, which is then the
+  instance the app's own imports get, and a call's site is read through its module's source map.
+  The app mounts in `#root`: a collector that went in after its first child is refused.
+- Where a case's page reaches the server, a declared step for each call it makes, in a folder
+  `tests.server.namedIn` names; a step names as its truth a test under `tests.server.roots`.
+
+**A project's code imports nothing of this folder**, for the reasons the Python stack gives. The
+project's copy of the calls is the reference, word for word: the reference is edited, then copied,
+and a test of the stack holds the two the same where this stack is the project's. The stack's
+other tests read no project: a reader takes its project as an argument, and the collector runs
+in a small project of its own (`tests/collector-run/`).
+
+The journey helper's test (`tests/journey.test.ts`) writes a small project to a temporary folder, serves
+it and walks it with Playwright, then reads its journey folder back. It runs where `@playwright/test`
+is installed and is skipped elsewhere: an edit of `journey.ts` made in a project without it is checked
+only once a sync has brought it to a project that has it.
+
 ## Checking the install
 
 ```bash
@@ -299,9 +360,10 @@ the document that owns it, which links the narrative's page: a page holds nothin
 ## Keeping the copies in step
 
 The reference repository lists the shared files in `.agent-tooling-sync.json`, in named lists;
-`core` is this package but for `python/`, which is the list `python` with the one test of `tests/` that
-runs that stack (`python-annotations.test.ts`), and for the journey helper
-of that stack, the list `python-journeys`, which a project with no browser test leaves. A project records what it took in `.agent-tooling-lock.json`: the lists,
+`core` is this package but for the stacks. `python/` is the list `python`, with the one test of `tests/` that
+runs that stack (`python-annotations.test.ts`), and its journey helper the list `python-journeys`, which a
+project with no browser test leaves. `typescript/` is the lists `typescript` and `typescript-journeys`, cut
+the same way. A project records what it took in `.agent-tooling-lock.json`: the lists,
 the hash of each file at the last sync, and the reference's address, commit and licence. The
 script is copied by hand once, and its first run brings the rest:
 

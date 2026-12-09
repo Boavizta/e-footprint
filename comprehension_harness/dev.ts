@@ -304,7 +304,7 @@ function app(): void {
 
   /** Runs stale test files again, each with its own command. A run that fails still records. */
   async function recordAgain(files: string[]): Promise<void> {
-    const ended = stales.start(files);
+    const endBatch = stales.start(files);
     const byCommand = new Map<string[], string[]>();
     for (const file of files) byCommand.set(testCommandOf(file)!, [...(byCommand.get(testCommandOf(file)!) ?? []), file]);
     for (const [command, ofCommand] of byCommand) {
@@ -317,7 +317,7 @@ function app(): void {
       if (stopping) return;
       if (failure) console.error(`[comprehension] that run failed (${failure}): ${asTyped}`);
     }
-    ended();
+    endBatch();
     soon('stale stories run again');
   }
 
