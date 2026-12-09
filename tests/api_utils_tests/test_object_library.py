@@ -11,6 +11,7 @@ from efootprint.api_utils.object_library import (
 from efootprint.api_utils.system_to_json import (
     CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json, workspace_to_json)
 from efootprint.api_utils.version_upgrade_handlers import VERSION_UPGRADE_HANDLERS
+from efootprint.builders.hardware.boavizta_server_from_config import BoaviztaServerFromConfig
 from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
 from efootprint.core.hardware.edge.edge_storage import EdgeStorage
 from efootprint.constants.units import u
@@ -73,6 +74,20 @@ def test_an_object_neither_a_server_nor_an_edge_device_is_refused():
     for modeling_object in (system.servers[0].storage, system.usage_patterns[0].network, system):
         with pytest.raises(TypeError, match="only servers and edge devices"):
             library.add(modeling_object)
+
+    assert library.entries == {}
+
+
+# Catches a copy that would fail once begun: the loader passes over a class block it does not know.
+@titled("object-library#library: `ObjectLibrary.add` refuses a server of a class no document can hold, a "
+        "`BoaviztaServerFromConfig`, leaving the library unchanged")
+def test_a_server_of_a_class_no_document_holds_is_refused():
+    library = ObjectLibrary()
+    server = BoaviztaServerFromConfig.from_defaults(
+        "Boavizta server", storage=Storage.from_defaults("Boavizta server storage"))
+
+    with pytest.raises(TypeError, match="only servers and edge devices of a class a saved document holds"):
+        library.add(server)
 
     assert library.entries == {}
 

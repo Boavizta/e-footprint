@@ -4,6 +4,7 @@ import uuid
 
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.utils import css_escape
+from efootprint.all_classes_in_order import ALL_EFOOTPRINT_CLASSES
 from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
@@ -12,8 +13,8 @@ from efootprint.narrate import built
 
 
 class ObjectLibrary:
-    """Reference hardware kept as entries, by name: servers and edge devices of every kind, each whole with its
-    parts. Hardware enters and leaves by copy, so what a library holds is never part of a model."""
+    """Reference hardware kept as entries, by name: servers and edge devices of every class a saved document holds,
+    each whole with its parts. Hardware enters and leaves by copy, so what a library holds is never part of a model."""
 
     def __init__(self, entries: list[ModelingObject] = ()):
         built("object-library#library:keep-entries")
@@ -28,11 +29,13 @@ class ObjectLibrary:
         return {name: entry.class_as_simple_str for name, entry in self._entries.items()}
 
     def add(self, modeling_object: ModelingObject) -> None:
-        """Keeps a copy of a server or an edge device, with its parts, under its name."""
+        """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
+        document holds (``ALL_EFOOTPRINT_CLASSES``), since the copy is a save and a load."""
         built("object-library#library:add")
-        if not isinstance(modeling_object, (ServerBase, EdgeDevice)):
+        if (not isinstance(modeling_object, (ServerBase, EdgeDevice))
+                or modeling_object.efootprint_class not in ALL_EFOOTPRINT_CLASSES):
             raise TypeError(f"{modeling_object.class_as_simple_str} {modeling_object.name!r} cannot be a library "
-                            f"entry: only servers and edge devices can.")
+                            f"entry: only servers and edge devices of a class a saved document holds can.")
         if modeling_object.name in self._entries:
             raise ValueError(f"The library already has an entry named {modeling_object.name!r}.")
         self._entries[modeling_object.name] = _copied_entry(modeling_object)
