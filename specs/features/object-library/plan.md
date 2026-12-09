@@ -15,8 +15,6 @@ Confirmed: **`entries` gives each entry's name with its class name, and `make` i
 
 Confirmed: **`entries` lists the entries in name order.**
 
-Changed: **Two unit tests of `add` and `make` go: the library narrative's reference case holds them.** The approved plan held the independence of copies, and two servers made from one entry sharing a model, in tests of their own. The case of `#library-narrative` asserts both while telling the flow, and owns `[independent-copies]`. → test "share no object, storages included"; test "have ids of their own"; commit 9ee561d1
-
 ## #entry-copy
 
 A copy is a save and a load in memory of the object and its parts, inputs only, each object under a fresh id.
@@ -68,8 +66,6 @@ workspace envelope is its own; its `object-library-picking` plan should use the 
 Note: **A workspace file written with a library holds an `object_library` key beside `models`.** Whatever restores a workspace from such a file, the interface's own restore included, reads that key or ignores it: `load_systems` ignores it.
 
 Note: **A workspace file carries one library, a single-system file none.** The interface's `object-library-picking` spec gives each model of a comparison its own library and has a downloaded model carry it: one of the two gives before the key is released.
-
-Changed: **The unit test of the library key beside the models goes: the library narrative's reference case holds it.** That case writes its library in a workspace file and asserts the key beside the models, and that `load_systems` gives the systems alone. → test "beside models"; commit 9ee561d1
 
 ## #guide
 
