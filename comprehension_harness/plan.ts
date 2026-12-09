@@ -1939,11 +1939,12 @@ export function takeBack(piece: PlanPiece, changes: PlanChange[]): void {
  * Gives each `Changed:` paragraph of a unit the lines it comes to, so the reviewer reads an edit, its reason
  * and its lines together. One paragraph: every line is its. Several: a line goes to the first paragraph a claim
  * of which has its kind and a fragment it holds — its text, or the title of the test a comment stands on — and
- * the other half of a rewording follows it. A raised question is no edit's.
+ * the other half of a rewording follows it. A raised question is no edit's, nor what a commit reviewed in person
+ * changed beyond the plan: that is answered with the commit's glance.
  */
 export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanPiece | undefined, effects: Array<Pick<UnitEdit, 'affected' | 'invalidAffects'>> = []): void {
   const lines = delta.facets.flatMap(linesOf);
-  const claimable = lines.filter((l) => !isOwnNotice(l.facet));
+  const claimable = lines.filter((l) => !isOwnNotice(l.facet) && l.facet !== IN_PERSON);
   const owner = new Map<DeltaLine, PlanChange>();
   // One edit: every line is its, but one it need not name and does not (what changed at no place of the plan).
   if (changes.length === 1) for (const l of claimable) { if (l.facet !== BESIDE || changes[0].claims.some((claim) => claims(claim, l, piece))) owner.set(l, changes[0]); }

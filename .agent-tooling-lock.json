@@ -1,6 +1,6 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "4bc59998f77f31cdf60997013692ffe06ab7011f",
+  "commit": "9cbb44d07a4f153119deeb3635fbd2591059728c",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
@@ -44,7 +44,7 @@
     "comprehension_harness/map-hook.mjs": "81ca46c5951a00246836afe52c164ece6b126dafc76a2132f121650ccfc62b60",
     "comprehension_harness/map-log.mjs": "4eb1ded6f21fbf5f4ce10def354a7183650df80ba88ba6a0f0253df513a7b72a",
     "comprehension_harness/map.mjs": "f9dd7e31f332a8f9dcbc010edeb2afb07c9a9c11fc24ecebae8cbf07e4f65e17",
-    "comprehension_harness/plan.ts": "ef7e739aea768b51d554ab7ae263ad41f1ea66f9bb25ea9dab21abfa539bc251",
+    "comprehension_harness/plan.ts": "2e9ef9cd29111e2e95cea9e985f4c1c0b0ee7b45105930cfbb7a2c94d61b4fbc",
     "comprehension_harness/project-stack.ts": "8c841d469af0c7372c11877f89f3ed24fccdcd26e18afed6b54b165a3354ecd2",
     "comprehension_harness/project.mjs": "a13b3ff81b7a30b4b72faee0de7d6e6c6afea8dd4a4895802191caa18e7c4484",
     "comprehension_harness/render-stamp.ts": "ff1adcd4b0e2e4de5526109cac10a5a3350cd930e729d7a2916a6084caf23701",
@@ -67,7 +67,7 @@
     "comprehension_harness/tests/json-strip.test.ts": "ab0f27edd0ab30078f28e3361564837d211e5e8cf2c63d97207078cb33dc0405",
     "comprehension_harness/tests/json-titles.test.ts": "5020667204c39ca98251451820a3227b1943058a340fc1acc2b24fd65a562c01",
     "comprehension_harness/tests/layout.ts": "bdf4b2c0b55001ed391c724bdf77a3cc2e60f6a7e891f236e9040a88e97a1888",
-    "comprehension_harness/tests/plan.test.ts": "731c01ae51037e257b9075611b89e64e09e575026f639237779826ec52caaf97",
+    "comprehension_harness/tests/plan.test.ts": "46404563acdac2672ae0f36474a08d353ce80264485d622e01afc206286c85f3",
     "comprehension_harness/tests/review-answers.test.ts": "523dc3cc86628fd4d348f1fc7c65f8df755f2dc1243d6310ca8ede5c21d9a52b",
     "comprehension_harness/tests/serve.test.ts": "310f846978e428f673db4b992b582499907f0ffde22744252591e2fc4171b2a1",
     "comprehension_harness/tests/titles.ts": "1efbd7bd4a9196eea2d5be3a611716a2f54911f0eb5c69ab0b6cef7f20242f7f",

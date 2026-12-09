@@ -1677,6 +1677,10 @@ describe('a plan being implemented', () => {
     ] }] }]);
     expect(findings(plan).failures).toEqual([]);
     expect(reviewItems(plan)).toMatchObject([{ unit: '#cut', kind: 'glance', what: 'Commit 11111111 is reviewed in person', why: 'cut lands' }]);
+    // The one "Changed:" of the piece takes none of them: they are answered with the commit's glance.
+    const told = read([rename], REFACTORING.replace('The reader cuts.\n', 'The reader cuts twice.\n\nChanged: **Cuts twice.** Once was not enough. → statement cuts\n'));
+    expect(told.delta![0].edits.flatMap((e) => e.lines.map((l) => l.facet))).not.toContain('in person');
+    expect(told.delta![0].unclaimed.filter((l) => l.facet === 'in person')).toHaveLength(3);
     // A commit that changed nothing beyond the plan is still glanced at once: its piece is a unit of the delta.
     expect(read([{ ...rename, files: [rename.files[0]], deleted: [], untagged: [] }]).delta).toMatchObject([{ name: '#cut', facets: [] }]);
     // The same commit of a piece that is no refactoring is read as any other, and the check refuses the line.
