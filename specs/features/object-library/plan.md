@@ -19,6 +19,8 @@ Changed: **The error of a server put in two models points at `ObjectLibrary` too
 
 To confirm: **`entries` lists the entries in name order.** The plan said no order. A library document stores its entries by class, so the order they were added in was lost on a load: three entries came back in another order. Name order is the same before a save and after its load, and the round-trip test now asserts it. The alternative: keep insertion order in memory, and say that a load gives class order. → commit edf3e0b7
 
+Changed: **`make` takes an optional `name`, the entry's by default.** Every server made from one entry had the entry's name, and a name set afterwards left an id drawn from the old one. The name enters the copied document before `with_fresh_ids` draws ids. Parts keep their entry names: no rule names a part after its owner. The how-to names its two servers; its pages are regenerated. One test is added. → test "under a name of its own"; commit 0a8412ec
+
 ## #entry-copy
 
 A copy is a save and a load in memory of the object and its parts, inputs only, each object under a fresh id.
