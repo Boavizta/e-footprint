@@ -13,6 +13,6 @@ questions in [`modeling_logic_roadmap.md`](modeling_logic_roadmap.md).
 ## object-library
 
 - 1 [object-library](features/object-library/)
-- 2 object-library-picking — the library moves into each model's document, before the next
-  release (`features/object-library/gates.md`, checklist item 1)
+- 2 [object-library-picking](features/object-library-picking/) — the library moves into each
+  model's document, before the next release
 - 2 **e-footprint-interface** object-library-picking

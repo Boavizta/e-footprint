@@ -1,0 +1,23 @@
+# Pick from an object library: the library inside its model
+
+The library's part of `object-library-picking`, a feature driven by [e-footprint-interface's spec](../../../../e-footprint-interface/specs/features/object-library-picking/spec.md): a library travels inside the model it serves, so that a file moves between a script and the interface with its libraries.
+
+## Problem
+
+A workspace file carries one library beside its systems, and a single-system file carries none. In the interface, a library belongs to a model: each model of a comparison has its own, and a downloaded model carries it. A file the interface writes holds its libraries where a script does not look for them, and a script's file opened in the interface would lose its library. The format is not released yet.
+
+## The change
+
+- A system's document can carry a library: a single-system file holds its model's library, and a workspace file holds one in each model that has one. Nothing sits beside the models any longer.
+- A library given once for a whole workspace file is written into every model, so a script that uses one library across a comparison never copies it by hand. Models can also be given different libraries, or none.
+- A model's library is read back from that model's document, in a single-system file and in a workspace file alike.
+- The how-to on reusing hardware across models teaches where a library sits and how to read it back.
+
+## Behavioral requirements
+
+- **library-outside-the-model** Loading a model from a document that carries a library builds none of the library's entries into the model.
+
+## Not doing
+
+- A library stored once for several models of a workspace file.
+- Reading a library from beside the models: that format was never released.

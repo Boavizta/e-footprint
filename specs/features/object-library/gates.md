@@ -40,7 +40,7 @@
    single-system file and in each model of a workspace file alike, and nothing sits beside
    `models`. A library given once to `workspace_to_json` is written into every model, so a script
    never duplicates it by hand. `#workspace-library` and the guide's last section are amended
-   before the next release, by e-footprint's plan of `object-library-picking`. The interface's
+   before the next release, as `features/object-library-picking/spec.md` says. The interface's
    spec stands.
 
 ## Post-run operations
