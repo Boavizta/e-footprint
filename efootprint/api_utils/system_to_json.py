@@ -275,7 +275,7 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
 
 
 def inputs_only_document(roots) -> dict:
-    """The roots and the objects their inputs reach, inputs only, stamped with the library version and with the
+    """The roots and the objects their inputs reach, inputs only, stamped with the efootprint version and with the
     Sources their values cite: no computed value and no calculation graph. An object linked to a root through a
     dict, such as the group that deploys an edge device, is left out."""
     built("object-library#entry-copy:inputs-only")
