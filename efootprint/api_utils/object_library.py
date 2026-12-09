@@ -5,6 +5,8 @@ from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.utils import css_escape
 from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
+from efootprint.core.hardware.edge.edge_device import EdgeDevice
+from efootprint.core.hardware.server_base import ServerBase
 from efootprint.narrate import built, planned
 
 
@@ -13,27 +15,31 @@ class ObjectLibrary:
     parts. Hardware enters and leaves by copy, so what a library holds is never part of a model."""
 
     def __init__(self, entries: list[ModelingObject] = ()):
-        planned("object-library#library:keep-entries",
-                "Adds each object given with `ObjectLibrary.add`, none by default; entries are kept privately, by "
-                "name.")
-        raise NotImplementedError("planned: object-library#library")
+        built("object-library#library:keep-entries")
+        self._entries = {}
+        for modeling_object in entries:
+            self.add(modeling_object)
 
     @property
     def entries(self) -> dict[str, str]:
-        planned("object-library#library:listing",
-                "Gives each entry's name with its class name, never the entry itself.")
-        raise NotImplementedError("planned: object-library#library")
+        """Each entry's name with its class name. The entries themselves are reached through ``make`` alone."""
+        built("object-library#library:listing")
+        return {name: entry.class_as_simple_str for name, entry in self._entries.items()}
 
     def add(self, modeling_object: ModelingObject) -> None:
-        planned("object-library#library:add",
-                "Refuses an object neither a server nor an edge device, then a name an entry has; else keeps "
-                "`_copied_entry` of it.")
-        raise NotImplementedError("planned: object-library#library")
+        """Keeps a copy of a server or an edge device, with its parts, under its name."""
+        built("object-library#library:add")
+        if not isinstance(modeling_object, (ServerBase, EdgeDevice)):
+            raise TypeError(f"{modeling_object.class_as_simple_str} {modeling_object.name!r} cannot be a library "
+                            f"entry: only servers and edge devices can.")
+        if modeling_object.name in self._entries:
+            raise ValueError(f"The library already has an entry named {modeling_object.name!r}.")
+        self._entries[modeling_object.name] = _copied_entry(modeling_object)
 
     def make(self, name: str) -> ModelingObject:
-        planned("object-library#library:make",
-                "Gives `_copied_entry` of the entry of that name: a new object, ready to be used in a model.")
-        raise NotImplementedError("planned: object-library#library")
+        """A new copy of the entry of that name, with its parts, ready to be used in a model."""
+        built("object-library#library:make")
+        return _copied_entry(self._entries[name])
 
 
 def _copied_entry(modeling_object: ModelingObject) -> ModelingObject:

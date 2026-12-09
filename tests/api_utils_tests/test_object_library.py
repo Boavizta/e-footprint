@@ -1,46 +1,93 @@
 import efootprint
+import pytest
 from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
-from efootprint.api_utils.object_library import _copied_entry
-from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY, inputs_only_document
+from efootprint.api_utils.json_to_system import load_system
+from efootprint.api_utils.object_library import ObjectLibrary, _copied_entry
+from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json
+from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
+from efootprint.core.hardware.edge.edge_storage import EdgeStorage
 from efootprint.constants.units import u
+from efootprint.core.hardware.gpu_server import GPUServer
+from efootprint.core.hardware.storage import Storage
 from tests.integration_tests.integration_edge_device_group_base_class import IntegrationEdgeDeviceGroupBaseClass
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 
-@planned_test("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
-              "`ObjectLibrary.make` share no object, storages included [independent-copies]")
+@titled("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
+        "`ObjectLibrary.make` share no object, storages included [independent-copies]")
 def test_an_entry_and_its_copies_share_no_object():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    server = system.servers[0]
+    library = ObjectLibrary([server])
+    entry = library._entries[server.name]
+    made = library.make(server.name)
+
+    objects = [server, server.storage, entry, entry.storage, made, made.storage]
+    assert len({id(obj) for obj in objects}) == len({obj.id for obj in objects}) == len(objects)
+
+    made.storage.data_storage_duration = SourceValue(7 * u.hours)
+    assert server.storage.data_storage_duration.value == 3 * u.hours
+    assert library.make(server.name).storage.data_storage_duration.value == 3 * u.hours
 
 
-@planned_test("object-library#library: `ObjectLibrary.add` refuses an object under a name an entry already "
-              "has, leaving the library unchanged [distinct-names]")
+@titled("object-library#library: `ObjectLibrary.add` refuses an object under a name an entry already "
+        "has, leaving the library unchanged [distinct-names]")
 def test_a_name_an_entry_has_is_refused():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    server = system.servers[0]
+    library = ObjectLibrary([server])
+    entry = library._entries[server.name]
+
+    with pytest.raises(ValueError, match=server.name):
+        library.add(GPUServer.from_defaults(server.name, storage=Storage.from_defaults("other storage")))
+
+    assert library.entries == {server.name: "Server"}
+    assert library._entries[server.name] is entry
 
 
 # Catches an entry listed under its base class, or the entry object itself handed out.
-@planned_test("object-library#library: `ObjectLibrary.entries` gives each entry's name with its own class name, a "
-              "`GPUServer` and an `EdgeComputer` included")
+@titled("object-library#library: `ObjectLibrary.entries` gives each entry's name with its own class name, a "
+        "`GPUServer` and an `EdgeComputer` included")
 def test_entries_give_each_name_with_its_class_name():
-    pass
+    library = ObjectLibrary([
+        GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU server storage")),
+        EdgeComputer.from_defaults("Edge computer", storage=EdgeStorage.from_defaults("Edge storage"))])
+
+    assert library.entries == {"GPU server": "GPUServer", "Edge computer": "EdgeComputer"}
 
 
 # Catches a lone part or a group kept as an entry, which the spec leaves out.
-@planned_test("object-library#library: `ObjectLibrary.add` refuses an object neither a server nor an edge device, a "
-              "storage alone among them, leaving the library unchanged")
+@titled("object-library#library: `ObjectLibrary.add` refuses an object neither a server nor an edge device, a "
+        "storage alone among them, leaving the library unchanged")
 def test_an_object_neither_a_server_nor_an_edge_device_is_refused():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary()
+
+    for modeling_object in (system.servers[0].storage, system.usage_patterns[0].network, system):
+        with pytest.raises(TypeError, match="only servers and edge devices"):
+            library.add(modeling_object)
+
+    assert library.entries == {}
 
 
 # Catches `with_fresh_ids` skipped, or a reference left under its old id: two copies sharing an id collide in a
 # model, since an object's hash is its id, and its save writes one of them.
-@planned_test("object-library#library: two servers made from one entry have ids of their own: a system using both "
-              "saves and loads both")
+@titled("object-library#library: two servers made from one entry have ids of their own: a system using both "
+        "saves and loads both")
 def test_two_servers_made_from_one_entry_share_a_model():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary([system.servers[0]])
+    first, second = library.make("Default server"), library.make("Default server")
+    job_1, job_2 = system.jobs
+    job_1.server = first
+    job_2.server = second
+
+    loaded = load_system(system_to_json(system))
+
+    assert first.id != second.id
+    assert {server.id for server in loaded.servers} == {first.id, second.id}
 
 
 @titled("object-library#entry-copy: an edge device in use is copied with its components, without the group "
