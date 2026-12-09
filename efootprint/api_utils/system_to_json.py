@@ -224,11 +224,16 @@ def collect_referenced_source_ids(serialized_blocks) -> set:
     return referenced
 
 
-def _sources_block(serialized_blocks, sources_by_id) -> dict:
-    """The Sources block of a document: each candidate source that a written value cites, by id order."""
-    referenced_source_ids = collect_referenced_source_ids(serialized_blocks)
-    return {source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
-            if source_id in referenced_source_ids}
+def with_sources_block(document, sources_by_id) -> dict:
+    """The stamped document with its Sources block right after the version stamp, before the class blocks: each
+    candidate source that a written value cites, by id order. A document whose values cite none comes back as is."""
+    referenced_source_ids = collect_referenced_source_ids(document)
+    sources_block = {source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
+                     if source_id in referenced_source_ids}
+    if not sources_block:
+        return document
+    return {"efootprint_version": document["efootprint_version"], "Sources": sources_block,
+            **{key: value for key, value in document.items() if key != "efootprint_version"}}
 
 
 def system_to_json(input_system, output_filepath=None, indent=4, save_computed_state=True):
@@ -257,12 +262,7 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
     narrate("The Sources block keeps only the sources a written value refers to, as "
             "`collect_referenced_source_ids` finds them: a computed value gets its provenance back when it "
             "recomputes.", lambda: {"candidate sources": len(sources_by_id)})
-    if sources_by_id:
-        sources_block = _sources_block(output_dict, sources_by_id)
-        if sources_block:
-            # Insert Sources block right after efootprint_version, before modeling-class blocks.
-            output_dict = {"efootprint_version": output_dict["efootprint_version"], "Sources": sources_block,
-                           **{k: v for k, v in output_dict.items() if k != "efootprint_version"}}
+    output_dict = with_sources_block(output_dict, sources_by_id)
 
     if save_computed_state:
         output_dict[CALCULATION_GRAPH_KEY] = calculation_graph_section(collected_objects)
@@ -279,19 +279,15 @@ def inputs_only_document(roots) -> dict:
     Sources their values cite: no computed value and no calculation graph. An object linked to a root through a
     dict, such as the group that deploys an edge device, is left out."""
     built("object-library#entry-copy:inputs-only")
-    blocks = {}
+    document = {"efootprint_version": efootprint.__version__}
     sources_by_id = {}
     # A queue handed in is never processed by the writer: the objects found through dict links wait in it, unwritten.
     dict_linked_objects = []
     dict_linked_object_ids = set()
     for root in roots:
         recursively_write_json_dict(
-            blocks, root, False, dict_linked_objects, dict_linked_object_ids, sources_by_id=sources_by_id)
-    sources_block = _sources_block(blocks, sources_by_id)
-    document = {"efootprint_version": efootprint.__version__}
-    if sources_block:
-        document["Sources"] = sources_block
-    return {**document, **blocks}
+            document, root, False, dict_linked_objects, dict_linked_object_ids, sources_by_id=sources_by_id)
+    return with_sources_block(document, sources_by_id)
 
 
 def workspace_to_json(systems, output_filepath=None, object_library=None):
