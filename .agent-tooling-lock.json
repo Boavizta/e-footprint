@@ -1,6 +1,6 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "6530e95704ca35ded647fa874251b834490675ee",
+  "commit": "a793888e28c24908903d1b5c1ae4a68cfd10cee0",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
@@ -24,7 +24,7 @@
     ".agents/skills/feature-archive/SKILL.md": "bb9a5b10303eb3d58afe66e051d2288c32bcb3c372ba647742be11082f8c30df",
     ".agents/skills/feature-implement/SKILL.md": "7264a19fd536e71461e30d5fae14787f8e9acf37b244890fb57075ad55259584",
     ".agents/skills/narrative-write/SKILL.md": "f99c5b9323f3e6adfb63a0af14e8cf7773eb05b0d5ac5096a78105e8fc3e828d",
-    ".agents/skills/spec-plan/SKILL.md": "e4bf47fbd2433ac769c1a50ab08ec3afc2301c9a41fdfa810f292c02198c626e",
+    ".agents/skills/spec-plan/SKILL.md": "2e23636fee4bec3787c1fcddc5353042c2abe5e983c57b437c35c7af722e17e4",
     ".agents/skills/spec-specify/SKILL.md": "f70d7da0e6aecf69bbff7c68da2059ec817bbfc39c22ed69768f151512a7e2f7",
     ".agents/skills/spec-tasks/SKILL.md": "7ec78e8e0c6aa3f2fda1c2e01d0bce1e2919709c83f47b9b3356af20d3f99cbc",
     ".agents/skills/task-implement/SKILL.md": "e13201528adac6e73f16212f7268e0392b672cc7e15f4746b2c3d4f88e07b40a",

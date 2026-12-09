@@ -121,6 +121,12 @@ This audits your reasoning. It is no section of `plan.md`.
   backticks.** This connects the new function to its caller; it does not require a narrative.
   An entry point nothing in the repository calls is named by the title of a planned test that
   calls it. A shell named by neither fails the check.
+- **A new file that holds no function is planned too**: a template, a script of another
+  language, a stylesheet. It is created at the plan, holding its site and nothing else: the tag
+  of a template, a comment that names its place elsewhere. Each piece that will write in the
+  file has its own site there, and the site of a control that calls a new entry point names it
+  in backticks. What loads the file (a script tag, an include) is a place of its own. The
+  check asks for none of this: a shell that renders or relies on a file no place names passes.
 - **On code that runs, a site is a call.** A comment is for a type, a schema, a migration, a doc.
   No test crosses a comment, so no narrative shows it and no test reaches it.
   Two exceptions: new code the product would reach were it a shell (a hook found by its name, an
