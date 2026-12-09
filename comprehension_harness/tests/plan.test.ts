@@ -1453,7 +1453,7 @@ describe('a plan being implemented', () => {
       commit('2222222233', ['save'], { files: [file] }),
     ]);
     expect(plan.delta!.map((d) => [d.name, d.facets])).toEqual([
-      ['#cut', [{ facet: 'unplanned', added: ['file src/generated.md — changed, and no place of the plan names it'], removed: [] }]],
+      ['#cut', [{ facet: 'unplanned', added: ['file src/generated.md — changed by 11111111, and no place of the plan names it'], removed: [] }]],
     ]);
   });
 
@@ -1647,7 +1647,7 @@ describe('a plan being implemented', () => {
       deleted: [{ file: 'tests/x.test.ts', title: 'the old cut' }],
     });
     const plan = now(built, [beyond]);
-    expect(plan.delta).toMatchObject([{ name: '#cut', reason: 'needed', facets: [{ facet: 'unplanned', added: ['test tests/x.test.ts — deleted, and the plan removed no such test: the old cut', 'file src/other.ts — changed, and no place of the plan names it'], removed: [] }] }]);
+    expect(plan.delta).toMatchObject([{ name: '#cut', reason: 'needed', facets: [{ facet: 'unplanned', added: ['test tests/x.test.ts — deleted, and the plan removed no such test: the old cut', 'file src/other.ts — changed by 11111111, and no place of the plan names it'], removed: [] }] }]);
     expect(findings(plan).failures).toHaveLength(1);
     const two = MD.replace('The reader cuts.\n', 'The reader cuts.\n\nChanged: **The old cut test goes.** The reference case holds it. → test "the old cut"\n\nChanged: **`other` gains the field.** Its literal is typed. → code src/other.ts\n');
     const told = now(built, [beyond], two);

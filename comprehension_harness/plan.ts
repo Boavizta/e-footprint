@@ -1835,7 +1835,8 @@ export function filesNamed(snapshot: PlanSnapshot): Set<string> {
  *
  *  - a test deleted with nothing planned on it, and a file of the product's code that no place of the plan
  *    names (`named`: the approved plan's and the plan's as it stands) — under the first piece the commit names.
- *    A file is reported once, at its first commit, so later refreshes do not ask another piece to explain it;
+ *    A file is reported once, at its first commit, which its line names, so later refreshes do not ask another
+ *    piece to explain it;
  *  - a place the approval held and the code no longer holds, in a file the piece's commits touched, where
  *    nothing was written: its planned line was taken off and that is all. The approval holds the clause, git
  *    what was written: neither alone tells a place built from a place dropped. A place in a function is read
@@ -1863,7 +1864,7 @@ export function unplannedLines(commits: PieceCommit[], named: ReadonlySet<string
     for (const d of c.deleted) add(c.pieces[0], `test ${d.file} — deleted, and the plan removed no such test: ${d.title}`);
     for (const f of c.files) if (layout.isProduct(f.file) && !named.has(f.file) && !reportedFiles.has(f.file)) {
       reportedFiles.add(f.file);
-      add(c.pieces[0], `file ${f.file} — ${f.line === null ? 'deleted' : 'changed'}, and no place of the plan names it`);
+      add(c.pieces[0], `file ${f.file} — ${f.line === null ? 'deleted' : 'changed'} by ${c.sha.slice(0, 8)}, and no place of the plan names it`);
     }
   }
   for (const piece of pieces) {

@@ -444,9 +444,13 @@ describe('a piece that is new since the approval', () => {
 
   it('keeps on both pages what its commits did beyond the plan', () => {
     const { plan, index, delta } = joined();
-    delta.unclaimed.push({ facet: UNPLANNED, sign: '+', text: 'file shop/other.py — changed, and no place of the plan names it' });
+    plan.commits.push({ sha: '1111111122', subject: 'refund lands', pieces: ['refund-to-card'], sinceApproval: true, files: [{ file: 'shop/other.py', added: 2, removed: 1, line: 7 }], untagged: [], deleted: [], planned: [] });
+    delta.unclaimed.push({ facet: UNPLANNED, sign: '+', text: 'file shop/other.py — changed by 11111111, and no place of the plan names it' });
     expect(rows(card(renderPlanPage(plan, [], [], index)))).toEqual(['file']);
-    expect(rows(card(renderDeliveryPage(plan, [], index)))).toContain('file');
+    const delivery = card(renderDeliveryPage(plan, [], index));
+    expect(rows(delivery)).toContain('file');
+    // The commit it names opens what that commit changed in the file.
+    expect(delivery).toContain('changed by <a class="csha" href="vscode://local.plan-review-links/commit?sha=1111111122&amp;file=shop%2Fother.py&amp;line=7"');
   });
 
   it('keeps on both pages the lines that several edits leave unnamed', () => {

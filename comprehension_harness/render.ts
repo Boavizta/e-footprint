@@ -2388,7 +2388,7 @@ const commentKind = (file: string, removes: boolean) => (removes ? 'test goes' :
  * approved and is no longer in the plan; a `−` and a `+` at the same place are one rewording, drawn `was` then
  * `now`. Each row opens with what the line is (`code`: a place the feature changes; `test to write`, `test
  * written`, `test changes`, `test goes`; `statement`, `reason`; `file`, a file a commit changed that no place
- * of the plan names). A line the plan still holds is drawn from its place: the file
+ * of the plan names). The commit a line names opens what it changed in the line's file. A line the plan still holds is drawn from its place: the file
  * and line as a link, the function, the clause's symbols. A line that is gone is its text.
  */
 function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>, plan: Plan, index: SourceIndex, moved = false): string {
@@ -2398,6 +2398,13 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
   const fn = (f: string, name: string) => {
     const at = functionPlace(index, f, name);
     return at ? srcLink(at.file, at.line, at.column, name) : `<code>${esc(name)}</code>`;
+  };
+  // The commit a line names (`by <sha>`), as a link to what it changed in the line's file.
+  const byCommit = (text: string, f: string, draw: (t: string) => string) => {
+    const m = /^(.* by )([0-9a-f]{8})\b(.*)$/.exec(text);
+    const c = m ? plan.commits.find((x) => x.sha.startsWith(m[2])) : undefined;
+    if (!m || !c) return draw(text);
+    return `${draw(m[1])}<a class="csha" href="${commitFileHref(c, f)}" title="${esc(f)}: open what the commit changed in it in VS Code — in a terminal: git show ${m[2]} -- ${esc(f)}"><code>${m[2]}</code></a>${draw(m[3])}`;
   };
   const tag = (change: string) => (change === 'added' ? ' <span class="badge">new function</span>' : change === 'removed' ? ' <span class="badge">deleted</span>' : '');
   interface Row { sign: '+' | '−'; kind: string; html: string; at: string }
@@ -2441,9 +2448,9 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
     if (beside) return { sign, kind: 'at no place', at: `${BESIDE} ${line}`, html: `${file(beside[2])}${beside[3] ? ` in ${fn(beside[2], beside[3])}` : ''} — ${inline(beside[4])}` };
     // What a commit reviewed in person changed beyond the plan: read in its diff, answered once for the commit.
     const glanced = /^(file|test) (\S+) — (.*)$/.exec(facet === IN_PERSON ? line : '');
-    if (glanced) return { sign, kind: 'in person', at: `${IN_PERSON} ${line}`, html: `${file(glanced[2])} — ${esc(glanced[3])}` };
+    if (glanced) return { sign, kind: 'in person', at: `${IN_PERSON} ${line}`, html: `${file(glanced[2])} — ${byCommit(glanced[3], glanced[2], esc)}` };
     const beyond = /^(file|test|place) (\S+) — (.*)$/.exec(facet === UNPLANNED ? line : '');
-    if (beyond) return { sign, kind: beyond[1] === 'test' ? 'test goes' : beyond[1] === 'place' ? 'not built' : 'file', at: `${UNPLANNED} ${line}`, html: `${file(beyond[2])} — ${inline(beyond[3])}` };
+    if (beyond) return { sign, kind: beyond[1] === 'test' ? 'test goes' : beyond[1] === 'place' ? 'not built' : 'file', at: `${UNPLANNED} ${line}`, html: `${file(beyond[2])} — ${byCommit(beyond[3], beyond[2], inline)}` };
     return { sign, kind: LINE_KIND[facet] ?? facet, at: facet, html: inline(line) };
   };
   const rows = lines.map((l) => row(l.facet, l.text, l.sign));
@@ -2721,6 +2728,13 @@ function commitBlocksHtml(commits: PieceCommit[], plan: Plan, home: string | nul
   }).join('');
 }
 
+/** What `c` changed in `file`, opened in the editor at the first line it changed: the `commit` route of the
+ *  plan-review-links extension, scoped by `file`. */
+function commitFileHref(c: PieceCommit, file: string): string {
+  const line = c.files.find((x) => x.file === file)?.line ?? null;
+  return `vscode://local.plan-review-links/commit?sha=${c.sha}&amp;file=${encodeURIComponent(file)}${line === null ? '' : `&amp;line=${line}`}`;
+}
+
 /** One commit: its hash, which opens it in the editor with every file it changed in one diff (the `commit`
  *  route of the plan-review-links extension, which finds the commit in the open workspace), its subject, the
  *  pieces it names beside `home`, the piece it is listed for, and its files. */
@@ -2728,8 +2742,7 @@ function commitRowHtml(c: PieceCommit, plan: Plan, home: string | null): string 
   const named = filesNamed(plan.snapshot);
   const product = (f: string) => layout.isProduct(f);
   const short = c.sha.slice(0, 8);
-  // A file opens as this commit changed it, at the first line it changed: the `commit` route, scoped by `file`.
-  const fileLink = (x: PieceCommit['files'][number]) => `<a class="src" href="vscode://local.plan-review-links/commit?sha=${c.sha}&amp;file=${encodeURIComponent(x.file)}${x.line === null ? '' : `&amp;line=${x.line}`}" title="${esc(x.file)}: open what the commit changed in it in VS Code — in a terminal: git show ${short} -- ${esc(x.file)}">${x.line === null ? `<s>${esc(basename(x.file))}</s>` : `${esc(basename(x.file))}:${x.line}`}</a>`;
+  const fileLink = (x: PieceCommit['files'][number]) => `<a class="src" href="${commitFileHref(c, x.file)}" title="${esc(x.file)}: open what the commit changed in it in VS Code — in a terminal: git show ${short} -- ${esc(x.file)}">${x.line === null ? `<s>${esc(basename(x.file))}</s>` : `${esc(basename(x.file))}:${x.line}`}</a>`;
   const fileHtml = (x: PieceCommit['files'][number]) => `<span class="cfile">${fileLink(x)} <small>+${x.added} −${x.removed}${product(x.file) && !named.has(x.file) ? ' · no place of the plan names it' : ''}</small></span>`;
   const files = [...c.files].sort((a, b) => Number(product(b.file)) - Number(product(a.file)));
   const list = files.map(fileHtml).join('');
