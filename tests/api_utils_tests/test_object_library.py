@@ -17,6 +17,7 @@ from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
 from efootprint.core.hardware.edge.edge_storage import EdgeStorage
 from efootprint.constants.units import u
 from efootprint.core.hardware.gpu_server import GPUServer
+from efootprint.core.hardware.server import Server
 from efootprint.core.hardware.storage import Storage
 from tests.integration_tests.integration_edge_device_group_base_class import IntegrationEdgeDeviceGroupBaseClass
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
@@ -168,15 +169,18 @@ def test_the_document_of_a_server_in_use_holds_its_inputs_alone():
 @titled("object-library#library-file: a library written by `object_library_to_json` comes back from "
         "`load_object_library` with the same `ObjectLibrary.entries`")
 def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
+    # Added in an order that is neither name order nor the loader's class order (edge computers before servers).
     library = ObjectLibrary([
-        GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU server storage")),
-        EdgeComputer.from_defaults("Edge computer", storage=EdgeStorage.from_defaults("Edge storage"))])
+        GPUServer.from_defaults("Inference server", storage=Storage.from_defaults("Inference server storage")),
+        EdgeComputer.from_defaults("Checkout kiosk", storage=EdgeStorage.from_defaults("Checkout kiosk storage")),
+        Server.from_defaults("Application server", storage=Storage.from_defaults("Application server storage"))])
     output_filepath = tmp_path / "library.json"
 
     object_library_to_json(library, output_filepath=output_filepath)
     loaded = load_object_library(json.loads(output_filepath.read_text()))
 
-    assert loaded.entries == library.entries
+    assert list(loaded.entries.items()) == list(library.entries.items()) == [
+        ("Application server", "Server"), ("Checkout kiosk", "EdgeComputer"), ("Inference server", "GPUServer")]
 
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.

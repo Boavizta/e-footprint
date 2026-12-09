@@ -24,9 +24,10 @@ class ObjectLibrary:
 
     @property
     def entries(self) -> dict[str, str]:
-        """Each entry's name with its class name. The entries themselves are reached through ``make`` alone."""
+        """Each entry's name with its class name, in name order, so a library lists the same before a save and
+        after its load. The entries themselves are reached through ``make`` alone."""
         built("object-library#library:listing")
-        return {name: entry.class_as_simple_str for name, entry in self._entries.items()}
+        return {name: self._entries[name].class_as_simple_str for name in sorted(self._entries)}
 
     def add(self, modeling_object: ModelingObject) -> None:
         """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
