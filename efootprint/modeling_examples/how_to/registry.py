@@ -113,8 +113,6 @@ HOW_TO_GUIDES: tuple[HowToGuide, ...] = (
                doc_path="smart_building.md", example_id="smart_building"),
     HowToGuide(id="attributing_footprint", name="How to attribute a footprint",
                doc_path="attributing_footprint.md", source_path=HERE / "_authoring" / "attributing_footprint.py"),
-
-    # @planned object-library#guide
-    # "How to reuse hardware across models", id reusing_hardware, with its own source in _authoring; also in the
-    # mkdocs nav under How-to guides.
+    HowToGuide(id="reusing_hardware", name="How to reuse hardware across models",
+               doc_path="reusing_hardware.md", source_path=HERE / "_authoring" / "reusing_hardware.py"),
 )

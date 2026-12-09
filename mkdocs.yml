@@ -64,6 +64,7 @@ nav:
     - How to model serverless workloads: serverless_modeling.md
     - How to model server to server interaction: server_to_server_interaction.md
     - How to attribute a footprint: attributing_footprint.md
+    - How to reuse hardware across models: reusing_hardware.md
 - e-footprint objects reference:
   - How to read the object reference: object_reference.md
   - Timeseries builders:

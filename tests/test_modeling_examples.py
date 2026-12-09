@@ -259,7 +259,7 @@ for example in examples:
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
 guides = list_how_to_guides()
-assert len(guides) == 8
+assert len(guides) == 9
 attribution = next(guide for guide in guides if guide.id == "attributing_footprint")
 assert attribution.example_id is None
 assert pathlib.Path(sys.argv[1]) in attribution.source_path.parents
