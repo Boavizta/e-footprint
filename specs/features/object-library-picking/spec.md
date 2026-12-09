@@ -16,6 +16,7 @@ A workspace file carries one library beside its systems, and a single-system fil
 ## Behavioral requirements
 
 - **library-outside-the-model** Loading a model from a document that carries a library builds none of the library's entries into the model.
+- **model-files-refused** Loading a library from a workspace file is refused, as from a single-system file, with an error a caller tells apart from a damaged file: it says the file holds models, not a library. Today a workspace file gives an empty library in silence.
 
 ## Not doing
 
