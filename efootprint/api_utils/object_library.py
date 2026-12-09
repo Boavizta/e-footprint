@@ -7,7 +7,7 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import built
+from efootprint.narrate import built, narrate, planned
 
 
 class ObjectLibrary:
@@ -31,6 +31,9 @@ class ObjectLibrary:
         """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
         document holds (``ALL_EFOOTPRINT_CLASSES``), since the copy is a save and a load."""
         built("object-library#library:add")
+        narrate.planned("hardware-library:add", "The library keeps a copy of the server under its name, its storage "
+                        "included: **hardware enters a library by copy alone**, so an entry is never part of a "
+                        "model and no edit of the model reaches it.")
         self._refuse_unless_new_entry(modeling_object)
         self._entries[modeling_object.name] = _copied_entry(modeling_object)
 
@@ -45,12 +48,18 @@ class ObjectLibrary:
     def make(self, name: str) -> ModelingObject:
         """A new copy of the entry of that name, with its parts, ready to be used in a model."""
         built("object-library#library:make")
+        narrate.planned("hardware-library:make", "The entry is copied again for the other model, under ids of its "
+                        "own: **two servers made from one entry can share a model**, since an object's hash is its "
+                        "id, and the entry stays as it was.")
         return _copied_entry(self._entries[name])
 
 
 def _copied_entry(modeling_object: ModelingObject) -> ModelingObject:
     """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id."""
     built("object-library#entry-copy:copy")
+    narrate.planned("hardware-library:copy", "The copy is an inputs-only document of the object and what its inputs "
+                    "reach, each object renamed by `with_fresh_ids`, then loaded by `load_system_document`: **each "
+                    "value keeps its source, confidence and comment, and no computed value travels**.")
     document, new_ids = with_fresh_ids(inputs_only_document([modeling_object]))
     _, flat_obj_dict, _ = load_system_document(document)
     return flat_obj_dict[new_ids[modeling_object.id]]
@@ -88,6 +97,9 @@ def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=
     """The library document: `inputs_only_document` of every entry in name order, the shape of a system document
     without System. Written to ``output_filepath`` when one is given."""
     built("object-library#library-file:save")
+    narrate.planned("hardware-library:save", "The library document is a system document without System: its "
+                    "entries' inputs in name order, stamped with the version. **An entry has no usage, so no "
+                    "computed value and no calculation graph is written.**")
     document = inputs_only_document(library._entries[name] for name in library.entries)
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
@@ -102,9 +114,15 @@ def load_object_library(document: dict) -> ObjectLibrary:
     holds a System is a model's file and is refused: its hardware would stay part of the model the load builds."""
     built("object-library#library-file:load")
     if "System" in document:
+        planned("object-library#library-narrative:refusal", "The refusal of a model's file is told as a step: its "
+                "hardware would stay part of the model the load builds.")
         raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
                          "model's hardware in a library, load the model with load_system and give its servers or "
                          "edge devices to ObjectLibrary.add, which keeps a copy of each.")
+    narrate.planned("hardware-library:load", "The document is loaded by `load_system_document`, upgraded by the "
+                    "system handlers when of an earlier version, and the servers and edge devices it builds become "
+                    "the entries under the document's ids: **copied no further, since nothing else holds them**, so "
+                    "a library saved back is the document it was loaded from.")
     _, flat_obj_dict, _ = load_system_document(document)
     library = ObjectLibrary()
     for modeling_object in flat_obj_dict.values():

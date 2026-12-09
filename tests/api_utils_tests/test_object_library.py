@@ -25,6 +25,8 @@ from tests.integration_tests.integration_simple_system_base_class import Integra
 API_UTILS_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
+# @planned.remove object-library#library-narrative
+# This test goes: the narrative case "a server reused in another model through a workspace file's library" holds it, planned.
 @titled("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
         "`ObjectLibrary.make` share no object, storages included [independent-copies]")
 def test_an_entry_and_its_copies_share_no_object():
@@ -95,6 +97,9 @@ def test_a_server_of_a_class_no_document_holds_is_refused():
 
     assert library.entries == {}
 
+
+# @planned.remove object-library#library-narrative
+# This test goes: the narrative case "a server reused in another model through a workspace file's library" holds it, planned.
 
 # Catches `with_fresh_ids` skipped, or a reference left under its old id: two copies sharing an id collide in a
 # model, since an object's hash is its id, and its save writes one of them.
@@ -188,6 +193,9 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
     assert json.dumps(saved_again, indent=4) == saved_text
 
 
+# @planned.remove object-library#library-narrative
+# This test goes: the narrative case "`load_object_library` refuses a model's file" holds it, planned.
+
 # Catches entries that are part of a model: a load keeps what it builds, and a model's file builds its servers in use.
 @titled("object-library#library-file: `load_object_library` refuses a model's file, a document that holds a System")
 def test_a_models_file_is_refused():
@@ -196,6 +204,9 @@ def test_a_models_file_is_refused():
     with pytest.raises(ValueError, match="model's file.*ObjectLibrary.add"):
         load_object_library(system_to_json(system))
 
+
+# @planned.remove object-library#library-narrative
+# This test goes: the narrative case "a library document of an earlier major version loads upgraded" holds it, planned.
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the

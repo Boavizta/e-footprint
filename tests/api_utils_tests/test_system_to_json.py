@@ -53,6 +53,9 @@ def test_systems_saved_to_one_file_load_back_in_their_order():
                for loaded in loaded_systems)
 
 
+# @planned.remove object-library#library-narrative
+# This test goes: the narrative case "a server reused in another model through a workspace file's library" holds it, planned.
+
 # Catches the library written under a key other than the one the interface reads, and `load_systems` tripping on it.
 @titled("object-library#workspace-library: `workspace_to_json` writes a library under an object_library key "
         "beside models, and `load_systems` still gives the systems alone")

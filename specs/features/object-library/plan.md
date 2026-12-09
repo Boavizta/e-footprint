@@ -93,8 +93,24 @@ Changed: **The guide's generated reading, `how_to/reusing_hardware.md`, is commi
 
 To confirm: **The guide makes the edge device from the library once and prints its storage; only the server goes into two models.** The approved clause had both made into two models. The server shows the reuse, with a value edited in one model and unchanged in the other; the gateway shows that an entry comes with its parts. The alternative: two edge models built from the gateway too, which matches the clause to the letter and about doubles the page. → commit a757d217; commit fa5ccb39
 
+## #library-narrative
+
+Kind: refactoring
+
+The persistence page's account of library documents becomes the narrative "Hardware is kept in a library and
+reused in another model", and the five tests its cases hold go.
+
+The section tells by hand the steps of a flow the code runs: the rename already had to edit it. Each reason
+moves to the step a contributor reads before changing it; the handlers' rule already stands beside them. The
+feature does not depend on it; it comes now, so the archive strips no library prose.
+
+Confirmed: **The library's flow is told by a narrative, and the persistence page keeps no prose about libraries.**
+
+Changed: **A refactoring piece joins the plan: the library documents section of the persistence page becomes a narrative.** The approved plan wrote that section by hand. Reviewing the rename's edit of it, the reviewer asked for the port the method proposes for a page that tells a flow, and for the tests the narrative's cases make redundant to go.
+
 ## Delivery
 
 - **workspace-rename** (easy) #workspace-rename — First, so the library key lands in a function named for workspaces. A rename through the callers, the tests and the two tutorial sources, then `python -m docs_sources.doc_utils.modeling_examples convert` regenerates the pages built from them.
 - **library** #entry-copy #library #library-file #workspace-library — The library and its files: a copy is a save and a load, and both files are those documents. Copying comes first, since `add` and `make` are built on it; saving needs the library, the workspace key its file.
 - **guide** #guide — Last, once the API it teaches stands, since its source runs with the suite. The presentations are converted, then the published documentation's command runs: the guide and its nav entry change what it publishes.
+- **library-narrative** #library-narrative — Last, once the API it tells and the guide stand. The narrative is written from the library as built, then the page's prose and the tests its cases hold go.
