@@ -49,6 +49,12 @@
   Confirmed by a run of the reviewer of lot `library`: its save loads nothing. It was so before
   the delivery. The lot changed only this: `ObjectLibrary.add` refuses it with a clear error
   (`plan.md` § `#library`). Register it or retire it: yours to say.
+- **The published pages print the library's INFO log line with the build's timestamp**
+  ("2026-12-09 13:37:57,011 - INFO - 1 changes affected 3 reactive slots…"): on
+  `reusing_hardware`, `tutorial`, `tutorial_edge`, `genai_video` and `ai_chatbot`. Seen on the
+  built site by the reviewer of lot `guide`. Executing the docs does not silence the efootprint
+  logger (`docs_sources/doc_utils/modeling_examples.py`). It was so before the delivery, which
+  adds one page that shows it.
 
 ## Leads for the global review
 
@@ -84,6 +90,17 @@ Lot `library`:
   — the comment and the upgrade test on the committed version-27 library document are what
   holds, for whoever writes the next handler, that a handler skips a class block a document
   lacks.
+
+Lot `guide`:
+
+- `efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py:83` — the guide prints
+  `total_footprint.sum().display_quantity`, "543.0 kilogram", as `genai_video` does;
+  `smart_building` and `attributing_footprint` show "kg CO₂e". One wording across the guides?
+- `tests/test_modeling_examples.py:261` — `assert len(guides) == 9`, a bare count every new guide
+  bumps, run only under `-m packaging`.
+- `efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py:117-137` — the guide does
+  not say the interface opens a workspace file that carries a library: right until the
+  interface's `object-library-picking` lands.
 
 ## End-of-run gate
 

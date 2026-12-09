@@ -75,6 +75,10 @@ fails it. The agent guide lists every registered how-to, so it reaches agents wi
 `modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its
 scope.
 
+Changed: **The guide's generated reading, `how_to/reusing_hardware.md`, is committed beside its source.** The plan named the source and the registry entry alone. `convert` writes the reading from the source, as for every how-to, and the published page is built from it: a file under `efootprint/` that no place of the plan names. Nothing in it is written by hand. → commit a757d217
+
+To confirm: **The guide makes the edge device from the library once and prints its storage; only the server goes into two models.** The approved clause had both made into two models. The server shows the reuse, with a value edited in one model and unchanged in the other; the gateway shows that an entry comes with its parts. The alternative: two edge models built from the gateway too, which matches the clause to the letter and about doubles the page. → commit a757d217; commit fa5ccb39
+
 ## Delivery
 
 - **workspace-rename** (easy) #workspace-rename — First, so the library key lands in a function named for workspaces. A rename through the callers, the tests and the two tutorial sources, then `python -m docs_sources.doc_utils.modeling_examples convert` regenerates the pages built from them.
