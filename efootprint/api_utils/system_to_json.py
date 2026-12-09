@@ -30,6 +30,8 @@ def recursively_write_json_dict(
         output_dict, mod_obj, save_computed_state, deferred_linked_objects=None,
         deferred_linked_object_ids=None, is_processing_deferred_links=False, sources_by_id=None,
         collected_objects=None):
+    # Only the call that created the queue writes the objects found through dict links. A caller that hands in its
+    # own queue gets them back in it, unwritten: `inputs_only_document` relies on that to leave them out.
     owns_deferred_queue = deferred_linked_objects is None
     if deferred_linked_objects is None:
         deferred_linked_objects = []
@@ -276,8 +278,10 @@ def inputs_only_document(roots) -> dict:
     sources_by_id = {}
     # A queue handed in is never processed by the writer: the objects found through dict links wait in it, unwritten.
     dict_linked_objects = []
+    dict_linked_object_ids = set()
     for root in roots:
-        recursively_write_json_dict(blocks, root, False, dict_linked_objects, set(), sources_by_id=sources_by_id)
+        recursively_write_json_dict(
+            blocks, root, False, dict_linked_objects, dict_linked_object_ids, sources_by_id=sources_by_id)
     referenced_source_ids = collect_referenced_source_ids(blocks)
     sources_block = {
         source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
