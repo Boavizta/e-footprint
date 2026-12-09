@@ -362,10 +362,10 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 #
 # The single-model file contains inputs only by default. These are enough to load
 # the model and calculate results. Set `include_calculated_values = True` to also
-# save complete calculated snapshots of both models. Otherwise, comparison files
+# save complete calculated snapshots of both models. Otherwise, workspace files
 # include the calculated results already available on each model.
 #
-# Open the single-model file to inspect or edit one scenario, or the comparison
+# Open the single-model file to inspect or edit one scenario, or the workspace
 # file to examine the change side by side.
 # In Python, `load_system` returns the single `System`; `load_systems` returns the
 # comparison systems in file order, with the reference first. Use
