@@ -34,7 +34,8 @@
  * with no runtime line, both in file order.
  *
  * Ownership: each rule of `spec.md` § "Behavioral requirements" opens with a slug, and the one test that owns it
- * ends its title with `[slug]`. `findings` fails a `[slug]` that names no rule and a rule with two owners; a
+ * ends its title with `[slug]`, unless an `@planned.remove` comment stands on it: the planned case that holds it
+ * instead owns the rule. `findings` fails a `[slug]` that names no rule and a rule with two owners; a
  * rule with no owner is listed. A rule the plan gives no test is waived in `plan.md` § "Rules no test holds",
  * with the reason; it then has no owner, and a rule with both fails.
  */
@@ -2245,7 +2246,10 @@ export function assemblePlans(input: PlanInput): Plan[] {
 
     const todos = [...bySlug.values()].flatMap((s) => s.todos).sort(byPlace);
     const waivers = doc?.waivers ?? [];
-    const rules = docs.spec ? rulesOf(docs.spec.intent, docs.spec.file).map((r) => ({ ...r, owners: todos.filter((t) => t.rule === r.slug), waiver: waivers.find((w) => w.rule === r.slug) ?? null })) : [];
+    // A written test a comment of the plan removes owns no rule: the planned case that holds it instead does.
+    const going = new Set([...bySlug.values()].flatMap((s) => s.statics).filter((x) => x.removes && x.on !== null).map((x) => x.on));
+    const owns = (t: PlanTodo) => !going.has(`test "${t.feature}#${t.slug}: ${t.title}${t.rule ? ` [${t.rule}]` : ''}"`);
+    const rules = docs.spec ? rulesOf(docs.spec.intent, docs.spec.file).map((r) => ({ ...r, owners: todos.filter((t) => t.rule === r.slug && owns(t)), waiver: waivers.find((w) => w.rule === r.slug) ?? null })) : [];
     const pieces = groups.flatMap((g) => g.pieces);
     const journeyCases = (input.journeyCases ?? []).filter((c) => c.feature === feature).sort(byPlace);
     // A piece the approved plan holds is still one once its last site is implemented: its section and its lot

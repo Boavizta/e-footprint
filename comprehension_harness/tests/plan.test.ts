@@ -350,6 +350,14 @@ describe('assemblePlans', () => {
     expect(info.some((line) => line.includes('owned-once'))).toBe(false);
   });
 
+  it('gives a rule to the planned case that holds it, not to the written test a comment of the plan removes', () => {
+    const written = { ...todo('save', 'tests/domain/save.test.ts', 4, 'owned-twice'), written: true };
+    const goes = { ...comment('save', 'tests/domain/save.test.ts', 2, true), on: 'test "demo#save: save is tested [owned-twice]"' };
+    const [plan] = assemble({ docs: docs(null), statics: [goes], todos: [todo('cut', 'tests/narratives/review.test.tsx', 11, 'owned-twice', 'narrative'), written] });
+    expect(plan.rules.find((r) => r.slug === 'owned-twice')!.owners.map((o) => `${o.file}:${o.line}`)).toEqual(['tests/narratives/review.test.tsx:11']);
+    expect(findings(plan).failures.filter((f) => f.includes('owners'))).toEqual([]);
+  });
+
   it('a rule waived in plan.md needs no owner; a waiver and a test together fail, and so does a waiver of no rule', () => {
     const md = '# P\n\n## Rules no test holds\n\n- **owned-by-none** True by the order of the code: the cut is made before the read.\n- **owned-once** To confirm: A test would restate the code.\n- **ghost-rule** Names nothing.\n';
     const [plan] = assemble({

@@ -125,7 +125,7 @@ comment that names its place, where the code will stand.
 
 An existing test that changes carries an `@planned` comment. One a planned case now holds carries
 an `@planned.remove` comment naming the holder, and says "planned" when the holder is not written
-yet. An existing case extended is a planned test beside it, under a comment saying which case it
+yet. A rule the removed test owned is the holder's from then on. An existing case extended is a planned test beside it, under a comment saying which case it
 is and that no case is added.
 
 ## A bug
