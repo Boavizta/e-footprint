@@ -1,6 +1,11 @@
 """The object library: reference servers and edge devices kept apart from any model, copied in and out of it."""
+import uuid
+
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
-from efootprint.narrate import planned
+from efootprint.abstract_modeling_classes.utils import css_escape
+from efootprint.api_utils.json_to_system import load_system_document
+from efootprint.api_utils.system_to_json import inputs_only_document
+from efootprint.narrate import built, planned
 
 
 class ObjectLibrary:
@@ -32,17 +37,41 @@ class ObjectLibrary:
 
 
 def _copied_entry(modeling_object: ModelingObject) -> ModelingObject:
-    planned("object-library#entry-copy:copy",
-            "Loads `inputs_only_document` of the object, rewritten by `with_fresh_ids`, with `load_system_document`, "
-            "and returns the built object under the original's new id.")
-    raise NotImplementedError("planned: object-library#entry-copy")
+    """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id."""
+    built("object-library#entry-copy:copy")
+    document, new_ids = with_fresh_ids(inputs_only_document([modeling_object]))
+    _, flat_obj_dict, _ = load_system_document(document)
+    return flat_obj_dict[new_ids[modeling_object.id]]
 
 
 def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
-    planned("object-library#entry-copy:fresh-ids",
-            "Gives each object a new id: block key, id field and every reference. Returns the document and the "
-            "map from old ids to new.")
-    raise NotImplementedError("planned: object-library#entry-copy")
+    """The document with a new id for each object, in its block key, its id field and every reference the loader
+    reads (a string attribute, a list of ids, the keys of an input dict), and the map from old ids to new."""
+    built("object-library#entry-copy:fresh-ids")
+    class_blocks = {key: block for key, block in document.items() if key not in ("efootprint_version", "Sources")}
+    new_ids = {}
+    for block in class_blocks.values():
+        for old_id, object_dict in block.items():
+            suffix = str(uuid.uuid4())[:12]
+            new_ids[old_id] = f"{css_escape(object_dict['name'])}-{suffix}" if ModelingObject._use_name_as_id \
+                else suffix
+
+    def renamed_attribute(attr_key, attr_value):
+        if attr_key == "id" or (attr_key != "name" and isinstance(attr_value, str)):
+            return new_ids.get(attr_value, attr_value)
+        if isinstance(attr_value, list):
+            return [new_ids.get(elt, elt) for elt in attr_value]
+        if isinstance(attr_value, dict) and "label" not in attr_value:
+            return {new_ids.get(key, key): value for key, value in attr_value.items()}
+        return attr_value
+
+    renamed_document = {key: value for key, value in document.items() if key not in class_blocks}
+    for class_key, block in class_blocks.items():
+        renamed_document[class_key] = {
+            new_ids[old_id]: {attr_key: renamed_attribute(attr_key, attr_value)
+                              for attr_key, attr_value in object_dict.items()}
+            for old_id, object_dict in block.items()}
+    return renamed_document, new_ids
 
 
 def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=4) -> dict:

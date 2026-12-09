@@ -268,10 +268,24 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
 
 
 def inputs_only_document(roots) -> dict:
-    planned("object-library#entry-copy:inputs-only",
-            "Writes the roots and what their inputs reach, inputs only, stamped and with their Sources: never an "
-            "object linked to them through a dict.")
-    raise NotImplementedError("planned: object-library#entry-copy")
+    """The roots and the objects their inputs reach, inputs only, stamped with the library version and with the
+    Sources their values cite: no computed value and no calculation graph. An object linked to a root through a
+    dict, such as the group that deploys an edge device, is left out."""
+    built("object-library#entry-copy:inputs-only")
+    blocks = {}
+    sources_by_id = {}
+    # A queue handed in is never processed by the writer: the objects found through dict links wait in it, unwritten.
+    dict_linked_objects = []
+    for root in roots:
+        recursively_write_json_dict(blocks, root, False, dict_linked_objects, set(), sources_by_id=sources_by_id)
+    referenced_source_ids = collect_referenced_source_ids(blocks)
+    sources_block = {
+        source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
+        if source_id in referenced_source_ids}
+    document = {"efootprint_version": efootprint.__version__}
+    if sources_block:
+        document["Sources"] = sources_block
+    return {**document, **blocks}
 
 
 def workspace_to_json(systems, output_filepath=None):

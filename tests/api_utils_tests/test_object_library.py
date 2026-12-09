@@ -1,4 +1,12 @@
-from comprehension_harness.python.declare import planned_test
+import efootprint
+from comprehension_harness.python.declare import planned_test, titled
+from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
+from efootprint.abstract_modeling_classes.source_objects import SourceValue
+from efootprint.api_utils.object_library import _copied_entry
+from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY, inputs_only_document
+from efootprint.constants.units import u
+from tests.integration_tests.integration_edge_device_group_base_class import IntegrationEdgeDeviceGroupBaseClass
+from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 
 @planned_test("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
@@ -35,23 +43,54 @@ def test_two_servers_made_from_one_entry_share_a_model():
     pass
 
 
-@planned_test("object-library#entry-copy: an edge device in use is copied with its components, without the group "
-              "that deploys it")
+@titled("object-library#entry-copy: an edge device in use is copied with its components, without the group "
+        "that deploys it")
 def test_an_edge_device_in_use_is_copied_without_its_group():
-    pass
+    system, _ = IntegrationEdgeDeviceGroupBaseClass.generate_edge_device_group_system()
+    edge_device = next(obj for obj in system.all_linked_objects if obj.name == "grouped edge device")
+    assert edge_device.explainable_object_dicts_containers
+
+    copy = _copied_entry(edge_device)
+
+    assert copy.id != edge_device.id
+    assert [component.name for component in copy.components] == [
+        component.name for component in edge_device.components]
+    assert not {component.id for component in copy.components} & {
+        component.id for component in edge_device.components}
+    assert copy.explainable_object_dicts_containers == []
+    assert "EdgeDeviceGroup" not in inputs_only_document([edge_device])
 
 
-@planned_test("object-library#entry-copy: a copied value keeps its source, its confidence and its comment")
+@titled("object-library#entry-copy: a copied value keeps its source, its confidence and its comment")
 def test_a_copied_value_keeps_what_the_modeler_said_of_it():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    server = system.servers[0]
+    server.base_ram_consumption = SourceValue(
+        512 * u.MB_ram, source=Source("Vendor sheet", "https://example.org/sheet"), confidence="high",
+        comment="Measured at idle")
+
+    copied_value = _copied_entry(server).base_ram_consumption
+
+    assert copied_value.value == 512 * u.MB_ram
+    assert (copied_value.source.name, copied_value.source.link) == ("Vendor sheet", "https://example.org/sheet")
+    assert (copied_value.confidence, copied_value.comment) == ("high", "Measured at idle")
 
 
 # Catches the model's computed values or calculation graph travelling into an entry, where a load would trust them,
 # and a document left without the stamp its later upgrade reads.
-@planned_test("object-library#entry-copy: `inputs_only_document` of a computed server in use is stamped with the "
-              "efootprint version and writes inputs only, no calculation graph")
+@titled("object-library#entry-copy: `inputs_only_document` of a computed server in use is stamped with the "
+        "efootprint version and writes inputs only, no calculation graph")
 def test_the_document_of_a_server_in_use_holds_its_inputs_alone():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    system.total_footprint
+    server = system.servers[0]
+
+    document = inputs_only_document([server])
+
+    assert document["efootprint_version"] == efootprint.__version__
+    assert CALCULATION_GRAPH_KEY not in document
+    assert set(document) - {"efootprint_version", "Sources"} == {"Server", "Storage"}
+    assert document["Server"][server.id] == server.to_json(save_computed_state=False)
 
 
 # Written through a file: `object_library_to_json` given an output path and the file read back, so a library the
