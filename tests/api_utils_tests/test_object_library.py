@@ -197,7 +197,8 @@ def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
     with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:
         document = {**json.load(file), "efootprint_version": "26.0.0"}
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
-    workspace_dict = {**workspace_to_json([system]), "object_library": document}
+    # Through the file's form, so the workspace leg loads a document of its own, not the same dict again.
+    workspace_dict = json.loads(json.dumps({**workspace_to_json([system]), "object_library": document}))
     upgraded_documents = []
     handler = VERSION_UPGRADE_HANDLERS[26]
 
