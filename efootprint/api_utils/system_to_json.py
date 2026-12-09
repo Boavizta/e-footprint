@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import built, event, narrate, planned
+from efootprint.narrate import built, event, narrate
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -288,9 +288,11 @@ def inputs_only_document(roots) -> dict:
     return {**document, **blocks}
 
 
-def workspace_to_json(systems, output_filepath=None):
+def workspace_to_json(systems, output_filepath=None, object_library=None):
     """Writes ``systems`` in order, the first being the reference, as a workspace file: a dict whose ``models``
-    key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused."""
+    key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused. An
+    ``object_library``, when given, is written beside the models under the ``object_library`` key, as
+    ``object_library_to_json`` writes it; ``load_object_library`` reads it back from there."""
     narrate("The systems are written in order, the first the reference, each as its own `system_to_json` save: "
             "**a System id shared by two systems is refused, never renamed**, since the System id is what tells the "
             "reference from its variant once the file is loaded.",
@@ -303,10 +305,12 @@ def workspace_to_json(systems, output_filepath=None):
                              f"System id.")
         seen_system_ids.add(system.id)
     built("object-library#workspace-rename:writer")
-    planned("object-library#workspace-library:write",
-            "Takes an optional object_library and writes `object_library_to_json` of it under an object_library "
-            "key, beside models.")
     workspace_dict = {"models": [system_to_json(system) for system in systems]}
+    if object_library is not None:
+        built("object-library#workspace-library:write")
+        # Imported here: object_library.py builds on this module.
+        from efootprint.api_utils.object_library import object_library_to_json
+        workspace_dict["object_library"] = object_library_to_json(object_library)
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
             file.write(json.dumps(workspace_dict, indent=4))

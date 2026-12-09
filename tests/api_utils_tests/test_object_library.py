@@ -2,13 +2,15 @@ import json
 
 import efootprint
 import pytest
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system
 from efootprint.api_utils.object_library import (
     ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
-from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json
+from efootprint.api_utils.system_to_json import (
+    CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json, workspace_to_json)
+from efootprint.api_utils.version_upgrade_handlers import VERSION_UPGRADE_HANDLERS
 from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
 from efootprint.core.hardware.edge.edge_storage import EdgeStorage
 from efootprint.constants.units import u
@@ -161,7 +163,26 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library was written before this feature: the earlier document is one written today under an earlier stamp.
-@planned_test("object-library#workspace-library: a library document of an earlier major version loads upgraded, "
-              "alone and from a workspace file [survives-upgrades]")
-def test_a_library_of_an_earlier_version_loads_upgraded():
-    pass
+@titled("object-library#workspace-library: a library document of an earlier major version loads upgraded, "
+        "alone and from a workspace file [survives-upgrades]")
+def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary([system.servers[0]])
+    earlier_version = f"{int(efootprint.__version__.split('.')[0]) - 1}.0.0"
+    previous_major = int(earlier_version.split(".")[0])
+    upgraded_documents = []
+    handler = VERSION_UPGRADE_HANDLERS[previous_major]
+
+    def recording_handler(document, efootprint_classes_dict=None):
+        upgraded_documents.append(document)
+        return handler(document, efootprint_classes_dict)
+
+    monkeypatch.setitem(VERSION_UPGRADE_HANDLERS, previous_major, recording_handler)
+    alone = {**object_library_to_json(library), "efootprint_version": earlier_version}
+    workspace_dict = workspace_to_json([system], object_library=library)
+    workspace_dict["object_library"]["efootprint_version"] = earlier_version
+
+    for document in (alone, workspace_dict["object_library"]):
+        assert load_object_library(document).entries == library.entries
+    assert len(upgraded_documents) == 2
+    assert all("System" not in document for document in upgraded_documents)

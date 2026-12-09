@@ -2,10 +2,11 @@ import json
 
 import pytest
 
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system, load_systems
+from efootprint.api_utils.object_library import ObjectLibrary, object_library_to_json
 from efootprint.api_utils.system_to_json import system_to_json, workspace_to_json
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.constants.units import u
@@ -53,7 +54,13 @@ def test_systems_saved_to_one_file_load_back_in_their_order():
 
 
 # Catches the library written under a key other than the one the interface reads, and `load_systems` tripping on it.
-@planned_test("object-library#workspace-library: `workspace_to_json` writes a library under an object_library key "
-              "beside models, and `load_systems` still gives the systems alone")
+@titled("object-library#workspace-library: `workspace_to_json` writes a library under an object_library key "
+        "beside models, and `load_systems` still gives the systems alone")
 def test_a_workspace_file_carries_its_library_beside_its_models():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary([system.servers[0]])
+
+    workspace_dict = workspace_to_json([system], object_library=library)
+
+    assert workspace_dict == {"models": [system_to_json(system)], "object_library": object_library_to_json(library)}
+    assert [loaded.id for loaded in load_systems(workspace_dict)] == [system.id]
