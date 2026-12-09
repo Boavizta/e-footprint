@@ -7,7 +7,7 @@ from tests.optional_dependencies import needs_viz
 from tests.test_modeling_examples import _FIXED_BOAVIZTA_RESPONSE_SETUP, _ecommerce_presentation
 
 
-@narrative("A modeling scenario becomes published examples", scope="doc")
+@narrative("A modeling scenario becomes published examples", tags=("doc",))
 class TestExamplePublication:
     """E-commerce demonstrates the generation pattern to follow when adding or editing a scenario:
     one ordered source supplies the notebook, reading, packaged model and executed documentation."""

@@ -13,11 +13,28 @@ Narratives are a small, curated set of guides through meaningful code flows. The
 test ownership follow [`workflow.md` § "Narratives and test ownership"](../specs/workflow.md#narratives-and-test-ownership).
 Ordinary tests can own behaviour without adding a page or a variant.
 
-Narratives may declare scope="doc" for documentation generation and authoring flows:
-`@narrative("A scenario becomes published examples", scope="doc")` (also on
-`narrative.mechanism`). The doc label appears on narrative pages, the index and map output;
-`npm run map -- narrative --scope doc` lists that scope. Scope describes the subject area,
-independently of product/mechanism kind, recorded/planned status and test ownership.
+A narrative says which narratives it stands on, and may carry a tag:
+
+- **A ride is declared.** `@narrative("Hardware is kept in a library", rides_on=("A system is saved to a
+  file and loaded back",))`, or `ridesOn: ['…']` in TypeScript, names by their titles the narratives
+  it rides on. Where one of its cases crosses a step a ridden narrative tells, its page folds the
+  crossing into one "rides on" row that links that step, and the ridden page lists it under
+  "Ridden by". What is folded is every `narrate` call any case of the ridden narrative reaches, a
+  variant's included. A ride goes one way and carries through: riding on a narrative is riding on
+  what it rides on.
+- **With no ride, a shared step is told twice and says so.** Two narratives that cross the same
+  `narrate` call each tell it as a step of their own, and each row names the other ("also in"). A
+  ride somebody forgot is seen there, in an informative line of the check, and in `map narrative`
+  ("Shares step 3 with …"). No ride is derived: which of two narratives stands on the other is
+  what its author knows, and a count of steps would hand one to any small narrative that crosses a
+  larger one.
+- **The check fails** on a ride that names no narrative, on two narratives that ride on each
+  other, and on a ride none of the narrative's cases exercises. A narrative with no run yet says
+  what it will ride on, and its page and `map narrative` show it.
+- **A tag is a label.** `tags=("mechanism",)` is for the inner workings other flows stand on,
+  `tags=("doc",)` for documentation generation and authoring. It shows on the pages, the index and
+  the map (`npm run map -- narrative --tag doc`), and a plan tells a change under a `mechanism`
+  narrative last. It changes neither the narrative's steps nor what rides on what.
 
 Detailed plan cards follow the authored piece-section order in `plan.md`; narrative diagrams retain
 execution order. Authors introduce concepts before pieces rely on them. The tasks stage chooses
@@ -161,7 +178,6 @@ They are written for any project. What a project is to them is the three things 
    ```gitignore
    specs/comprehension_harness/index.html
    specs/comprehension_harness/narratives/*.html
-   specs/comprehension_harness/mechanisms/*.html
    specs/comprehension_harness/plans/
    specs/comprehension_harness/analyses/
    specs/design/journeys-generated/
@@ -288,7 +304,7 @@ project's `tsconfig.json`.
 | File | Gives |
 |---|---|
 | `narrate.ts` | The calls (`narrate`, `event`, `arrival`, `planned`, `built`, `canonical`), as the reference a project copies into its own code |
-| `declare.ts` | What a test declares: `narrative`, `narrative.mechanism`, `reproduction` |
+| `declare.ts` | What a test declares: `narrative`, with what it rides on and its tags, and `reproduction` |
 | `collector.ts`, `story.ts` | The setup file of the unit tests that writes the stories, and what it holds a story to |
 | `source.ts`, `titles.ts`, `strip.ts` | The source index, the title reader and the strip of an archive; `index.ts` hands them to the tools |
 | `project.ts` | What the stack reads of the project, in one place: where its calls are, the folders a call can stand in, the viewport of its journeys |
@@ -351,8 +367,7 @@ the narrative tests when its snapshot is older than the source, and the check re
 stories.
 
 The first narrative to tell is the project's own choice: one `narrate` call per step and a test that
-crosses them. Each narrative gets a page of its own, `narratives/<slug>.html` for a product
-narrative and `mechanisms/<slug>.html` for a mechanism, named from its title; its lede is the
+crosses them. Each narrative gets a page of its own, `narratives/<slug>.html`, named from its title; its lede is the
 comment above its declaration. `specs/comprehension_harness/index.html` lists every generated page,
 and is what the project's documents link to. Why a part of the product is shaped as it is goes in
 the document that owns it, which links the narrative's page: a page holds nothing hand-written.

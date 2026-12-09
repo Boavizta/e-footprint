@@ -141,7 +141,7 @@ export function testCommandOf(file: string): string[] | null {
 export const FEATURES = `${config.docs}/features`;
 export const featureFolder = (feature: string) => `${FEATURES}/${feature}`;
 
-/** The generated pages: the narratives, the mechanisms, the plans, and their stylesheet. */
+/** The generated pages: the narratives, the plans, and their stylesheet. */
 export const PAGES = `${config.docs}/comprehension_harness`;
 
 /** What a journey run writes, a folder per journey, and the journey pages beside them. */

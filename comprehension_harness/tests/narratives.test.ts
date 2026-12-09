@@ -16,6 +16,7 @@ function example(hasWatch = true) {
   const doc = JSON.parse(readFileSync(join(SHOP, 'source-index.json'), 'utf8')) as SourceIndexDocument;
   doc.files[FILE].sites.find((s) => s.fn === 'charge')!.hasWatch = hasWatch;
   doc.narratives.push({ file: 'tests/test_basket.py', title: 'A basket is assembled', line: 1, summary: '', firstTest: 'test_builds' });
+  doc.narratives.find((n) => n.title === TITLE)!.ridesOn = ['A basket is assembled'];
   const source = new JsonSource(checkSourceIndex(doc, 'the example'), (f) => !f.startsWith('tests/'));
   const index = new SourceIndex(source);
   const hit = (line: number, phase: StoryHit['phase'], file = FILE): StoryHit => {
@@ -23,9 +24,9 @@ function example(hasWatch = true) {
     return { kind: site.kind, sentence: site.sentence!, site, phase, atMs: 1, stack: [], watch: null };
   };
   const story = (test: string, hits: StoryHit[]): Story => ({ file: 'tests/test_checkout.py', test, hits,
-    narrative: { title: TITLE, kind: 'product' }, canonical: false, order: 1, state: 'passed', durationMs: 2 });
-  const mechanism: Story = { ...story('test_builds', [hit(23, 'setup'), hit(11, undefined), hit(8, 'teardown', 'shop/pricing.py')]), file: 'tests/test_basket.py',
-    narrative: { title: 'A basket is assembled', kind: 'mechanism' } };
+    narrative: { title: TITLE }, canonical: false, order: 1, state: 'passed', durationMs: 2 });
+  const ridden: Story = { ...story('test_builds', [hit(23, 'setup'), hit(11, undefined), hit(8, 'teardown', 'shop/pricing.py')]), file: 'tests/test_basket.py',
+    narrative: { title: 'A basket is assembled' } };
   const canonical = story('test_charges_the_total_with_tax', [
     hit(16, 'setup'), hit(11, 'setup'), hit(18, 'setup'), hit(28, 'setup'),
     hit(16, 'call'), hit(18, 'call'), hit(23, 'call'),
@@ -33,7 +34,7 @@ function example(hasWatch = true) {
   ]);
   canonical.capped = [{ file: FILE, line: 11, phase: 'setup', kept: 50, omitted: 10 }];
   const variant = story('test_builds_then_pays', [hit(8, 'setup', 'shop/pricing.py'), hit(16, 'call'), hit(11, 'call'), hit(23, 'call')]);
-  return { index, stories: [mechanism, canonical, variant], canonical };
+  return { index, stories: [ridden, canonical, variant], canonical };
 }
 
 describe('narratives scoped to the test body', () => {
@@ -86,14 +87,15 @@ describe('narratives scoped to the test body', () => {
     }
   });
 
-  it('excludes fixture steps, ownership and caps while keeping explicit construction and the original trace', () => {
+  it('excludes fixture steps, rides and caps while keeping explicit construction and the original trace', () => {
     const { index, stories, canonical } = example();
     const narratives = deriveNarratives(stories, index);
     const narrative = narratives.find((n) => n.title === TITLE)!;
     expect(narrative.canonical!.hits.map((h) => h.site.fn)).toEqual(['pay', 'pay', 'charge']);
     expect(narrative.canonical!.capped).toEqual([]);
     expect(narrative.steps.map((s) => s.site.fn)).toEqual(['charge']);
-    expect(narrative.siteIds.size).toBe(1);
+    expect(narrative.siteIds.size).toBe(2);
+    expect([...narrative.folded.values()].map((n) => n.title)).toEqual(['A basket is assembled']);
     expect(narrative.variants[0].hits.map((h) => h.site.fn)).toEqual(['pay', 'Basket.total', 'charge']);
     expect(canonical.hits).toHaveLength(9);
     expect(canonical.capped).toHaveLength(1);
@@ -247,7 +249,7 @@ function arriving(edit: (sites: SourceIndexDocument['files'][string]['sites']) =
   const title = doc.narratives[0].title;
   /** A case crossing these lines in order, a millisecond apart, each watch saying which crossing it is. */
   const story = (test: string, ...lines: number[]): Story => ({
-    file: 'tests/test_checkout.py', test, narrative: { title, kind: 'product' }, canonical: test === 'reference', order: 1, state: 'pass', durationMs: 1,
+    file: 'tests/test_checkout.py', test, narrative: { title }, canonical: test === 'reference', order: 1, state: 'pass', durationMs: 1,
     hits: lines.map((line, i): StoryHit => {
       const { kind, sentence, ...site } = index.sites(FILE).get(line)!;
       return { kind, sentence: sentence!, site, stack: [], watch: { crossing: i }, atMs: i };
@@ -259,7 +261,7 @@ function arriving(edit: (sites: SourceIndexDocument['files'][string]['sites']) =
     return {
       narrative,
       links: arrivalLinks(narrative.canonical!, narrative.steps[0], index),
-      order: arrivalOrderIssues(narrative, narratives, index),
+      order: arrivalOrderIssues(narrative, index),
       html: renderNarrativePage(narrative, stories, narratives, index, { entries: [], byKey: new Map() }),
     };
   };

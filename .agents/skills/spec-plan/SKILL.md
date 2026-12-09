@@ -42,7 +42,8 @@ format. Port an older plan to the current format before delivery resumes.
   § "Narratives and test ownership": untold code alone is no gap. Consider recurring kinds of
   change too: when another developer will need a pattern to follow, choose a representative
   example and assess whether a narrative would make that pattern clear. Give its question,
-  reference case, useful variants and step functions. Use the doc scope for documentation flows.
+  reference case, useful variants and step functions, and the narratives it rides on. Tag a
+  documentation flow `doc`.
 - **Review the narratives used as planning context before relying on them.** Correct misleading
   steps first. When a new narrative of existing behaviour is chosen as planning context, tell it
   with `narrative-write` and have it read first, in its own commit and preferably its own

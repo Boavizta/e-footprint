@@ -26,7 +26,8 @@ def is_cached(system) -> bool:
     return computed_slots(type(system))["total_footprint"].peek(system) is not None
 
 
-@narrative("A system is saved to a file and loaded back")
+@narrative("A system is saved to a file and loaded back",
+           rides_on=("A model is constructed from inputs and linked into a system",))
 class TestSystemFile:
     """A save writes each object's inputs and the values already computed, with the calculation graph that
     links them. A load trusts those values only when the document is of this version and holds its graph;

@@ -30,7 +30,7 @@ def build_pattern(**server_inputs):
     return pattern, server, job
 
 
-@narrative.mechanism("A model is constructed from inputs and linked into a system")
+@narrative("A model is constructed from inputs and linked into a system", tags=("mechanism",))
 class TestModelConstruction:
     """Constructors attach checked inputs and relationship links while the object is passive. A System checks
     ownership and pulls the linked model's guards before becoming live; totals remain lazy. Failure releases

@@ -26,7 +26,7 @@ self.hourly_occurrences = hourly_occurrences.to(
     u.occurrence
 ).set_label("Hourly nb of pattern occurrences")
 self.country = country</code></pre>
-<p>The passive construction boundary, transition to live assignments, system ownership and guard validation are told by <a href="../../comprehension_harness/mechanisms/a-model-is-constructed-from-inputs-and-linked-into-a-system.html">the model-construction narrative</a>.</p>
+<p>The passive construction boundary, transition to live assignments, system ownership and guard validation are told by <a href="../../comprehension_harness/narratives/a-model-is-constructed-from-inputs-and-linked-into-a-system.html">the model-construction narrative</a>.</p>
 <div class="tablewrap"><table><tr><th>Data</th><th>Where it lives after construction</th><th>Why</th></tr>
 <tr><td>Hourly-start input value</td><td><code>pattern.__dict__["hourly_occurrences"]</code></td><td>The actual <code>ExplainableHourlyQuantities</code>, attached to that object/attribute address.</td></tr>
 <tr><td>Country relationship</td><td><code>pattern.__dict__["country"]</code></td><td>A <code>ContextualModelingObjectAttribute</code> wrapper around the Country. The wrapper knows its owner is <code>pattern</code> and its field is <code>country</code>.</td></tr>
@@ -77,7 +77,7 @@ starts_utc._reactive_slot is S_utc</code></pre>
 
 <h2 id="value-edit">3 · Numerical input change follows the calculus edge</h2>
 <pre><code>pattern.hourly_occurrences = revised_starts</code></pre>
-<p>The <a href="../../comprehension_harness/mechanisms/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> follows the transaction. In this example, <code>S_starts</code> keeps the same address in <code>pattern._reactive_slots</code> when its input value is replaced. Its calculus edge brings the deletion wave to <code>S_utc</code>.</p>
+<p>The <a href="../../comprehension_harness/narratives/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> follows the transaction. In this example, <code>S_starts</code> keeps the same address in <code>pattern._reactive_slots</code> when its input value is replaced. Its calculus edge brings the deletion wave to <code>S_utc</code>.</p>
 <pre><code># State after the deletion wave, before any post-update pull
 S_starts._wave_passed is True
 S_utc._wave_passed is True
@@ -111,7 +111,7 @@ S_utc._structural_dependencies == set()</code></pre>
 </ol></div></details>
 
 <h2 id="invalidation">Deletion wave and partial state</h2>
-<p>The <a href="../../comprehension_harness/mechanisms/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> shows normalization, attachment, invalidation and rollback.</p>
+<p>The <a href="../../comprehension_harness/narratives/an-edit-voids-what-read-it-and-recomputes-what-is-asked.html">live-edit narrative</a> shows normalization, attachment, invalidation and rollback.</p>
 <p>After the complete batch attaches and invalidates, the transaction validates each changed input and each
 <a href="../relationships.html#conditional-inputs">declared conditional dependent</a> once against the final graph,
 before pulling guards or eager outputs. A controller-only edit that leaves an incompatible dependent rejects;
@@ -120,7 +120,7 @@ links and shared controllers, without relying on prior computed dependencies.</p
 <p>Passive constructor assignments use a one-entry proposed-change map to validate the new value and already assigned
 dependents before attachment. Unassigned dependents are skipped; assigning a dependent before its required controller
 is available fails with the full path. Failed-construction cleanup is told by
-<a href="../../comprehension_harness/mechanisms/a-model-is-constructed-from-inputs-and-linked-into-a-system.html">the model-construction narrative</a>.
+<a href="../../comprehension_harness/narratives/a-model-is-constructed-from-inputs-and-linked-into-a-system.html">the model-construction narrative</a>.
 Hydration retains its explicit validation bypass until the graph is restored;
 subsequent live edits use the same conditional validation as newly constructed objects.</p>
 <p><code>input_values_match()</code> owns authored-input equality for transaction no-op detection and allowed-value

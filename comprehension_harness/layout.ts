@@ -19,7 +19,7 @@ export interface LayoutSettings {
     product: string[];
     /** The folders whose words count as "the code": a page token that appears in none of them is stale. */
     words: string[];
-    /** The folders a `narrate` site is expected to belong to a mechanism narrative in. */
+    /** The folders a `narrate` site is expected to belong to a narrative tagged `mechanism` in. */
     mechanisms: string[];
     /** The chip a step carries, by its file's folder: `[folder, css class, label]`. */
     chips: Array<[folder: string, cls: string, label: string]>;

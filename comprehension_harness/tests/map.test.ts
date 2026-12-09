@@ -31,13 +31,13 @@ function repository(journeys: string[] = []) {
 describe('map narrative, step and where', () => {
   it('print an arrival where it came, and under a step what it comes after', () => {
     const { root, put } = repository();
-    const site = { file: 'src/list.ts', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], cause: 'The buyer opens the list.' };
+    const site = { file: 'src/list.ts', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], alsoIn: [], cause: 'The buyer opens the list.' };
     mkdirSync(join(root, 'cache/stories'), { recursive: true });
     put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [{
-      slug: 'the-list-opens', kind: 'product', title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'opens', variants: [],
+      slug: 'the-list-opens', tags: [], title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'opens', variants: [],
       steps: [{ ...site, n: 1, line: 3, fn: 'List', sentence: 'It is empty.' }, { ...site, n: 2, line: 9, fn: 'List', sentence: 'It is shown.', after: { arrivals: ['the-rows'], via: 'The answer renders the list.' } }],
       arrivals: [{ name: 'the-rows', file: 'src/read.ts', line: 5, fn: 'readRows', sentence: 'The read answers.', before: 2 }],
-      branches: [], ridesOn: [], exercisedBy: [], editedSince: [],
+      branches: [], ridesOn: [], riddenBy: [], editedSince: [],
     }] }));
     const ask = (...args: string[]) => {
       const asked = spawnSync(process.execPath, ['map.mjs', ...args], { cwd: root, encoding: 'utf8' });

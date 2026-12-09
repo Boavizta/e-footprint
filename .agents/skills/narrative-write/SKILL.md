@@ -33,7 +33,10 @@ change how the answer is understood. Name what is left to ordinary tests.
 - **Tell the order the run records**, not the one that explains best. Where work is concurrent,
   say so: tell what is started together in one step, then follow one path.
 - **Look at who else crosses the line.** A step in shared code joins every narrative that crosses
-  it. Tell it at this flow's call instead, unless it belongs to all of them.
+  it, and each of their rows then names the others ("also in"). Where this flow goes through one
+  another narrative tells, declare the ride, by that narrative's title (`.agents/repository.md`
+  § "The stack"): its steps fold into one row here. Otherwise tell the step at this flow's call,
+  unless it belongs to all of them.
 - **The test runs the real code of the flow**, on a small fixture, and asserts outcomes. Stand in
   only for what is not the flow, and say why.
 - **How fast the test runs never changes its result.** If a real timer could change which steps

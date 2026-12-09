@@ -3,7 +3,7 @@
  * map — the narratives and the specs, asked one question at a time, answered as text. For agents.
  *
  *   npm run map                                  the narratives, one line each
- *   npm run map -- narrative <slug>              a narrative: its steps under their causes, branches, mechanisms ridden
+ *   npm run map -- narrative <slug>              a narrative: its steps under their causes, branches, narratives ridden
  *   npm run map -- step <slug>#<n>               one step: its function's source, who refers to it, its tests, the debts naming it
  *   npm run map -- where <file | function>       the steps a file or a function carries, or "unmapped"
  *   npm run map -- around <slug>                 the functions next to a narrative that hold no `narrate`
@@ -46,11 +46,11 @@ const JOURNEYS = typed(config.commands.journeys);
 const args = process.argv.slice(2);
 const staleOk = args.includes('--stale-ok');
 const positional = [];
-let selectedScope;
+let selectedTag;
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--scope') {
-    selectedScope = args[++i];
-    if (selectedScope !== 'doc') { console.error('map: --scope takes doc'); process.exit(1); }
+  if (args[i] === '--tag') {
+    selectedTag = args[++i];
+    if (!['mechanism', 'doc'].includes(selectedTag)) { console.error('map: --tag takes mechanism or doc'); process.exit(1); }
   } else if (!args[i].startsWith('--')) positional.push(args[i]);
 }
 const [verb = 'narratives', ...rest] = positional;
@@ -177,7 +177,7 @@ function neighbours(list, indent = '    ') {
 
 function narratives(map) {
   say('Narratives — what the code does for one action, told by the code step by step, in the order one test crosses it.', '');
-  for (const n of map.narratives.filter((n) => !selectedScope || n.scope === selectedScope)) say(`${n.intended?.planned ? 'planned  ' : n.kind === 'mechanism' ? 'mechanism' : 'product  '}  ${n.slug}${n.scope ? ` [${n.scope}]` : ''}`, `           ${n.title} — ${n.intended?.planned ? `${plural(n.intended.steps.length, 'intended step')}, not observed` : `${plural(n.steps.length, 'step')}, ${plural(n.branches.length, 'branch').replace('branchs', 'branches')}`}, ${n.file}`);
+  for (const n of map.narratives.filter((n) => !selectedTag || n.tags.includes(selectedTag))) say(`${n.intended?.planned ? 'planned  ' : 'narrative'}  ${n.slug}${tagged(n)}`, `           ${n.title} — ${n.intended?.planned ? `${plural(n.intended.steps.length, 'intended step')}, not observed` : `${plural(n.steps.length, 'step')}, ${plural(n.branches.length, 'branch').replace('branchs', 'branches')}`}, ${n.file}`);
   say('', `next: npm run map -- narrative <slug>   (any part of a slug that names one)`);
 }
 
@@ -186,12 +186,18 @@ const edited = (n) => (n.editedSince.length
   ? ['', `note: ${n.editedSince.join(', ')} changed after the run these steps were read from. They were found again by their sentences; to observe the narrative again: ${typed(TESTS, n.file)}`]
   : []);
 
+/** The labels of a narrative, after its name. */
+const tagged = (n) => (n.tags.length ? `  [${n.tags.join(', ')}]` : '');
+
+/** The other narratives that tell a step as their own: a ride nobody declared shows here. */
+const sharedLines = (s) => s.alsoIn.map((m) => `     ⇄ also a step of ${m.slug}${m.step ? `#${m.step}` : ''} — no ride declared between them`);
+
 /** The arrivals a step needs, in the order they came, and how they lead to it. */
 const afterLines = (s) => (s.after ? [`     ↳ after ${s.after.arrivals.join(', ')} — ${s.after.via}`] : []);
 
 function narrative(map, name) {
   const n = pick(map, name);
-  say(`# ${n.title}  [${n.kind}${n.scope ? `, ${n.scope}` : ''}]`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
+  say(`# ${n.title}${tagged(n)}`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
   if (n.intended) {
     say(n.intended.planned ? 'PLANNED — intended reference sequence, not an observed run:' : 'Declared reference sequence:');
     for (const s of n.intended.steps) say(`  ${s.n}. ${s.sentence} [${s.planned ? 'planned' : 'code'}]`, `     ${at(s)}  in ${s.fn}${s.changes.length ? `\n     linked changes: ${s.changes.join(', ')}` : ''}`);
@@ -201,14 +207,16 @@ function narrative(map, name) {
   for (const s of n.steps) {
     if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); }
     for (const a of n.arrivals) if (a.before === s.n) say(`  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
-    say(`  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s));
+    say(`  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
   }
   if (n.branches.length) {
     say('', 'Branches — a `narrate` the reference case does not reach, told by another case:');
     for (const b of n.branches) say(`  ${at(b)}  in ${b.fn} — ${b.sentence}`, `     told by "${b.toldBy}"`);
   }
-  if (n.ridesOn.length) say('', `Rides on: ${n.ridesOn.map((r) => `${r.slug} (${plural(r.hits, 'hit')})`).join(', ')}`);
-  if (n.exercisedBy.length) say('', `Exercised by: ${n.exercisedBy.join(', ')}`);
+  if (n.ridesOn.length) say('', `Rides on: ${n.ridesOn.map((r) => `${r.slug} (${r.hits ? plural(r.hits, 'hit') : n.intended?.planned ? 'declared, no run yet' : 'declared, not crossed'})`).join(', ')}`);
+  if (n.riddenBy.length) say('', `Ridden by: ${n.riddenBy.join(', ')}`);
+  const shared = n.steps.filter((s) => s.alsoIn.length);
+  if (shared.length) say('', ...shared.flatMap((s) => s.alsoIn.map((m) => `Shares step ${s.n} with ${m.slug}${m.step ? `#${m.step}` : ''} (no ride declared)`)));
   if (n.variants.length) say('', 'Other cases:', ...n.variants.map((v) => `  "${v}"`));
   say(...edited(n), '', `next: npm run map -- step ${n.slug}#<n>   ·   npm run map -- around ${n.slug}`);
 }
@@ -223,7 +231,7 @@ function step(map, name) {
     return;
   }
   if (!s) fail(`${n.slug} has steps 1 to ${n.steps.length}; ask for ${n.slug}#<n>`);
-  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, ...afterLines(s), '');
+  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, ...afterLines(s), ...sharedLines(s), '');
   if (s.range) {
     const lines = readFileSync(join(ROOT, s.file), 'utf8').split('\n');
     const [from, to] = s.range;
@@ -266,7 +274,7 @@ function around(map, name) {
     });
     say(`  ${x.fn}:${x.line} — ${rel.length > 3 ? `${rel.slice(0, 3).join('; ')}; and ${rel.length - 3} more` : rel.join('; ')}`);
   }
-  if (n.ridesOn.length) say('', `It rides on ${n.ridesOn.map((r) => r.slug).join(', ')}: their surroundings are under  npm run map -- around <mechanism>`);
+  if (n.ridesOn.length) say('', `It rides on ${n.ridesOn.map((r) => r.slug).join(', ')}: their surroundings are under  npm run map -- around <slug>`);
 }
 
 function where(map, what) {
@@ -320,13 +328,13 @@ function specText(feature) {
     say('');
   }
   say('─'.repeat(60), 'What the change rides on — read from the journey run. Candidates: a step crossed is not a step the feature changes, and a change with no screen (a migration, a type) is on no list.', '');
-  for (const r of [...m.rides.narratives].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'product' ? -1 : 1))) {
+  for (const r of [...m.rides.narratives].sort((a, b) => Number(a.mechanism) - Number(b.mechanism))) {
     const n = t.narratives.find((x) => x.slug === r.slug);
-    say(`${r.kind === 'mechanism' ? 'mechanism' : 'narrative'} ${r.slug} — ${r.title}`);
+    say(`narrative ${r.slug}${r.mechanism ? ' [mechanism]' : ''} — ${r.title}`);
     for (const a of r.at) {
       say(`  ${a.screen}: ${[a.to.length ? `to reach it, steps ${a.to.join(' ')}` : '', a.from.length ? `from it, steps ${a.from.join(' ')}` : ''].filter(Boolean).join('; ')}`);
     }
-    if (r.kind === 'product' && n) {
+    if (!r.mechanism && n) {
       const crossed = new Set(r.at.flatMap((a) => [...a.to, ...a.from]));
       for (const s of n.steps) if (crossed.has(s.n)) say(`    ${s.n}. ${at(s)}  ${s.fn}`);
     }
@@ -345,7 +353,7 @@ function specText(feature) {
   for (const s of m.rides.server) sizes.set(family(s), (sizes.get(family(s)) ?? 0) + 1);
   for (const s of m.rides.server) if (sizes.get(family(s)) < 6) say(`  ${s.name} [${s.method}] — ${s.does}`, `    pinned by ${s.truth}`);
   for (const [name, size] of sizes) if (size >= 6) say(`  ${name}-* — ${size} steps of one family, each pinned by its own test: ${m.rides.server.filter((s) => family(s) === name).map((s) => s.name.slice(name.length + 1)).join(', ')}`);
-  const product = m.rides.narratives.filter((r) => r.kind === 'product').map((r) => r.slug);
+  const product = m.rides.narratives.filter((r) => !r.mechanism).map((r) => r.slug);
   say('', `next: ${product.map((p) => `npm run map -- narrative ${p}`).join('   ·   ') || 'npm run map'}`, ...product.map((p) => `      npm run map -- around ${p}`));
 }
 

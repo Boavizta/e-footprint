@@ -48,7 +48,6 @@ MAX_FAILURE_CHARS = 1200
 PYTEST_HINT = re.compile(r"^\s*(?:Use -v+ to get more diff|Omitting \d+ identical items, use -v+ to show)\s*$")
 # The colours a run gives its terminal, which pytest writes into the message of a comparison that fails.
 TERMINAL_SEQUENCE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-KINDS = ("product", "mechanism")
 # The environment of a run that writes no story: a debug run of one test would leave its file's stories with one.
 STORIES_SWITCH = "COMPREHENSION_STORIES"
 WORKER_OUTPUT = "narrate_stories"
@@ -231,9 +230,9 @@ class StoryRecorder:
                 if not isinstance(node, pytest.Class):
                     raise pytest.UsageError(f"{where} — a narrative is declared on a test class: "
                                             f"@narrative(\"…\") above `class Test…`")
-                if len(mark.args) != 1 or not isinstance(mark.args[0], str) or mark.kwargs.get("kind") not in KINDS or mark.kwargs.get("scope") not in (None, "doc"):
+                if len(mark.args) != 1 or not isinstance(mark.args[0], str) or mark.kwargs:
                     raise pytest.UsageError(f"{where} — a narrative is declared with declare.py: "
-                                            f"@narrative(\"<title>\") or @narrative.mechanism(\"<title>\")")
+                                            f"@narrative(\"<title>\")")
             if item.get_closest_marker("canonical") and not item.get_closest_marker("narrative"):
                 raise pytest.UsageError(f"{where} — @canonical marks the reference case of a narrative, "
                                         f"and this test is in none")
@@ -314,8 +313,7 @@ class StoryRecorder:
         story = {
             "file": file,
             "test": title_of(item),
-            "narrative": {"title": narrative.args[0], "kind": narrative.kwargs["kind"],
-                          **({"scope": narrative.kwargs["scope"]} if narrative.kwargs.get("scope") else {})} if narrative else None,
+            "narrative": {"title": narrative.args[0]} if narrative else None,
             "canonical": item.get_closest_marker("canonical") is not None,
             "order": self.order.get(item.nodeid, len(self.order) + 1),
             "state": state,
@@ -365,7 +363,7 @@ class StoryRecorder:
 
 
 def pytest_configure(config):
-    config.addinivalue_line("markers", "narrative(title, kind, scope): the test class tells a narrative (declare.py)")
+    config.addinivalue_line("markers", "narrative(title): the test class tells a narrative (declare.py)")
     config.addinivalue_line("markers", "canonical: the reference case of its narrative (declare.py)")
     config.addinivalue_line("markers", "titled(title): the test's title, when its name cannot hold it (declare.py)")
     config.addinivalue_line("markers", "planned_test(title): a test to write, with an empty body (declare.py)")

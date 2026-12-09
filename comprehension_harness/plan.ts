@@ -41,7 +41,7 @@
  */
 import { sluggedItems, type Intent, type MdBlock, type MdSection } from './intent-md';
 import type { Layout, Tier } from './layout';
-import type { NarrativeKind, PlannedChange, Stand, StoryFailure, TestFile, TestTitle, TitleReader } from './stack';
+import type { NarrativeTag, PlannedChange, Stand, StoryFailure, TestFile, TestTitle, TitleReader } from './stack';
 
 /** The piece of a plan a site belongs to: `<feature>#<slug>`, both kebab-case. */
 export interface PlannedTag {
@@ -2133,7 +2133,7 @@ export interface PlanInput {
    *  (`<function> — <sentence>`): what a plan landing in it is approved against. `stepPlaces` is the function
    *  each step stands in, in the order of `steps`: what puts a built place the approval froze nowhere on its
    *  flow (`builtLandings`). */
-  narratives: Array<{ title: string; kind: NarrativeKind; steps?: string[]; stepPlaces?: Array<{ file: string; fn: string }> }>;
+  narratives: Array<{ title: string; tags: NarrativeTag[]; steps?: string[]; stepPlaces?: Array<{ file: string; fn: string }> }>;
   docs(feature: string): FeatureDocs;
   /** What the project's configuration says of a file: product code, a unit test. */
   layout: Layout;
@@ -2142,9 +2142,10 @@ export interface PlanInput {
 /** One plan per feature any site names, the pieces in the order they are told. */
 export function assemblePlans(input: PlanInput): Plan[] {
   const features = [...new Set([...input.sites, ...input.statics, ...input.todos].map((s) => s.feature))].sort();
-  // Product narratives first: a piece is told where the learner's action crosses it, and under a mechanism only
-  // when no product story does.
-  const narratives = [...input.narratives].sort((a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'product' ? -1 : 1));
+  // A narrative tagged `mechanism` last: a piece is told where the learner's action crosses it, and under the
+  // inner workings only when no other story does.
+  const inner = (n: { tags: NarrativeTag[] }) => Number(n.tags.includes('mechanism'));
+  const narratives = [...input.narratives].sort((a, b) => inner(a) - inner(b) || a.title.localeCompare(b.title));
   return features.map((feature) => {
     const docs = input.docs(feature);
     const doc = docs.plan ? planDocOf(docs.plan.intent, docs.plan.file) : null;

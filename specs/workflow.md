@@ -51,6 +51,12 @@ existing behaviour is chosen as planning context, tell it and have it read befor
 A narrative takes the place of the prose that told its steps: that prose goes, and a link to the
 narrative's page stands where it was. Prose about what no step tells stays.
 
+**A narrative that stands on another says so.** It declares the narratives it rides on, and its
+page folds their steps where it crosses them, with a link to the page that tells them. Declare a
+ride when the flow goes through one already told, and write no step twice. With no ride, a step
+two narratives cross is told by both and each row names the other: read that as a ride to
+declare, a step that belongs to a narrative of its own, or two flows that only meet there.
+
 A useful new flow can be declared as an intended narrative during planning, with its ordered steps
 and change links visible before a reference run exists ([the declarations](workflow-formats.md#a-site)).
 
@@ -63,8 +69,9 @@ the code they describe. Each fact has one authoritative home; other surfaces lin
 Keep content lean: a feature does not automatically require another explanation or documentation
 section. When a recurring kind of change needs a pattern to follow, consider a narrative and its
 linked example. Make deliberate conventions and their reasons clear at the relevant steps.
-Documentation generation and authoring flows can carry the doc scope label; this describes their
-subject, without introducing another narrative kind or contributor category.
+A narrative's tag describes its subject, `doc` for documentation generation and authoring flows,
+`mechanism` for the inner workings other flows stand on: it introduces no other kind of narrative
+and no contributor category.
 
 In a brownfield project, retain useful handwritten explanations until a narrative replaces them.
 Then remove the overlapping prose and leave a link; retain structuring decisions the flow does not

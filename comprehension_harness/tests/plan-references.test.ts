@@ -42,7 +42,7 @@ describe('plan review order', () => {
     const step = index.sites(FILE).get(23)!;
     const story: Story = {
       file: 'tests/test_checkout.py', test: 'test_charges_the_total_with_tax',
-      narrative: { title: 'The customer pays a basket', kind: 'product' },
+      narrative: { title: 'The customer pays a basket' },
       canonical: true, order: 1, state: 'passed', durationMs: 1,
       hits: [{ kind: 'step', site: step, sentence: step.sentence!, watch: null, stack: [], atMs: 1 }],
     };
@@ -52,7 +52,7 @@ describe('plan review order', () => {
     ];
     const order = withFlow ? ['deduct-the-card', 'refund-to-card', 'explain-balances'] : ['explain-balances', 'refund-to-card', 'deduct-the-card'];
     const [plan] = assemblePlans({
-      sites, todos: [], narratives: narratives.map(({ title, kind }) => ({ title, kind })), layout: LAYOUT,
+      sites, todos: [], narratives: narratives.map(({ title, tags }) => ({ title, tags })), layout: LAYOUT,
       statics: [{ feature: 'gift-cards', slug: 'explain-balances', file: 'docs/balances.md', line: 1, column: 1, text: 'Explain balances.', removes: false, on: null }],
       docs: () => ({ folderExists: true, spec: null, plan: {
         file: 'specs/features/gift-cards/plan.md',

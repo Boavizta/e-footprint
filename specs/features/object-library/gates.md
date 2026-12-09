@@ -23,8 +23,8 @@
 - **Lot 4, `library-narrative`, run alone at your word, with no global review.** The approval
   you gave on the page (base `464d76c3`) was found uncommitted, as the first one was; it is
   committed as it stood in `82edd48f`, with the lot's two `Changed:` paragraphs on top. The
-  narrative retells the save/load steps under today's ownership rule, as agreed
-  (`../e-footprint-interface/specs/features/narrative-ownership/README.md`). The supervisor ran
+  narrative retold the save/load steps under the ownership rule of that day; it has since declared
+  the narratives it rides on, and those steps fold on its page. The supervisor ran
   on Opus 5.5, not on what `implementer-hard` pins (Fable 5.2).
 
 ## Checklist

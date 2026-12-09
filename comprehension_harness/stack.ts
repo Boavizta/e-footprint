@@ -28,15 +28,14 @@ export interface Location {
 
 // ── 1. Stories ─────────────────────────────────────────────────────────────────
 
-export type NarrativeKind = 'product' | 'mechanism';
-/** Subject-area metadata; it does not change narrative ownership or execution. */
-export type NarrativeScope = 'doc';
+/** A label on a narrative, for what it is about: the inner workings other flows stand on, or the generation and
+ *  authoring of documentation. It changes neither its steps nor what rides on what. */
+export type NarrativeTag = 'mechanism' | 'doc';
+export const NARRATIVE_TAGS: readonly NarrativeTag[] = ['mechanism', 'doc'];
 
-/** The narrative a test is declared in. */
+/** The narrative a test is declared in. What it declares beside its title is read from the source (`Declaration`). */
 export interface NarrativeDeclaration {
-  scope?: NarrativeScope;
   title: string;
-  kind: NarrativeKind;
 }
 
 export interface StoryFrame extends Location {
@@ -172,7 +171,10 @@ export type Resolution =
 
 /** What a test file says about a narrative it declares: the first paragraph of the comment above it, its first test. */
 export interface Declaration {
-  scope?: NarrativeScope;
+  tags?: NarrativeTag[];
+  /** The titles of the narratives it declares it rides on: their steps, where it crosses them, are told on their
+   *  pages and folded on its own. */
+  ridesOn?: string[];
   intended?: { steps: string[]; planned: boolean; test: string };
   summary: string;
   firstTest: string | null;
@@ -216,7 +218,7 @@ export interface SourceReader {
   /** The test files that declare a narrative, found in the source: a cold start knows what to run. */
   narrativeTestFiles(): string[];
   /** Source declarations, including narratives whose reference test has not run yet. */
-  narrativeDeclarations(): Array<Declaration & { file: string; title: string; kind?: NarrativeKind }>;
+  narrativeDeclarations(): Array<Declaration & { file: string; title: string }>;
   /** The narrative `file` declares under `title`. Throws when it declares none. */
   declaration(file: string, title: string): Declaration;
   /** Where a name of a sentence is declared, seen from a site: an import of its file (rule 1), a local of the
@@ -255,7 +257,7 @@ export interface SourceIndexDocument {
    *  expression both the stack's language and JavaScript read the same. */
   looksDeclared: string;
   /** Every narrative a test file declares. */
-  narratives: Array<Declaration & { file: string; title: string; kind?: NarrativeKind }>;
+  narratives: Array<Declaration & { file: string; title: string }>;
   /** Every file of the source folders, and every test file that declares a narrative or holds a site. */
   files: Record<string, SourceFileIndex>;
 }

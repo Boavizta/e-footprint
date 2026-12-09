@@ -7,7 +7,7 @@
  * `map/narratives.json` of the project's cache, and the verbs of `map.mjs` only read that file, so a
  * question costs a process start and not a read of the whole source.
  *
- * Beside what the pages show (steps, branches told by a variant case, mechanisms ridden, the debts and
+ * Beside what the pages show (steps, branches told by a variant case, narratives ridden, the debts and
  * rules naming a step), the snapshot holds what the source reader can say about the code AROUND a step and
  * no run says (`SourceReader.around`): who refers to the step's function, and which functions it calls, each
  * marked as holding a `narrate` or not. That is the list of un-narrated code next to a narrative (`map around`).
@@ -21,10 +21,11 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { dirname, join, relative } from 'node:path';
 import { MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
-import type { After, Neighbour } from './stack';
+import type { After, NarrativeTag, Neighbour } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, staleTestFiles, type Narrative } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, rideIssues, sharedSteps, staleTestFiles } from './render';
+import type { Narrative } from './render';
 
 export { MAP_DIR };
 export const NARRATIVE_MAP = join(MAP_DIR, 'narratives.json');
@@ -50,6 +51,9 @@ export interface MapStep {
   named: Array<{ kind: string; title: string; page: string; line: number; via: string }>;
   callers: Neighbour[];
   callees: Neighbour[];
+  /** The other narratives that tell this step as their own, no ride being declared between them: where a ride
+   *  somebody forgot is seen. `step` is its number there, null when only a variant of that narrative reaches it. */
+  alsoIn: Array<{ slug: string; title: string; step: number | null }>;
 }
 
 /** An arrival the steps of a narrative need, at the crossing they need. */
@@ -66,8 +70,7 @@ export interface MapArrival {
 export interface MapNarrative {
   intended?: { planned: boolean; steps: Array<{ id: string; n: number; file: string; line: number; fn: string; sentence: string; changes: string[]; planned: boolean }> };
   slug: string;
-  kind: 'product' | 'mechanism';
-  scope?: 'doc';
+  tags: NarrativeTag[];
   title: string;
   summary: string;
   /** The declaring test file and its reference case. */
@@ -79,10 +82,11 @@ export interface MapNarrative {
   arrivals: MapArrival[];
   /** `narrate` sites the reference case does not reach and another case of the narrative does. */
   branches: Array<{ file: string; line: number; fn: string; sentence: string; toldBy: string }>;
-  /** Mechanisms the reference case rides on, with the number of hits. */
+  /** The narratives it rides on: those its reference case crosses, with the number of hits, and those it
+   *  declares and does not cross (no hit), which a narrative with no run yet says before it has any. */
   ridesOn: Array<{ slug: string; title: string; hits: number }>;
-  /** For a mechanism: the narratives whose reference case hits it. */
-  exercisedBy: string[];
+  /** The narratives whose reference case rides on it. */
+  riddenBy: string[];
   /** The step files edited after the run the steps were read from. Their sites were found again by sentence
    *  (`SourceIndex.realign`), so the steps are placed right; what the run observed may have changed since. */
   editedSince: string[];
@@ -148,9 +152,7 @@ function build(): NarrativeMap {
     }
   }
 
-  const owner = new Map<string, Narrative>();
-  for (const n of narratives) if (n.kind === 'mechanism') for (const id of n.siteIds) if (!owner.has(id)) owner.set(id, n);
-  const numbered = new Set(narratives.flatMap((n) => n.steps.map((s) => s.id)));
+  const shared = sharedSteps(narratives, index);
 
   const out: MapNarrative[] = narratives.map((n) => {
     const causes = new Map<string, string | null>();
@@ -161,8 +163,8 @@ function build(): NarrativeMap {
       if (hit.kind !== 'step') continue;
       const id = index.identity(hit.site).id;
       if (!causes.has(id)) causes.set(id, cause);
-      const m = owner.get(id);
-      if (m && m !== n) rides.set(m, (rides.get(m) ?? 0) + 1);
+      const m = n.folded.get(id);
+      if (m) rides.set(m, (rides.get(m) ?? 0) + 1);
     }
     const links = new Map(n.steps.map((s) => [s, arrivalLinks(n.canonical!, s, index)]));
     const hits = n.canonical?.hits ?? [];
@@ -177,7 +179,7 @@ function build(): NarrativeMap {
     for (const story of n.variants) for (const hit of story.hits) {
       if (hit.kind !== 'step') continue;
       const site = index.identity(hit.site);
-      if (numbered.has(site.id) || !n.siteIds.has(site.id) || seen.has(site.id)) continue;
+      if (n.stepIds.has(site.id) || n.folded.has(site.id) || seen.has(site.id)) continue;
       seen.add(site.id);
       branches.push({ file: site.file, line: site.line, fn: site.fn, sentence: hit.sentence, toldBy: story.test });
     }
@@ -187,8 +189,7 @@ function build(): NarrativeMap {
         sentence: s.sentence!, changes: s.narration!.changes, planned: s.narration!.planned,
       })) } } : {}),
       slug: n.slug,
-      kind: n.kind,
-      ...(n.scope ? { scope: n.scope } : {}),
+      tags: n.tags,
       title: n.title,
       summary: n.summary,
       file: n.file,
@@ -213,17 +214,20 @@ function build(): NarrativeMap {
             .map(({ entry, via }) => ({ kind: entry.kind, title: entry.title, page: rel(entry.page), line: entry.line, via: via.tier })),
           callers: around?.callers ?? [],
           callees: around?.callees ?? [],
+          alsoIn: (shared.find((x) => x.site.id === s.id)?.tellers ?? []).filter((m) => m !== n)
+            .map((m) => ({ slug: m.slug, title: m.title, step: m.steps.find((theirs) => theirs.id === s.id)?.n ?? null })),
         };
       }),
       arrivals,
       branches,
-      ridesOn: [...rides].map(([m, hits]) => ({ slug: m.slug, title: m.title, hits })),
-      exercisedBy: [],
+      ridesOn: [...[...rides].map(([m, hits]) => ({ slug: m.slug, title: m.title, hits })),
+        ...n.rides.filter((m) => !rides.has(m) && n.ridesOn.includes(m.title)).map((m) => ({ slug: m.slug, title: m.title, hits: 0 }))],
+      riddenBy: [],
       editedSince: ((ranAt) => [...new Set([...n.steps.map((s) => s.source.file), ...arrivals.map((a) => a.file), ...branches.map((b) => b.file)])]
         .filter((f) => statSync(join(ROOT, f)).mtimeMs > ranAt).sort())(existsSync(storyFile(n.file)) ? statSync(storyFile(n.file)).mtimeMs : 0),
     };
   });
-  for (const n of out) for (const r of n.ridesOn) out.find((m) => m.slug === r.slug)!.exercisedBy.push(n.slug);
+  for (const n of out) for (const r of n.ridesOn) if (r.hits) out.find((m) => m.slug === r.slug)!.riddenBy.push(n.slug);
 
   // What the snapshot was read from: the stories, the files holding a site, the narrative tests, the pages that name code.
   const inputs: Record<string, number | null> = {};
@@ -257,7 +261,7 @@ function build(): NarrativeMap {
     };
   });
 
-  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), narrativeIssues: narrativePlanIssues(narratives, index) };
+  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), narrativeIssues: [...narrativePlanIssues(narratives, index), ...rideIssues(narratives)] };
 }
 
 // A failure the tooling words itself (a story older than its source, a malformed tag) is one line: its message

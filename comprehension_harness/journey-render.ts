@@ -14,7 +14,7 @@
  *
  *  - the spine is the first case (lowest line): its screens in order, each with its capture in a frame,
  *    its `why`, and before it what led there — the action, the `event` it fired, the narrative steps the
- *    app crossed, each linked to its anchor on the narrative or mechanism page. The link is made by call
+ *    app crossed, each linked to its anchor on the narrative's page. The link is made by call
  *    site: the browser's hit is mapped to source coordinates by the collector, and the step it is comes
  *    from `render.ts`'s own derivation over the unit stories, so the two
  *    pages cannot disagree on what "step 5" is. Without stories the steps are listed unlinked;
@@ -216,6 +216,9 @@ function compare(htmlA: string, htmlB: string): Comparison {
 /** Where a `narrate` site is told: a numbered step of a narrative's canonical case (`n`), or a branch that case does not take and another case of the narrative does (`branch`, that case's title). */
 interface StepLink { narrative: Narrative; n: number | null; branch: string | null; href: string }
 
+/** A narrative of the inner workings, by its tag: a journey's page tells what it crosses of one last, and fainter. */
+const isMechanism = (narrative: Narrative): boolean => narrative.tags.includes('mechanism');
+
 function narrativeIndex(): { linkOf: (site: StorySite, sentence: string) => StepLink | null; stories: number } {
   const stories = readStories();
   if (stories.length === 0) return { linkOf: () => null, stories: 0 };
@@ -223,7 +226,7 @@ function narrativeIndex(): { linkOf: (site: StorySite, sentence: string) => Step
   index.realign(stories);
   const narratives = deriveNarratives(stories, index);
   const byId = new Map<string, StepLink>();
-  const pageOf = (narrative: (typeof narratives)[number]) => `${TO_PAGES}/${narrative.kind === 'product' ? 'narratives' : 'mechanisms'}/${narrative.slug}.html`;
+  const pageOf = (narrative: (typeof narratives)[number]) => `${TO_PAGES}/narratives/${narrative.slug}.html`;
   for (const narrative of narratives) {
     const page = pageOf(narrative);
     for (const step of narrative.steps) byId.set(step.id, { narrative, n: step.n, branch: null, href: `${page}#${narrative.slug}-step-${step.n}` });
@@ -235,7 +238,7 @@ function narrativeIndex(): { linkOf: (site: StorySite, sentence: string) => Step
     for (const story of narrative.variants) for (const hit of story.hits) {
       if (hit.kind !== 'step') continue;
       const id = index.identity(hit.site).id;
-      if (!byId.has(id) && narrative.siteIds.has(id)) byId.set(id, { narrative, n: null, branch: story.test, href: `${page}#${narrative.slug}` });
+      if (!byId.has(id) && !narrative.folded.has(id)) byId.set(id, { narrative, n: null, branch: story.test, href: `${page}#${narrative.slug}` });
     }
   }
   return {
@@ -410,13 +413,13 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
       groups.set(key, g);
       g.steps.push({ link, site: step.site, count: step.count });
     }
-    const crossed = [...groups.values()].sort((a, b) => Number(a.narrative?.kind !== 'product') - Number(b.narrative?.kind !== 'product')).map((g) => {
+    const crossed = [...groups.values()].sort((a, b) => Number(!a.narrative || isMechanism(a.narrative)) - Number(!b.narrative || isMechanism(b.narrative))).map((g) => {
       const steps = g.steps.sort((a, b) => (a.link?.n ?? Infinity) - (b.link?.n ?? Infinity))
         .map((s) => (s.link?.n != null ? `<a href="${esc(s.link.href)}" title="${esc(s.site.file)}:${s.site.line} · ×${s.count}">step ${s.link.n}</a>`
           : s.link ? `the branch at ${src(s.site.file, s.site.line, `${s.site.fn ?? '?'}:${s.site.line}`)} <small>(told by its case “${esc(s.link.branch!)}”)</small>`
           : `<code title="×${s.count}">${esc(s.site.fn ?? '?')}</code> <small>${src(s.site.file, s.site.line)}</small>`)).join(', ');
       return g.narrative
-        ? `<div class="crossed ${g.narrative.kind}">${g.narrative.kind === 'product' ? 'crosses' : 'rides on'} <b>${esc(g.narrative.title)}</b>: ${steps}</div>`
+        ? `<div class="crossed${isMechanism(g.narrative) ? ' mechanism' : ''}">${isMechanism(g.narrative) ? 'rides on' : 'crosses'} <b>${esc(g.narrative.title)}</b>: ${steps}</div>`
         : `<div class="crossed none">narrated, in no narrative's story: ${steps}</div>`;
     }).join('');
     // A capture written before `serverStep` existed has no list: it reached no named step.
@@ -688,7 +691,7 @@ interface SpecMap {
     unreached: Array<{ screen: string; title: string; line: number }>;
   }>;
   rides: {
-    narratives: Array<{ slug: string; kind: string; title: string; at: Array<{ screen: string; to: number[]; from: number[] }>; branches: Array<{ file: string; line: number; fn: string | null; toldBy: string; at: string[] }> }>;
+    narratives: Array<{ slug: string; mechanism: boolean; title: string; at: Array<{ screen: string; to: number[]; from: number[] }>; branches: Array<{ file: string; line: number; fn: string | null; toldBy: string; at: string[] }> }>;
     orphans: Array<{ file: string; line: number; fn: string | null; at: string[] }>;
     silent: Array<{ what: string; at: string[] }>;
     server: Array<{ name: string; method: string; does: string; truth: string; at: string[] }>;
@@ -738,7 +741,7 @@ class Rides {
         orphan.at.add(address);
         continue;
       }
-      if (link.narrative.kind === 'product') product = true;
+      if (!isMechanism(link.narrative)) product = true;
       const entry = this.narratives.get(link.narrative.slug) ?? { narrative: link.narrative, page: link.href.split('#')[0], href: new Map(), at: new Map(), branches: new Map() };
       this.narratives.set(link.narrative.slug, entry);
       if (link.n === null) {
@@ -771,7 +774,7 @@ class Rides {
     return {
       narratives: [...this.narratives.values()].map((e) => ({
         slug: e.narrative.slug,
-        kind: e.narrative.kind,
+        mechanism: isMechanism(e.narrative),
         title: e.narrative.title,
         at: [...e.at].map(([screen, at]) => ({ screen, to: nums(at.to), from: nums(at.from) })),
         branches: [...e.branches.values()].map((b) => ({ file: b.site.file, line: b.site.line, fn: b.site.fn ?? null, toldBy: b.told, at: [...b.at] })),
@@ -785,10 +788,10 @@ class Rides {
   html(): string {
     const steps = (href: Map<number, string>, ns: Set<number>) => [...ns].sort((a, b) => a - b).map((n) => `<a href="${esc(href.get(n)!)}">${n}</a>`).join(' ');
     const code = (xs: Iterable<string>) => [...xs].map((x) => `<code>${esc(x)}</code>`).join(', ');
-    const row = (kind: string) => [...this.narratives.values()].filter((e) => e.narrative.kind === kind).map((e) => `<li><b><a href="${esc(e.page)}#${esc(e.narrative.slug)}">${esc(e.narrative.title)}</a></b>
+    const row = (mechanism: boolean) => [...this.narratives.values()].filter((e) => isMechanism(e.narrative) === mechanism).map((e) => `<li><b><a href="${esc(e.page)}#${esc(e.narrative.slug)}">${esc(e.narrative.title)}</a></b>
         <ul>${[...e.at].map(([address, at]) => `<li><code>${esc(address)}</code> — ${[at.to.size ? `to reach it, steps ${steps(e.href, at.to)}` : '', at.from.size ? `from it, steps ${steps(e.href, at.from)}` : ''].filter(Boolean).join('; ')}</li>`).join('')}${
           [...e.branches.values()].map((b) => `<li>the branch at ${src(b.site.file, b.site.line, `${b.site.fn ?? '?'}:${b.site.line}`)}, told by its case “${esc(b.told)}” — at ${code(b.at)}</li>`).join('')}</ul></li>`).join('');
-    const product = row('product'), mechanisms = row('mechanism');
+    const product = row(false), mechanisms = row(true);
     const orphans = [...this.orphans.values()].map((o) => `<li><code>${esc(o.site.fn ?? '?')}</code> <small>${src(o.site.file, o.site.line)}</small> — a <code>narrate</code> crossed at ${code(o.at)}, reached by no case of any narrative</li>`).join('');
     const silent = [...this.silent].map(([what, at]) => `<li>${what} <small>— ${esc([...at].join(', '))}</small>: crosses no step of a product narrative</li>`).join('');
     const server = [...this.server.values()].map((v) => `<li><b>${esc(v.call.name)}</b> <small>${esc(v.call.method)}</small> — ${lite(v.call.does)} Pinned by ${src(v.call.truth)}; on the path of ${code(v.at)}</li>`).join('');

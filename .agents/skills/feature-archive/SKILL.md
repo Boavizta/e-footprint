@@ -73,8 +73,8 @@ precondition 1 does not apply to it.
    Give each candidate one line in your report: promoted, and where; held, and by which test or
    narrative; or dropped. That list is the review of this step, and it is written in no file.
 
-2. **Take off the prose a narrative now tells.** For each narrative the feature landed in, a
-   mechanism's included (the flows of its plan page, and the steps the check prints its built
+2. **Take off the prose a narrative now tells.** For each narrative the feature landed in, one
+   tagged `mechanism` included (the flows of its plan page, and the steps the check prints its built
    places inside), read the reference docs that describe that flow: no tool lists them, so
    search them for the narrative's functions and for links to its page. Prose that tells what
    the code does, step after step, goes, and a link to the narrative's page stands where it was

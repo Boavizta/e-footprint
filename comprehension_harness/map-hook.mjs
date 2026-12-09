@@ -42,8 +42,8 @@ try {
     if (steps.length || branches.length) tests.add(n.file);
   }
   const near = new Set();
-  // Next to a PRODUCT narrative only: a mechanism can have sixty callers, and telling each of them so is noise.
-  for (const n of map.narratives) if (n.kind === 'product') for (const s of n.steps) for (const x of [...s.callers, ...s.callees]) {
+  // Not next to a narrative tagged `mechanism`: one can have sixty callers, and telling each of them so is noise.
+  for (const n of map.narratives) if (!n.tags.includes('mechanism')) for (const s of n.steps) for (const x of [...s.callers, ...s.callees]) {
     if (!x.narrated && x.file === file) near.add(x.fn);
   }
   if (lines.length === 0 && near.size === 0) process.exit(0);

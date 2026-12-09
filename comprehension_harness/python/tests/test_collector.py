@@ -100,7 +100,7 @@ def test_a_story_is_what_its_test_crossed_and_a_test_file_has_one_story_file(pro
     assert [story["order"] for story in stories] == sorted(story["order"] for story in stories)
     assert {(story["file"], story["state"]) for story in stories} == {(TEST_FILE, "passed")}
     assert all(story["durationMs"] >= 0 for story in stories)
-    narrative = {"title": "The customer pays a basket", "kind": "product"}
+    narrative = {"title": "The customer pays a basket"}
     assert [(story["narrative"], story["canonical"]) for story in stories] == [
         (narrative, True), (narrative, False), (narrative, False), (None, False)]
 

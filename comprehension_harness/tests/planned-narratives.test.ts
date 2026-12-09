@@ -28,18 +28,21 @@ function example() {
 }
 
 describe('intended narrative sequences', () => {
-  it('shows documentation scope on intended narrative and plan pages before any run exists', () => {
+  it('shows the doc tag and the rides it declares on intended narrative and plan pages before any run exists', () => {
     const { doc, build } = example();
-    doc.narratives[0].scope = 'doc';
+    doc.narratives[0].tags = ['doc'];
+    doc.narratives[0].ridesOn = ['A basket is assembled'];
     const { index, narratives } = build();
     const [n] = narratives;
-    expect(n.scope).toBe('doc');
+    expect(n.tags).toEqual(['doc']);
     expect(n.canonical).toBeNull();
     const html = renderNarrativePage(n, [], narratives, index, { entries: [], byKey: new Map() });
-    expect(html).toContain('data-narrative-scope="doc">doc</span>');
+    expect(html).toContain('data-narrative-tag="doc">doc</span>');
     expect(html).toContain('intended order, not an observed run');
+    expect(html).toContain('Rides on “A basket is assembled”.');
+    expect(html).toContain('<li>A basket is assembled <small>declared; no narrative has that title</small></li>');
     const [plan] = derivePlans([], narratives, index, { statics: [], todos: [], journeyCases: [] });
-    expect(renderPlanPage(plan, [], narratives, index)).toContain('data-narrative-scope="doc">doc</span>');
+    expect(renderPlanPage(plan, [], narratives, index)).toContain('data-narrative-tag="doc">doc</span>');
   });
 
   it('derives a source-only narrative without inventing observed steps, crossings or ownership', () => {
@@ -90,7 +93,7 @@ describe('intended narrative sequences', () => {
     for (const site of doc.files[FILE].sites) if (site.narration) site.narration = { ...site.narration, planned: false, changes: [] };
     const { index } = build();
     const sites = index.namedSteps();
-    const story: Story = { file: TEST, test: doc.narratives[0].intended!.test, narrative: { title: doc.narratives[0].title, kind: 'product' },
+    const story: Story = { file: TEST, test: doc.narratives[0].intended!.test, narrative: { title: doc.narratives[0].title },
       canonical: true, order: 1, state: 'passed', durationMs: 1,
       hits: sites.map((site) => ({ kind: 'step', step: site.id, sentence: site.sentence!, site, watch: null, stack: [], atMs: 1 })) };
     const narratives = deriveNarratives([story], index);

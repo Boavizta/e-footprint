@@ -2,11 +2,13 @@
  * render.ts — the narrative pages and the plan pages, generated from `narrate` stories.
  *
  *   npx tsx comprehension_harness/render.ts            # render every page
- *   npx tsx comprehension_harness/render.ts --check    # symbols that did not link, gaps, dead actions, a plan out of order
+ *   npx tsx comprehension_harness/render.ts --check    # symbols that did not link, gaps, dead actions, a ride declared on
+ *                                              # no narrative, both ways or that no case exercises, a plan out of order
  *                                              # (a missing feature folder, a rule claimed that does not exist or
  *                                              # claimed twice, a `#slug` of plan.md naming no piece); exit 1 on any;
- *                                              # plus informative lists (unclaimed sites, stale page tokens,
- *                                              # untraced entries, rules with no owner)
+ *                                              # plus informative lists (unclaimed sites, steps two narratives tell with
+ *                                              # no ride between them, stale page tokens, untraced entries, rules with
+ *                                              # no owner)
  *   npx tsx comprehension_harness/render.ts --check --archive <feature>   # the archive gate: fails while a planned site of it remains
  *   npx tsx comprehension_harness/render.ts --strip <feature> [--dry-run]  # once the gate passes: takes the feature's `built` calls, the
  *                                              # tags of its test titles and its planned screens off the code, then
@@ -19,15 +21,14 @@
  *
  * Reads every story the stack's collector wrote under the stories folder of the project's cache
  * (one JSON array per test file; a cache, so a clean install empties it and a unit run refills it) and
- * renders one page per product narrative under `specs/comprehension_harness/narratives/`, one page per mechanism
- * narrative under `specs/comprehension_harness/mechanisms/`, one plan page per feature with a planned
+ * renders one page per narrative under `specs/comprehension_harness/narratives/`, one plan page per feature with a planned
  * site under `specs/comprehension_harness/plans/`, and `specs/comprehension_harness/index.html`, which lists every
  * generated page by kind, the journeys' and the specs' included, all on the one stylesheet
  * `specs/comprehension_harness/comprehension_harness.css` (hand-written, inlined). Nothing on a page is hand-written
  * or declared here: a narrative is declared where its story is produced —
  *
- *  - the test file declares it, a product narrative or a mechanism, under a title, with the stack's
- *    own declaration; the collector stamps each story with that title and kind. The comment above
+ *  - the test file declares it under a title, with the stack's own declaration, and with what it rides on and
+ *    its tags; the collector stamps each story with that title. The comment above
  *    the declaration is the summary, read from the source. The first test is canonical unless one
  *    marks itself so; the others are variants. A page's title is the narrative's, its lede the summary;
  *    why a subsystem is shaped as it is belongs to the document that owns it, which links the page;
@@ -49,11 +50,15 @@
  *    first-hit order; the page shows revisits in execution order as compact, numbered rows,
  *    grouping consecutive stops at the same site. A variant is paired to the canonical by
  *    that identity and reports the canonical steps it did not reach;
- *  - a site is a mechanism's when the mechanism's canonical story hit it. A product story's
- *    hits at such sites are not steps of the product narrative: they collapse into one
- *    "rides on" row per mechanism per segment, placed where the first such hit occurred,
- *    naming the mechanism's steps crossed and linking its page. The product page's "Rides on"
- *    block and the mechanism page's "Exercised by" list are computed from the same facts;
+ *  - a narrative declares the narratives it rides on. A narrative's territory is every site its stories hit,
+ *    a variant's included, and a story's hits in the territory of a narrative its own rides on are no steps
+ *    of it: they collapse into one "rides on" row per ridden narrative per segment, placed where the first
+ *    such hit occurred, naming the steps crossed and linking their page. A page's "Rides on" block and the
+ *    ridden page's "Ridden by" list are computed from the same facts. With no ride declared, each narrative
+ *    tells the step as its own, and its row names the others that do ("also in"): a ride somebody forgot
+ *    shows there, and as an informative line of `--check`. No ride is derived: which of two narratives the
+ *    other stands on is what its author knows, and a count of sites would hand a step to any small narrative
+ *    that crosses one of a larger one;
  *  - the sentence is markdown-lite: `**bold**` is the rule the step enacts, a backticked
  *    token is a code symbol, resolved from the step's point of view by the stack's source
  *    reader (an import → its declaration; a local of the step's own function → its line; a
@@ -95,7 +100,7 @@
  *  - backlinks: the pages that name code — `specs/backlog/tech-debt.md`, the constitution, the
  *    conventions — are indexed by `backlinks.ts` (their backticked tokens resolved with
  *    no step scope), and a step whose function, file or linked sentence symbol an entry names
- *    carries a marker in its watch column, or its text when no watch is declared, linking the entry; a mechanism page lists every
+ *    carries a marker in its watch column, or its text when no watch is declared, linking the entry; a page lists every
  *    entry that names any of its steps under "Named by". Nothing is cross-referenced by hand.
  *
  * Every source link carries the `data-review-source-href` the repo's `specs/review-links.js`
@@ -115,7 +120,7 @@ import { blocksHtml, parseIntent, type MdBlock } from './intent-md';
 import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
-import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
+import type { Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
 import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
@@ -130,25 +135,24 @@ export { ROOT };
 const SELF = relative(ROOT, fileURLToPath(import.meta.url));
 const PAGE_CSS = join(ROOT, PAGES, 'comprehension_harness.css');
 export const NARRATIVES_DIR = join(ROOT, PAGES, 'narratives');
-export const MECHANISMS_DIR = join(ROOT, PAGES, 'mechanisms');
 export const PLANS_DIR = join(ROOT, PAGES, 'plans');
 /** The analysis pages: a stack writes them from a run on real data, and no render here draws or removes one
  *  (`README.md` § "Analysis pages"). */
 export const ANALYSES_DIR = join(ROOT, PAGES, 'analyses');
 /** The list of every generated page, by kind. */
 export const INDEX_PAGE = join(ROOT, PAGES, 'index.html');
-/** From either page folder to the repository root, for `data-review-source-href`. */
-const TO_ROOT = `${relative(MECHANISMS_DIR, ROOT)}/`;
-/** From either page folder to the documents' folder, where `review-links.js` is. */
-const TO_DOCS = `${relative(MECHANISMS_DIR, join(ROOT, config.docs))}/`;
+/** From a page folder to the repository root, for `data-review-source-href`. */
+const TO_ROOT = `${relative(NARRATIVES_DIR, ROOT)}/`;
+/** From a page folder to the documents' folder, where `review-links.js` is. */
+const TO_DOCS = `${relative(NARRATIVES_DIR, join(ROOT, config.docs))}/`;
 /** The link every page carries back to the project's hub, when it has one. */
-const HUB = config.hub ? `<a href="${relative(MECHANISMS_DIR, join(ROOT, config.hub.page))}" target="_blank" rel="noopener">${config.hub.label}</a>` : '';
+const HUB = config.hub ? `<a href="${relative(NARRATIVES_DIR, join(ROOT, config.hub.page))}" target="_blank" rel="noopener">${config.hub.label}</a>` : '';
 /** The way back to the list of every generated page, first on the top line of each page written in `fromDir`.
  *  Styled inline: the journey and spec pages carry a stylesheet of their own. */
 export const homeLink = (fromDir: string) => `<a href="${relative(fromDir, INDEX_PAGE)}" title="Every generated page" style="display:inline-block;margin-right:.5em;padding:0 .45em;border-radius:4px;background:#4f46e5;color:#fff;font-weight:600;text-decoration:none">CH</a>`;
 /** The app's own folders, as a message names them. */
 const APP = config.source.app.join(', ');
-/** The folders a `narrate` site is expected to belong to a mechanism in (`--check`, informative). */
+/** The folders a `narrate` site is expected to belong to a narrative tagged `mechanism` in (`--check`, informative). */
 const MECHANISM_FOLDERS = config.source.mechanisms;
 
 // ── Stories ────────────────────────────────────────────────────────────────────
@@ -188,10 +192,11 @@ export interface Step {
 
 /** A narrative as the stories and the source declare it. */
 export interface Narrative {
-  scope?: NarrativeScope;
-  /** Intended order from the reference test, separate from observed steps and ownership. */
+  tags: NarrativeTag[];
+  /** The titles of the narratives it declares it rides on. */
+  ridesOn: string[];
+  /** Intended order from the reference test, separate from observed steps and from what it rides on. */
   intended?: { ids: string[]; sites: SourceSite[]; planned: boolean };
-  kind: NarrativeKind;
   title: string;
   slug: string;
   /** The declaring test file. */
@@ -202,18 +207,23 @@ export interface Narrative {
   canonicalTest: string | null;
   canonical: Story | null;
   variants: Story[];
-  /** The canonical's steps, with the sites an earlier mechanism owns left out. */
+  /** The canonical's steps, with the sites a narrative it rides on tells left out. */
   steps: Step[];
   stepIds: Set<string>;
-  /** Every site any story of the narrative hit — what a mechanism owns, its steps included. */
+  /** Its territory: every site any story of the narrative hit, a variant's included. A site only a variant
+   *  reaches (the wrapper's disabled branch) would otherwise surface as a step of whichever narrative rides on it. */
   siteIds: Set<string>;
+  /** Every narrative it rides on, directly or through another, the nearest first. */
+  rides: Narrative[];
+  /** The sites of its territory that a narrative it rides on tells, each with that narrative. */
+  folded: Map<string, Narrative>;
 }
 
 const EMPTY = new Set<string>();
 
 /** The step hits grouped by call site, in first-hit order, leaving out the sites in `exclude` (another
  *  narrative's). Events are not steps: see `deriveSegments`. */
-function deriveSteps(story: Story, index: SourceIndex, exclude: ReadonlySet<string> = EMPTY): Step[] {
+function deriveSteps(story: Story, index: SourceIndex, exclude: { has(id: string): boolean } = EMPTY): Step[] {
   const byId = new Map<string, Step>();
   for (const hit of story.hits) {
     if (hit.kind !== 'step') continue;
@@ -238,7 +248,7 @@ function deriveSteps(story: Story, index: SourceIndex, exclude: ReadonlySet<stri
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Every narrative the stories declare, mechanisms first (their sites decide what a product step is). */
+/** Every narrative the stories and the source declare, by title, each with what it folds. */
 export function deriveNarratives(stories: Story[], index: SourceIndex): Narrative[] {
   const groups = new Map<string, Story[]>();
   for (const s of stories) {
@@ -249,14 +259,14 @@ export function deriveNarratives(stories: Story[], index: SourceIndex): Narrativ
     groups.set(key, [...(groups.get(key) ?? []), body]);
   }
   const narratives: Narrative[] = [];
-  const declaredNarratives = [...groups.values()].map((group) => ({ file: group[0].file, ...group[0].narrative! }));
+  const declaredNarratives = [...groups.values()].map((group) => ({ file: group[0].file, title: group[0].narrative!.title }));
   for (const declaration of index.narrativeDeclarations()) {
     if (declaration.intended && !groups.has(`${declaration.file}::${declaration.title}`)) {
-      declaredNarratives.push({ file: declaration.file, title: declaration.title, kind: declaration.kind ?? 'product' });
+      declaredNarratives.push({ file: declaration.file, title: declaration.title });
     }
   }
   const namedSteps = index.namedSteps();
-  for (const { file, title, kind } of declaredNarratives) {
+  for (const { file, title } of declaredNarratives) {
     const group = groups.get(`${file}::${title}`) ?? [];
     const declared = index.declaration(file, title);
     const marked = group.filter((s) => s.canonical);
@@ -267,37 +277,80 @@ export function deriveNarratives(stories: Story[], index: SourceIndex): Narrativ
       ...(declared.intended ? { intended: { ids: declared.intended.steps,
         sites: declared.intended.steps.flatMap((id) => { const site = namedSteps.find((s) => s.id === id); return site ? [site] : []; }),
         planned: declared.intended.planned } } : {}),
-      kind, title, slug: slug(title), file,
-      ...(declared.scope ? { scope: declared.scope } : {}),
+      tags: declared.tags ?? [], ridesOn: declared.ridesOn ?? [],
+      title, slug: slug(title), file,
       summary: declared.summary, declaredAt: declared.line,
       canonicalTest, canonical,
       variants: group.filter((s) => s !== canonical).sort((a, b) => a.order - b.order),
-      steps: [], stepIds: new Set(), siteIds: new Set(),
+      steps: [], stepIds: new Set(), siteIds: new Set(), rides: [], folded: new Map(),
     });
   }
-  // Mechanisms first, the one whose canonical crosses the fewest distinct sites first: a mechanism
-  // can ride on another (a provider's live read is a database's live read), and the more
-  // primitive one is the one that crosses less. Each narrative's steps leave out the sites an
-  // earlier mechanism already owns, so a site has one owner.
-  const distinct = (n: Narrative) => (n.canonical ? deriveSteps(n.canonical, index).length : 0);
-  narratives.sort((a, b) => (a.kind === b.kind ? (a.kind === 'mechanism' && distinct(a) !== distinct(b) ? distinct(a) - distinct(b) : a.title.localeCompare(b.title)) : a.kind === 'mechanism' ? -1 : 1));
-  const owned = new Set<string>();
+  narratives.sort((a, b) => a.title.localeCompare(b.title));
   for (const n of narratives) {
-    if (!n.canonical) continue;
-    n.steps = deriveSteps(n.canonical, index, owned);
-    n.stepIds = new Set(n.steps.map((s) => s.id));
-    // A mechanism owns every site its stories reach, a variant's included: a site only a variant
-    // reaches (the wrapper's disabled branch) would otherwise surface as a step of whichever
-    // narrative crosses it next. Its steps stay the canonical's.
-    for (const story of [n.canonical, ...n.variants]) {
-      for (const h of story.hits) if (h.kind === 'step') {
-        const id = index.identity(h.site).id;
-        if (!owned.has(id)) n.siteIds.add(id);
-      }
+    n.rides = ridesOf(n, narratives);
+    for (const story of narrativeStories(n)) for (const h of story.hits) if (h.kind === 'step') n.siteIds.add(index.identity(h.site).id);
+  }
+  for (const n of narratives) {
+    // A site several of the narratives it rides on reach is told by the one the others ride on.
+    for (const id of n.siteIds) {
+      const reaching = n.rides.filter((m) => m.siteIds.has(id));
+      const teller = reaching.find((m) => !reaching.some((other) => m.rides.includes(other))) ?? reaching[0];
+      if (teller) n.folded.set(id, teller);
     }
-    if (n.kind === 'mechanism') for (const id of n.siteIds) owned.add(id);
+    if (!n.canonical) continue;
+    n.steps = deriveSteps(n.canonical, index, n.folded);
+    n.stepIds = new Set(n.steps.map((s) => s.id));
   }
   return narratives;
+}
+
+/** Every narrative `n` rides on, directly or through another, the nearest first. A title no narrative carries, its
+ *  own, and one met again along a cycle add nothing here: `rideIssues` says them. */
+function ridesOf(n: Narrative, narratives: Narrative[]): Narrative[] {
+  const out: Narrative[] = [];
+  for (let from: Narrative | undefined = n, next = 0; from; from = out[next++]) {
+    for (const title of from.ridesOn) {
+      const ridden = narratives.find((m) => m.title === title);
+      if (ridden && ridden !== n && !out.includes(ridden)) out.push(ridden);
+    }
+  }
+  return out;
+}
+
+/** What is wrong with the rides the narratives declare: a title no narrative carries, a ride on itself or on a
+ *  narrative that rides back, and a ride no case exercises. A narrative with no run yet says what it will ride
+ *  on, and one it rides on may have none either. */
+export function rideIssues(narratives: Narrative[]): string[] {
+  const issues: string[] = [];
+  for (const n of narratives) {
+    for (const title of n.ridesOn) {
+      const ridden = narratives.find((m) => m.title === title);
+      if (!ridden) issues.push(`${n.title}: it rides on "${title}", and no narrative has that title`);
+      else if (ridden === n) issues.push(`${n.title}: it rides on itself`);
+      else if (ridden.rides.includes(n)) issues.push(`${n.title}: it rides on "${title}", which rides on it — a ride goes one way`);
+      else if (n.canonical && ridden.canonical && ![...n.folded.values()].includes(ridden)) issues.push(`${n.title}: it rides on "${title}", and none of its cases crosses a step that narrative tells`);
+    }
+  }
+  return issues;
+}
+
+/** The other narratives that tell the site `id` as their own, a step of `n`: no ride was declared between them,
+ *  and one somebody forgot shows here. Every case counts, a variant's included. */
+function alsoToldBy(n: Narrative, id: string, narratives: Narrative[]): Narrative[] {
+  return narratives.filter((m) => m !== n && m.siteIds.has(id) && !m.folded.has(id));
+}
+
+/** Every site two narratives or more tell as their own, with those narratives. */
+export function sharedSteps(narratives: Narrative[], index: SourceIndex): Array<{ site: SourceSite; tellers: Narrative[] }> {
+  const sites = new Map<string, SourceSite>();
+  for (const n of narratives) for (const story of narrativeStories(n)) for (const h of story.hits) {
+    if (h.kind !== 'step') continue;
+    const site = index.identity(h.site);
+    if (!n.folded.has(site.id)) sites.set(site.id, site);
+  }
+  return [...sites.values()].map((site) => ({ site, tellers: narratives.filter((n) => n.siteIds.has(site.id) && !n.folded.has(site.id)) }))
+    .filter(({ tellers }) => tellers.length > 1)
+    .sort((a, b) => a.site.file.localeCompare(b.site.file) || a.site.line - b.site.line);
 }
 
 /** Source links describe intent; only a written reference run can establish the sequence. */
@@ -327,13 +380,6 @@ export function narrativePlanIssues(narratives: Narrative[], index: SourceIndex)
     }
   }
   return issues;
-}
-
-/** Which mechanism owns a site: the first whose stories hit it. */
-function ownership(narratives: Narrative[]): Map<string, Narrative> {
-  const owner = new Map<string, Narrative>();
-  for (const n of narratives) if (n.kind === 'mechanism') for (const id of n.siteIds) if (!owner.has(id)) owner.set(id, n);
-  return owner;
 }
 
 /** A cause and the step hits that follow it until the next cause. A leading segment with no
@@ -410,15 +456,11 @@ export function arrivalIssues(index: SourceIndex): string[] {
 
 /** Where the runs of a narrative do not hold what its steps say they need. The reference case crosses every
  *  arrival first. In another case a read may not apply, so it may cross none, but never only after the step. */
-export function arrivalOrderIssues(n: Narrative, narratives: Narrative[], index: SourceIndex): string[] {
-  const exclude = ownedByOthers(n, ownership(narratives));
-  return narrativeStories(n).flatMap((story) => deriveSteps(story, index, exclude).flatMap((step) => arrivalLinks(story, step, index)
+export function arrivalOrderIssues(n: Narrative, index: SourceIndex): string[] {
+  return narrativeStories(n).flatMap((story) => deriveSteps(story, index, n.folded).flatMap((step) => arrivalLinks(story, step, index)
     .filter((link) => !link.hit && (link.late || story === n.canonical))
     .map((link) => `${n.title}: the step at ${step.source.file}:${step.source.line} needs the arrival ${link.name}, and "${story.test}" crosses it ${link.late ? 'only after the step' : 'nowhere'}`)));
 }
-
-/** The sites another narrative owns: no step of `n`. */
-const ownedByOthers = (n: Narrative, owner: Map<string, Narrative>): ReadonlySet<string> => new Set([...owner].filter(([, m]) => m !== n).map(([id]) => id));
 
 /** The actor of an event, from the sentence's subject: the learner, or the world. */
 const ACTOR = new RegExp(`^The ${config.actor}\\b`);
@@ -644,7 +686,7 @@ function watchKeys(step: Step): Set<string> {
 // ── HTML ───────────────────────────────────────────────────────────────────────
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const scopeBadge = (scope?: NarrativeScope) => scope === 'doc' ? ' <span class="badge" data-narrative-scope="doc">doc</span>' : '';
+const tagBadges = (tags: readonly NarrativeTag[] = []) => tags.map((tag) => ` <span class="badge" data-narrative-tag="${tag}">${tag}</span>`).join('');
 
 /** A named alternate target of a source link, listed in the right-click menu beside the primary. */
 interface Alternate {
@@ -718,10 +760,8 @@ function stopHtml(stop: StoryHit, k: number, total: number): string {
 
 /** Where a page's links to the other pages go. */
 interface PageLinks {
-  /** From this page to a mechanism's page. */
-  mechanism(n: Narrative): string;
-  /** From this page to a product narrative's section. */
-  product(n: Narrative): string;
+  /** From this page to a narrative's page. */
+  narrative(n: Narrative): string;
   /** From this page to a feature's plan page. */
   plan(feature: string): string;
 }
@@ -730,7 +770,7 @@ interface PageLinks {
 interface RenderContext {
   index: SourceIndex;
   narrative: Narrative;
-  owner: Map<string, Narrative>;
+  narratives: Narrative[];
   links: PageLinks;
   backlinks: BacklinkIndex;
   /** Which steps already carry their anchor (a step shown in two segments gets one); null in a variant, which anchors nothing. */
@@ -797,11 +837,17 @@ function stepHtml(step: Step, chain: ChainCell, variants: Story[], ctx: RenderCo
   const hasWatch = step.source.hasWatch;
   const watchClass = hasWatch ? '' : ' without-watch';
   const layer = chip(site.file);
+  // The narratives that tell this step too, none riding on another: where a ride somebody forgot is seen.
+  const also = first === 1 ? alsoToldBy(ctx.narrative, step.id, ctx.narratives).map((m) => {
+    const theirs = m.steps.find((s) => s.id === step.id);
+    return `<a href="${ctx.links.narrative(m)}${theirs ? `#${esc(m.slug)}-step-${theirs.n}` : ''}">${esc(m.title)}</a>`;
+  }) : [];
   // What the chain does not tell: the place when there is no chain, the visits of a step visited again, the variants.
   const facts = [
     chain.located ? '' : `${srcLink(site.file, site.line, site.column, `${site.file}:${site.line}`)} in <code>${esc(site.fn ?? site.mappedFn ?? '(anonymous)')}</code>`,
     first === 1 && total > 1 ? visits : '',
     variants.length ? `reached by ${reach} of ${variants.length} variant${variants.length === 1 ? '' : 's'}` : '',
+    also.length ? `<span data-also-in title="No ride is declared between these narratives: each tells this step as its own">also in ${also.join(', ')}</span>` : '',
   ].filter(Boolean);
   const body = `
     <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? afterHtml(step, links, ctx) : ''}${facts.length ? `
@@ -821,6 +867,8 @@ function stepHtml(step: Step, chain: ChainCell, variants: Story[], ctx: RenderCo
 }
 
 const narrativeStories = (n: Narrative): Story[] => [n.canonical, ...n.variants].filter((s): s is Story => s !== null);
+/** The label of a narrative of the inner workings: a plan tells a change under it last. */
+const isMechanism = (n: Narrative): boolean => n.tags.includes('mechanism');
 
 /** What the backlink index is asked about a step: its function, its file, the symbols its sentence links. */
 function stepKeys(step: Step, tokens: SentenceToken[]): StepKeys {
@@ -849,7 +897,7 @@ function markersHtml(named: ReturnType<typeof markersFor>): string {
   return `<div class="named">${shown.map((m) => markerHtml(m.entry, m.via)).join(' ')}${pill}</div>`;
 }
 
-/** A mechanism page's "Named by": every page entry that names any of its steps, and which steps. */
+/** A page's "Named by": every page entry that names any of its steps, and which steps. Nothing when none does. */
 function namedByHtml(mechanism: Narrative, ctx: RenderContext): string {
   const byEntry = new Map<PageEntry, { via: Marker['via']; steps: number[] }>();
   for (const step of mechanism.steps) {
@@ -861,10 +909,10 @@ function namedByHtml(mechanism: Narrative, ctx: RenderContext): string {
     }
   }
   const rows = [...byEntry].map(([e, { via, steps }]) => `${markerHtml(e, via)}<small>${esc(e.lead)} — ${esc(via.text)} · step${steps.length === 1 ? '' : 's'} ${steps.join(', ')}</small>`);
-  return `<small class="kicker">Named by</small><div class="narr-list">${rows.length ? rows.join('\n  ') : '<small>no debt entry, rule or convention names this mechanism\'s steps</small>'}</div>`;
+  return rows.length ? `<small class="kicker">Named by</small><div class="narr-list">${rows.join('\n  ')}</div>` : '';
 }
 
-/** The "rides on" disclosure keeps mechanism steps and timing out of the main story until opened. */
+/** The "rides on" disclosure keeps the ridden narrative's steps and timing out of the main story until opened. */
 function ridesHtml(mechanism: Narrative, hits: StoryHit[], ctx: RenderContext): string {
   const crossed = new Map<Step, number>();
   const beyond = new Map<string, number>();
@@ -874,13 +922,13 @@ function ridesHtml(mechanism: Narrative, hits: StoryHit[], ctx: RenderContext): 
     if (step) crossed.set(step, (crossed.get(step) ?? 0) + 1);
     else beyond.set(site.fn + (ctx.index.siblings(site) > 1 ? `#${site.ordinal}` : ''), (beyond.get(site.fn) ?? 0) + 1);
   }
-  const page = ctx.links.mechanism(mechanism);
+  const page = ctx.links.narrative(mechanism);
   const steps = [...crossed].sort(([a], [b]) => a.n - b.n).map(([s, n]) => `<a href="${page}#${esc(mechanism.slug)}-step-${s.n}">step ${s.n}</a> <code>${esc(label(s, ctx.index))}</code>${n > 1 ? ` ×${n}` : ''}`).join(', ');
   const extra = beyond.size ? `${steps ? '; ' : ''}beyond its canonical: ${[...beyond].map(([l, n]) => `<code>${esc(l)}</code>${n > 1 ? ` ×${n}` : ''}`).join(', ')}` : '';
   return `
   <details class="rides" data-rides-on="${esc(mechanism.slug)}">
     <summary>Rides on <a href="${page}">${esc(mechanism.title)}</a></summary>
-    <div class="ride-details">${steps}${extra}<span class="test">${hits.length} hit${hits.length === 1 ? '' : 's'} from +${hits[0].atMs} ms · the stops are on the mechanism's page</span></div>
+    <div class="ride-details">${steps}${extra}<span class="test">${hits.length} hit${hits.length === 1 ? '' : 's'} from +${hits[0].atMs} ms · the stops are on its page</span></div>
   </details>`;
 }
 
@@ -898,12 +946,12 @@ function plannedRowHtml(site: SourceSite, hits: StoryHit[], chain: ChainCell, ct
 
 type Item =
   | { kind: 'step'; step: Step; stops: StoryHit[] }
-  | { kind: 'rides'; mechanism: Narrative; hits: StoryHit[] }
+  | { kind: 'rides'; ridden: Narrative; hits: StoryHit[] }
   | { kind: 'arrival'; crossing: ArrivalCrossing }
   | { kind: 'planned'; site: SourceSite; hits: StoryHit[] };
 
 /** One segment's hits as rows, in execution order: a step with its consecutive stops, a
- *  mechanism's sites collapsed into one "rides on" row at the first hit, a planned site's hits as one
+ *  ridden narrative's sites collapsed into one "rides on" row at the first hit, a planned site's hits as one
  *  planned row at the first, or an arrival at each crossing of a name some step needs. */
 function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Story, ctx: RenderContext): Item[] {
   const items: Item[] = [];
@@ -925,11 +973,11 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
       else items.push({ kind: 'planned', site: source, hits: [hit] });
       continue;
     }
-    const mechanism = ctx.owner.get(id);
-    if (mechanism && mechanism !== ctx.narrative) {
-      const open = items.find((i): i is Item & { kind: 'rides' } => i.kind === 'rides' && i.mechanism === mechanism);
+    const ridden = ctx.narrative.folded.get(id);
+    if (ridden) {
+      const open = items.find((i): i is Item & { kind: 'rides' } => i.kind === 'rides' && i.ridden === ridden);
       if (open) open.hits.push(hit);
-      else items.push({ kind: 'rides', mechanism, hits: [hit] });
+      else items.push({ kind: 'rides', ridden, hits: [hit] });
       continue;
     }
     const step = steps.find((s) => s.id === id);
@@ -941,10 +989,10 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
   return items;
 }
 
-/** The rows of one segment, each led by its call chain; a mechanism's row tells the chains on its own page. */
+/** The rows of one segment, each led by its call chain; a ridden narrative's row tells the chains on its own page. */
 function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], chain: ChainColumn, ctx: RenderContext): string {
   return deriveItems(segment, steps, needed, story, ctx).map((item) => {
-    if (item.kind === 'rides') return ridesHtml(item.mechanism, item.hits, ctx);
+    if (item.kind === 'rides') return ridesHtml(item.ridden, item.hits, ctx);
     if (item.kind === 'arrival') return arrivalHtml(item.crossing, chain([item.crossing.hit], '◆'), ctx);
     if (item.kind === 'planned') return plannedRowHtml(item.site, item.hits, chain(item.hits, '⋯'), ctx);
     // A step's stops are numbered as its watch numbers them: over the whole story.
@@ -1003,30 +1051,30 @@ function crosses(story: Story, ids: ReadonlySet<string>, index: SourceIndex): bo
   return story.hits.some((h) => h.kind === 'step' && ids.has(index.identity(h.site).id));
 }
 
-/** The narrative's own step hits and its hits on each mechanism. */
-function hitCounts(story: Story, ctx: RenderContext): { steps: number; mechanisms: Map<Narrative, number> } {
+/** The narrative's own step hits and its hits on each narrative it rides on. */
+function hitCounts(story: Story, ctx: RenderContext): { steps: number; ridden: Map<Narrative, number> } {
   let steps = 0;
-  const mechanisms = new Map<Narrative, number>();
+  const ridden = new Map<Narrative, number>();
   for (const h of story.hits) {
     if (h.kind !== 'step') continue;
-    const m = ctx.owner.get(ctx.index.identity(h.site).id);
-    if (m && m !== ctx.narrative) mechanisms.set(m, (mechanisms.get(m) ?? 0) + 1);
+    const m = ctx.narrative.folded.get(ctx.index.identity(h.site).id);
+    if (m) ridden.set(m, (ridden.get(m) ?? 0) + 1);
     else steps += 1;
   }
-  return { steps, mechanisms };
+  return { steps, ridden };
 }
 
 function runDetailsHtml(story: Story, steps: Step[], ctx: RenderContext, extra = ''): string {
   const counts = hitCounts(story, ctx);
   const segments = deriveSegments(story);
   const plannedRows = segments.reduce((n, s) => n + new Set(s.hits.filter((h) => h.kind === 'planned').map((h) => ctx.index.identity(h.site).id)).size, 0);
-  const mechanisms = [...counts.mechanisms].map(([m, n]) => `<li>${plural(n, 'mechanism step hit')}: <a href="${ctx.links.mechanism(m)}">${esc(m.title)}</a></li>`).join('');
+  const ridden = [...counts.ridden].map(([m, n]) => `<li>${plural(n, 'step hit')} of <a href="${ctx.links.narrative(m)}">${esc(m.title)}</a></li>`).join('');
   return `<details class="run-details">
     <summary>Run details</summary>
     <ul>
       <li>${plural(segments.filter((s) => s.event).length, 'event')}</li>
       <li>${plural(counts.steps, 'narrative step hit')} across ${plural(steps.length, 'distinct step')}</li>
-      ${mechanisms}
+      ${ridden}
       ${plannedRows ? `<li>${plural(plannedRows, 'planned row')}</li>` : ''}
       <li>Result: ${esc(story.state ?? 'unknown')} · Test duration: ${story.durationMs ?? '?'} ms</li>
       ${extra}
@@ -1035,8 +1083,8 @@ function runDetailsHtml(story: Story, steps: Step[], ctx: RenderContext, extra =
 }
 
 function variantHtml(story: Story, ctx: RenderContext): string {
-  const { index, narrative, owner } = ctx;
-  const steps = deriveSteps(story, index, ownedByOthers(narrative, owner));
+  const { index, narrative } = ctx;
+  const steps = deriveSteps(story, index, narrative.folded);
   const missed = narrative.steps.filter((c) => !steps.some((s) => s.id === c.id));
   const beyond = steps.filter((s) => !narrative.stepIds.has(s.id));
   const stepLink = (s: Step) => srcLink(s.source.file, s.source.line, s.source.column, label(s, index), ` title="${esc(s.sentence.replace(/\*\*|`/g, ''))}"`);
@@ -1082,7 +1130,7 @@ function intendedNarrativeHtml(n: Narrative, index: SourceIndex, feature?: strin
     }).join(' ');
     return `<div class="pline" id="intended-${esc(n.slug)}-${i + 1}"><span class="mark ${site.narration!.planned ? 'added' : ''}">${i + 1} · ${site.narration!.planned ? 'planned' : 'code'}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(site.fn)}</code></span><span class="clause">${sentenceHtml(site.sentence!, site, index).html}${changes ? `<br>${changes}` : ''}</span></div>`;
   }).join('');
-  return `<section class="pbox intended" data-planned-narrative="${esc(n.slug)}"><h3>${esc(n.title)}${scopeBadge(n.scope)}</h3><p class="legend">${pending ? 'Planned narrative · intended order, not an observed run' : 'Declared reference sequence · see the recorded run below'}. Reference test: ${srcLink(n.file, n.declaredAt, 1, n.canonicalTest ?? n.file)}.</p><div class="plines">${rows}</div></section>`;
+  return `<section class="pbox intended" data-planned-narrative="${esc(n.slug)}"><h3>${esc(n.title)}${tagBadges(n.tags)}</h3><p class="legend">${pending ? 'Planned narrative · intended order, not an observed run' : 'Declared reference sequence · see the recorded run below'}. Reference test: ${srcLink(n.file, n.declaredAt, 1, n.canonicalTest ?? n.file)}.${n.ridesOn.length ? ` Rides on ${n.ridesOn.map((title) => `“${esc(title)}”`).join(', ')}.` : ''}</p><div class="plines">${rows}</div></section>`;
 }
 
 function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narrative[], index: SourceIndex, links: PageLinks, backlinks: BacklinkIndex): string {
@@ -1091,7 +1139,7 @@ function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narra
     if (narrative.intended) return intendedNarrativeHtml(narrative, index);
     return `<section class="narr" id="${esc(narrative.slug)}"><header><strong>${esc(narrative.title)}</strong><small>no story yet for its canonical case${narrative.canonicalTest ? ` "${esc(narrative.canonicalTest)}"` : ''} — run <code>npm run comprehension</code> or <code>${esc(typed(config.commands.tests, narrative.file))}</code></small></header></section>`;
   }
-  const ctx: RenderContext = { index, narrative, owner: ownership(narratives), links, backlinks, anchored: new Set() };
+  const ctx: RenderContext = { index, narrative, narratives, links, backlinks, anchored: new Set() };
   return `${intendedNarrativeHtml(narrative, index)}
 <section class="narr" id="${esc(narrative.slug)}" data-narrative>
   <header>
@@ -1103,40 +1151,46 @@ function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narra
 ${stepsHtml(canonical, steps, variants, ctx)}
 </section>
 ${variants.length ? `<small class="kicker">Variants</small>${variants.map((v) => variantHtml(v, ctx)).join('')}` : ''}
-${narrative.kind === 'mechanism' ? `${namedByHtml(narrative, ctx)}\n${exercisedByHtml(narrative, narratives, index, links)}` : ''}
+${namedByHtml(narrative, ctx)}
+${riddenByHtml(narrative, narratives, index, links)}
 ${elsewhereHtml(narrative, stories, index)}`;
 }
 
-/** A mechanism page's "Exercised by": every other narrative whose stories crossed any of its sites. */
-function exercisedByHtml(mechanism: Narrative, narratives: Narrative[], index: SourceIndex, links: PageLinks): string {
+/** A page's "Ridden by": every narrative that folds sites of this one, and which of its steps they cross. Nothing
+ *  when none does. */
+function riddenByHtml(narrative: Narrative, narratives: Narrative[], index: SourceIndex, links: PageLinks): string {
   const rows: string[] = [];
   for (const n of narratives) {
-    if (n === mechanism) continue;
-    const stories = [n.canonical, ...n.variants].filter((s): s is Story => s !== null);
-    const crossing = stories.filter((s) => crosses(s, mechanism.stepIds, index));
+    const folds = (h: StoryHit) => h.kind === 'step' && n.folded.get(index.identity(h.site).id) === narrative;
+    const stories = narrativeStories(n);
+    const crossing = stories.filter((s) => s.hits.some(folds));
     if (crossing.length === 0) continue;
     const stepsCrossed = new Set<number>();
-    for (const s of crossing) for (const h of s.hits) if (h.kind === 'step') {
-      const step = mechanism.steps.find((m) => m.id === index.identity(h.site).id);
+    for (const s of crossing) for (const h of s.hits) if (folds(h)) {
+      const step = narrative.steps.find((m) => m.id === index.identity(h.site).id);
       if (step) stepsCrossed.add(step.n);
     }
-    rows.push(`<a href="${n.kind === 'product' ? links.product(n) : links.mechanism(n)}"><strong>${esc(n.title)}</strong></a><small>${n.kind} · ${crossing.length} of ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} cross${crossing.length === 1 ? 'es' : ''} steps ${[...stepsCrossed].sort((a, b) => a - b).join(', ')} of this mechanism</small>`);
+    const what = stepsCrossed.size ? `steps ${[...stepsCrossed].sort((a, b) => a - b).join(', ')} of this narrative` : 'what a variant of this narrative alone reaches';
+    rows.push(`<a href="${links.narrative(n)}"><strong>${esc(n.title)}</strong></a><small>${crossing.length} of ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} cross${crossing.length === 1 ? 'es' : ''} ${what}</small>`);
   }
-  return `<small class="kicker">Exercised by</small><div class="narr-list">${rows.length ? rows.join('\n  ') : '<small>no product narrative crosses this mechanism yet</small>'}</div>`;
+  return rows.length ? `<small class="kicker">Ridden by</small><div class="narr-list">${rows.join('\n  ')}</div>` : '';
 }
 
-/** A product narrative page's "Rides on": one line per mechanism its canonical story crossed. */
-function ridesOnHtml(products: Narrative[], narratives: Narrative[], index: SourceIndex, links: PageLinks): string {
-  const owner = ownership(narratives);
-  const lines: string[] = [];
-  for (const m of narratives) {
-    if (m.kind !== 'mechanism') continue;
-    const crossed = products.some((p) => p.canonical?.hits.some((h) => h.kind === 'step' && owner.get(index.identity(h.site).id) === m));
-    if (crossed) lines.push(`<li><a href="${links.mechanism(m)}">${esc(m.title)}</a></li>`);
+/** A page's "Rides on": the narratives whose steps its reference case folds, and those it declares and does not
+ *  cross, which a narrative with no run yet says before it has any. */
+function ridesOnHtml(narrative: Narrative, narratives: Narrative[], index: SourceIndex, links: PageLinks): string {
+  const crossed = new Set<Narrative>();
+  for (const h of narrative.canonical?.hits ?? []) {
+    const ridden = h.kind === 'step' ? narrative.folded.get(index.identity(h.site).id) : undefined;
+    if (ridden) crossed.add(ridden);
   }
+  const uncrossed = narrative.canonical ? 'declared; its reference case crosses none of its steps' : 'declared; no run yet';
+  const lines = narrative.rides.filter((m) => crossed.has(m) || narrative.ridesOn.includes(m.title))
+    .map((m) => `<li><a href="${links.narrative(m)}">${esc(m.title)}</a>${crossed.has(m) ? '' : ` <small>${uncrossed}</small>`}</li>`);
+  for (const title of narrative.ridesOn) if (!narratives.some((m) => m.title === title)) lines.push(`<li>${esc(title)} <small>declared; no narrative has that title</small></li>`);
   return lines.length
     ? `<ul class="rules">\n  ${lines.join('\n  ')}\n</ul>`
-    : `<p><small>No mechanism narrative is crossed by a product story yet.</small></p>`;
+    : `<p><small>It rides on no other narrative.</small></p>`;
 }
 
 /** The pages' one stylesheet, hand-written beside them and inlined so a page opens from file://. */
@@ -1146,7 +1200,7 @@ function pageStyle(): string {
 }
 
 
-/** How the links of a narrative page and a mechanism page are used: the same on every page, so said once. */
+/** How the links of a narrative page are used: the same on every page, so said once. */
 const LINK_HINT = '<details class="link-help"><summary>Links and debugging</summary><p>A dotted link opens VS Code at the line. Right-click it for the diff against <code>main</code>, or, on a test, to debug that case.</p><p>“▶ debug this narrative” runs the main test under the debugger. Set breakpoints at the watch points you want first, then continue from one stop to the next beside the steps.</p></details>';
 
 /** A page of a plan names the commit the plan was written on (`beforePlan`): `review-links.js` then offers each
@@ -1163,7 +1217,7 @@ ${pageStyle()}${extraStyle}</style>
 </head>
 <body${beforePlan ? ` data-review-plan-base="${beforePlan}"` : ''}>
 
-<p class="crumb">${homeLink(MECHANISMS_DIR)}${HUB ? `${HUB} / ` : ''}${crumb} · ${stampOfRender ?? renderStamp()}</p>
+<p class="crumb">${homeLink(NARRATIVES_DIR)}${HUB ? `${HUB} / ` : ''}${crumb} · ${stampOfRender ?? renderStamp()}</p>
 ${body}
 <footer>${esc(config.name)} comprehension · ${HUB ? `${HUB} · ` : ''}generated by <code>${esc(SELF)}</code> from the stories the test run wrote under <code>${esc(STORIES)}/</code> · ${footerNote}</footer>
 <script src="${TO_DOCS}review-links.js" defer></script>
@@ -1172,19 +1226,12 @@ ${body}
 `;
 }
 
-const PRODUCT_LINKS: PageLinks = {
-  mechanism: (m) => `../mechanisms/${m.slug}.html`,
-  product: (p) => `${p.slug}.html`,
-  plan: (feature) => `../plans/${feature}.html`,
-};
-const MECHANISM_LINKS: PageLinks = {
-  mechanism: (m) => `${m.slug}.html`,
-  product: (p) => `../narratives/${p.slug}.html`,
+const NARRATIVE_LINKS: PageLinks = {
+  narrative: (n) => `${n.slug}.html`,
   plan: (feature) => `../plans/${feature}.html`,
 };
 const PLAN_LINKS: PageLinks = {
-  mechanism: (m) => `../mechanisms/${m.slug}.html`,
-  product: (p) => `../narratives/${p.slug}.html`,
+  narrative: (n) => `../narratives/${n.slug}.html`,
   plan: (feature) => `${feature}.html`,
 };
 
@@ -1533,7 +1580,7 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
     statics: sources.statics,
     todos,
     journeyCases: sources.journeyCases,
-    narratives: narratives.filter((n) => n.canonical).map((n) => ({ title: n.title, kind: n.kind, steps: n.steps.map((step) => `${label(step, index)} — ${step.sentence}`), stepPlaces: n.steps.map((step) => ({ file: step.source.file, fn: step.source.fn })) })),
+    narratives: narratives.filter((n) => n.canonical).map((n) => ({ title: n.title, tags: n.tags, steps: n.steps.map((step) => `${label(step, index)} — ${step.sentence}`), stepPlaces: n.steps.map((step) => ({ file: step.source.file, fn: step.source.fn })) })),
     // A place of an approved plan is read by its function: what it gained since the approval. So is what a
     // lot changed beside its places.
     docs: (feature) => {
@@ -1625,7 +1672,7 @@ interface PlanContext {
   lineCommits: Map<string, string[] | null>;
 }
 
-const narrativeHref = (n: Narrative) => (n.kind === 'product' ? PLAN_LINKS.product(n) : PLAN_LINKS.mechanism(n));
+const narrativeHref = (n: Narrative) => PLAN_LINKS.narrative(n);
 
 /** `plan.md`'s markdown-lite, plus its own two links: `[text](url)` and `#slug`, a piece of this plan. */
 function planInline(text: string, plan: Plan): string {
@@ -1781,8 +1828,8 @@ interface Flow {
 }
 
 /**
- * The flows a plan lands in: every product narrative one of its sites lands in a step of, then a mechanism only
- * for a change no product flow shows. A flow is the narrative's causes and steps in the order its canonical
+ * The flows a plan lands in: every narrative one of its sites lands in a step of, one tagged `mechanism` last and
+ * only for a change no other flow shows. A flow is the narrative's causes and steps in the order its canonical
  * story crosses them; a step carries the sites that land in it; a shell is a new row after the step of the first
  * site whose clause names its function. A place that is built stays on its flow, where the approval froze it or
  * where its function tells a step now (`PlanPiece.lands`): the reviewer reads the clause approved under what
@@ -1799,7 +1846,7 @@ function planFlows(ctx: PlanContext): { flows: Flow[]; shown: Set<PlanSite> } {
   const shown = new Set<PlanSite>();
   const shownBuilt = new Set<string>();
   const flows: Flow[] = [];
-  const ordered = [...ctx.narratives].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'product' ? -1 : 1));
+  const ordered = [...ctx.narratives].sort((a, b) => Number(isMechanism(a)) - Number(isMechanism(b)));
   for (const n of ordered) {
     if (!n.canonical) continue;
     const landing = all.flatMap(({ site, of }) => {
@@ -1812,7 +1859,7 @@ function planFlows(ctx: PlanContext): { flows: Flow[]; shown: Set<PlanSite> } {
       return l && step ? [{ ...b, n: step.n, how: l.how, by: l.by, among: l.among }] : [];
     });
     if (landing.length + landed.length === 0) continue;
-    if (n.kind === 'mechanism' && landing.every((l) => shown.has(l.site)) && landed.every((l) => shownBuilt.has(keyOf(l)))) continue;
+    if (isMechanism(n) && landing.every((l) => shown.has(l.site)) && landed.every((l) => shownBuilt.has(keyOf(l)))) continue;
     const rows: FlowRow[] = [];
     const told = new Set<Step>();
     for (const segment of deriveSegments(n.canonical)) {
@@ -1918,7 +1965,7 @@ function flowHtml(flow: Flow, ctx: PlanContext): string {
     const state = changes.length === 0 ? 'same' : changes.every((c) => 'built' in c) ? 'done' : 'touched';
     return `<div class="frow ${state}"><span class="n">${step.n}</span><span class="today"><a class="stepref" href="${narrativeHref(n).split('#')[0]}#${esc(n.slug)}-step-${step.n}" title="the step on its narrative page">↗</a> ${today}</span>${lines}</div>`;
   });
-  return `<div class="flow"><h3><a href="${narrativeHref(n)}">${esc(n.title)}</a>${scopeBadge(n.scope)}</h3>
+  return `<div class="flow"><h3><a href="${narrativeHref(n)}">${esc(n.title)}</a>${tagBadges(n.tags)}</h3>
 ${rows.join('\n')}
 </div>`;
 }
@@ -2018,7 +2065,7 @@ function dbDiffHtml(file: string, ctx: PlanContext): string {
 
 /** Where a piece lands, for its card's header: the steps of each narrative, or why there is none. */
 function landsLabel(piece: PlanPiece, group: PlanGroup | undefined, narratives: Narrative[], plan: Plan): string {
-  const product = (title: string) => (narratives.find((n) => n.title === title)?.kind === 'product' ? 0 : 1);
+  const product = (title: string) => Number(narratives.some((n) => n.title === title && isMechanism(n)));
   const stepsOf = (sites: PlanSite[]) => {
     const by = new Map<string, Set<number>>();
     for (const site of sites) for (const c of site.crossedBy) if (c.step) by.set(c.narrative, (by.get(c.narrative) ?? new Set()).add(c.step.n));
@@ -2911,36 +2958,22 @@ const anchorFor = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-
 export function renderNarrativePage(narrative: Narrative, stories: Story[], narratives: Narrative[], index: SourceIndex, backlinks: BacklinkIndex): string {
   const generatedAt = new Date().toISOString();
   const body = `
-<h1>${esc(narrative.title)}${scopeBadge(narrative.scope)}</h1>
+<h1>${esc(narrative.title)}${tagBadges(narrative.tags)}</h1>
 <p class="lede">${esc(narrative.summary)}</p>
 ${LINK_HINT}
 <h2 id="structure">Rides on</h2>
-${ridesOnHtml([narrative], narratives, index, PRODUCT_LINKS)}
+${ridesOnHtml(narrative, narratives, index, NARRATIVE_LINKS)}
 
 <h2 id="narratives">Narrative</h2>
 <p class="source-test">Source test: ${srcLink(narrative.file, narrative.declaredAt, 1, narrative.file)}</p>
-${narrativeHtml(narrative, stories, narratives, index, PRODUCT_LINKS, backlinks)}
+${narrativeHtml(narrative, stories, narratives, index, NARRATIVE_LINKS, backlinks)}
 `;
   const crumb = `comprehension · narratives / ${esc(narrative.slug)} · <b>generated</b> from ${narrative.intended?.planned ? 'source declarations (intended, not observed)' : 'test recordings'} at ${generatedAt}`;
-  return pageHtml(narrative.title, crumb, body, narrative.intended?.planned ? 'the intended sequence from its reference test and planned narration beside the code; no execution has been observed' : 'no hand-written input; the narrative from the test that declares it; every step, link, chip, stop and value from the run, every symbol link from the source index, every "rides on" from the mechanisms\' own stories, every debt / rule / convention marker from the pages that name the code.');
-}
-
-export function renderMechanismPage(mechanism: Narrative, stories: Story[], narratives: Narrative[], index: SourceIndex, backlinks: BacklinkIndex): string {
-  const generatedAt = new Date().toISOString();
-  const body = `
-<h1>${esc(mechanism.title)}${scopeBadge(mechanism.scope)}</h1>
-<p class="lede">${esc(mechanism.summary)}</p>
-${LINK_HINT}
-<h2 id="narratives">Narrative</h2>
-<p class="source-test">Source test: ${srcLink(mechanism.file, mechanism.declaredAt, 1, mechanism.file)}</p>
-${narrativeHtml(mechanism, stories, narratives, index, MECHANISM_LINKS, backlinks)}
-`;
-  const crumb = `comprehension · mechanisms / ${esc(mechanism.slug)} · <b>generated</b> from ${mechanism.intended?.planned ? 'source declarations (intended, not observed)' : 'test recordings'} at ${generatedAt}`;
-  return pageHtml(mechanism.title, crumb, body, mechanism.intended?.planned ? 'the intended sequence from its reference test and planned narration beside the code; no execution has been observed' : 'no hand-written input; the narrative from the test that declares it; every step, link, chip, stop and value from the run, every symbol link from the source index.');
+  return pageHtml(narrative.title, crumb, body, narrative.intended?.planned ? 'the intended sequence from its reference test and planned narration beside the code; no execution has been observed' : 'no hand-written input; the narrative from the test that declares it; every step, link, chip, stop and value from the run, every symbol link from the source index, every "rides on" from the rides it declares and the stories of the narratives it rides on, every debt / rule / convention marker from the pages that name the code.');
 }
 
 /** A generated page, as the index lists it: its path from the folder the list is read from, and its own title. */
-export interface ListedPage { href: string; title: string; scope?: NarrativeScope }
+export interface ListedPage { href: string; title: string; tags?: NarrativeTag[] }
 
 const SPECS = 'Specs';
 const isGeneratedSpec = (file: string) => existsSync(file) && readFileSync(file, 'utf8').includes('<meta name="generator"');
@@ -2977,20 +3010,21 @@ export function generatedPages(from: string): Array<{ kind: string; pages: Liste
   // A page's own title, without what every generated page's title says.
   const titled = (file: string, narrativePage: boolean): ListedPage => {
     const html = readFileSync(file, 'utf8');
+    // A narrative page says its tags in its heading.
+    const tags = narrativePage ? [.../<h1>.*?<\/h1>/s.exec(html)?.[0].matchAll(/data-narrative-tag="([^"]+)"/g) ?? []].map((m) => m[1] as NarrativeTag) : [];
     return { href: relative(from, file), title: /<title>([^<]*)<\/title>/.exec(html)?.[1].replace(/^.*? comprehension — | \(generated\)$/g, '').trim() || relative(from, file),
-      ...(narrativePage && html.includes('data-narrative-scope="doc"') ? { scope: 'doc' as const } : {}) };
+      ...(tags.length ? { tags } : {}) };
   };
   const features = join(ROOT, FEATURES);
   const specs = existsSync(features) ? readdirSync(features).map((f) => join(features, f, 'spec.html')).filter(isGeneratedSpec).sort() : [];
   return [
     { kind: 'Narratives', pages: htmlOf(NARRATIVES_DIR) },
-    { kind: 'Mechanisms', pages: htmlOf(MECHANISMS_DIR) },
     { kind: 'Plans', pages: htmlOf(PLANS_DIR, (f) => !f.endsWith('-delivery.html')) },
     { kind: 'Deliveries', pages: htmlOf(PLANS_DIR, (f) => f.endsWith('-delivery.html')) },
     { kind: 'Journeys', pages: htmlOf(join(ROOT, JOURNEYS)) },
     { kind: 'Analyses', pages: htmlOf(ANALYSES_DIR) },
     { kind: SPECS, pages: specs },
-  ].map(({ kind, pages }) => ({ kind, pages: pages.map((file) => titled(file, kind === "Narratives" || kind === "Mechanisms")) })).filter((group) => group.pages.length > 0);
+  ].map(({ kind, pages }) => ({ kind, pages: pages.map((file) => titled(file, kind === 'Narratives')) })).filter((group) => group.pages.length > 0);
 }
 
 /** The list of every generated page, by kind. `prefix` goes before each path: `/` where a server serves it from the
@@ -2999,7 +3033,7 @@ export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[
   // The spec pages still to draw are said under the specs' heading, which is there for them alone when none is drawn.
   const note = awaitedHtml(awaited);
   const shown = note && !groups.some((group) => group.kind === SPECS) ? [...groups, { kind: SPECS, pages: [] }] : groups;
-  const list = shown.map(({ kind, pages }) => `<h2>${kind}</h2>${pages.length ? `<ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${scopeBadge(x.scope)} <small>${esc(x.href)}</small></li>`).join('')}</ul>` : ''}${kind === SPECS ? note : ''}`).join('');
+  const list = shown.map(({ kind, pages }) => `<h2>${kind}</h2>${pages.length ? `<ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${tagBadges(x.tags)} <small>${esc(x.href)}</small></li>`).join('')}</ul>` : ''}${kind === SPECS ? note : ''}`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="${esc(SELF)}"><title>${esc(config.name)} — generated pages</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}h2{font-size:1rem;margin:1.4rem 0 .3rem}ul{margin:0;padding-left:1.2rem}small{color:#6b7280;margin-left:.4rem}p{margin:.4rem 0}.failed{color:#b91c1c}button{font:inherit;padding:.25rem .7rem;cursor:pointer}</style></head>
 <body><h1>${esc(config.name)} — generated pages</h1>${HUB ? `<p>${HUB}</p>` : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
@@ -3037,18 +3071,15 @@ function renderPages(source: SourceReader, diffs: DbDiffs, sources: PlanSources)
   const narratives = deriveNarratives(stories, index);
   const backlinks = buildBacklinks(index, ROOT);
   const pages: string[] = [];
-  // One page per narrative, in the folder of its kind; a page whose narrative is gone is removed.
-  for (const [dir, kind] of [[NARRATIVES_DIR, 'product'], [MECHANISMS_DIR, 'mechanism']] as const) {
-    mkdirSync(dir, { recursive: true });
-    const own = narratives.filter((n) => n.kind === kind);
-    const kept = new Set(own.map((n) => `${n.slug}.html`));
-    // A `*.skeleton.html` is a hand-written head of an earlier version of these pages: never generated, never removed here.
-    for (const f of readdirSync(dir)) if (f.endsWith('.html') && !f.endsWith('.skeleton.html') && !kept.has(f)) rmSync(join(dir, f));
-    for (const n of own) {
-      const out = join(dir, `${n.slug}.html`);
-      writePage(out, kind === 'product' ? renderNarrativePage(n, stories, narratives, index, backlinks) : renderMechanismPage(n, stories, narratives, index, backlinks));
-      pages.push(relative(ROOT, out));
-    }
+  // One page per narrative; a page whose narrative is gone is removed.
+  mkdirSync(NARRATIVES_DIR, { recursive: true });
+  const keptNarratives = new Set(narratives.map((n) => `${n.slug}.html`));
+  // A `*.skeleton.html` is a hand-written head of an earlier version of these pages: never generated, never removed here.
+  for (const f of readdirSync(NARRATIVES_DIR)) if (f.endsWith('.html') && !f.endsWith('.skeleton.html') && !keptNarratives.has(f)) rmSync(join(NARRATIVES_DIR, f));
+  for (const n of narratives) {
+    const out = join(NARRATIVES_DIR, `${n.slug}.html`);
+    writePage(out, renderNarrativePage(n, stories, narratives, index, backlinks));
+    pages.push(relative(ROOT, out));
   }
   // One plan page per feature with a planned site of any kind; a page whose feature has none left is removed.
   const plans = derivePlans(stories, narratives, index, sources);
@@ -3135,10 +3166,10 @@ export function check(source: SourceReader = openSource(), archive: string | nul
   const stories = readStories();
   index.realign(stories);
   const narratives = deriveNarratives(stories, index);
-  const flagged: string[] = [...narrativePlanIssues(narratives, index), ...arrivalIssues(index), ...narratives.flatMap((n) => arrivalOrderIssues(n, narratives, index))];
+  const flagged: string[] = [...narrativePlanIssues(narratives, index), ...arrivalIssues(index), ...narratives.flatMap((n) => arrivalOrderIssues(n, index)), ...rideIssues(narratives)];
   const calledHere = { total: 0, traced: 0, static: 0, caller: 0, sibling: 0, disagree: [] as string[] };
   for (const n of narratives) {
-    console.log(`\n${n.kind} "${n.title}" — ${n.file}`);
+    console.log(`\nnarrative "${n.title}"${n.tags.length ? ` [${n.tags.join(', ')}]` : ''} — ${n.file}`);
     if (!n.canonical) {
       console.log(`  no story for its canonical case${n.canonicalTest ? ` "${n.canonicalTest}"` : ''}`);
       continue;
@@ -3233,29 +3264,14 @@ export function check(source: SourceReader = openSource(), archive: string | nul
     flagged.push(...found.failures);
   }
   if (archive !== null && !plans.some((p) => p.feature === archive)) console.log(`\narchive ${archive}: no planned site remains`);
-  // Informative, no exit code: a mechanism-folder site no mechanism story claims; a mechanism whose
-  // canonical crosses a product-owned site.
-  const mechanismStories = narratives.filter((n) => n.kind === 'mechanism').flatMap((n) => [n.canonical, ...n.variants]).filter((s): s is Story => s !== null);
+  // Informative, no exit code: a mechanism-folder site no story of a narrative tagged `mechanism` claims; a step
+  // two narratives tell, neither riding on the other.
   const claimed = new Set<string>();
-  for (const s of mechanismStories) for (const h of s.hits) if (h.kind === 'step') claimed.add(index.identity(h.site).id);
+  for (const s of narratives.filter(isMechanism).flatMap(narrativeStories)) for (const h of s.hits) if (h.kind === 'step') claimed.add(index.identity(h.site).id);
   const unclaimed = index.sitesUnder(MECHANISM_FOLDERS).filter((s) => !claimed.has(s.id));
   console.log(`\ninfo: ${unclaimed.length} narrate site${unclaimed.length === 1 ? '' : 's'} under ${MECHANISM_FOLDERS.map((f) => `${f}*`).join(', ')} that no mechanism story claims${unclaimed.length ? ':' : ''}`);
   for (const s of unclaimed) console.log(`  ${s.id} (${s.file}:${s.line})`);
-  const productOwned = new Map<string, Narrative>();
-  for (const n of narratives) if (n.kind === 'product') for (const id of n.stepIds) productOwned.set(id, n);
-  const owner = ownership(narratives);
-  for (const m of narratives) {
-    if (m.kind !== 'mechanism' || !m.canonical) continue;
-    const crossed = m.steps.filter((s) => productOwned.has(s.id));
-    if (crossed.length) console.log(`info: mechanism "${m.title}" crosses ${crossed.length} product-owned site${crossed.length === 1 ? '' : 's'}: ${crossed.map((s) => `${s.id} (${productOwned.get(s.id)!.title})`).join(', ')}`);
-    const rides = new Map<Narrative, number>();
-    for (const h of m.canonical.hits) {
-      if (h.kind !== 'step') continue;
-      const o = owner.get(index.identity(h.site).id);
-      if (o && o !== m) rides.set(o, (rides.get(o) ?? 0) + 1);
-    }
-    for (const [o, n] of rides) console.log(`info: mechanism "${m.title}" rides on "${o.title}" (${n} hits on its sites, collapsed on its page)`);
-  }
+  for (const { site, tellers } of sharedSteps(narratives, index)) console.log(`info: ${site.file}:${site.line} is a step of ${tellers.map((n) => `"${n.title}"`).join(' and of ')}, and no ride is declared between them`);
   // Informative, no exit code: the backlink index — a page token that looks declared and resolves to nothing
   // (the stale-entry detector, told apart by whether the word still appears in the code at all), and an
   // entry whose named symbols and files no story's hit or frame ever touched.
@@ -3331,7 +3347,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.error(`\ncomprehension-render --check: ${flagged.length} finding${flagged.length === 1 ? '' : 's'} (a symbol that looks declared and did not link, a gap, a dead action, a cause that was not silent, an arrival out of order, a sentence over its budget, a plan out of order):\n  ${flagged.join('\n  ')}`);
       process.exit(1);
     }
-    console.log('\ncomprehension-render --check: every symbol that looks declared is linked; every step has a cause and every cause a step; every arrival a step needs came before it, and is needed; every sentence is within its budget; every planned site names a feature folder, every rule a test claims exists and has one owner, every #slug of a plan.md names a piece, every piece of a plan is within its budget of words, every new function is named by the site that will call it, every difference from an approved plan says why, every piece of a plan with a delivery is in one lot, every piece of a delivered lot is named by a commit, and no commit of a lot added a test under no planned title');
+    console.log('\ncomprehension-render --check: every symbol that looks declared is linked; every step has a cause and every cause a step; every arrival a step needs came before it, and is needed; every ride a narrative declares names a narrative its cases cross, and none rides back; every sentence is within its budget; every planned site names a feature folder, every rule a test claims exists and has one owner, every #slug of a plan.md names a piece, every piece of a plan is within its budget of words, every new function is named by the site that will call it, every difference from an approved plan says why, every piece of a plan with a delivery is in one lot, every piece of a delivered lot is named by a commit, and no commit of a lot added a test under no planned title');
   } else {
     const sources = readPlanSources();
     // A plan's page shows what its reproductions see now: they run first, whole files.

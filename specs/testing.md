@@ -46,8 +46,9 @@ evidence, with separate hit limits and clocks per phase; they contribute no narr
 
 Declarations:
 
-- `@narrative.mechanism("<title>")` on a test class for a narrative of the engine, `@narrative("<title>")`
-  for one a modeler sets off; the first paragraph of its docstring is the summary.
+- `@narrative("<title>")` on a test class; the first paragraph of its docstring is the summary. A narrative of
+  the engine adds `tags=("mechanism",)`. One that goes through a flow another narrative tells names it,
+  `rides_on=("<title>", …)`: its page folds those steps and links the page that tells them.
 - Its first test is the reference case, the one the page tells step by step, unless another is
   marked `@canonical`. The other tests are variants that materially change the reader's
   understanding of the same question, such as a different kind of edit or a consequential failure.

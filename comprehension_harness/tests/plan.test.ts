@@ -191,9 +191,9 @@ const docs = (plan: string | null = PLAN, spec: string | null = SPEC, folderExis
   spec: spec === null ? null : { file: `specs/features/${feature}/spec.md`, intent: parseIntent(spec, 'spec.md') },
 });
 const NARRATIVES: PlanInput['narratives'] = [
-  { title: 'The settings provider', kind: 'mechanism' },
-  { title: 'The learner changes the rule', kind: 'product' },
-  { title: 'The band under a sentence', kind: 'product' },
+  { title: 'The settings provider', tags: ['mechanism'] },
+  { title: 'The learner changes the rule', tags: [] },
+  { title: 'The band under a sentence', tags: [] },
 ];
 const assemble = (input: Partial<PlanInput>) => assemblePlans({ sites: [], statics: [], todos: [], narratives: NARRATIVES, docs: docs(), layout: LAYOUT, ...input });
 /** What an approval writes of a plan as it stands: its units, and the ids its places give themselves. */
@@ -931,7 +931,7 @@ describe('the delivery', () => {
 
 describe('the approved plan', () => {
   const MD = '# P\n\n## #cut\n\nThe reader cuts.\n\nOn stamps, before the read.\n\n## The snapshot\n\nRegenerated with #cut.\n';
-  const base = { sites: [site('cut', 'src/reader.ts', 151)], todos: [todo('cut', 'tests/x.test.ts', 3)], narratives: [{ title: 'The band', kind: 'product' as const, steps: ['decideDue — decides.'] }] };
+  const base = { sites: [site('cut', 'src/reader.ts', 151)], todos: [todo('cut', 'tests/x.test.ts', 3)], narratives: [{ title: 'The band', tags: [], steps: ['decideDue — decides.'] }] };
   const crossedSite = { ...site('cut', 'src/reader.ts', 151), crossedBy: [crossed('The band', 4)] };
   const approvedAs = (input: Partial<PlanInput>, md: string): PlanBaseline => ({ feature: 'demo', base: 'abc12345', approvedOn: '2026-11-13', ...approvalOf(assemble({ ...input, docs: docs(md, null) })[0]) });
   const BASELINE = approvedAs({ ...base, sites: [crossedSite] }, MD);
@@ -1022,12 +1022,12 @@ describe('the approved plan', () => {
   });
 
   it('lists a story that moved, and a delivery that moved once one is approved, and asks no reason for them', () => {
-    const steps = { narratives: [{ title: 'The band', kind: 'product' as const, steps: ['decideDue — decides.', 'latestPriors — cuts.'] }] };
+    const steps = { narratives: [{ title: 'The band', tags: [], steps: ['decideDue — decides.', 'latestPriors — cuts.'] }] };
     const delivery = `${MD}\n## Delivery\n\n- **a** #cut — why\n`;
     expect(now(steps, delivery).delta!.map((d) => [d.kind, d.state, d.reason, d.facets[0].added])).toEqual([['story', 'changed', 'none', ['latestPriors — cuts.']]]);
     expect(now({}, delivery.replace('— why', '— why, and first'), approvedAs({ ...base, sites: [crossedSite] }, delivery)).delta!.map((d) => [d.kind, d.state, d.reason])).toEqual([['delivery', 'changed', 'none']]);
     // The story is still compared once the site that crossed it is code.
-    expect(now({ sites: [], narratives: [{ title: 'The band', kind: 'product', steps: [] }] }).delta!.map((d) => d.kind)).toEqual(['piece', 'story']);
+    expect(now({ sites: [], narratives: [{ title: 'The band', tags: [], steps: [] }] }).delta!.map((d) => d.kind)).toEqual(['piece', 'story']);
   });
 
   it('lists a question a later stage raises, which asks for no "Changed:" beside it', () => {
@@ -1543,7 +1543,7 @@ describe('a plan being implemented', () => {
       const mark = (place: string, crossedBy: PlanSite['crossedBy'] = []): PlanSite => ({ ...site('cut', 'src/reader.ts', 160, crossedBy, 'built'), place, sentence: '' });
       const crossedAt = (label: string, n: number): PlanSite['crossedBy'] => [{ narrative: BAND, at: 7, step: { n, label, how: 'in' } }];
       const marked = (marks: PlanSite[], cutIds: Record<string, string> = { 'the-cut': LINE }, landings?: PlanBaseline['landings'], ids: PlanBaseline['ids'] = { ...BASELINE.ids, cut: cutIds }) => assemble({
-        ...planned, ...built, sites: [save, ...marks], narratives: [{ title: BAND, kind: 'product', steps: ['read — read tells.', 'decide#1 — the cut comes first.', 'decide#2 — decides, reworded.'] }],
+        ...planned, ...built, sites: [save, ...marks], narratives: [{ title: BAND, tags: [], steps: ['read — read tells.', 'decide#1 — the cut comes first.', 'decide#2 — decides, reworded.'] }],
         docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: { ...BASELINE, ids, landings } }, commits: { list: [commit('1111111122', ['cut'])], baseKnown: true, history: [] } }),
       })[0];
       const cutOf = (plan: ReturnType<typeof marked>) => plan.pieces.find((x) => x.slug === 'cut')!;
@@ -1617,7 +1617,7 @@ describe('a plan being implemented', () => {
 
     it('tells a piece all built under the narrative its places land in, and last by its name when they land in none', () => {
       const landing = (landings: PlanBaseline['landings']) => assemble({
-        ...planned, ...built, narratives: [{ title: BAND, kind: 'product', steps: steps('read', 'decide') }],
+        ...planned, ...built, narratives: [{ title: BAND, tags: [], steps: steps('read', 'decide') }],
         docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline: { ...BASELINE, landings } }, commits: { list: [commit('1111111122', ['cut'])], baseKnown: true, history: [] } }),
       })[0];
       const groups = (plan: ReturnType<typeof landing>) => plan.groups.map((g) => [g.kind, g.narrative, g.pieces.map((x) => x.slug)]);

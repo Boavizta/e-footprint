@@ -1,8 +1,10 @@
 """What a test declares to the comprehension tools (``comprehension_harness/stack.md``).
 
-- ``@narrative("<title>")`` on a test class declares a product narrative, ``@narrative.mechanism("<title>")``
-  a mechanism one. The class docstring's first paragraph is its summary; its first test is the reference case
-  unless one is marked ``@canonical``; the others are variants.
+- ``@narrative("<title>")`` on a test class declares a narrative. The class docstring's first paragraph is its
+  summary; its first test is the reference case unless one is marked ``@canonical``; the others are variants.
+  ``rides_on=("<title>", …)`` names the narratives it rides on: where it crosses their steps, its page folds them
+  into one row that links theirs. ``tags=("mechanism",)`` or ``("doc",)`` labels what it is about, and changes
+  nothing else.
 - ``@planned_test("<feature>#<slug>: <title> [<rule>]")`` on a test function with an empty body is a test to
   write. It is skipped by a run and listed by the plan.
 - ``@titled("<feature>#<slug>: <title> [<rule>]")`` gives a written test the title a function name cannot hold.
@@ -38,19 +40,17 @@ def _title(decorator: str, title) -> str:
     return title
 
 
-class _Narrative:
-    def __call__(self, title: str, *, scope: str | None = None):
-        if scope not in (None, "doc"):
-            raise ValueError('a narrative scope is "doc" or None')
-        return pytest.mark.narrative(_title("narrative", title), kind="product", **({"scope": scope} if scope else {}))
-
-    def mechanism(self, title: str, *, scope: str | None = None):
-        if scope not in (None, "doc"):
-            raise ValueError('a narrative scope is "doc" or None')
-        return pytest.mark.narrative(_title("narrative.mechanism", title), kind="mechanism", **({"scope": scope} if scope else {}))
+TAGS = ("mechanism", "doc")
 
 
-narrative = _Narrative()
+def narrative(title: str, *, rides_on: tuple[str, ...] = (), tags: tuple[str, ...] = ()):
+    """What the declaration says beside its title is read from the source (``source_index.py``): the mark holds
+    the title alone."""
+    if not isinstance(rides_on, tuple) or not all(isinstance(ridden, str) and ridden.strip() for ridden in rides_on):
+        raise TypeError(f"@narrative(…, rides_on=…) takes a tuple of narrative titles, not {rides_on!r}")
+    if not isinstance(tags, tuple) or not all(tag in TAGS for tag in tags):
+        raise ValueError(f"a narrative's tags are a tuple among {TAGS}, not {tags!r}")
+    return pytest.mark.narrative(_title("narrative", title))
 
 canonical = pytest.mark.canonical
 

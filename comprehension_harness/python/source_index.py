@@ -88,6 +88,8 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 # The forms of `planned` that are written `planned.<form>(…)`, and the change each says.
 PLANNED_FORMS = {"remove": "removed", "evidence": "evidence"}
+# The labels a narrative can carry (``declare.py``).
+NARRATIVE_TAGS = ("mechanism", "doc")
 SCOPES = (*FUNCTIONS, ast.ClassDef, ast.Lambda, *COMPREHENSIONS)
 SKIPPED_FOLDERS = ("__pycache__", "node_modules")
 
@@ -579,19 +581,25 @@ class FileIndex(ast.NodeVisitor):
     # ── Narratives ──────────────────────────────────────────────────────────────────────────────────
 
     def narrative_decorator(self, decorator) -> bool:
-        """``@narrative(…)`` or ``@narrative.mechanism(…)``, the name being the one ``declare.py`` gives."""
+        """``@narrative(…)``, the name being the one ``declare.py`` gives."""
         callee = decorator.func if isinstance(decorator, ast.Call) else decorator
-        if isinstance(callee, ast.Attribute) and callee.attr == "mechanism":
-            callee = callee.value
         return self.imported_as(callee, self.declare) == "narrative"
 
     def narrative(self, cls: ast.ClassDef, decorator) -> dict:
         arguments = decorator.args if isinstance(decorator, ast.Call) else []
-        scope = None
+        options = {}
         for keyword in decorator.keywords if isinstance(decorator, ast.Call) else []:
-            if keyword.arg != "scope" or not isinstance(keyword.value, ast.Constant) or keyword.value.value not in (None, "doc"):
-                self.refuse(decorator, 'a narrative takes only an optional literal scope="doc"')
-            scope = keyword.value.value
+            elements = keyword.value.elts if isinstance(keyword.value, ast.Tuple) else []
+            literal = all(isinstance(element, ast.Constant) and isinstance(element.value, str) for element in elements)
+            values = [element.value for element in elements] if literal else []
+            if keyword.arg == "rides_on" and values and all(value.strip() for value in values):
+                options["ridesOn"] = values
+            elif keyword.arg == "tags" and values and all(value in NARRATIVE_TAGS for value in values):
+                options["tags"] = values
+            else:
+                self.refuse(decorator, 'beside its title a narrative takes only rides_on=("<title>", …), a literal '
+                                       f'tuple of narrative titles, and tags=(…), a literal tuple among '
+                                       f'{NARRATIVE_TAGS}')
         if len(arguments) != 1 or not isinstance(arguments[0], ast.Constant) or not isinstance(arguments[0].value, str):
             self.refuse(decorator, "a narrative is declared under one literal title: @narrative(\"…\")")
         if not self.is_test or len(self.scopes) > 1:
@@ -607,10 +615,7 @@ class FileIndex(ast.NodeVisitor):
         answer = {"file": self.file, "title": arguments[0].value, "line": decorator.lineno,
                   "summary": re.sub(r"\s+", " ", paragraph).strip(),
                   "firstTest": declared_title(tests[0], self.file)[0] if tests else None}
-        if scope:
-            answer["scope"] = scope
-        if isinstance(decorator.func, ast.Attribute):
-            answer["kind"] = "mechanism"
+        answer.update(options)
         if marked and isinstance(marked[0][1], ast.Call):
             marker = marked[0][1]
             if marker.args or len(marker.keywords) != 1 or marker.keywords[0].arg != "steps":

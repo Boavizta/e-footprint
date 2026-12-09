@@ -12,7 +12,10 @@ from efootprint.narrate import event
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 
-@narrative("Hardware is kept in a library and reused in another model")
+@narrative("Hardware is kept in a library and reused in another model",
+           rides_on=("A system is saved to a file and loaded back",
+                     "An edit voids what read it and recomputes what is asked",
+                     "A model is constructed from inputs and linked into a system"))
 class TestObjectLibrary:
     """A server of one model is added to a library, written with that model to a workspace file, loaded back and made
     into another model. Hardware enters and leaves a library by copy, so the library and the models share no

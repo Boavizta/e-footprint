@@ -1,7 +1,7 @@
 """The narrative of an edit of a live model: what the engine does between an assignment and the next read.
 
 Its page is drawn from this run (`npm run comprehension:render`, then
-`specs/comprehension_harness/mechanisms/`). The steps are recorded, not asserted: each test asserts what the
+`specs/comprehension_harness/narratives/`). The steps are recorded, not asserted: each test asserts what the
 edit gives, as any test does.
 """
 import pytest
@@ -33,7 +33,8 @@ def is_cached(mod_obj, attribute: str) -> bool:
     return instance_slot_registry(mod_obj)[attribute].has_cached_value
 
 
-@narrative.mechanism("An edit voids what read it and recomputes what is asked")
+@narrative("An edit voids what read it and recomputes what is asked",
+           rides_on=("A model is constructed from inputs and linked into a system",), tags=("mechanism",))
 class TestModelEdit:
     """A live assignment is one transaction. Its changes are normalized and applied together, the deletion wave
     voids every value that read them, and the guards run. Everything else waits to be read. A failure puts the

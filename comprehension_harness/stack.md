@@ -51,14 +51,14 @@ story, but for a reproduction; a file with no story writes no file. Every test i
 not: the tests reaching a site are counted over all of them.
 
 Collectors that observe fixtures mark each hit with its execution phase. Narratives are derived from
-`call` hits alone, before step ownership, variants, mechanism links and statistics are derived. Setup and
+`call` hits alone, before steps, variants, rides and statistics are derived. Setup and
 teardown stay in the recorded story for coverage and plan evidence; a planned hit in setup is not a place
 crossed by the narrative. A collector that records the test body alone omits the phase.
 
 | Field | Holds |
 |---|---|
 | `file`, `test` | The test file and the test's title |
-| `narrative` | `{ title, kind, scope? }` of the narrative the test is declared in, `kind` being `product` or `mechanism`; `null` outside one |
+| `narrative` | `{ title }` of the narrative the test is declared in; `null` outside one. What the narrative declares beside its title is read from the source (§ 2) |
 | `canonical` | The test marked itself the narrative's reference case |
 | `order` | A number growing with the run: variants are told in that order |
 | `state`, `durationMs` | Shown on the page, never judged. `xfailed` for a failure the run expected |
@@ -126,8 +126,7 @@ A named arrival takes no ordinal: adding one changes no step's identity.
 ### Intended narrative sequences
 
 A stack can declare a narrative before its reference case runs. The source declaration adds
-`intended: { steps: ["<flow>:<step>", …], test: "<reference test title>", planned: true }`;
-`kind` on the declaration distinguishes a product narrative from a mechanism without a story.
+`intended: { steps: ["<flow>:<step>", …], test: "<reference test title>", planned: true }`.
 `SourceReader.narrativeDeclarations()` returns these declarations, including those with no recording.
 The ordered IDs come from the reference test, not from source order or a guessed call graph.
 
@@ -143,9 +142,19 @@ reference is checked against the first occurrences of its named `narrate(sentenc
 in the test body. Shell detection ignores the planned step declarations. A step ID is two kebab-case
 names parted by `:`, independent of the feature whose change places it may link.
 
-A narrative's optional `scope` is `"doc"` for documentation generation and authoring.
-Declare it on the narrative, emit it in its story and source declaration, and omit it otherwise.
-It is subject-area metadata: ownership, execution and intended/observed status remain unchanged.
+### What a narrative declares beside its title
+
+A source declaration adds `ridesOn: ["<title>", …]`, the titles of the narratives it rides on, and
+`tags`, a list among `mechanism` and `doc`. Each is a literal in the test file, omitted when it has
+none, and is in no story: an edit of either is read without a run.
+
+- A narrative that rides on another folds the steps of that one where its own cases cross them. The
+  tools hold the rest: a ride on no narrative, both ways, or that no case exercises fails the check.
+- A tag is a label for what the narrative is about. Steps, rides and intended or observed status
+  are the same with or without it.
+
+The Python form is `@narrative("<title>", rides_on=("<title>", …), tags=("doc",))`, the TypeScript
+one `narrative('<title>', { ridesOn: ['<title>', …], tags: ['doc'] }, () => { … })`.
 
 ## 2. The source index: what the source says without running
 
@@ -183,7 +192,7 @@ source by the test.
 ```json
 {
   "looksDeclared": "^(?:[A-Z][A-Za-z0-9]{2,}|_*[a-z][a-z0-9]*(?:_[a-z0-9]+)+|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$",
-  "narratives": [{ "file": "tests/…", "title": "…", "line": 12, "summary": "…", "firstTest": "…" }],
+  "narratives": [{ "file": "tests/…", "title": "…", "line": 12, "summary": "…", "firstTest": "…", "ridesOn": ["…"], "tags": ["doc"] }],
   "files": {
     "app/importer.py": {
       "sites": [{ "kind": "step", "line": 41, "column": 9, "fn": "Importer.run", "sentence": "…" }],

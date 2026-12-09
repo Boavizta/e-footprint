@@ -18,8 +18,8 @@ Call it as `node comprehension_harness/map.mjs <verb> …` (or `npm run map -- <
 | You need | Ask |
 |---|---|
 | What a feature changes: its spec, plus changed screens, cases and recorded crossings where screen journeys are configured | `spec <feature>` |
-| The list of narratives; documentation flows only | *(no verb)*; `narrative --scope doc` |
-| One narrative, step by step, under its causes; branches; mechanisms it rides on | `narrative <slug>` |
+| The list of narratives; those of one tag only | *(no verb)*; `narrative --tag doc`, `narrative --tag mechanism` |
+| One narrative, step by step, under its causes; branches; the narratives it rides on and those that ride on it; the steps it shares with another, no ride being declared | `narrative <slug>` |
 | One step: its function's source, who refers to it, what it calls, the tests reaching it, the debts and rules naming it | `step <slug>#<n>` |
 | The functions next to a narrative that hold no `narrate` (handlers, helpers, the page that renders it) | `around <slug>` |
 | Whether a file or a function is part of a narrative | `where <file \| function>` |
