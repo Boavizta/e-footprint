@@ -31,13 +31,16 @@ class ObjectLibrary:
         """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
         document holds (``ALL_EFOOTPRINT_CLASSES``), since the copy is a save and a load."""
         built("object-library#library:add")
+        self._refuse_unless_new_entry(modeling_object)
+        self._entries[modeling_object.name] = _copied_entry(modeling_object)
+
+    def _refuse_unless_new_entry(self, modeling_object: ModelingObject) -> None:
         if (not isinstance(modeling_object, (ServerBase, EdgeDevice))
                 or modeling_object.efootprint_class not in ALL_EFOOTPRINT_CLASSES):
             raise TypeError(f"{modeling_object.class_as_simple_str} {modeling_object.name!r} cannot be a library "
                             f"entry: only servers and edge devices of a class a saved document holds can.")
         if modeling_object.name in self._entries:
             raise ValueError(f"The library already has an entry named {modeling_object.name!r}.")
-        self._entries[modeling_object.name] = _copied_entry(modeling_object)
 
     def make(self, name: str) -> ModelingObject:
         """A new copy of the entry of that name, with its parts, ready to be used in a model."""
@@ -82,10 +85,10 @@ def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
 
 
 def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=4) -> dict:
-    """The library document: `inputs_only_document` of every entry, the shape of a system document without System.
-    Written to ``output_filepath`` when one is given."""
+    """The library document: `inputs_only_document` of every entry in name order, the shape of a system document
+    without System. Written to ``output_filepath`` when one is given."""
     built("object-library#library-file:save")
-    document = inputs_only_document(library._entries.values())
+    document = inputs_only_document(library._entries[name] for name in library.entries)
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
             file.write(json.dumps(document, indent=indent))
@@ -93,8 +96,14 @@ def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=
 
 
 def load_object_library(document: dict) -> ObjectLibrary:
-    """The library of a library document, upgraded through the system upgrade handlers when of an earlier version."""
+    """The library of a library document, upgraded through the system upgrade handlers when of an earlier version.
+    Its entries are the servers and edge devices the load builds, kept under the document's ids and not copied
+    again: nothing else holds them, and a library saved back is the document it was loaded from."""
     built("object-library#library-file:load")
     _, flat_obj_dict, _ = load_system_document(document)
-    return ObjectLibrary([modeling_object for modeling_object in flat_obj_dict.values()
-                          if isinstance(modeling_object, (ServerBase, EdgeDevice))])
+    library = ObjectLibrary()
+    for modeling_object in flat_obj_dict.values():
+        if isinstance(modeling_object, (ServerBase, EdgeDevice)):
+            library._refuse_unless_new_entry(modeling_object)
+            library._entries[modeling_object.name] = modeling_object
+    return library

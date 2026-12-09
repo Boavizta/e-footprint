@@ -177,10 +177,15 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
     output_filepath = tmp_path / "library.json"
 
     object_library_to_json(library, output_filepath=output_filepath)
-    loaded = load_object_library(json.loads(output_filepath.read_text()))
+    saved_text = output_filepath.read_text()
+    loaded = load_object_library(json.loads(saved_text))
 
     assert list(loaded.entries.items()) == list(library.entries.items()) == [
         ("Application server", "Server"), ("Checkout kiosk", "EdgeComputer"), ("Inference server", "GPUServer")]
+    # A load keeps the document's ids and a save writes the entries in name order: the file is the same, to the byte.
+    saved_again = object_library_to_json(loaded)
+    assert saved_again == json.loads(saved_text)
+    assert json.dumps(saved_again, indent=4) == saved_text
 
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
