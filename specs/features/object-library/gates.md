@@ -127,4 +127,29 @@ Lot `guide`:
 
 ## End-of-run gate
 
+Green, run once on `65dac3b8`, after the global review's fixes:
+
+- `MPLBACKEND=Agg poetry run pytest`: 1781 passed, 1 deselected (the packaging test), no failure.
+- `MPLBACKEND=Agg poetry run pytest -m packaging tests/test_modeling_examples.py`: 1 passed.
+- `modeling_examples convert --check`: clean.
+- `docs_sources.doc_utils.main` then `mkdocs build --strict`: both exit 0.
+- `pytest tests/narratives`: 20 passed; `render.ts --check`: clean.
+- `npx vitest run comprehension_harness`: 359 passed.
+- The tree holds nothing a run left behind.
+
 ## Spend
+
+```
+Usage snapshot: 296 requests · USD API-equivalent (tokens only) · rates 2026-12-01
+Measured total: 16.5990; unpriced: 0; unattributed: 0
+Known tokens: input 610; cached 31,970,448; write 910,717; output 234,531
+Coverage: 0 source errors; 0 registered intervals missing measurements. Standard mode assumed for 0 requests.
+  gate: 0.0085 (follow-up 0.0000); 5 requests; claude-haiku-5-5; effort medium
+  global-review: 7.6522 (follow-up 3.3010); 73 requests; claude-fable-5-2; effort high
+  implementer: 3.1097 (follow-up 0.0000); 93 requests; claude-haiku-5-5, claude-opus-5-5; effort high, medium
+  reviewer: 5.8286 (follow-up 2.1536); 125 requests; claude-opus-5-5; effort high
+Unassigned-to-task overhead: 16.5990. No inference about completed-task quality or subscription limits.
+```
+
+The sub-agents alone: the supervisor's own requests are not in this summary. The reviews cost
+four times the implementation, a third of it in the fixes they then applied.
