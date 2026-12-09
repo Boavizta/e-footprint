@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from comprehension_harness.python.declare import titled
+from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system, load_systems
@@ -50,3 +50,10 @@ def test_systems_saved_to_one_file_load_back_in_their_order():
     assert [system_to_json(loaded) for loaded in loaded_systems] == [system_to_json(item) for item in systems]
     assert all(computed_slots(type(loaded))["total_footprint"].peek(loaded) is not None
                for loaded in loaded_systems)
+
+
+# Catches the library written under a key other than the one the interface reads, and `load_systems` tripping on it.
+@planned_test("object-library#workspace-library: `workspace_to_json` writes a library under an object_library key "
+              "beside models, and `load_systems` still gives the systems alone")
+def test_a_workspace_file_carries_its_library_beside_its_models():
+    pass

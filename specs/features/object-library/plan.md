@@ -62,3 +62,9 @@ Registered like `attributing_footprint`: a how-to is a task, and its source runs
 fails it. The agent guide lists every registered how-to, so it reaches agents without a word in
 `modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its
 scope.
+
+## Delivery
+
+- **workspace-rename** (easy) #workspace-rename — First, so the library key lands in a function named for workspaces. A rename through the callers, the tests and the two tutorial sources, then `python -m docs_sources.doc_utils.modeling_examples convert` regenerates the pages built from them.
+- **library** #entry-copy #library #library-file #workspace-library — The library and its files: a copy is a save and a load, and both files are those documents. Copying comes first, since `add` and `make` are built on it; saving needs the library, the workspace key its file.
+- **guide** #guide — Last, once the API it teaches stands, since its source runs with the suite. The presentations are converted, then the published documentation's command runs: the guide and its nav entry change what it publishes.
