@@ -224,6 +224,13 @@ def collect_referenced_source_ids(serialized_blocks) -> set:
     return referenced
 
 
+def _sources_block(serialized_blocks, sources_by_id) -> dict:
+    """The Sources block of a document: each candidate source that a written value cites, by id order."""
+    referenced_source_ids = collect_referenced_source_ids(serialized_blocks)
+    return {source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
+            if source_id in referenced_source_ids}
+
+
 def system_to_json(input_system, output_filepath=None, indent=4, save_computed_state=True):
     """Serialize a system under the minimal persistence contract: every object's inputs, the cached
     values of serialize-flagged slots (with their formulas), and the values-free calculation graph.
@@ -251,9 +258,7 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
             "`collect_referenced_source_ids` finds them: a computed value gets its provenance back when it "
             "recomputes.", lambda: {"candidate sources": len(sources_by_id)})
     if sources_by_id:
-        referenced_source_ids = collect_referenced_source_ids(output_dict)
-        sources_block = {
-            sid: src.to_json() for sid, src in sorted(sources_by_id.items()) if sid in referenced_source_ids}
+        sources_block = _sources_block(output_dict, sources_by_id)
         if sources_block:
             # Insert Sources block right after efootprint_version, before modeling-class blocks.
             output_dict = {"efootprint_version": output_dict["efootprint_version"], "Sources": sources_block,
@@ -282,10 +287,7 @@ def inputs_only_document(roots) -> dict:
     for root in roots:
         recursively_write_json_dict(
             blocks, root, False, dict_linked_objects, dict_linked_object_ids, sources_by_id=sources_by_id)
-    referenced_source_ids = collect_referenced_source_ids(blocks)
-    sources_block = {
-        source_id: source.to_json() for source_id, source in sorted(sources_by_id.items())
-        if source_id in referenced_source_ids}
+    sources_block = _sources_block(blocks, sources_by_id)
     document = {"efootprint_version": efootprint.__version__}
     if sources_block:
         document["Sources"] = sources_block

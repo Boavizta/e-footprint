@@ -1,7 +1,4 @@
-import uuid
-
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
-from efootprint.abstract_modeling_classes.utils import css_escape
 from efootprint.api_utils.json_to_system import load_system
 from efootprint.api_utils.system_to_json import system_to_json
 from efootprint.narrate import event, narrate
@@ -13,8 +10,7 @@ def assign_fresh_system_id(system) -> "System":
     narrate("The System takes an id of its own, and every other object keeps its id: **two systems that share "
             "their objects' ids stay distinct**, and a comparison pairs their objects by id.",
             lambda: {"system": system.id})
-    suffix = str(uuid.uuid4())[:12]
-    system.id = f"{css_escape(system.name)}-{suffix}" if ModelingObject._use_name_as_id else suffix
+    system.id = ModelingObject.fresh_id(system.name)
 
     return system
 

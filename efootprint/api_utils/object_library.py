@@ -1,9 +1,7 @@
 """The object library: reference servers and edge devices kept apart from any model, copied in and out of it."""
 import json
-import uuid
 
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
-from efootprint.abstract_modeling_classes.utils import css_escape
 from efootprint.all_classes_in_order import ALL_EFOOTPRINT_CLASSES
 from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
@@ -63,9 +61,7 @@ def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
     new_ids = {}
     for block in class_blocks.values():
         for old_id, object_dict in block.items():
-            suffix = str(uuid.uuid4())[:12]
-            new_ids[old_id] = f"{css_escape(object_dict['name'])}-{suffix}" if ModelingObject._use_name_as_id \
-                else suffix
+            new_ids[old_id] = ModelingObject.fresh_id(object_dict["name"])
 
     def renamed_attribute(attr_key, attr_value):
         if attr_key == "id" or (attr_key != "name" and isinstance(attr_value, str)):

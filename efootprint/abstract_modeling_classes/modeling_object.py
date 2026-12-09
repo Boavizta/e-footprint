@@ -319,6 +319,13 @@ class ModelingObject(metaclass=ABCAfterInitMeta):
         self.contextual_modeling_obj_containers = []
         self.explainable_object_dicts_containers = []
 
+    @staticmethod
+    def fresh_id(name: str) -> str:
+        """A new id for an object that takes one beside an object of the same name, a copy or a re-id: under the
+        name-as-id convention a uuid suffix keeps it distinct from the id the name alone gives."""
+        suffix = str(uuid.uuid4())[:12]
+        return f"{css_escape(name)}-{suffix}" if ModelingObject._use_name_as_id else suffix
+
     @property
     def readable_id(self):
         return f"id-{self.id}-{css_escape(self.name)}"
