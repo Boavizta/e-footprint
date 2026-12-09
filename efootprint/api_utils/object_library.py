@@ -31,10 +31,10 @@ class ObjectLibrary:
         """Keeps a copy of a server or an edge device, with its parts, under its name. Its class must be one a saved
         document holds (``ALL_EFOOTPRINT_CLASSES``), since the copy is a save and a load."""
         built("object-library#library:add")
+        self._refuse_unless_new_entry(modeling_object)
         narrate("The library keeps a copy of the server under its name, its storage included: **hardware enters a "
                 "library by copy alone**, so an entry is never part of a model and no edit of the model reaches it.",
                 step="hardware-library:add")
-        self._refuse_unless_new_entry(modeling_object)
         self._entries[modeling_object.name] = _copied_entry(modeling_object)
 
     def _refuse_unless_new_entry(self, modeling_object: ModelingObject) -> None:
@@ -59,9 +59,9 @@ def _copied_entry(modeling_object: ModelingObject, name: str | None = None) -> M
     """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id. The
     copy takes ``name`` when given, before its id is drawn, so that the id derives from it."""
     built("object-library#entry-copy:copy")
-    narrate("The copy is an inputs-only document of the object and what its inputs reach, each object renamed by "
-            "`with_fresh_ids`, then loaded by `load_system_document`: **each value keeps its source, confidence and "
-            "comment, and no computed value travels**.", step="hardware-library:copy")
+    narrate("The copy is an inputs-only document of the object and what its inputs reach, each object given a "
+            "fresh id by `with_fresh_ids`, then loaded by `load_system_document`: **each value keeps its source, "
+            "confidence and comment, and no computed value travels**.", step="hardware-library:copy")
     document = inputs_only_document([modeling_object])
     if name is not None:
         document[modeling_object.class_as_simple_str][modeling_object.id]["name"] = name

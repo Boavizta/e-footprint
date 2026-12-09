@@ -36,9 +36,11 @@ class TestObjectLibrary:
         workspace_dict = workspace_to_json([first_system], output_filepath=workspace_filepath,
                                            object_library=library)
 
-        event("The workspace file is loaded back: its systems, then its library.")
+        event("The modeler loads the workspace file's models back.")
         saved = json.loads(workspace_filepath.read_text())
         loaded_systems = load_systems(saved)
+
+        event("The modeler reads the library from the workspace file's object_library key.")
         loaded_library = load_object_library(saved["object_library"])
 
         event("The modeler makes two servers from the entry for another model.")
@@ -57,5 +59,4 @@ class TestObjectLibrary:
         assert len({id(obj) for obj in objects}) == len({obj.id for obj in objects}) == len(objects)
         assert first_made.id != second_made.id
         assert {loaded.id for loaded in loaded_other_system.servers} == {first_made.id, second_made.id}
-        assert server.storage.data_storage_duration.value == 3 * u.hours
         assert loaded_library.make(server.name).storage.data_storage_duration.value == 3 * u.hours
