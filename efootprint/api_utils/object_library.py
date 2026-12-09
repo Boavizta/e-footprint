@@ -1,4 +1,5 @@
 """The object library: reference servers and edge devices kept apart from any model, copied in and out of it."""
+import json
 import uuid
 
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
@@ -7,7 +8,7 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import built, planned
+from efootprint.narrate import built
 
 
 class ObjectLibrary:
@@ -81,13 +82,19 @@ def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
 
 
 def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=4) -> dict:
-    planned("object-library#library-file:save",
-            "Writes `inputs_only_document` of every entry, to the file when one is given.")
-    raise NotImplementedError("planned: object-library#library-file")
+    """The library document: `inputs_only_document` of every entry, the shape of a system document without System.
+    Written to ``output_filepath`` when one is given."""
+    built("object-library#library-file:save")
+    document = inputs_only_document(library._entries.values())
+    if output_filepath is not None:
+        with open(output_filepath, "w") as file:
+            file.write(json.dumps(document, indent=indent))
+    return document
 
 
 def load_object_library(document: dict) -> ObjectLibrary:
-    planned("object-library#library-file:load",
-            "Builds the document with `load_system_document`, which upgrades it, and gives `ObjectLibrary.__init__` "
-            "each server and edge device as an entry.")
-    raise NotImplementedError("planned: object-library#library-file")
+    """The library of a library document, upgraded through the system upgrade handlers when of an earlier version."""
+    built("object-library#library-file:load")
+    _, flat_obj_dict, _ = load_system_document(document)
+    return ObjectLibrary([modeling_object for modeling_object in flat_obj_dict.values()
+                          if isinstance(modeling_object, (ServerBase, EdgeDevice))])

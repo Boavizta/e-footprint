@@ -1,10 +1,13 @@
+import json
+
 import efootprint
 import pytest
 from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system
-from efootprint.api_utils.object_library import ObjectLibrary, _copied_entry
+from efootprint.api_utils.object_library import (
+    ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
 from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json
 from efootprint.builders.hardware.edge.edge_computer import EdgeComputer
 from efootprint.core.hardware.edge.edge_storage import EdgeStorage
@@ -142,10 +145,18 @@ def test_the_document_of_a_server_in_use_holds_its_inputs_alone():
 
 # Written through a file: `object_library_to_json` given an output path and the file read back, so a library the
 # file does not receive fails here too.
-@planned_test("object-library#library-file: a library written by `object_library_to_json` comes back from "
-              "`load_object_library` with the same `ObjectLibrary.entries`")
-def test_a_library_saved_and_loaded_back_keeps_its_entries():
-    pass
+@titled("object-library#library-file: a library written by `object_library_to_json` comes back from "
+        "`load_object_library` with the same `ObjectLibrary.entries`")
+def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
+    library = ObjectLibrary([
+        GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU server storage")),
+        EdgeComputer.from_defaults("Edge computer", storage=EdgeStorage.from_defaults("Edge storage"))])
+    output_filepath = tmp_path / "library.json"
+
+    object_library_to_json(library, output_filepath=output_filepath)
+    loaded = load_object_library(json.loads(output_filepath.read_text()))
+
+    assert loaded.entries == library.entries
 
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
