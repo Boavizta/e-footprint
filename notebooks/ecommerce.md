@@ -376,8 +376,8 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 You can continue exploring the model in the
 [e-footprint interface](https://e-footprint.boavizta.org/). Set `output_dir` near
 the start, then use `system_to_json` to write the original model. `workspace_to_json`
-writes the comparison: the first system is the reference and the second is the
-smaller-page variant.
+writes both systems to one workspace file, which the interface opens as a comparison:
+the first system is the reference and the second is the smaller-page variant.
 
 The single-model file contains inputs only by default. These are enough to load
 the model and calculate results. Set `include_calculated_values = True` to also

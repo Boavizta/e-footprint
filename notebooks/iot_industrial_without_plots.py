@@ -398,8 +398,9 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 # ## Export to the interface
 #
 # Set `output_dir` near the start to choose where to write the files.
-# `system_to_json` saves the original fleet. `workspace_to_json` saves a comparison
-# whose first system is the reference and whose second is the fewer-upload variant.
+# `system_to_json` saves the original fleet. `workspace_to_json` writes both systems
+# to one workspace file, which the interface opens as a comparison: the first system
+# is the reference and the second is the fewer-upload variant.
 # Their matching object IDs let the interface pair corresponding parts of the models.
 #
 # The single-model file contains inputs only by default. Set
