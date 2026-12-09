@@ -77,6 +77,9 @@
   published-examples narratives). Seen by both agents of lot `library-narrative`; running each
   file alone rebuilt a clean cache, and after the end-of-run gate the check was clean. It is the
   harness's story writer or the folder's collection, not this feature's. Nothing was edited for it.
+  Cause, found after the run: two pytest runs of one test file at the same time in this checkout
+  (the folder alone is clean). The collector merged the other run's stories as its own earlier
+  stretch. Fixed in the interface's `collector.py` (`7e2ee1d3`), synced here.
 
 ## Leads for the global review
 
