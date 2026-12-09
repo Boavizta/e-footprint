@@ -116,7 +116,7 @@ import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Location, NarrativeKind, NarrativeScope, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
-import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
+import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -2371,13 +2371,14 @@ const filesOf = (piece: PlanPiece | undefined) => [
 ].filter((x) => layout.isApp(x.file));
 
 /** What a line of the delta is, in the reader's words: the facet says how the plan stores it, this says what it is. */
-const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan' };
+const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan', [IN_PERSON]: 'in person' };
 const DELTA_LABEL_HELP: Record<string, string> = {
   'taken back': 'An edit withdraws a place previously marked as built.',
   'at no place': 'Review this change if an edit refers to it.',
   'not built': 'A planned place taken off: its function gained no line since, or its file got nothing from the commits.',
   file: 'A commit changed this file, and no place of the plan names it.',
   'test goes': 'A commit removed this test, and no place of the plan names it.',
+  'in person': 'A commit reviewed in person changed this beyond the plan: read it in the commit\'s diff.',
   reproduction: 'The approved reproduction, or what it rests on in its file, was edited since.',
 };
 const commentKind = (file: string, removes: boolean) => (removes ? 'test goes' : layout.isTest(file) ? 'test changes' : file.endsWith('.sql') ? 'migration' : /\.(?:md|html)$/.test(file) ? 'doc' : 'code');
@@ -2438,6 +2439,9 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
     // with none. Listed, and asked about only when an edit names it.
     const beside = /^(function|lines) (\S+) (?:in (\S+) )?— (.*)$/.exec(facet === BESIDE ? line : '');
     if (beside) return { sign, kind: 'at no place', at: `${BESIDE} ${line}`, html: `${file(beside[2])}${beside[3] ? ` in ${fn(beside[2], beside[3])}` : ''} — ${inline(beside[4])}` };
+    // What a commit reviewed in person changed beyond the plan: read in its diff, answered once for the commit.
+    const glanced = /^(file|test) (\S+) — (.*)$/.exec(facet === IN_PERSON ? line : '');
+    if (glanced) return { sign, kind: 'in person', at: `${IN_PERSON} ${line}`, html: `${file(glanced[2])} — ${esc(glanced[3])}` };
     const beyond = /^(file|test|place) (\S+) — (.*)$/.exec(facet === UNPLANNED ? line : '');
     if (beyond) return { sign, kind: beyond[1] === 'test' ? 'test goes' : beyond[1] === 'place' ? 'not built' : 'file', at: `${UNPLANNED} ${line}`, html: `${file(beyond[2])} — ${inline(beyond[3])}` };
     return { sign, kind: LINE_KIND[facet] ?? facet, at: facet, html: inline(line) };
@@ -2490,7 +2494,7 @@ function movesHtml(plan: Plan, index: SourceIndex): string {
 /** Where one item is answered: its buttons, and the place its answer is drawn in by the page's script
  *  (`review-answers.ts`). */
 function verdictHtml(item: ReviewItem): string {
-  const [yes, no, ask] = item.kind === 'question' ? ['Yes, as proposed', 'Answer…', 'Your answer'] : ['Approve', 'Not this…', 'What should change'];
+  const [yes, no, ask] = item.kind === 'question' ? ['Yes, as proposed', 'Answer…', 'Your answer'] : item.kind === 'glance' ? ['Glanced, fine', 'Not this…', 'What should change'] : ['Approve', 'Not this…', 'What should change'];
   return `<div class="verdict" data-key="${item.key}" data-unit="${esc(item.unit)}" data-what="${esc(item.what)}" data-state="">`
     + `<button type="button" data-act="approve">${yes}</button><button type="button" data-act="open">${no}</button>`
     + `<span class="vstate"></span><span class="vhint" hidden>open this page through <code>npm run comprehension</code> to answer here</span>`
@@ -2583,13 +2587,20 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
     const other = plines(lines.filter((l) => !namesLine(e.change, l, piece)));
     return `<div class="edit">${said(e.change)}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(own, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${named}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
   }).join('');
+  // A commit reviewed in person: its lines beyond the plan under it, its diff, one answer.
+  const glances = glanceItems(plan).filter((item) => item.unit === d.name).map((item) => {
+    const commit = plan.commits.find((c) => item.what.includes(c.sha.slice(0, 8)))!;
+    const by = ` by ${commit.sha.slice(0, 8)}`;
+    const own = d.unclaimed.filter((l) => l.facet === IN_PERSON && l.text.endsWith(by));
+    return `<div class="edit"><p class="chg"><span class="askmark">in person</span> <b>${esc(item.what)}.</b> ${esc(item.why)} — a mechanical change its piece announces; glance at its diff.</p>${own.length ? `<div class="plines">${deltaLinesHtml(own, d, plan, index)}</div>` : ''}${namedCommitsHtml([commit.sha], plan, piece?.slug ?? null)}${verdictHtml(item)}</div>`;
+  }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
-  const unclaimed = d.unclaimed.filter((l) => !isOwnNotice(l.facet));
+  const unclaimed = d.unclaimed.filter((l) => !isOwnNotice(l.facet) && l.facet !== IN_PERSON);
   // A line no edit has to name is listed with no flag: what the lot changed at no place of the plan.
   const owed = d.edits.length > 1 && unclaimed.some((l) => !asksNoEdit(l.facet));
   const lines = owed ? unclaimed : unclaimed.filter((l) => !shown(l, false));
   const loose = lines.length ? `${owed ? '<p class="note red">Lines no edit names:</p>' : ''}<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
-  return `${need}${edits}${loose}`;
+  return `${need}${edits}${glances}${loose}`;
 }
 
 /** The plan is approved, and the tasks stage has written a delivery the approval does not hold yet. While it does

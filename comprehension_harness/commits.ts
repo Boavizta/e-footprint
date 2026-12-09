@@ -3,7 +3,8 @@
  *
  * A commit delivers a piece when its message holds the line `Piece: <feature>#<slug>`: once for a piece's own
  * commit and for a fix of it, once per piece for a lot's closing commit. Nothing else ties a commit to the plan,
- * so a commit of the same branch that names no piece is other work and is not read.
+ * so a commit of the same branch that names no piece is other work and is not read. A line `Review: in person`
+ * beside it asks the reviewer to glance at the commit's diff (`reviewedInPerson`, `comprehension_harness/plan.ts`).
  *
  * For each such commit: the files it touched, and what it did to the tests of each test file it touched, read
  * against the plan that file carried before it (`testChanges`, `comprehension_harness/plan.ts`): what it deleted or
@@ -35,6 +36,7 @@ import type { TitleReader } from './stack';
 import { testChanges, type CommitTouch, type Hunk, type PieceCommit } from './plan';
 
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const IN_PERSON = /^Review:[ \t]*in person[ \t]*$/m;
 
 /** What a commit did, as git tells it: `came` and `gone` are every test title it brought in and took out. */
 type Read = Omit<PieceCommit, 'sinceApproval' | 'untagged' | 'deleted'> & { feature: string; came: PieceCommit['untagged']; gone: PieceCommit['deleted'] };
@@ -85,7 +87,7 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
         planned.push(...did.planned.map((p) => ({ file, ...p })));
         edited.push(...did.edited);
       }
-      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, came, gone, edited };
+      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, came, gone, edited, ...(IN_PERSON.test(body) ? { inPerson: true } : {}) };
       read.set(key, commit);
     }
     return commit;

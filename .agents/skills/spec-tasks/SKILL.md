@@ -85,7 +85,8 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
 - **Remove an existing test only when another holds its necessary assertions.** Compare the
   bodies, not just the paths they cross. Mark a deletion with an `@planned.remove` comment naming
   the holder; move a case out of a narrative when it alone holds necessary coverage. An existing
-  test that changes gets an `@planned` comment. The reviewer approves the changes.
+  test that changes gets an `@planned` comment, unless it only follows a refactoring's rename or
+  move, which its commit's review in person covers. The reviewer approves the changes.
 - **Two holders together remove a test.** A test that replays a pure function through a screen
   checks the combination, which the function's own table holds, and the wiring, which one
   narrative or ordinary integration case holds. The comment names both. A journey case is never
@@ -131,6 +132,11 @@ paragraph or the check fails.
 - **Written for a reader who has not read the code.** Use only words the plan has defined, or
   name the function. Say what happens to the user or to the code, in the order it happens, then
   what it costs. The method's own words (ripple, site, facet, claim) stay out of it.
+- **A mechanical ripple stays unmarked.** A clause of a `Kind: refactoring` piece that says the
+  callers, tests, examples or docs follow a rename or a move is the plan for them: their files
+  take no `@planned` comment and no `Changed:`. The piece's commit is reviewed in person
+  (`workflow-formats.md` § "Commits, and the lot check"), which the lot's reason says. Mark a
+  file only where its change asks a decision of its own.
 - **A line that moves keeps its words.** Moved word for word between pieces or lots, it is
   detected and asks nothing. Reword only what changes in substance.
 - **The stage's own output is no change**: the delivery, the unit titles and the comments on

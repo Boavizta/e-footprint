@@ -68,6 +68,11 @@ to do differently goes in your report.
 6. **Commit the piece**: its files staged by name, the repository's message convention, and a
    last line `Piece: <feature>#<slug>`. A line the runtime asks for at the end of a message (an
    attribution) stands above it: the piece's line closes the message.
+   **A refactoring's mechanical ripple is reviewed in person.** The commit of a piece marked
+   `Kind: refactoring`, whose changes beyond its places only follow the rename or move its clause
+   announces, holds the line `Review: in person` above its `Piece:` line: the reviewer glances
+   at its diff instead of reading a `Changed:` (`workflow-formats.md` § "Commits, and the lot
+   check"). Anything that is not mechanical goes in a commit of its own, without the line.
    A fix of an earlier piece is a commit of that piece. A
    piece that cannot pass its gate alone lands with the piece it needs, in one commit naming both.
 7. **The commit passes a piece's gate** (`repository.md` § "Gates"): the static checks named

@@ -24,6 +24,9 @@ as markup can be cut off on screen.
    `Piece: <feature>#<slug>` line of the lot's pieces; your brief gives the range. Read the
    statistics of the range, then each commit: a piece's commit should hold that piece. Form your
    own reading before anyone's account of the change.
+   A commit that says `Review: in person` changed things beyond the plan that no `Changed:`
+   explains: check that each is the mechanical ripple its refactoring announces. Anything else
+   is a finding.
 
 2. **Set your depth from the diff, never from the report.** Take the highest tier a rule gives:
 

@@ -648,7 +648,17 @@ export interface PieceCommit {
    *  piece and its key (`reproductionKeyOf`), and the helper whose lines moved, null for the test's own. What a
    *  `Changed:` answers for, a commit at a time, where the approval holds the test as a reproduction. */
   edited?: Array<{ slug: string; key: string; helper: string | null }>;
+  /** Its message holds the line `Review: in person`: what it changed beyond the plan is listed for the reviewer
+   *  to glance at, and asks no `Changed:` (`reviewedInPerson`). */
+  inPerson?: boolean;
 }
+
+/** A commit whose message says `Review: in person`, and every piece of which is a refactoring: what it changed
+ *  beyond the plan (a file no place names, a test it retitled) is a mechanical ripple of the rename or the move
+ *  its piece's clause announces. It is listed as `IN_PERSON` and answered once on the page, a glance at its
+ *  diff, rather than marked in advance or explained by a `Changed:`. */
+export const reviewedInPerson = (c: PieceCommit, pieces: ReadonlyArray<Pick<PlanPiece, 'slug' | 'doc'>>) =>
+  c.inPerson === true && c.pieces.length > 0 && c.pieces.every((slug) => pieces.find((p) => p.slug === slug)?.doc?.kind === 'refactoring');
 
 /** The commits of a feature whose hash opens with `hash`: one, when a paragraph names a commit rightly. */
 export const commitsNamed = (commits: PieceCommit[], hash: string) => commits.filter((c) => c.sha.startsWith(hash));
@@ -903,7 +913,8 @@ export const affectedBehavior = (v: AffectedWorkVersion): string => `${/^(?:remo
 export interface ReviewItem {
   key: string;
   unit: string;
-  kind: 'edit' | 'question';
+  /** A glance is a commit reviewed in person (`reviewedInPerson`): its diff, read once. */
+  kind: 'edit' | 'question' | 'glance';
   what: string;
   why: string;
 }
@@ -931,6 +942,11 @@ export const editItems = (d: UnitDelta): ReviewItem[] => d.edits.map((e) => ({
   unit: d.name, kind: 'edit', what: e.change.what ?? e.change.why, why: e.change.what ? e.change.why : '',
 }));
 
+/** Each commit made since the approval that is reviewed in person, as an item to answer under its first piece. */
+export const glanceItems = (plan: Pick<Plan, 'pieces'> & Partial<Pick<Plan, 'commits'>>): ReviewItem[] => (plan.commits ?? [])
+  .filter((c) => c.sinceApproval && reviewedInPerson(c, plan.pieces))
+  .map((c) => ({ key: hash(`${c.sha}\nin person`), unit: `#${c.pieces[0]}`, kind: 'glance', what: `Commit ${c.sha.slice(0, 8)} is reviewed in person`, why: c.subject }));
+
 const questionItem = (unit: string, what: string): ReviewItem => ({ key: hash(`${unit}\nquestion\n${what}`), unit, kind: 'question', what, why: '' });
 
 /** A piece's question, in one line: what it asks, then the alternative. */
@@ -954,9 +970,10 @@ export const waiverQuestion = (waiver: PlanWaiver): ReviewItem => questionItem(`
 /** What the reviewer has to answer: each edit, in the order of the delta, then each question that stands in
  *  `plan.md`, a piece's then a waiver's. A question is one from the first draft on: it needs no approval to
  *  have moved from. */
-export function reviewItems(plan: Pick<Plan, 'delta' | 'pieces' | 'doc'>): ReviewItem[] {
+export function reviewItems(plan: Pick<Plan, 'delta' | 'pieces' | 'doc'> & Partial<Pick<Plan, 'commits'>>): ReviewItem[] {
   return [
     ...(plan.delta ?? []).flatMap(editItems),
+    ...glanceItems(plan),
     ...plan.pieces.flatMap((piece) => pieceQuestion(piece) ?? []),
     ...(plan.doc?.waivers ?? []).filter((w) => w.toConfirm).map(waiverQuestion),
   ];
@@ -1254,7 +1271,7 @@ export const NOTES = 'notes';
 /** The facets whose lines are their own notice: listed, drawn as what they are, named by no edit. */
 export const isOwnNotice = (facet: string) => facet === 'question' || facet === NOTES;
 /** The facets an edit may name and need not: a line of one that no edit names is listed, and no failure. */
-export const asksNoEdit = (facet: string) => isOwnNotice(facet) || facet === BESIDE;
+export const asksNoEdit = (facet: string) => isOwnNotice(facet) || facet === BESIDE || facet === IN_PERSON;
 
 /** A clause names a function when it holds it in backticks, alone or opening a call. */
 export const names = (sentence: string, fn: string) => sentence.includes(`\`${fn}\``) || sentence.includes(`\`${fn}(`);
@@ -1644,6 +1661,7 @@ export function kindOfLine(line: DeltaLine): string {
   if (line.facet === 'comments') return /^\S+ tests\//.test(line.text) ? 'test' : 'code';
   if (line.facet === UNPLANNED) return line.text.startsWith('test ') ? 'test' : 'code';
   if (line.facet === BESIDE) return 'code';
+  if (line.facet === IN_PERSON) return line.text.startsWith('test ') ? 'test' : 'code';
   return line.facet;
 }
 
@@ -1658,6 +1676,11 @@ export const UNPLANNED = 'unplanned';
  *  extraction are common and sound, so the reviewer is shown them, and an edit names one only when it is a
  *  decision. */
 export const BESIDE = 'beside';
+
+/** The facet of a piece's delta that holds what a commit reviewed in person changed beyond the plan
+ *  (`reviewedInPerson`): read from git as `UNPLANNED` is, and like `BESIDE` listed, never a failure. The page
+ *  asks one answer for the commit, not one for each line. */
+export const IN_PERSON = 'in person';
 
 /** One stretch of a file's difference since the approval. `was` is the old lines it took off and `now` the new
  *  lines it wrote, each null when there is none; `at` is where it stands in the old file and in the new: its
@@ -1836,7 +1859,7 @@ export function unplannedLines(commits: PieceCommit[], named: ReadonlySet<string
     if (!lines.includes(line)) out.set(slug, [...lines, line]);
   };
   for (const c of commits) {
-    if (!c.sinceApproval || c.pieces.length === 0) continue;
+    if (!c.sinceApproval || c.pieces.length === 0 || reviewedInPerson(c, pieces)) continue;
     for (const d of c.deleted) add(c.pieces[0], `test ${d.file} — deleted, and the plan removed no such test: ${d.title}`);
     for (const f of c.files) if (layout.isProduct(f.file) && !named.has(f.file) && !reportedFiles.has(f.file)) {
       reportedFiles.add(f.file);
@@ -1858,6 +1881,26 @@ export function unplannedLines(commits: PieceCommit[], named: ReadonlySet<string
       if (inFunction === 0) add(piece.slug, `place ${m[2]} — planned in ${m[3]}, which gained no line since the approval: ${m[4]}`);
       else if (inFunction === null && addedTo(m[2]) === 0) add(piece.slug, `place ${m[2]} — planned there, and the piece's commits added no line to the file: ${m[4]}`);
     }
+  }
+  return out;
+}
+
+/**
+ * What the commits reviewed in person changed beyond the plan, as lines of `IN_PERSON` by the first piece each
+ * names: a file of the product's code no place names, and a test title the commit took out or brought in
+ * untagged, as a retitle does. Each line says which commit, so the page sets it under that commit's answer.
+ */
+export function inPersonLines(commits: PieceCommit[], named: ReadonlySet<string>, layout: Layout, pieces: ReadonlyArray<Pick<PlanPiece, 'slug' | 'doc'>>): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const c of commits) {
+    if (!c.sinceApproval || !reviewedInPerson(c, pieces)) continue;
+    const by = c.sha.slice(0, 8);
+    const lines = [
+      ...c.files.filter((f) => layout.isProduct(f.file) && !named.has(f.file)).map((f) => `file ${f.file} — ${f.line === null ? 'deleted' : 'changed'} by ${by}`),
+      ...c.deleted.map((d) => `test ${d.file} — "${d.title}" taken out by ${by}`),
+      ...c.untagged.map((t) => `test ${t.file} — "${t.title}" brought in by ${by}`),
+    ];
+    if (lines.length) out.set(c.pieces[0], [...(out.get(c.pieces[0]) ?? []), ...lines]);
   }
   return out;
 }
@@ -2265,6 +2308,16 @@ export function assemblePlans(input: PlanInput): Plan[] {
         if (!d) diffed.delta.push(d = { kind: 'piece', name, state: 'changed', facets: [], reason: 'none', edits: [], unclaimed: [] });
         d.facets.push({ facet: BESIDE, added: lines, removed: [] });
       }
+      // What a commit reviewed in person changed beyond the plan: listed with the piece, answered once a commit,
+      // so the piece is a unit of the delta even where the commit changed nothing beyond the plan.
+      const glanced = inPersonLines(commits, new Set([...filesNamed(approved!.baseline), ...filesNamed(snapshot)]), input.layout, [...bySlug.values()]);
+      for (const slug of new Set(glanceItems({ pieces: [...bySlug.values()], commits }).map((i) => i.unit.slice(1)))) {
+        if (!bySlug.has(slug)) continue;
+        const name = `#${slug}`;
+        let d = diffed.delta.find((x) => x.kind === 'piece' && x.name === name);
+        if (!d) diffed.delta.push(d = { kind: 'piece', name, state: 'changed', facets: [], reason: 'none', edits: [], unclaimed: [] });
+        if (glanced.has(slug)) d.facets.push({ facet: IN_PERSON, added: glanced.get(slug)!, removed: [] });
+      }
     }
     const result: Plan = {
       feature,
@@ -2520,6 +2573,8 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
   // The lots as delivered: what a commit did that the plan cannot hold as a line, and a piece no commit names.
   for (const u of plan.unknownCommitPieces) failures.push(`planned: the commit ${u.sha.slice(0, 8)} names #${u.slug}, which is no piece of ${plan.feature} — "Piece: ${plan.feature}#<piece>" names a piece of the plan`);
   for (const c of plan.commits.filter((x) => x.sinceApproval)) {
+    if (c.inPerson && !reviewedInPerson(c, plan.pieces)) failures.push(`planned: the commit ${c.sha.slice(0, 8)} says "Review: in person", and ${c.pieces.filter((slug) => plan.pieces.find((p) => p.slug === slug)?.doc?.kind !== 'refactoring').map((slug) => `#${slug}`).join(', ')} is no refactoring — only the commit of a "Kind: refactoring" piece is reviewed in person; what any other changes beyond the plan says why in a "Changed:"`);
+    if (reviewedInPerson(c, plan.pieces)) continue;
     for (const t of c.untagged) failures.push(`planned: ${t.file} — "${t.title}" was added by ${c.sha.slice(0, 8)} (#${c.pieces[0]}) under no planned title — a test beyond the plan is titled "${plan.feature}#<piece>: …" and its piece says why in a "Changed:", or it goes`);
   }
   if (plan.approved && !plan.baseKnown) info.push(`the commit of the approval, ${plan.approved.base.slice(0, 8)}, is not in this branch's history: the commits of the lots are not read against the plan`);

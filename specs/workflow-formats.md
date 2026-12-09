@@ -494,6 +494,14 @@ each of these is settled:
 Each is a decision: a `Changed:` in the piece's section, in words the reviewer can read without
 the code.
 
+**A commit of a refactoring is reviewed in person when its message says so.** A piece marked
+`Kind: refactoring` whose clause announces a mechanical ripple (callers, tests, examples and docs
+following a rename or a move) is not marked file by file. Its commit holds the line `Review: in
+person` beside its `Piece:` line, and what it changed beyond the plan (a file no place names, a
+test title taken out or brought in) is listed under the commit, asking no `Changed:`. The page asks
+one answer for the commit, "Glanced, fine" or what should change, with its diff a click away. The
+line on a commit of any other piece fails the check.
+
 **What a lot changed at no place of the plan, in a file the plan names, is listed and asks
 nothing.** A ripple and a small extraction are common and sound: the reviewer is shown them, with
 the piece, and an edit names one (`→ code <fragment>`) only when it is a decision. In code it is a

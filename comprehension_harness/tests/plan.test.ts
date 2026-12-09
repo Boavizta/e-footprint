@@ -15,7 +15,7 @@ import {
   commitBlocks, commitsNamed,
   ARRIVAL_BUDGET, BUDGET, SENTENCE_BUDGET, overArrivalBudget, overSentenceBudget,
   assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier, siteLineOf,
-  lotLeft, planDocOf, reviewItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
+  lotLeft, planDocOf, reviewItems, glanceItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
   type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
 } from '../plan';
 import * as plan from '../plan';
@@ -1656,6 +1656,34 @@ describe('a plan being implemented', () => {
     expect(reviewItems(told).map((i) => i.what)).toEqual(['The old cut test goes', '`other` gains the field']);
     // A commit the approval already covers is not read.
     expect(now(built, [{ ...beyond, sinceApproval: false }]).delta).toEqual([]);
+  });
+
+  it('lists what a commit of a refactoring reviewed in person changed beyond the plan, and asks one glance at it rather than a "Changed:"', () => {
+    const REFACTORING = MD.replace('## #cut\n\n', '## #cut\n\nKind: refactoring\n\n');
+    const baseline: PlanBaseline = { ...BASELINE, ...approvalOf(assemble({ ...planned, docs: docs(REFACTORING, null) })[0]) };
+    const read = (commits: PieceCommit[], md = REFACTORING) => assemble({
+      ...planned, ...built,
+      docs: (feature) => ({ ...docs(md, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline }, commits: { list: commits, baseKnown: true, history: [] } }),
+    })[0];
+    const rename = commit('1111111122', ['cut'], {
+      inPerson: true,
+      files: [{ file: 'src/reader.ts', added: 3, removed: 3, line: 151 }, { file: 'src/caller.ts', added: 1, removed: 1, line: 7 }],
+      deleted: [{ file: 'tests/x.test.ts', title: 'old_name reads' }],
+      untagged: [{ file: 'tests/x.test.ts', title: 'new_name reads' }],
+    });
+    const plan = read([rename]);
+    expect(plan.delta).toMatchObject([{ name: '#cut', reason: 'none', facets: [{ facet: 'in person', added: [
+      'file src/caller.ts — changed by 11111111', 'test tests/x.test.ts — "old_name reads" taken out by 11111111', 'test tests/x.test.ts — "new_name reads" brought in by 11111111',
+    ] }] }]);
+    expect(findings(plan).failures).toEqual([]);
+    expect(reviewItems(plan)).toMatchObject([{ unit: '#cut', kind: 'glance', what: 'Commit 11111111 is reviewed in person', why: 'cut lands' }]);
+    // A commit that changed nothing beyond the plan is still glanced at once: its piece is a unit of the delta.
+    expect(read([{ ...rename, files: [rename.files[0]], deleted: [], untagged: [] }]).delta).toMatchObject([{ name: '#cut', facets: [] }]);
+    // The same commit of a piece that is no refactoring is read as any other, and the check refuses the line.
+    const ordinary = read([rename], MD);
+    expect(glanceItems(ordinary)).toEqual([]);
+    expect(ordinary.delta![0].facets.map((f) => f.facet)).toContain('unplanned');
+    expect(findings(ordinary).failures).toEqual(expect.arrayContaining([expect.stringContaining('the commit 11111111 says "Review: in person", and #cut is no refactoring')]));
   });
 
   it('tells a place taken off and not built: its file gained no line from the piece\'s commits', () => {

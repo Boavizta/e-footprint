@@ -129,6 +129,15 @@ describe('readPieceCommits', () => {
     const edited = (helper: string | null) => [{ slug: 'cut', key: `${held} — holds the cap`, helper }];
     expect([written.edited, fix.edited, basket.edited]).toEqual([[], edited(null), edited('basket')]);
   });
+
+  it('reads a commit whose message says "Review: in person", and no other, as reviewed in person', () => {
+    write('src/reader.ts', 'export const read = 3;\n');
+    commit('the rename\n\nPiece: demo#cut\nReview: in person');
+    write('src/reader.ts', 'export const read = 4;\n');
+    commit('a fix, reviewing in person the rest\n\nPiece: demo#cut');
+    const [rename, fix] = readPieceCommits('demo', base, repo).list.slice(-2);
+    expect([rename.inPerson, fix.inPerson]).toEqual([true, undefined]);
+  });
 });
 
 describe('commitBeforePlan', () => {
