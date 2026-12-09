@@ -44,6 +44,10 @@ A file that holds a library beside its systems is no longer a comparison, and th
 own envelope a workspace. Renamed before the library key so the names are coherent from the start; the feature
 does not depend on it. The persistence architecture page follows.
 
+Changed: **Three existing tests of `test_system_to_json.py` take new titles under this piece.** The approved plan gave the rename no test of its own. Each of the three named `systems_to_json` in its title, which the rename makes false: each now names `workspace_to_json`, and asserts what it did before. The check reads a retitled test as one the piece gained. → test "writes the dict it returns"; test "refuses two systems sharing"; test "come back from"; commit d5fbc801
+
+To confirm: **Each tutorial says once that `workspace_to_json` writes both systems to one workspace file, which the interface opens as a comparison.** The plan left the tutorials' prose alone: they would call the renamed function and still speak of a comparison file, while the how-to says workspace file. Filenames, printed labels and the rest of the prose keep "comparison". The alternative: no sentence added, and two words for one file across the published pages. → commit 58ef8093
+
 ## #workspace-library
 
 `workspace_to_json` takes an optional library and writes it under an object_library key beside models;
