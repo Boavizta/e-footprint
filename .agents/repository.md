@@ -64,14 +64,14 @@ ported; a bug batch is planned in pieces too (`bug-fixes`, `bug-fixes-plan`).
 | For | Run |
 |---|---|
 | The map | `npm run map -- <verb> …` (the `code-map` skill) |
-| The pages, once; the check | `npm run comprehension:render`; `npx tsx comprehension_harness/render.ts --check` |
+| The pages, once; the check | `npm run comprehension:render`; `npm run comprehension:render -- --check` |
 | The pages served, with the answer buttons | `npm run comprehension` |
-| The approval, on the reviewer's word only | `npx tsx comprehension_harness/render.ts --approve <feature>` |
-| The archive gate | `npx tsx comprehension_harness/render.ts --check --archive <feature>` |
-| The strip of an archive, once the gate passes | `npx tsx comprehension_harness/render.ts --strip <feature>`, with `--dry-run` to list what it would take off and write nothing. It edits files under `efootprint/` and `tests/`, and § "Gates" says what runs after it |
+| The approval, on the reviewer's word only | `npm run comprehension:render -- --approve <feature>` |
+| The archive gate | `npm run comprehension:render -- --check --archive <feature>` |
+| The strip of an archive, once the gate passes | `npm run comprehension:render -- --strip <feature>`, with `--dry-run` to list what it would take off and write nothing. It edits files under `efootprint/` and `tests/`, and § "Gates" says what runs after it |
 | The whole suite | `MPLBACKEND=Agg poetry run pytest` (the stack's own tests are collected with it) |
 | The tests of what changed | `MPLBACKEND=Agg poetry run pytest <test files>` |
-| The comprehension tools' own tests | `npx vitest run comprehension_harness` |
+| The comprehension tools' own tests and typecheck | `npm --prefix comprehension_harness test`; `npm --prefix comprehension_harness run typecheck`. Their packages are the folder's own, installed by `npm --prefix comprehension_harness ci`: the root `package.json` names none |
 | The Python stack's tests | `poetry run pytest comprehension_harness/python/tests` |
 | The narrative tests | `poetry run pytest tests/narratives` |
 | The performance baselines | The scripts under `tests/performance_tests/` |
@@ -79,7 +79,8 @@ ported; a bug batch is planned in pieces too (`bug-fixes`, `bug-fixes-plan`).
 | The links of a `plan.html` | `python3 .agents/skills/feature-implement/scripts/vscode_review_links.py <plan.html> --in-place` |
 | The ledger | `python3 ai-usage/usage.py collect`, then `python3 ai-usage/usage.py report --owner e-footprint --feature <feature> [--run <x>]` |
 
-Node is development tooling only (`package.json`): `npm install` once. The library itself needs
+Node is development tooling only: `npm --prefix comprehension_harness ci` once, for the harness's own packages. The root
+`package.json` holds the names it is run under and no dependency. The library itself needs
 none, and nothing of Node runs in CI.
 
 ## Gates

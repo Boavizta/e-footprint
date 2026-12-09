@@ -237,7 +237,7 @@ Do not automatically stage private ledgers or exports into public commits.
 ```sh
 python3 -m unittest discover -s ai-usage/tests -v
 python3 scripts/test_sync_agent_tooling.py
-npx vitest run comprehension_harness
+npm --prefix comprehension_harness test   # npx vitest run comprehension_harness where the project has vitest of its own
 node --test tools/vscode-plan-review-links/extension.test.js
 ```
 

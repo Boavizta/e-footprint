@@ -57,7 +57,7 @@ Declarations:
 
 `comprehension_harness/python/collector.py` is loaded for every pytest run (`tests/conftest.py`)
 and writes what each test crossed under `node_modules/.cache/comprehension_harness/stories/`; a
-test that crosses no call costs nothing. `npx tsx comprehension_harness/render.ts --check` holds
+test that crosses no call costs nothing. `npm run comprehension:render -- --check` holds
 a narrative to its form. How each declaration is spelled: `.agents/repository.md` § "The stack".
 
 The stack's own tests are `comprehension_harness/python/tests/`, collected by a bare `pytest` run.

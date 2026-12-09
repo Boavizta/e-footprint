@@ -1,20 +1,20 @@
 /**
  * render.ts — the narrative pages and the plan pages, generated from `narrate` stories.
  *
- *   npx tsx comprehension_harness/render.ts            # render every page
- *   npx tsx comprehension_harness/render.ts --check    # symbols that did not link, gaps, dead actions, a ride declared on
+ *   npm run comprehension:render                       # render every page
+ *   npm run comprehension:render -- --check            # symbols that did not link, gaps, dead actions, a ride declared on
  *                                              # no narrative, both ways or that no case exercises, a plan out of order
  *                                              # (a missing feature folder, a rule claimed that does not exist or
  *                                              # claimed twice, a `#slug` of plan.md naming no piece); exit 1 on any;
  *                                              # plus informative lists (unclaimed sites, steps two narratives tell with
  *                                              # no ride between them, stale page tokens, untraced entries, rules with
  *                                              # no owner)
- *   npx tsx comprehension_harness/render.ts --check --archive <feature>   # the archive gate: fails while a planned site of it remains
- *   npx tsx comprehension_harness/render.ts --strip <feature> [--dry-run]  # once the gate passes: takes the feature's `built` calls, the
+ *   npm run comprehension:render -- --check --archive <feature>           # the archive gate: fails while a planned site of it remains
+ *   npm run comprehension:render -- --strip <feature> [--dry-run]         # once the gate passes: takes the feature's `built` calls, the
  *                                              # tags of its test titles and its planned screens off the code, then
  *                                              # lists every line outside its folder that still names it; exit 1
  *                                              # while one is in the code
- *   npx tsx comprehension_harness/render.ts --approve <feature>           # on the reviewer's word only: writes the plan as it stands to
+ *   npm run comprehension:render -- --approve <feature>                   # on the reviewer's word only: writes the plan as it stands to
  *                                              # `specs/features/<feature>/plan.approved.json` and takes the `Changed:`
  *                                              # paragraphs off `plan.md`, once the plan passes the check; `--check`
  *                                              # then holds every difference to a reason

@@ -15,7 +15,7 @@
  * `inputs` lists every file the snapshot was read from with its modification time: `map.mjs` compares
  * them and rebuilds when one moved.
  *
- * Usage: npx tsx comprehension_harness/map-build.ts   (run by `map.mjs` when the snapshot is stale)
+ * Run by `map.mjs` when the snapshot is stale, on `commands.tool` of the configuration.
  */
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';

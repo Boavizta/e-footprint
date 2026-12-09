@@ -92,6 +92,7 @@ are always inert, even with a collector installed; promoted steps retain their s
 | Files | What |
 |---|---|
 | `comprehension_harness/` | The tools (the renderers, the plan model, the map, the local app) and their tests |
+| `comprehension_harness/package.json`, its lockfile, `tsconfig.json` | What the tools need of Node, and the program their typecheck reads. Their own list, `node`: a project with a Node toolchain of its own leaves it |
 | `comprehension_harness/python/` | The stack of a Python project and its tests. Its own list, `python`: a project in another language leaves it |
 | `comprehension_harness/typescript/` | The stack of a TypeScript project and its tests. Its own list, `typescript`, and `typescript-journeys` for its journey helper: a project in another language leaves both |
 | `specs/comprehension_harness/comprehension_harness.css` | The pages' stylesheet |
@@ -107,11 +108,23 @@ They are written for any project. What a project is to them is the three things 
 
 ## Installing it in a project
 
-1. **Node, with `tsx` and `typescript` as development dependencies.** The tools are TypeScript
-   and run under Node whatever the project's language. They need no `tsconfig.json` and no
-   `"type"` in `package.json`. To run the tools' own tests, `vitest`: always with the folder
-   (`npx vitest run comprehension_harness`) where the project's other `*.test.*` files belong to
-   another runner, which a bare `vitest run` would collect.
+1. **Node.** The tools are TypeScript and run under Node whatever the project's language. What
+   they need of it is installed one of two ways:
+
+   - **A project whose own code needs none of it takes the list `node`**, and its own
+     `package.json` names no package of the tools. `npm --prefix comprehension_harness ci
+     --omit=dev` installs what runs them (`tsx`); without `--omit=dev`, what changes them too
+     (`vitest`, `typescript`, the Node types). Their tests are then `npm --prefix
+     comprehension_harness test`, and their typecheck `npm --prefix comprehension_harness run
+     typecheck`, which reads every file of the folder but `typescript/journey.ts`: that one
+     imports a browser test runner only a TypeScript project has.
+   - **A TypeScript project that tests with vitest leaves that list.** The files of its stack
+     import `vitest` and `@playwright/test`, and those must be the copies its own tests run with:
+     a second install under the folder would stand in front of them. It has `tsx`, `typescript`
+     and `vitest` among its own development dependencies, runs the tools' tests with the folder
+     (`npx vitest run comprehension_harness`), and includes the folder in its own typecheck.
+
+   The tools need no `"type"` in the project's `package.json`.
 
 2. **`comprehension.config.json` at the repository root.** `config.ts` says what each key means
    and stops, naming the key, when one is missing or of the wrong shape: the project's name, its
@@ -164,13 +177,18 @@ They are written for any project. What a project is to them is the three things 
    do not pass, or the stories no run has written.
 
 4. **Four scripts in `package.json`**, under these names: the tools print them in their hints.
+   With the list `node`, `tsx` is the folder's:
 
    ```json
    "map": "node comprehension_harness/map.mjs",
-   "comprehension": "tsx comprehension_harness/dev.ts",
-   "comprehension:render": "tsx comprehension_harness/render.ts",
-   "journey:render": "tsx comprehension_harness/journey-render.ts"
+   "comprehension": "npx --prefix comprehension_harness tsx comprehension_harness/dev.ts",
+   "comprehension:render": "npx --prefix comprehension_harness tsx comprehension_harness/render.ts",
+   "journey:render": "npx --prefix comprehension_harness tsx comprehension_harness/journey-render.ts"
    ```
+
+   and `commands.tool` of `comprehension.config.json` is `["npx", "--prefix",
+   "comprehension_harness", "tsx"]`. A project with `tsx` of its own writes `tsx
+   comprehension_harness/…` and `["npx", "tsx"]`.
 
 5. **What git ignores.** The pages are generated and never committed, the index that lists them
    included: nothing on them is hand-written. With `specs` as the documents' folder:
@@ -357,9 +375,10 @@ only once a sync has brought it to a project that has it.
 ## Checking the install
 
 ```bash
-npx vitest run comprehension_harness              # the tools' own tests, which read no project's file
+npm --prefix comprehension_harness test           # the tools' own tests, which read no project's file
+npm --prefix comprehension_harness run typecheck  # with the list `node`; else the project's own typecheck
 node comprehension_harness/map.mjs                # the narratives, one line each
-npx tsx comprehension_harness/render.ts --check   # every narrative, every plan, what does not hold
+npm run comprehension:render -- --check           # every narrative, every plan, what does not hold
 ```
 
 The first needs Node alone. The other two need the stack and a first narrative: the map runs
@@ -375,7 +394,7 @@ the document that owns it, which links the narrative's page: a page holds nothin
 ## Keeping the copies in step
 
 The reference repository lists the shared files in `.agent-tooling-sync.json`, in named lists;
-`core` is this package but for the stacks. `python/` is the list `python`, with the one test of `tests/` that
+`core` is this package but for the stacks and for its Node packages, the list `node`. `python/` is the list `python`, with the one test of `tests/` that
 runs that stack (`python-annotations.test.ts`), and its journey helper the list `python-journeys`, which a
 project with no browser test leaves. `typescript/` is the lists `typescript` and `typescript-journeys`, cut
 the same way. A project records what it took in `.agent-tooling-lock.json`: the lists,

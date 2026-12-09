@@ -21,7 +21,7 @@ $(SEMVERS):
 		$(MAKE) tag_version
 
 tag_version:
-		git commit -m "release: bump to ${CURRENT_VERSION}" pyproject.toml package.json package-lock.json
+		git commit -m "release: bump to ${CURRENT_VERSION}" pyproject.toml package.json
 		git tag ${CURRENT_VERSION}
 
 build:

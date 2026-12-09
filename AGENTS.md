@@ -40,7 +40,7 @@ poetry run pytest tests/path/to/test_file.py   # single test
 mkdocs serve                                   # local docs preview
 
 # Development tooling only (the comprehension harness): the library itself needs no Node
-npm install
+npm --prefix comprehension_harness ci           # the harness's own packages; the root package.json names none
 npm run map                                    # the narratives, one line each
 npm run comprehension:render                   # the narrative and plan pages, under specs/comprehension_harness/
 ```

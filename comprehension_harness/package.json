@@ -1,0 +1,17 @@
+{
+  "name": "comprehension-harness",
+  "private": true,
+  "description": "What the comprehension tools need of Node, for a project whose own code needs none of it (README.md § \"Installing it in a project\"). `npm --prefix comprehension_harness ci --omit=dev` is enough to run the tools; the rest is for changing them.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

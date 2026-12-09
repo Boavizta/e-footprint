@@ -1,12 +1,13 @@
 {
   "upstream": "https://github.com/Boavizta/e-footprint-interface",
-  "commit": "7e2ee1d3fbe7eaa6163ac826b56123159325987d",
+  "commit": "aaef6541bc8e94be4df7ed00f3431ba67486939b",
   "licence": "Apache-2.0",
   "notice": "The files under \"hashes\" are copied from the repository named in \"upstream\", at the commit named in \"commit\", where they are published under the licence named in \"licence\" (the LICENSE file of that repository). A file edited here differs from that commit until the next sync.",
   "lists": [
     "core",
     "python",
-    "e-footprint"
+    "e-footprint",
+    "node"
   ],
   "private_words": [],
   "hashes": {
@@ -29,7 +30,7 @@
     ".agents/skills/task-implement/SKILL.md": "e2e22ffff6801b8ae9fbaa3b4468e55a13bc227c53f263a9402c3c84de8b0208",
     ".agents/skills/task-review/SKILL.md": "877190181c10ddf8e9ce172ed6873a7a631b6e373587f0f07c796202fb0beacf",
     ".agents/skills/update-constitution/SKILL.md": "6ce7ac9dba340674f79a1c284cd4b142e5d2638b487a1275bca0279c1afe3b97",
-    "comprehension_harness/README.md": "8048d06176f0eb25d6bdfb9bb452f4f7186032aa50ad62677b5bbf128ad5df09",
+    "comprehension_harness/README.md": "2974d84817940afa14c821f80db3601d0fd9381035e6ed984d98af9f98e443c0",
     "comprehension_harness/backlinks.ts": "c5b7969ccab5e2dc7014e9fbfc315f0b04cf0225b81fcf8192579346875fdfaa",
     "comprehension_harness/commits.ts": "d969288dcdea401bf216e3f3a8c7d1ad1c117399ed2ec56f125605e9dc4f45c7",
     "comprehension_harness/config.ts": "134271e32871c9b965e09751f357d0cb10d9ca5ac281a95f5c76e7f07c4477f9",
@@ -40,7 +41,7 @@
     "comprehension_harness/json-strip.ts": "447cc6dfd7f0d51fd2302d5130901fc59bb5098b4a8ed31f0e7d6924455ecdc2",
     "comprehension_harness/json-titles.ts": "0bf1ea5bb121df2545ce3443c6799b3a12b901a64f5d8ecc38ecd5197531714e",
     "comprehension_harness/layout.ts": "98ebde17402387cf935b5c40f597ae752e030d5679d4abc85cd7c8ab787c7748",
-    "comprehension_harness/map-build.ts": "e64b27573cb8970f6b33eaa3abad3f87ef78cbbb146d01c08ee5237c46ad85aa",
+    "comprehension_harness/map-build.ts": "2d5cc0ff967a059ff398d1c5ff45647f06b79de53974cf58e4d1417792a7ba59",
     "comprehension_harness/map-hook.mjs": "f9179fd83ab66db5dbd1ff424d155ea3d1fda186c296648fd43529ab98dda8e7",
     "comprehension_harness/map-log.mjs": "4eb1ded6f21fbf5f4ce10def354a7183650df80ba88ba6a0f0253df513a7b72a",
     "comprehension_harness/map.mjs": "ba84b53fece35cce4ce25351ad444f938c2fc23572a99fac7b5439cc60127d5f",
@@ -48,7 +49,7 @@
     "comprehension_harness/project-stack.ts": "8c841d469af0c7372c11877f89f3ed24fccdcd26e18afed6b54b165a3354ecd2",
     "comprehension_harness/project.mjs": "a13b3ff81b7a30b4b72faee0de7d6e6c6afea8dd4a4895802191caa18e7c4484",
     "comprehension_harness/render-stamp.ts": "ff1adcd4b0e2e4de5526109cac10a5a3350cd930e729d7a2916a6084caf23701",
-    "comprehension_harness/render.ts": "9bd5f534e4b07e93a69c6d5add1a4d36bee97c9869ae516ef72f912783c868f8",
+    "comprehension_harness/render.ts": "d1e28678d5d7504432799fa1cca72dd59b28744d9a14030e626b957b1de296de",
     "comprehension_harness/review-answers.ts": "2648882f79df8a39306a7f183814224d683d5ec5c3460e0d3b9fb4658f0e39d6",
     "comprehension_harness/serve.ts": "8305c30b720f7ec62eed7815fc94d18a39f3177bb6c755299bf592efc94c2cba",
     "comprehension_harness/source-index.ts": "4041ffa9c738d72de50ba2f2eae9dd245ecca6ac40c61ecbe9138df50b918345",
@@ -121,6 +122,9 @@
     "ai-usage/pricing.py": "64028e839be465d4bdf57cef8f42d2fd7fe9abbccc027edb837278c5c9c64b55",
     "ai-usage/tests/test_usage.py": "dec7ff91564fc050f1f12fe7816389ca393c4e5b5ba95a5bb878718e5ccc6dde",
     "ai-usage/usage.py": "9d1b5adff636f87fa62864bb988c8307e670a48c4d292488f13a6ca81982c60a",
-    "specs/agent-tooling.md": "00fc4b9a3252c6e745a99581af9ddd61f5bebb872e54fb9cba03354c3fd49cb8"
+    "specs/agent-tooling.md": "3026c096779a7749826ad5499d6b7e3cd0ca97ea0b814be7d2724251820fe731",
+    "comprehension_harness/package-lock.json": "64ac491fd785bfe04b3c86b8d5257c78baca246ea7b08b5a7e6b9dc1a0fd50ad",
+    "comprehension_harness/package.json": "b54ae784c9de09fbc9499870c837dc17634c97a60f53ee8905ab9c9cd7770a8f",
+    "comprehension_harness/tsconfig.json": "3e4e8852759496dcbcb567b863604aaf7d04ccbbe6421fc6d119a7db1212f1a0"
   }
 }

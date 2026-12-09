@@ -37,7 +37,6 @@ ai-usage/.local/
 node_modules/
 !comprehension.config.json
 !package.json
-!package-lock.json
 !comprehension_harness/**/*.json
 !tools/**/*.json
 specs/comprehension_harness/index.html
