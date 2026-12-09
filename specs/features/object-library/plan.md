@@ -13,6 +13,10 @@ library is no modeling object: it belongs to no model and has no footprint.
 
 Confirmed: **`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values.**
 
+Changed: **`add` also refuses a server or edge device of a class no saved document holds, with the same `TypeError`.** The approved clause refused only what is neither a server nor an edge device. `BoaviztaServerFromConfig` is a server, yet not among the classes a document can hold: its copy loaded nothing and failed with an opaque `KeyError`. One test is added for it. Registering that class is left outside this plan. → test "a class no document can hold"; commit 5d16d157
+
+To confirm: **`entries` lists the entries in name order.** The plan said no order. A library document stores its entries by class, so the order they were added in was lost on a load: three entries came back in another order. Name order is the same before a save and after its load, and the round-trip test now asserts it. The alternative: keep insertion order in memory, and say that a load gives class order. → commit edf3e0b7
+
 ## #entry-copy
 
 A copy is a save and a load in memory of the object and its parts, inputs only, each object under a fresh id.
@@ -21,6 +25,8 @@ The save and the load already copy every value with its source, confidence and c
 inputs: the save's writer follows dict links, copying an edge device with its groups.
 Fresh ids let two servers made from one entry share a model; they are rewritten in the document, since an
 object's hash is its id.
+
+Changed: **The fresh-id formula becomes `ModelingObject.fresh_id`, used by `with_fresh_ids` and by `assign_fresh_system_id` of the comparison.** The approved plan wrote the formula inside `with_fresh_ids`, where it repeated the one `duplicate_system` already had. One helper now serves both, in two files no place of the plan names: `modeling_object.py` and `comparison/duplication.py`. No id changes: an object built with a name keeps the id it had. → commit 1021119c
 
 ## #library-file
 
@@ -56,6 +62,8 @@ To confirm: **Each tutorial says once that `workspace_to_json` writes both syste
 The library belongs to no model, so it sits beside the models, never in one: a single-system file carries
 none. `load_systems` still gives the systems alone, and the caller loads the key when present. The interface's
 workspace envelope is its own; its `object-library-picking` plan should use the same key.
+
+Note: **A workspace file written with a library holds an `object_library` key beside `models`.** Whatever restores a workspace from such a file, the interface's own restore included, reads that key or ignores it: `load_systems` ignores it.
 
 ## #guide
 

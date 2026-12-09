@@ -14,6 +14,10 @@
   under the piece's tag still read as tests the piece gained, in person or not: they are answered
   on the delivery page (`plan.md` § `#workspace-rename`). If the harness should list them in
   person instead, that is the other session's to change.
+- **The stories cache is shared with the parallel session.** Once in lot `library` the map's
+  build refused a story of `tests/narratives/test_agent_guide.py` ("marks 2 cases canonical"),
+  a narrative this feature does not touch; running `tests/narratives` again cleared it. Nothing
+  was edited for it.
 
 ## Checklist
 
@@ -39,6 +43,12 @@
   `json_to_systems`, which was wrong before it: the library's reader is `load_systems`. Read, not
   run, by the reviewer of lot `workspace-rename`. Nothing here changed it: it is the other
   repository's file.
+- **`BoaviztaServerFromConfig` is a public server class outside the class registry**
+  (`efootprint/builders/hardware/boavizta_server_from_config.py`, absent from
+  `efootprint/all_classes_in_order.py`): no document can hold it, in a system file or a library.
+  Confirmed by a run of the reviewer of lot `library`: its save loads nothing. It was so before
+  the delivery. The lot changed only this: `ObjectLibrary.add` refuses it with a clear error
+  (`plan.md` § `#library`). Register it or retire it: yours to say.
 
 ## Leads for the global review
 
@@ -53,6 +63,27 @@ Lot `workspace-rename`:
 - `specs/architecture/persistence.html:12` — the `@planned object-library#library-file` comment
   stands just above the sentence the rename edited. The text lot `library` writes there should
   name the workspace file's `object_library` key beside `load_systems`.
+
+Lot `library`:
+
+- `CHANGELOG.md` — `## [Unreleased]` now holds an `### Added` entry (the library) and the
+  `### Changed` entry of the rename, written lot by lot. One consolidated entry at the end; the
+  wording on which servers are accepted was corrected by the lot's fix (`5d16d157`).
+- `efootprint/api_utils/system_to_json.py` — `inputs_only_document` is a new export others may
+  reuse. It rests on the writer never draining a deferred queue it was handed; the contract is
+  now said at `owns_deferred_queue` (`897b87c0`), and held by the edge-device copy test.
+- `efootprint/abstract_modeling_classes/modeling_object.py`,
+  `efootprint/comparison/duplication.py`, `efootprint/api_utils/object_library.py` —
+  `ModelingObject.fresh_id` serves the copy and the comparison's re-id (`1021119c`), not
+  `ModelingObject.__init__`, whose name-as-id form has no suffix. Is a third spelling left?
+- `efootprint/api_utils/json_to_system.py:176` — each `add` and `make` crosses the loader, so the
+  stories of a test that copies show `event("A system is loaded from its JSON form.")` and the
+  loader's steps. Harmless while no narrative crosses the library.
+- `efootprint/api_utils/version_upgrade_handlers.py:894`,
+  `tests/api_utils_tests/test_object_library.py`, `tests/api_utils_tests/object_library_v27.json`
+  — the comment and the upgrade test on the committed version-27 library document are what
+  holds, for whoever writes the next handler, that a handler skips a class block a document
+  lacks.
 
 ## End-of-run gate
 
