@@ -62,6 +62,8 @@ does not depend on it. The persistence architecture page follows.
 
 Changed: **Three existing tests of `test_system_to_json.py` take new titles under this piece.** The approved plan gave the rename no test of its own. Each of the three named `systems_to_json` in its title, which the rename makes false: each now names `workspace_to_json`, and asserts what it did before. The check reads a retitled test as one the piece gained. → test "writes the dict it returns"; test "refuses two systems sharing"; test "come back from"; commit d5fbc801
 
+Changed: **The two tutorial sources and their generated pages change under this piece, at no place of the plan.** The approved plan named them in its delivery line alone. The rename reached their `workspace_to_json` calls, in d5fbc801 read in person; 58ef8093 and 3ed25caf then reworded their export sections, as the point to confirm below proposes. `convert` regenerates the pages: nothing in them is written by hand. → code "introductory/"; commit 58ef8093; commit 3ed25caf
+
 To confirm: **Each tutorial says once that `workspace_to_json` writes both systems to one workspace file, which the interface opens as a comparison.** The plan left the tutorials' prose alone: they would call the renamed function and still speak of a comparison file, while the how-to says workspace file. The e-commerce tutorial's two other sentences naming the file's type follow. Filenames, printed labels and "comparison" as the activity stay. The alternative: the prose untouched, and two words for one file across published pages. → commit 58ef8093; commit 3ed25caf
 
 ## #workspace-library
