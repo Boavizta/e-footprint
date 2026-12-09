@@ -1,6 +1,6 @@
 {
   "feature": "object-library",
-  "base": "82b88162b2c936c4e2feccd8038c41ad73eeb1f9",
+  "base": "8175fc53737d68e8e14827849baf5d86dd46a2bf",
   "approvedOn": "2026-12-09",
   "units": [
     {
@@ -48,7 +48,10 @@
         "comments": [],
         "tests": [
           "unit tests/api_utils_tests/test_object_library.py — a server, its entry by `ObjectLibrary.add` and a server made by `ObjectLibrary.make` share no object, storages included [independent-copies]",
-          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object under a name an entry already has, leaving the library unchanged [distinct-names]"
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object under a name an entry already has, leaving the library unchanged [distinct-names]",
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.entries` gives each entry's name with its own class name, a `GPUServer` and an `EdgeComputer` included",
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object neither a server nor an edge device, a storage alone among them, leaving the library unchanged",
+          "unit tests/api_utils_tests/test_object_library.py — two servers made from one entry have ids of their own: a system using both saves and loads both"
         ],
         "reproductions": [],
         "helpers": [],
@@ -74,7 +77,8 @@
         "comments": [],
         "tests": [
           "unit tests/api_utils_tests/test_object_library.py — an edge device in use is copied with its components, without the group that deploys it",
-          "unit tests/api_utils_tests/test_object_library.py — a copied value keeps its source, its confidence and its comment"
+          "unit tests/api_utils_tests/test_object_library.py — a copied value keeps its source, its confidence and its comment",
+          "unit tests/api_utils_tests/test_object_library.py — `inputs_only_document` of a computed server in use is stamped with the efootprint version and writes inputs only, no calculation graph"
         ],
         "reproductions": [],
         "helpers": [],
@@ -125,7 +129,8 @@
         ],
         "comments": [],
         "tests": [
-          "unit tests/api_utils_tests/test_object_library.py — a library document of an earlier major version loads upgraded, alone and from a workspace file [survives-upgrades]"
+          "unit tests/api_utils_tests/test_object_library.py — a library document of an earlier major version loads upgraded, alone and from a workspace file [survives-upgrades]",
+          "unit tests/api_utils_tests/test_system_to_json.py — `workspace_to_json` writes a library under an object_library key beside models, and `load_systems` still gives the systems alone"
         ],
         "reproductions": [],
         "helpers": [],
@@ -153,6 +158,17 @@
         "helpers": [],
         "question": [],
         "notes": []
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "workspace-rename (easy) #workspace-rename — First, so the library key lands in a function named for workspaces. A rename through the callers, the tests and the two tutorial sources, then `python -m docs_sources.doc_utils.modeling_examples convert` regenerates the pages built from them.",
+          "library #entry-copy #library #library-file #workspace-library — The library and its files: a copy is a save and a load, and both files are those documents. Copying comes first, since `add` and `make` are built on it; saving needs the library, the workspace key its file.",
+          "guide #guide — Last, once the API it teaches stands, since its source runs with the suite. The presentations are converted, then the published documentation's command runs: the guide and its nav entry change what it publishes."
+        ]
       }
     }
   ],
