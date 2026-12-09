@@ -106,6 +106,8 @@ export interface NarrativeMap {
     calledFrom: Record<string, Array<{ file: string; line: number; slug: string }>>;
     /** By lot: what it still owes (`lotLeft`). */
     lotsLeft: Record<string, { sites: number; tests: number; cases: number }>;
+    /** The files a built place is marked by a `@built` comment in: those the stack reads no call in. */
+    builtByComment: string[];
     /** What the reviewer answers on the pages (`reviewItems`); `feedback` holds the answers given, by key. */
     items: ReviewItem[];
     failures: string[];
@@ -256,6 +258,8 @@ function build(): NarrativeMap {
       groups: groups.map((g) => ({ kind: g.kind, narrative: g.narrative, slugs: g.pieces.map((x) => x.slug) })),
       calledFrom: Object.fromEntries(shells.map((shell) => [shell.id, sitesNaming(plan, shell).map((x) => ({ file: x.file, line: x.line, slug: x.slug }))])),
       lotsLeft: Object.fromEntries((plan.doc?.lots ?? []).map((lot) => [lot.slug, lotLeft(plan, lot)])),
+      // The files a built place is marked by a comment in: those the stack reads no call in.
+      builtByComment: [...new Set(plan.pieces.flatMap((piece) => piece.statics).filter((x) => x.place !== undefined && !index.reads(x.file)).map((x) => x.file))],
       items: reviewItems(plan),
       ...findings(plan),
     };

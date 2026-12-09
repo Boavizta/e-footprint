@@ -84,7 +84,9 @@ alternatives, in a clause each.
   (`workflow-formats.md` § "A site"): the fix leaves a `built` call of that tag there. An
   evidence call names none. New code that cannot be a shell, because the product would reach it
   (a hook found by its name, an override of a method that exists), is a comment where the code
-  will stand, which names its place the same way.
+  will stand, which names its place the same way. So is a change in a file the stack reads no
+  call in, a script of another language or a stylesheet: the fix leaves a `@built` comment of
+  that tag there.
 - **Each line the bug shows at and the fix does not change is an evidence call**: what is seen
   there today, with its watch. It marks no change, so it
   stands where the cause is even when the fix is elsewhere, and it goes with the fix.

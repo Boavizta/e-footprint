@@ -431,7 +431,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
   if (piece.decidedIn.length) out.push(`  also decided in: ${piece.decidedIn.map((d) => `"${d.title}"`).join(', ')}`);
   // What a place says it should see: values, and the keys each crossing should see its own of.
   const should = (x) => `${x.expect ? `  · should see ${x.expect}` : ''}${x.distinct?.length ? `  · each crossing its own ${x.distinct.join(', ')}` : ''}`;
-  const onceCode = (x) => (x.place ? [`    once it is code: built('${x.feature}#${x.slug}:${x.place}') stands where the change is`] : []);
+  const onceCode = (x) => (x.place ? [`    once it is code: ${plan.builtByComment.includes(x.file) ? `the comment @built ${x.feature}#${x.slug}:${x.place} stands above the change` : `built('${x.feature}#${x.slug}:${x.place}') stands where the change is`}`] : []);
   const siteHead = (x) => {
     const inside = x.crossedBy.map((c) => `${c.narrative}${c.step ? ` step ${c.step.n} (${c.step.how === 'in' ? 'in' : c.step.how === 'via' ? 'through' : 'right after'} ${c.step.label})` : ', in no step'}`).join('; ');
     const tests = x.reachedBy.reduce((a, r) => a + r.tests, 0);

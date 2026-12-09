@@ -15,8 +15,11 @@
  *    database's schema, a SQL file, a doc made stale (`scanPlannedComments`). The comment syntax is the file's own:
  *    `//` and block comments in TypeScript and CSS, `--` in SQL, an HTML comment in markdown and HTML, `#`
  *    elsewhere. A mention of the word in prose or in a string is not a comment and is not a site. A comment
- *    that announces code no shell can (a hook found by its name, an override) names its place as a call does,
- *    `@planned <feature>#<slug>:<place>`, and is then held to its `built` call as a call's place is.
+ *    that announces code no shell can (a hook found by its name, an override, code in a file the stack reads
+ *    no call in) names its place as a call does, `@planned <feature>#<slug>:<place>`, and is then held to its
+ *    `built` call as a call's place is. In a file the stack reads no call in, a script of another language or
+ *    a stylesheet, what stands for the built place is a comment, `@built <feature>#<slug>:<place>`
+ *    (`scanBuiltComments`).
  *
  * Each fact has one home. A site says what changes at its place, in one clause. A test title says the behaviour
  * and its case. `specs/features/<feature>/plan.md` holds the rest: a title, a lead, then one `## #slug` section
@@ -41,7 +44,7 @@
  */
 import { sluggedItems, type Intent, type MdBlock, type MdSection } from './intent-md';
 import type { Layout, Tier } from './layout';
-import type { NarrativeTag, PlannedChange, Stand, StoryFailure, TestFile, TestTitle, TitleReader } from './stack';
+import type { NarrativeTag, PlannedChange, Stand, StoryFailure, Stripped, TestFile, TestTitle, TitleReader } from './stack';
 
 /** The piece of a plan a site belongs to: `<feature>#<slug>`, both kebab-case. */
 export interface PlannedTag {
@@ -1056,12 +1059,39 @@ function markersOf(file: string): readonly Marker[] {
   return ['#'];
 }
 
-/** A comment opener at the start of the line or after a space, then the word. In a docblock the opener is the
- *  line's leading `*`. A backtick or a quote before the opener (prose, a string) is no comment. */
-const PLANNED_COMMENT = /(^|\s)(\/\/|--|#|<!--|\/\*+|\*)\s*@planned(\.remove)?\b(.*)$/;
+/** A comment opener at the start of the line or after a space, then the word: `@planned`, its removing form, or
+ *  `@built`. In a docblock the opener is the line's leading `*`. A backtick or a quote before the opener (prose,
+ *  a string) is no comment. */
+const TAGGED_COMMENT = /(^|\s)(\/\/|--|#|<!--|\/\*+|\*)\s*@(planned(?:\.remove)?|built)\b(.*)$/;
 const CLOSER: Partial<Record<Marker, string>> = { '<!--': '-->', '/*': '*/' };
 /** Comment lines a tag's text may run over. */
 const MAX_TEXT_LINES = 6;
+
+/** A comment of a line that opens with one of the words, in a syntax its file has. */
+interface TaggedComment {
+  word: 'planned' | 'planned.remove' | 'built';
+  marker: Marker;
+  /** Where the comment's opener is in the line. */
+  start: number;
+  /** What follows the word, as written. */
+  tail: string;
+  /** What closes the comment, for a syntax that closes one. */
+  closer: string | undefined;
+  /** A text of the comment with its closer and what follows it left out. */
+  cut: (s: string) => string;
+}
+
+function taggedComment(raw: string, allowed: readonly Marker[]): TaggedComment | null {
+  const m = TAGGED_COMMENT.exec(raw);
+  if (!m) return null;
+  const marker = (m[2].startsWith('/*') ? '/*' : m[2]) as Marker;
+  if (!allowed.includes(marker)) return null;
+  // A `*` is a comment only as a docblock's leading star.
+  if (marker === '*' && raw.slice(0, m.index + m[1].length).trim() !== '') return null;
+  const closer = CLOSER[marker];
+  const cut = (s: string) => (closer && s.includes(closer) ? s.slice(0, s.indexOf(closer)) : s).trim();
+  return { word: m[3] as TaggedComment['word'], marker, start: m.index + m[1].length, tail: m[4], closer, cut };
+}
 
 /** Bind through blank/comment lines to a declaration, including inside its decorator header.
  *  An intervening statement still stops the binding. */
@@ -1085,22 +1115,18 @@ function plannedComments(file: string, text: string, titles: TitleReader): Array
   const read = titles.read(file, text);
   const out: Array<{ site: StaticSite; stand: Stand | null }> = [];
   lines.forEach((raw, i) => {
-    const m = PLANNED_COMMENT.exec(raw);
-    if (!m) return;
-    const marker = (m[2].startsWith('/*') ? '/*' : m[2]) as Marker;
-    if (!allowed.includes(marker)) return;
-    // A `*` is a comment only as a docblock's leading star.
-    if (marker === '*' && raw.slice(0, m.index + m[1].length).trim() !== '') return;
-    const closer = CLOSER[marker];
-    const cut = (s: string) => (closer && s.includes(closer) ? s.slice(0, s.indexOf(closer)) : s).trim();
-    const rest = cut(m[4]);
+    const c = taggedComment(raw, allowed);
+    if (!c || c.word === 'built') return;
+    const { marker, closer, cut } = c;
+    const removes = c.word === 'planned.remove';
+    const rest = cut(c.tail);
     const token = /^\S*/.exec(rest)![0].replace(/[:.,;]+$/, '');
     const placed = PLACE_TAG.exec(token);
     const tag = parseTag(placed ? placed[1] : token, `${file}:${i + 1}`);
-    if (placed && m[3] !== undefined) throw new Error(`comprehension-plan: ${file}:${i + 1} — "${token}" names a place, and what goes has none: a removal is tagged "${placed[1]}"`);
+    if (placed && removes) throw new Error(`comprehension-plan: ${file}:${i + 1} — "${token}" names a place, and what goes has none: a removal is tagged "${placed[1]}"`);
     const words = [rest.slice(/^\S*/.exec(rest)![0].length).replace(/^\s*[—–-]\s*/, '').trim()];
     // The comment lines that continue it: the same line comment, the rest of a block.
-    const closedHere = closer !== undefined && m[4].includes(closer);
+    const closedHere = closer !== undefined && c.tail.includes(closer);
     if (!closedHere) {
       for (let k = i + 1; k < lines.length && k <= i + MAX_TEXT_LINES; k += 1) {
         const next = lines[k];
@@ -1120,9 +1146,77 @@ function plannedComments(file: string, text: string, titles: TitleReader): Array
       }
     }
     const stand = standUnder(allowed, lines, i + 1, read.stands);
-    out.push({ site: { ...tag, ...(placed ? { place: placed[2] } : {}), file, line: i + 1, column: raw.indexOf('@planned') + 1, text: words.filter(Boolean).join(' '), removes: m[3] !== undefined, on: stand?.label ?? null }, stand });
+    out.push({ site: { ...tag, ...(placed ? { place: placed[2] } : {}), file, line: i + 1, column: raw.indexOf('@planned') + 1, text: words.filter(Boolean).join(' '), removes, on: stand?.label ?? null }, stand });
   });
   return out;
+}
+
+// ── `@built` comments ──────────────────────────────────────────────────────────
+
+/** What a `@built` comment is told to stand in: no function, as a template's tag. */
+export const COMMENT_FN = '(comment)';
+
+/** A `@built <feature>#<slug>:<place>` comment: what stands for a built place where the stack reads no call, a
+ *  script of another language or a stylesheet, as a `built` call does elsewhere. */
+export interface BuiltComment extends PlannedTag, At {
+  place: string;
+}
+
+/** Every `@built` comment of one file. One that does not name a place throws with the file and line. */
+export function scanBuiltComments(file: string, text: string): BuiltComment[] {
+  if (!text.includes('@built')) return [];
+  const allowed = markersOf(file);
+  return text.split('\n').flatMap((raw, i) => {
+    const c = taggedComment(raw, allowed);
+    if (c?.word !== 'built') return [];
+    const token = /^\S*/.exec(c.cut(c.tail))![0];
+    const placed = PLACE_TAG.exec(token);
+    if (!placed) throw new Error(`comprehension-plan: ${file}:${i + 1} — "${token}" is not <feature>#<slug>:<place>: a \`@built\` comment names the place it stands for`);
+    return [{ ...parseTag(placed[1], `${file}:${i + 1}`), place: placed[2], file, line: i + 1, column: raw.indexOf('@built') + 1 }];
+  });
+}
+
+/** A `@built` comment as the mark of its place: the site a `built` call is, in no function and crossed by no test. */
+export const markOfComment = (c: BuiltComment): PlanSite => ({
+  ...c, id: `built:${c.feature}#${c.slug}:${c.place}@${c.file}:${c.line}`, fn: COMMENT_FN, change: 'built', sentence: '', expect: null, distinct: [],
+  seenBy: [], signature: null, crossedBy: [], reachedBy: [],
+});
+
+/**
+ * What the archive of `feature` takes off one file, each by the line it stood at: its `@built` comments, which
+ * the tools read themselves, then what the stack's strip takes off what is left (`Stack.strip`; null from a
+ * stack that gives none). A comment goes with its line when it has the line to itself, and alone otherwise. One
+ * a block comment opens and does not close on its line is refused: the lines under it are not the tools' to take.
+ */
+export function stripFile(file: string, text: string, feature: string, stackStrip: (file: string, text: string, feature: string) => Stripped | null): Stripped & { stripped: boolean } {
+  const allowed = markersOf(file);
+  const taken: Stripped['taken'] = [];
+  const dropped: number[] = [];
+  const kept: string[] = [];
+  const lines = text.includes('@built') ? text.split('\n') : [];
+  lines.forEach((raw, i) => {
+    const c = taggedComment(raw, allowed);
+    const tag = c?.word === 'built' ? PLACE_TAG.exec(/^\S*/.exec(c.cut(c.tail))![0]) : null;
+    if (!c || tag?.[1].split('#')[0] !== feature) {
+      kept.push(raw);
+      return;
+    }
+    const closed = c.closer === undefined ? raw.length : raw.indexOf(c.closer, c.start);
+    if (closed < 0) throw new Error(`comprehension-strip: ${file}:${i + 1} — the \`@built\` comment does not close on its line, and cannot go alone`);
+    const left = `${raw.slice(0, c.start)}${raw.slice(closed + (c.closer?.length ?? 0)).trimStart()}`.trimEnd();
+    taken.push({ line: i + 1, kind: 'built', was: raw.trim() });
+    if (left === '') dropped.push(i + 1);
+    else kept.push(left);
+  });
+  const own = taken.length ? kept.join('\n') : text;
+  const stack = stackStrip(file, own, feature);
+  // A line the stack names is one of the file without the lines taken above: it is given back its own number.
+  const original = (line: number) => dropped.reduce((at, d) => (d <= at ? at + 1 : at), line);
+  return {
+    text: stack?.text ?? own,
+    taken: [...taken, ...(stack?.taken ?? []).map((t) => ({ ...t, line: original(t.line) }))].sort((x, y) => x.line - y.line),
+    stripped: stack !== null,
+  };
 }
 
 // ── Planned tests ──────────────────────────────────────────────────────────────
@@ -2527,7 +2621,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
       const read = builtPlaceOf(line);
       const where = read ? (read.change === 'removed' ? null : `${read.file} in ${read.fn}`) : piece.built.comments.includes(line) ? fileOfComment(line) : null;
       if (where === null) continue;
-      failures.push(`planned: #${piece.slug} — the place "${place}" (${where}) is code and no built('${plan.feature}#${piece.slug}:${place}') stands for it — the commit that takes ${read ? 'a `planned` call' : 'the comment'} off writes the \`built\` call of its place where the change is; a place that was not built is taken back by a "Changed:" (→ unbuilt …)`);
+      failures.push(`planned: #${piece.slug} — the place "${place}" (${where}) is code and no built('${plan.feature}#${piece.slug}:${place}') stands for it — the commit that takes ${read ? 'a `planned` call' : 'the comment'} off writes the \`built\` call of its place where the change is, or the comment @built ${plan.feature}#${piece.slug}:${place} in a file the stack reads no call in; a place that was not built is taken back by a "Changed:" (→ unbuilt …)`);
     }
   }
   // A `built` call names a place the approval holds as built, and one call a place.

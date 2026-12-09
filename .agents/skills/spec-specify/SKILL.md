@@ -91,6 +91,12 @@ the umbrella's brief.
    feature that comes from no other.
 5. **Write `spec.md`.** Ask the user any open question about audience, outcome or scope; never
    invent the answer, and never ask a design question here.
+   - **A change the feature needs in another repository gets a spec there**, under the same
+     name, written in this session: what changes there and why, in that repository's terms,
+     with the rules of its part alone. Its lead links this spec; this spec's
+     `## Other repositories` links it. Each is committed in its repository, a line of that
+     repository's `specs/current.md` with it (`workflow-formats.md` § "A feature that changes
+     two repositories").
    - **The Behavioral requirements section is optional.** Keep only distinct observable
      requirements of the agreed feature that the explanation leaves ambiguous and that hold
      under any valid implementation. Being testable, or describing a possible failure, is not

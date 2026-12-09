@@ -8,6 +8,10 @@
  *    for a stack that does not run in Node the two commands that print it as JSON (`sourceIndex`, `titles`)
  *    and, optionally, the one that takes an archived feature's marks off a file (`strip`). Beside them a
  *    stack keeps keys of its own, which it reads itself (`calls`, where the project declares the calls);
+ *  - `otherStack`, optional: the files of a second language the project is also written in (`files`, a
+ *    pattern) and the module of the stack that reads them (`module`, a path from the root). Only their test
+ *    titles and their strip are asked of it: no call is read in them, so none of their code is narrated, and a
+ *    place of a plan there is a comment (`plan.ts`);
  *  - `cache`: where what a run writes and a render reads is kept (the stories, the map's snapshots);
  *  - `docs`: the folder of the project's documents. The feature folders (`features/`), the generated pages and
  *    the journeys' captures are under it, by the method's own layout; the local app serves it;
@@ -41,6 +45,7 @@ export interface PageNamingCode {
 export interface Config extends LayoutSettings {
   name: string;
   stack: { module: string } | { sourceIndex: string[]; titles: string[]; strip?: string[] };
+  otherStack?: { files: string; module: string };
   cache: string;
   docs: string;
   hub: { label: string; page: string } | null;
@@ -110,6 +115,13 @@ function readConfig(): Config {
         : shape === 'array' ? Array.isArray(value)
           : value !== null && typeof value === 'object' && !Array.isArray(value);
     if (!ok) throw new Error(`config: ${CONFIG_FILE} — "${key}" is ${value === undefined ? 'missing' : `not ${shape === 'strings' ? 'a list of strings' : shape === 'array' ? 'a list' : `a${shape === 'object' ? 'n' : ''} ${shape}`}`}${nullable ? ' (or null)' : ''}`);
+  }
+  const other = (json as { otherStack?: unknown }).otherStack;
+  if (other !== undefined) {
+    const said = other as { files?: unknown; module?: unknown } | null;
+    if (said === null || typeof said !== 'object' || typeof said.files !== 'string' || typeof said.module !== 'string') {
+      throw new Error(`config: ${CONFIG_FILE} — "otherStack" is not { "files": "<pattern>", "module": "<its path>" }`);
+    }
   }
   const under = (json as { commands: { testsUnder?: unknown } }).commands.testsUnder;
   if (under !== undefined) {

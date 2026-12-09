@@ -46,6 +46,8 @@ to do differently goes in your report.
    page opens there, and the stories read off it which step the place lands in. A new function
    holds it as its first line. A comment whose tag names a place (`…:<place>`) leaves the
    `built` call of that tag in the code it announced; one that names none leaves nothing.
+   In a file the stack reads no call in (a script of another language, a stylesheet), it
+   leaves the comment `@built <feature>#<slug>:<place>` on the line above the change instead.
    A function that goes and an evidence call leave none. The check
    fails a place whose `planned` call you took off with no `built` call of the same tag.
    **Read each place against what the piece's reason leaves as it is.** A reason that says what

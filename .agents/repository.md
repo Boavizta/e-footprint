@@ -126,8 +126,8 @@ For each change a plan follows, say which of these it touches:
 - **Units and explainability**: every new quantity carries its unit and its label; a formula
   stays readable in the calculation graph.
 - **The interface**: a change of a public method, property or dict attribute the interface
-  consumes changes both repositories. Each holds its own plan of the feature, under the same
-  name, with its own baseline, commit range and approval; the interface's plan points at the
+  consumes changes both repositories. Each holds its own spec and plan of the feature, under the
+  same name, with its own baseline, commit range and approval; the interface's plan points at the
   piece here it relies on (`specs/workflow-formats.md` § "A feature that changes two
   repositories"). Test the interface against the intended library checkout.
 

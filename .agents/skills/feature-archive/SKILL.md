@@ -109,7 +109,8 @@ precondition 1 does not apply to it.
 6. **Strip the feature's marks off the code**, with the strip command (`repository.md`
    § "Commands"), once steps 1 to 5 are done: from here on the plan page no longer shows the
    delivery. Run it with `--dry-run` first and read what it lists. It takes off, and nothing else:
-   - each `built` call of the feature, with the import a file no longer uses;
+   - each `built` call of the feature, with the import a file no longer uses, and each
+     `@built` comment;
    - the tag and the rule of each written test: `<feature>#<slug>: <title> [<rule>]` becomes
      `<title>`. A title that kept its tag would be read as another feature's;
    - each planned screen of a journey that names the feature.

@@ -65,6 +65,8 @@ as it is agreed now and is edited in place: no dated note, no record of a decisi
   obligations. Omit the section when it adds nothing. Planning assigns an existing or new test,
   or an explicit justified waiver; a rule does not demand a new test of its own.
 - **Not doing**: what was considered and left out.
+- **Other repositories**, for a feature that also changes another repository: its spec there,
+  linked (§ "A feature that changes two repositories").
 
 Screen journeys are an optional verification capability, enabled by a nonempty
 `commands.journeys` in `comprehension.config.json`, independently of whether the product has a UI.
@@ -112,6 +114,9 @@ One of three, each carrying `<feature>#<slug>`:
   `built` call then stands in the code written, and the check holds the place to it as it holds
   a call's. A comment that names no place announces no code: a line of a doc, a note on a test,
   a type. One that says what goes names none.
+  **In a file the stack reads no call in**, a script of another language or a stylesheet, code
+  is announced the same way, and what stands for the place once built is a comment too,
+  `@built <feature>#<slug>:<place>`, on the line above the change.
 
 On code that runs, a site is a call, never a comment: no test crosses a comment. A new function
 is named, in backticks, by the clause of the site that will call it, so the check can connect it
@@ -119,9 +124,10 @@ to its caller. An entry point that nothing in the repository calls is named by t
 planned test that calls it, as the test stands for its caller. A shell named by neither fails
 the check; its caller need not be in a narrative.
 
-One exception: new code that cannot be a shell, because the product would reach the shell and
-fail. A hook found by its name is one, an override of a method that exists another. It is a
-comment that names its place, where the code will stand.
+Two exceptions. New code that cannot be a shell, because the product would reach the shell and
+fail: a hook found by its name is one, an override of a method that exists another. And code in a
+file the stack reads no call in, where a call would be read by nothing. Each is a comment that
+names its place, where the code will stand.
 
 An existing test that changes carries an `@planned` comment. One a planned case now holds carries
 an `@planned.remove` comment naming the holder, and says "planned" when the holder is not written
@@ -389,10 +395,17 @@ archived, what is not cut is parked and the folder goes.
 
 ## A feature that changes two repositories
 
-**A plan is local to the changes of its repository.** Each repository holds a plan of the feature,
-under the same feature name, for what changes there: its pieces have their places, their tests,
-their commits and their approval where the code is. The spec is written once, in the repository
-that drives the feature.
+**A spec and a plan are local to the changes of their repository.** Each repository holds a spec
+and a plan of the feature, under the same feature name, for what changes there: its pieces have
+their places, their tests, their commits and their approval where the code is.
+
+- **The spec of the repository that drives the feature** holds the aim and what its user sees. Its
+  `## Other repositories` lists the other's spec: the repository in bold, a link, and what changes
+  there, in a line.
+- **The other repository's spec** says only what changes there and why, in that repository's
+  terms, with the rules of its own part. Its lead links the driving spec; no rule of it is
+  restated. It is written by the session that finds the need, approved where it lies, and planned
+  there by a session run in that repository.
 
 Where one plan relies on a piece of the other, it says so with a pointer, an item of
 `## Planned elsewhere`: the repository in bold, the piece's tag, then what this plan relies on and
@@ -530,7 +543,9 @@ for none. A function that no commit naming a piece changed is other work's, and 
   calls are, and stays until the archive. A story that crosses it tells which step the built
   place lands in, and the plan page draws the clause approved there, linked to that line.
   A comment that named its place leaves its `built` call the same way, in the code it announced:
-  its line of the piece opens there, and it is drawn on no flow.
+  its line of the piece opens there, and it is drawn on no flow. In a file the stack reads no
+  call in, it leaves the comment `@built <feature>#<slug>:<place>` instead, which the check holds
+  the place to as it does a call, and refuses in a file the stack reads.
 - **The check holds a built place to its call.** A place the approval holds with an id, whose
   `planned` call or comment is gone and that no `built` call names, fails; so do a call that names no place
   of the approval, a second call of one place, and a call left at a place a `Changed:` took back:
@@ -544,8 +559,9 @@ for none. A function that no commit naming a piece changed is other work's, and 
 
 The archive gate holds while a site, a planned test or a case to write remains, and while a rule
 has neither one owner nor a confirmed waiver. It passes with what is built still marked. The
-archive then strips those marks with one command: each `built` call of the feature, the tag and
-the `[rule]` of each of its test titles, each planned screen of a journey that names it. The
+archive then strips those marks with one command: each `built` call and `@built` comment of the
+feature, the tag and the `[rule]` of each of its test titles, each planned screen of a journey
+that names it. The
 command refuses while the gate fails, and ends with every line outside the feature's folder that
 still names a tag of it or a path into the folder: one in the code fails it.
 

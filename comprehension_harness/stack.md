@@ -21,7 +21,9 @@ same interface. Where each one lives is the project's configuration (`config.ts`
 stack: the comment scanner reads each file's own comment syntax, `#` included. A comment that
 announces code names its place as a `planned` call's tag does, `@planned <feature>#<slug>:<place>`.
 The `built` call that stands for it once it is code is the stack's, read as any other: the function
-it stands in is the place's.
+it stands in is the place's. In a file the stack reads no call in (a script of another language, a
+stylesheet), a comment stands for the built place instead, `@built <feature>#<slug>:<place>`: the
+tools read it and take it off themselves, and refuse it in a file the stack does read.
 
 A parser without a type checker gives names, not identities. A link from a symbol of a sentence
 to its declaration, and "Open call", are then found by name through the file's imports; two
@@ -298,6 +300,24 @@ stack serves the app from the test process, and each request carries the number 
 before it). The types are `JourneyCase`,
 `ScreenRecord` and `Cause` of `stack.ts`.
 
+## Beside the four: a second stack
+
+Optional, for a project written in two languages: a server-rendered application with scripts of
+its own and their tests. `"otherStack": { "files": "<pattern>", "module": "<path>" }` in the
+configuration names the files a second stack reads and that stack's module, a Node stack's
+(`typescript/index.ts` for JavaScript and TypeScript). Two things are asked of it, each for a file
+of the pattern alone:
+
+- **the test titles**: a test of that language is planned and written under a tagged title as any
+  other, once the pattern of the test files (`tests.files`) holds its file, and a comment on one
+  of its tests says which test it stands on;
+- **the strip**: the archive takes the tags off those titles.
+
+The source index stays the first stack's, and `openSource` of the second is never called. No call
+is read in those files: none of their code is narrated or drawn on a flow, their tests write no
+story, and none is a reproduction. A place of a plan there is a comment that names its place, and
+a `@built` comment stands for it once it is code.
+
 ## Beside the four: the strip of an archive
 
 Optional. `strip(file, text, feature)` of a Node stack gives one file's text with what the archive
@@ -315,7 +335,9 @@ with other code) is refused, with the file and the line. The strip reads the cod
 pattern over the text: another feature's marks, and a tag written in a comment or a string that
 is no title, stay. The tools choose the files, hold the strip to the archive gate, write the
 result and read what still names the feature (`render.ts --strip`). The type is `Stripped` of
-`stack.ts`. A stack that gives no strip has its marks listed, to take off by hand.
+`stack.ts`. A stack that gives no strip has its marks listed, to take off by hand. The `@built`
+comments are not the stack's: the tools take them off themselves, in any file, before the stack is
+asked (`stripFile` of `plan.ts`).
 
 A stack that does not run in Node gives its strip as a command, `"strip": [command…]` beside
 `sourceIndex` and `titles` in the configuration ([`json-strip.ts`](json-strip.ts)). It reads

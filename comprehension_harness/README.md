@@ -133,10 +133,14 @@ They are written for any project. What a project is to them is the three things 
    that run a tool, the narrative tests and the journeys. Two of the commands are held to more
    than their shape: `tests` is typed with test paths after it, and `watch` must keep running,
    since the local app stops when it exits. A runner with no watch mode needs a small loop of
-   the stack's own. Two keys are optional: `repositories`, the checkout of another repository by
-   its name, for a plan that points at a piece planned there; and `commands.testsUnder`, the
+   the stack's own. Three keys are optional: `repositories`, the checkout of another repository by
+   its name, for a plan that points at a piece planned there; `commands.testsUnder`, the
    test folders `tests` does not run, each with the command that runs a plan's reproduction
-   there, or null for a folder left to a run by hand.
+   there, or null for a folder left to a run by hand; and `otherStack`, the files of a second
+   language with the module of the stack that reads their test titles
+   ([`stack.md`](stack.md) § "Beside the four: a second stack"). A project that names the
+   TypeScript stack there installs the folder's packages without `--omit=dev`: that stack's
+   readers run on the `typescript` package.
 
    **Screen journeys are optional.** `commands.journeys: []` disables that integration;
    `map spec <feature>` reads the feature's `spec.md` directly, without captures, a narrative

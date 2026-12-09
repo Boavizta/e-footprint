@@ -24,6 +24,8 @@ export interface SourceSite extends RawSite {
 export class SourceIndex {
   private readonly sitesByFile = new Map<string, Map<number, SourceSite>>();
 
+  private read: Set<string> | null = null;
+
   constructor(private readonly reader: SourceReader) {}
 
   /** The shape of a name the stack's language declares (`SourceReader.looksDeclared`). */
@@ -139,6 +141,11 @@ export class SourceIndex {
   useIn(file: string, fn: string, name: string, at: Location): Location | null { return this.reader.useIn(file, fn, name, at); }
   sourceFile(token: string): string | null { return this.reader.sourceFile(token); }
   around(site: RawSite): Around | null { return this.reader.around(site); }
+
+  /** Whether `file` is one the stack reads calls in: a place built there takes a `built` call, not a comment. */
+  reads(file: string): boolean {
+    return (this.read ??= new Set(this.reader.sourceFiles())).has(file);
+  }
 
   /** The named functions of a file, by the line of their name; none where the stack gives none. With `text`,
    *  those of that text: the file as an older commit held it. */

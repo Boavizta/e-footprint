@@ -41,7 +41,7 @@ describe('intended narrative sequences', () => {
     expect(html).toContain('intended order, not an observed run');
     expect(html).toContain('Rides on “A basket is assembled”.');
     expect(html).toContain('<li>A basket is assembled <small>declared; no narrative has that title</small></li>');
-    const [plan] = derivePlans([], narratives, index, { statics: [], todos: [], journeyCases: [] });
+    const [plan] = derivePlans([], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [] });
     expect(renderPlanPage(plan, [], narratives, index)).toContain('data-narrative-tag="doc">doc</span>');
   });
 
@@ -64,7 +64,7 @@ describe('intended narrative sequences', () => {
 
   it('draws planned sequences on the feature plan and holds their order in its approval snapshot', () => {
     const { index, narratives } = example();
-    const [plan] = derivePlans([], narratives, index, { statics: [], todos: [], journeyCases: [] });
+    const [plan] = derivePlans([], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [] });
     const html = renderPlanPage(plan, [], narratives, index);
     expect(html).toContain('Planned narrative sequences');
     expect(html).toContain('href="#change-gift-cards%23refund-to-card%3Arefund" title="Linked change place"');
@@ -124,5 +124,14 @@ describe('intended narrative sequences', () => {
     doc.narratives[0].intended!.steps.pop();
     doc.files[FILE].sites.at(-1)!.narration!.changes = null as never;
     expect(() => checkSourceIndex(doc, 'the example')).toThrow('invalid narrative step');
+  });
+
+  it('takes a built comment for the mark of its place where the stack reads no call, and refuses one where it does', () => {
+    const { index, narratives } = example();
+    const mark = (file: string) => ({ feature: 'gift-cards', slug: 'refund-to-card', place: 'the-receipt', file, line: 4, column: 4 });
+    const [plan] = derivePlans([], narratives, index, { statics: [], marks: [mark('static/receipt.js')], todos: [], journeyCases: [] });
+    expect(plan.pieces.find((piece) => piece.slug === 'refund-to-card')!.marks).toEqual([expect.objectContaining({ file: 'static/receipt.js', line: 4, place: 'the-receipt', change: 'built' })]);
+    expect(() => derivePlans([], narratives, index, { statics: [], marks: [mark(FILE)], todos: [], journeyCases: [] }))
+      .toThrow('shop/checkout.py:4 — a `@built` comment in a file the stack reads calls in: the place gift-cards#refund-to-card:the-receipt takes its `built` call');
   });
 });

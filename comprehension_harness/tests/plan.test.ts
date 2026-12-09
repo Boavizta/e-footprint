@@ -15,7 +15,7 @@ import {
   commitBlocks, commitsNamed,
   ARRIVAL_BUDGET, BUDGET, SENTENCE_BUDGET, overArrivalBudget, overSentenceBudget,
   assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier, siteLineOf,
-  lotLeft, planDocOf, reviewItems, glanceItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, chainsToFreeze, fixedChains, changedAway,
+  lotLeft, planDocOf, reviewItems, glanceItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, markOfComment, scanBuiltComments, stripFile, chainsToFreeze, fixedChains, changedAway,
   type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
 } from '../plan';
 import * as plan from '../plan';
@@ -23,6 +23,7 @@ import { LAYOUT } from './layout';
 import { hashingTitles, lineTitles } from './titles';
 
 const TAG = `@${'planned'}`;
+const BUILT = `@${'built'}`;
 
 // The scans ask a stack's title reader what a file's tests are; here it is this folder's own.
 const scanPlannedComments = (file: string, text: string) => plan.scanPlannedComments(file, text, lineTitles);
@@ -89,6 +90,61 @@ describe('scanPlannedComments', () => {
   it('throws on a malformed tag with the file and the line', () => {
     expect(() => scanPlannedComments('src/a.ts', `const a = 1;\n// ${TAG} demo cut-to-cap`)).toThrow(/src\/a\.ts:2 — "demo" is not <feature>#<slug>/);
     expect(() => scanPlannedComments('x.sql', `-- ${TAG} Demo#Cut`)).toThrow(/x\.sql:1/);
+  });
+});
+
+describe('scanBuiltComments', () => {
+  it('reads the comment that stands for a built place, in the file\'s own syntax, with its place', () => {
+    const at = (file: string, text: string) => scanBuiltComments(file, text).map((c) => `${c.feature}#${c.slug}:${c.place} ${c.file}:${c.line}:${c.column}`);
+    expect(at('static/panel.js', `(function () {\n    // ${BUILT} demo#panel:the-filter\n    listen();\n})();`)).toEqual(['demo#panel:the-filter static/panel.js:2:8']);
+    expect(at('static/panel.scss', `/* ${BUILT} demo#panel:the-row */\n.row { margin: 0; }`)).toEqual(['demo#panel:the-row static/panel.scss:1:4']);
+    expect(at('docs/panel.md', `<!-- ${BUILT} demo#panel:the-page -->`)).toEqual(['demo#panel:the-page docs/panel.md:1:6']);
+  });
+
+  it('reads neither a planned comment, nor the word in prose or in a string', () => {
+    expect(scanBuiltComments('static/panel.js', `// ${TAG} demo#panel:the-filter a listener filters the entries\nconst s = '// ${BUILT} demo#panel:the-filter';`)).toEqual([]);
+    expect(scanBuiltComments('docs/panel.md', `A place is marked \`<!-- ${BUILT} demo#panel:the-page -->\` once written.`)).toEqual([]);
+    expect(scanPlannedComments('static/panel.js', `// ${BUILT} demo#panel:the-filter`)).toEqual([]);
+  });
+
+  it('refuses one that names no place, with the file and the line', () => {
+    expect(() => scanBuiltComments('static/panel.js', `\n// ${BUILT} demo#panel`)).toThrow(/static\/panel\.js:2 — "demo#panel" is not <feature>#<slug>:<place>/);
+  });
+});
+
+describe('stripFile', () => {
+  const none = () => null;
+
+  it('takes a feature\'s built comments off: the line of one that has it to itself, the comment alone otherwise', () => {
+    const text = ['(function () {', `    // ${BUILT} demo#panel:the-filter`, `    listen(); // ${BUILT} demo#panel:the-count`, `    /* ${BUILT} demo#panel:the-row */ draw();`, `    // ${BUILT} other#panel:kept`, '})();'].join('\n');
+    expect(stripFile('static/panel.js', text, 'demo', none)).toEqual({
+      text: ['(function () {', '    listen();', '    draw();', `    // ${BUILT} other#panel:kept`, '})();'].join('\n'),
+      taken: [
+        { line: 2, kind: 'built', was: `// ${BUILT} demo#panel:the-filter` },
+        { line: 3, kind: 'built', was: `listen(); // ${BUILT} demo#panel:the-count` },
+        { line: 4, kind: 'built', was: `/* ${BUILT} demo#panel:the-row */ draw();` },
+      ],
+      stripped: false,
+    });
+  });
+
+  it('hands the stack what is left, and gives each line the stack names its number in the file as it was', () => {
+    const text = [`// ${BUILT} demo#panel:the-filter`, 'listen();', `// ${BUILT} demo#panel:the-count`, "it('demo#panel: counts', () => {});"].join('\n');
+    const stack = (_file: string, left: string) => ({ text: left.replace('demo#panel: ', ''), taken: [{ line: left.split('\n').findIndex((l) => l.includes('demo#panel')) + 1, kind: 'title' as const, was: 'demo#panel: counts' }] });
+    expect(stripFile('tests/panel.test.js', text, 'demo', stack)).toEqual({
+      text: "listen();\nit('counts', () => {});",
+      taken: [
+        { line: 1, kind: 'built', was: `// ${BUILT} demo#panel:the-filter` },
+        { line: 3, kind: 'built', was: `// ${BUILT} demo#panel:the-count` },
+        { line: 4, kind: 'title', was: 'demo#panel: counts' },
+      ],
+      stripped: true,
+    });
+  });
+
+  it('leaves a file with none as it is, and refuses a comment that does not close on its line', () => {
+    expect(stripFile('static/panel.js', 'listen();\n', 'demo', none)).toEqual({ text: 'listen();\n', taken: [], stripped: false });
+    expect(() => stripFile('static/panel.scss', `/* ${BUILT} demo#panel:the-row\n   and a note */`, 'demo', none)).toThrow(/static\/panel\.scss:1 — the `@built` comment does not close on its line/);
   });
 });
 
@@ -1596,7 +1652,11 @@ describe('a plan being implemented', () => {
         // The call is where the pages and the brief find the place: a comment's line holds no function.
         expect(markOf(cutOf(plan), HOOK)).toMatchObject({ file: 'src/hooks.py', line: 9, fn: 'Member.can_delete' });
         expect(idsToKeep(cutOf(plan))).toEqual({ 'at-151': LINE, 'the-hook': HOOK });
-        expect(findings(read([])).failures).toEqual(["planned: #cut — the place \"the-hook\" (src/hooks.py) is code and no built('demo#cut:the-hook') stands for it — the commit that takes the comment off writes the `built` call of its place where the change is; a place that was not built is taken back by a \"Changed:\" (→ unbuilt …)"]);
+        // Where the stack reads no call, the place's mark is a comment: it stands for the place as the call does.
+        const hookComment = markOfComment({ feature: 'demo', slug: 'cut', place: 'the-hook', file: 'src/hooks.py', line: 9, column: 4 });
+        expect(findings(read([hookComment])).failures).toEqual([]);
+        expect(markOf(cutOf(read([hookComment])), HOOK)).toMatchObject({ file: 'src/hooks.py', line: 9, fn: '(comment)' });
+        expect(findings(read([])).failures).toEqual(["planned: #cut — the place \"the-hook\" (src/hooks.py) is code and no built('demo#cut:the-hook') stands for it — the commit that takes the comment off writes the `built` call of its place where the change is, or the comment @built demo#cut:the-hook in a file the stack reads no call in; a place that was not built is taken back by a \"Changed:\" (→ unbuilt …)"]);
         expect(findings(read([hookCall], [hook])).failures).toEqual(["planned: src/hooks.py:9 built('demo#cut:the-hook') stands for a place that is not built — its comment is still there, or a \"Changed:\" took the place back"]);
         // Taken back, it asks for no call, and the next approval drops its id.
         const undone = read([], [], MD.replace('The reader cuts.\n', 'The reader cuts.\n\nChanged: **No hook is written.** The generic check holds. → unbuilt src/hooks.py\n'));

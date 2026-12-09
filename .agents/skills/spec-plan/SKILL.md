@@ -93,10 +93,12 @@ a smaller extension of what exists. Remove what has no demonstrated need.
 - A confirmed bug found on the way is reported with its evidence, and a deferred concern parked
   where the repository parks them. Nothing is fixed during planning.
 
-**A change the feature needs in another repository is planned there**, in that repository's own
-plan of the feature, by a session run there. Here it is a pointer, an item of
+**A change the feature needs in another repository is planned there**, from that repository's
+spec of the feature, by a session run there. Here it is a pointer, an item of
 `## Planned elsewhere`, never a piece: say what this plan relies on and which pieces stand on it
-(`workflow-formats.md` § "A feature that changes two repositories"). A guard here against what
+(`workflow-formats.md` § "A feature that changes two repositories"). A change there that no spec
+of the feature holds is put to the user; on their word, write or amend that spec and link it from
+this one's `## Other repositories`, never a gate item or a draft line. A guard here against what
 the other repository should fix is put to the reviewer as a `To confirm:`.
 
 **A requirement a small behaviour change would make much cheaper** is put to the reviewer as a
@@ -121,9 +123,11 @@ This audits your reasoning. It is no section of `plan.md`.
   calls it. A shell named by neither fails the check.
 - **On code that runs, a site is a call.** A comment is for a type, a schema, a migration, a doc.
   No test crosses a comment, so no narrative shows it and no test reaches it.
-  One exception: new code the product would reach were it a shell (a hook found by its name, an
-  override of a method that exists) is a comment where the code will stand, and names its place
-  as a call does, `@planned <feature>#<slug>:<place>`: its `built` call then stands in the code.
+  Two exceptions: new code the product would reach were it a shell (a hook found by its name, an
+  override of a method that exists), and code in a file the stack reads no call in (a script of
+  another language, a stylesheet: `repository.md` § "The stack" says which). Each is a comment
+  where the code will stand, and names its place as a call does,
+  `@planned <feature>#<slug>:<place>`: its `built` mark then stands in the code.
 - **A mechanical ripple is stated once, at its cause.** When one site makes twenty literals or
   assertions change the same way, its clause says so, and the twenty carry no tag. A place is
   tagged when its change is a decision.

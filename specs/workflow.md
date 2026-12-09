@@ -17,8 +17,9 @@ stage is for, who approves what, and what never happens without a person.
   draws the narratives the change lands in, each change at the step it lands in, then a card a
   piece. A piece no narrative shows, in none yet or with no place in this repository, is put first.
   A place that is built stays on its flow: the clause approved, under what its step tells now.
-- **A plan is local to the changes of its repository.** A feature that changes two has a plan
-  in each, and the one that relies on a piece of the other points at it
+- **A spec and a plan are local to the changes of their repository.** A feature that changes two
+  has a spec and a plan in each: the driving spec links the other's, and the plan that relies on
+  a piece of the other points at it
   (`workflow-formats.md` § "A feature that changes two repositories").
 - **The reviewer reads everything that is generated for them.** So each fact has one home, under
   a budget of words, and what is not worth reading is not written.

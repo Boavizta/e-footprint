@@ -112,7 +112,7 @@ describe('narratives scoped to the test body', () => {
   it('keeps setup as plan evidence and locates test-body planned hits in the filtered narrative', () => {
     const { index, stories, canonical } = example();
     stories.push({ ...canonical, narrative: null });
-    const plans = derivePlans(stories, deriveNarratives(stories, index), index, { statics: [], todos: [], journeyCases: [] });
+    const plans = derivePlans(stories, deriveNarratives(stories, index), index, { statics: [], marks: [], todos: [], journeyCases: [] });
     const sites = plans.flatMap((p) => p.pieces.flatMap((piece) => piece.sites));
     const setup = sites.find((s) => s.line === 28)!;
     const body = sites.find((s) => s.line === 18)!;

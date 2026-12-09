@@ -121,7 +121,7 @@ import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
-import { affectedBehavior, approvalRefusal, assemblePlans, builtPlaceOf, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
+import { affectedBehavior, approvalRefusal, assemblePlans, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, type BuiltLanding, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -1242,11 +1242,13 @@ const PLAN_LINKS: PageLinks = {
 /** The folders a planned site can stand in. */
 const SCAN_ROOTS = config.source.scan;
 /** The files a planned site can stand in, by extension. */
-export const SCANNED = /\.(?:[cm]?[jt]sx?|py|css|sql|md|html|ya?ml|toml|sh)$/;
+export const SCANNED = /\.(?:[cm]?[jt]sx?|py|s?css|sql|md|html|ya?ml|toml|sh)$/;
 
 /** A plan's sites with no `planned` call: the `@planned` comments and the tagged tests to write. */
 export interface PlanSources {
   statics: StaticSite[];
+  /** The `@built` comments: each stands for a built place in a file the stack reads no call in. */
+  marks: BuiltComment[];
   todos: PlanTodo[];
   /** The `todo` cases of the journey tests: the spec's criteria nobody has written yet. */
   journeyCases: JourneyCase[];
@@ -1264,18 +1266,20 @@ export function readPlanSources(): PlanSources {
   // Where server steps are declared, each naming the test of the real server that is its truth.
   const truths = files.filter((f) => layout.declaresTruths(f)).map(text).join('\n');
   const statics: StaticSite[] = [];
+  const marks: BuiltComment[] = [];
   const todos: PlanTodo[] = [];
   const journeyCases: JourneyCase[] = [];
   for (const f of files) {
     const t = text(f);
     statics.push(...scanPlannedComments(f, t, titles));
+    marks.push(...scanBuiltComments(f, t));
     if (layout.isJourneyTest(f)) journeyCases.push(...scanJourneyCases(f, t, titles));
     // A written test counts when its tag names a feature in flight: titles such as `auth#login: …` open the same way.
     if (layout.isTestFile(f)) todos.push(...scanTodos(f, t, titles)
       .filter((todo) => !todo.written || existsSync(join(ROOT, featureFolder(todo.feature))))
       .map((todo) => ({ ...todo, tier: layout.tierOf(f, truths) })));
   }
-  return { statics, todos, journeyCases };
+  return { statics, marks, todos, journeyCases };
 }
 
 /** The test files that hold a reproduction of a plan, each with the command that runs it once (`testCommandOf`):
@@ -1563,6 +1567,11 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
       crossedBy, reachedBy: [...reachedBy].sort(([a], [b]) => a.localeCompare(b)).map(([file, titles]) => ({ file, tests: titles.length, titles })),
     };
   });
+  // A `@built` comment stands for a place where the stack reads no call. Where it reads them, a story crosses
+  // the `built` call and tells the step the place lands in: there the comment is refused.
+  for (const mark of sources.marks) {
+    if (index.reads(mark.file)) throw new Error(`comprehension-plan: ${mark.file}:${mark.line} — a \`@built\` comment in a file the stack reads calls in: the place ${mark.feature}#${mark.slug}:${mark.place} takes its \`built\` call`);
+  }
   // A reproduction's last run: its state and how it failed, from its story.
   const todos = sources.todos.map((todo) => {
     const story = todo.reproduction ? stories.find((s) => isStoryOf(todo, s)) : undefined;
@@ -1576,7 +1585,7 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
         steps: n.intended!.ids.map((id) => { const site = n.intended!.sites.find((s) => s.id === id); return `${id} — ${site?.sentence ?? 'MISSING DECLARATION'}`; }),
       }));
     }),
-    sites,
+    sites: [...sites, ...sources.marks.map(markOfComment)],
     statics: sources.statics,
     todos,
     journeyCases: sources.journeyCases,
@@ -1761,7 +1770,7 @@ const DECLARATION_SCRIPT = `<script>
 </script>`;
 
 /** A place's id, as its tag writes it after the piece: what its `built` call carries once it is code. */
-const placeId = (place: string | undefined) => (place === undefined ? '' : ` <small title="the place's id: its tag ends :${esc(place)}, then built('…:${esc(place)}') stands for it once it is code">:${esc(place)}</small>`);
+const placeId = (place: string | undefined) => (place === undefined ? '' : ` <small title="the place's id: its tag ends :${esc(place)}, then built('…:${esc(place)}') stands for it once it is code, or the comment @built …:${esc(place)} where the stack reads no call">:${esc(place)}</small>`);
 
 const changePlaceAnchor = (tag: string) => `change-${tag}`;
 const changeRow = (site: Pick<PlanSite, 'feature' | 'slug' | 'place'>) => site.place
@@ -3115,7 +3124,8 @@ export interface StripReport {
 
 /**
  * Takes a feature's marks off the code, once its archive gate passes: each `built` call, the tag and the rule
- * of each test title, each planned screen of a journey (`Stack.strip`). Then reads every file outside the
+ * of each test title, each planned screen of a journey (`Stack.strip`), and each `@built` comment, which the
+ * tools take off themselves (`stripFile`). Then reads every file outside the
  * feature's folder for a line that still names a tag of it or a path into the folder. Refuses, with nothing
  * written, while the gate fails: a mark is what a place still to build or a rule with no owner is read by.
  * With `write` false nothing is written, and the report says what would go and what would be left.
@@ -3133,8 +3143,8 @@ export function stripFeature(feature: string, write: boolean, source: SourceRead
   const files = listed.split('\0').filter((f) => f && existsSync(join(ROOT, f))).sort();
   const read = files.map((file) => {
     const text = readFileSync(join(ROOT, file), 'utf8');
-    const done = strip(file, text, feature);
-    return { file, text, after: done?.text ?? text, taken: done?.taken ?? [], stripped: done !== null };
+    const done = stripFile(file, text, feature, strip);
+    return { file, text, after: done.text, taken: done.taken, stripped: done.stripped };
   });
   const changed = read.filter((f) => f.taken.length > 0);
   if (changed.length) {
