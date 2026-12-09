@@ -259,11 +259,13 @@ for example in examples:
     assert "#" in example.reading_path.read_text()
     assert "# %%" in example.source_path.read_text()
 guides = list_how_to_guides()
-assert len(guides) == 9
+for guide in guides:
+    if guide.source_path is not None:
+        assert guide.example_id is None
+        assert pathlib.Path(sys.argv[1]) in guide.source_path.parents
+        assert "# %%" in guide.source_path.read_text()
 attribution = next(guide for guide in guides if guide.id == "attributing_footprint")
-assert attribution.example_id is None
-assert pathlib.Path(sys.argv[1]) in attribution.source_path.parents
-assert "# %%" in attribution.source_path.read_text()
+assert attribution.source_path is not None
 assert "Hosted inference by physical source" in attribution.reading_path.read_text()
 assert [(guide.id, guide.name, guide.doc_path, guide.example_id, guide.section_ids)
         for guide in guides if guide.id in {"ai_chatbot", "genai_video", "smart_building"}] == [
