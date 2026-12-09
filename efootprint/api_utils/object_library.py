@@ -22,25 +22,26 @@ class ObjectLibrary:
     def add(self, modeling_object: ModelingObject) -> None:
         planned("object-library#library:add",
                 "Refuses an object neither a server nor an edge device, then a name an entry has; else keeps "
-                "`copied_entry` of it.")
+                "`_copied_entry` of it.")
         raise NotImplementedError("planned: object-library#library")
 
     def make(self, name: str) -> ModelingObject:
         planned("object-library#library:make",
-                "Gives `copied_entry` of the entry of that name: a new object, ready to be used in a model.")
+                "Gives `_copied_entry` of the entry of that name: a new object, ready to be used in a model.")
         raise NotImplementedError("planned: object-library#library")
 
 
-def copied_entry(modeling_object: ModelingObject) -> ModelingObject:
+def _copied_entry(modeling_object: ModelingObject) -> ModelingObject:
     planned("object-library#entry-copy:copy",
-            "Loads `inputs_only_document` of the object through `with_fresh_ids`, with `load_system_document`, "
-            "and gives the object built in its place.")
+            "Loads `inputs_only_document` of the object, rewritten by `with_fresh_ids`, with `load_system_document`, "
+            "and returns the built object under the original's new id.")
     raise NotImplementedError("planned: object-library#entry-copy")
 
 
-def with_fresh_ids(document: dict) -> dict:
+def with_fresh_ids(document: dict) -> tuple[dict, dict[str, str]]:
     planned("object-library#entry-copy:fresh-ids",
-            "Gives each object of the document a new id: its block key, its id field and every reference to it.")
+            "Gives each object a new id: block key, id field and every reference. Returns the document and the "
+            "map from old ids to new.")
     raise NotImplementedError("planned: object-library#entry-copy")
 
 

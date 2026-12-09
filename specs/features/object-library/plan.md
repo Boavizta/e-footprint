@@ -11,7 +11,7 @@ copy, `entries` lists names and classes.
 The entries stay private, so a copy is the only way in and out: that is what keeps them independent. The
 library is no modeling object: it belongs to no model and has no footprint.
 
-To confirm: **`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values.** The alternative exposes the entry objects themselves: the interface could show an entry's values without copying it, but an entry linked into a model by mistake would change with that model.
+Confirmed: **`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values.**
 
 ## #entry-copy
 
@@ -31,7 +31,7 @@ An entry has no usage, so its computed values mean nothing: an inputs-only docum
 trust or keep as a baseline. Its blocks are those of system files, so one handler chain upgrades both: a chain
 of its own would repeat each hardware migration and fail silently where one was forgotten.
 
-To confirm: **Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks.** The handlers from 27 on already do. The alternative is a chain of handlers of the library's own, run on library documents only, written each time a server or edge device input changes format.
+Confirmed: **Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks.**
 
 ## #workspace-rename
 
@@ -55,9 +55,10 @@ workspace envelope is its own; its `object-library-picking` plan should use the 
 
 ## #guide
 
-The Python modeling guide, which the agent guide renders, gets a section on reusing hardware through an object
-library.
+A how-to on reusing hardware across models: add to an `ObjectLibrary`, make from it, save it alone or in a
+workspace file. A `HowToGuide` with its own source.
 
-`modeling_from_python.md` is what a Python modeler and an agent read, through
-`python -m efootprint.agent_guide`; the library is Python API with no interface yet. The e-commerce tutorial
-keeps its scope.
+Registered like `attributing_footprint`: a how-to is a task, and its source runs under `tests/test_notebooks.py`, so a change to the library's API
+fails it. The agent guide lists every registered how-to, so it reaches agents without a word in
+`modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its
+scope.

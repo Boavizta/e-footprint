@@ -22,10 +22,6 @@ A `ModelingUpdate` batch is validated as a whole and rolls back if it fails. The
 [methodology](methodology.md) explains how to interpret the results and decide which assumptions
 to refine.
 
-<!-- @planned object-library#guide
-A section on reusing hardware across models: add to an ObjectLibrary, make from it, save it alone or in a
-workspace file. -->
-
 ## Investigating a suspected library bug
 
 Start with the input descriptions, units and the smallest model that reproduces the unexpected

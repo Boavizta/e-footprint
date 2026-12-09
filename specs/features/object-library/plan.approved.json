@@ -1,0 +1,183 @@
+{
+  "feature": "object-library",
+  "base": "82b88162b2c936c4e2feccd8038c41ad73eeb1f9",
+  "approvedOn": "2026-12-09",
+  "units": [
+    {
+      "kind": "piece",
+      "name": "#workspace-rename",
+      "facets": {
+        "kind": [
+          "refactoring"
+        ],
+        "statement": [
+          "The comparison file becomes the workspace file: `systems_to_json` is renamed `workspace_to_json`, and `load_systems` keeps its name."
+        ],
+        "reason": [
+          "A file that holds a library beside its systems is no longer a comparison, and the interface already calls its own envelope a workspace. Renamed before the library key so the names are coherent from the start; the feature does not depend on it. The persistence architecture page follows."
+        ],
+        "sites": [
+          "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
+          "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
+        ],
+        "comments": [],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#library",
+      "facets": {
+        "statement": [
+          "An `ObjectLibrary` keeps servers and edge devices as entries, by name: `add` stores a copy, `make` gives a new copy, `entries` lists names and classes."
+        ],
+        "reason": [
+          "The entries stay private, so a copy is the only way in and out: that is what keeps them independent. The library is no modeling object: it belongs to no model and has no footprint.",
+          "`entries` gives each entry's name with its class name, and `make` is the only way to an entry's values."
+        ],
+        "sites": [
+          "added efootprint/api_utils/object_library.py in ObjectLibrary.__init__ — Adds each object given with `ObjectLibrary.add`, none by default; entries are kept privately, by name.",
+          "added efootprint/api_utils/object_library.py in ObjectLibrary.entries — Gives each entry's name with its class name, never the entry itself.",
+          "added efootprint/api_utils/object_library.py in ObjectLibrary.add — Refuses an object neither a server nor an edge device, then a name an entry has; else keeps `_copied_entry` of it.",
+          "added efootprint/api_utils/object_library.py in ObjectLibrary.make — Gives `_copied_entry` of the entry of that name: a new object, ready to be used in a model."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/api_utils_tests/test_object_library.py — a server, its entry by `ObjectLibrary.add` and a server made by `ObjectLibrary.make` share no object, storages included [independent-copies]",
+          "unit tests/api_utils_tests/test_object_library.py — `ObjectLibrary.add` refuses an object under a name an entry already has, leaving the library unchanged [distinct-names]"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#entry-copy",
+      "facets": {
+        "statement": [
+          "A copy is a save and a load in memory of the object and its parts, inputs only, each object under a fresh id."
+        ],
+        "reason": [
+          "The save and the load already copy every value with its source, confidence and comment. The writer stops at inputs: the save's writer follows dict links, copying an edge device with its groups. Fresh ids let two servers made from one entry share a model; they are rewritten in the document, since an object's hash is its id."
+        ],
+        "sites": [
+          "added efootprint/api_utils/object_library.py in _copied_entry — Loads `inputs_only_document` of the object, rewritten by `with_fresh_ids`, with `load_system_document`, and returns the built object under the original's new id.",
+          "added efootprint/api_utils/object_library.py in with_fresh_ids — Gives each object a new id: block key, id field and every reference. Returns the document and the map from old ids to new.",
+          "added efootprint/api_utils/system_to_json.py in inputs_only_document — Writes the roots and what their inputs reach, inputs only, stamped and with their Sources: never an object linked to them through a dict."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/api_utils_tests/test_object_library.py — an edge device in use is copied with its components, without the group that deploys it",
+          "unit tests/api_utils_tests/test_object_library.py — a copied value keeps its source, its confidence and its comment"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#library-file",
+      "facets": {
+        "statement": [
+          "A library file is a system document without System, inputs only. `load_object_library` upgrades it through the system upgrade handlers and keeps each server and edge device as an entry."
+        ],
+        "reason": [
+          "An entry has no usage, so its computed values mean nothing: an inputs-only document leaves no saved value to trust or keep as a baseline. Its blocks are those of system files, so one handler chain upgrades both: a chain of its own would repeat each hardware migration and fail silently where one was forgotten.",
+          "Library documents go through the system upgrade handlers, and from now on a handler skips any class block, System included, that a document lacks."
+        ],
+        "sites": [
+          "added efootprint/api_utils/object_library.py in object_library_to_json — Writes `inputs_only_document` of every entry, to the file when one is given.",
+          "added efootprint/api_utils/object_library.py in load_object_library — Builds the document with `load_system_document`, which upgrades it, and gives `ObjectLibrary.__init__` each server and edge device as an entry."
+        ],
+        "comments": [
+          "changes efootprint/api_utils/version_upgrade_handlers.py — A library document goes through these handlers too: from version 27 on, a handler skips any class block, System included, that the document lacks.",
+          "changes specs/architecture/persistence.html — A library document: the shape of a system document without System, inputs only, upgraded by the same handlers."
+        ],
+        "tests": [
+          "unit tests/api_utils_tests/test_object_library.py — a library written by `object_library_to_json` comes back from `load_object_library` with the same `ObjectLibrary.entries`"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#workspace-library",
+      "facets": {
+        "statement": [
+          "`workspace_to_json` takes an optional library and writes it under an object_library key beside models; `load_object_library` reads it back from there."
+        ],
+        "reason": [
+          "The library belongs to no model, so it sits beside the models, never in one: a single-system file carries none. `load_systems` still gives the systems alone, and the caller loads the key when present. The interface's workspace envelope is its own; its `object-library-picking` plan should use the same key."
+        ],
+        "sites": [
+          "changed efootprint/api_utils/system_to_json.py in systems_to_json — Takes an optional object_library and writes `object_library_to_json` of it under an object_library key, beside models."
+        ],
+        "comments": [],
+        "tests": [
+          "unit tests/api_utils_tests/test_object_library.py — a library document of an earlier major version loads upgraded, alone and from a workspace file [survives-upgrades]"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    },
+    {
+      "kind": "piece",
+      "name": "#guide",
+      "facets": {
+        "statement": [
+          "A how-to on reusing hardware across models: add to an `ObjectLibrary`, make from it, save it alone or in a workspace file. A `HowToGuide` with its own source."
+        ],
+        "reason": [
+          "Registered like `attributing_footprint`: a how-to is a task, and its source runs under `tests/test_notebooks.py`, so a change to the library's API fails it. The agent guide lists every registered how-to, so it reaches agents without a word in `modeling_from_python.md`, which the guide renders whole for every reader. The e-commerce tutorial keeps its scope."
+        ],
+        "sites": [],
+        "comments": [
+          "changes efootprint/modeling_examples/how_to/_authoring/reusing_hardware.py — A server and edge device added to an ObjectLibrary, made into two models; the library saved alone and in a workspace file, then reloaded.",
+          "changes efootprint/modeling_examples/how_to/registry.py — \"How to reuse hardware across models\", id reusing_hardware, with its own source in _authoring; also in the mkdocs nav under How-to guides."
+        ],
+        "tests": [],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": []
+      }
+    }
+  ],
+  "ids": {
+    "workspace-rename": {
+      "reader": "changed efootprint/api_utils/json_to_system.py in load_systems — Its parameter and docstring name a workspace file, no longer a comparison file.",
+      "writer": "changed efootprint/api_utils/system_to_json.py in systems_to_json — Renamed `workspace_to_json`, writing a workspace file; its callers, tests, examples and their generated pages follow the new names."
+    },
+    "library": {
+      "keep-entries": "added efootprint/api_utils/object_library.py in ObjectLibrary.__init__ — Adds each object given with `ObjectLibrary.add`, none by default; entries are kept privately, by name.",
+      "listing": "added efootprint/api_utils/object_library.py in ObjectLibrary.entries — Gives each entry's name with its class name, never the entry itself.",
+      "add": "added efootprint/api_utils/object_library.py in ObjectLibrary.add — Refuses an object neither a server nor an edge device, then a name an entry has; else keeps `_copied_entry` of it.",
+      "make": "added efootprint/api_utils/object_library.py in ObjectLibrary.make — Gives `_copied_entry` of the entry of that name: a new object, ready to be used in a model."
+    },
+    "entry-copy": {
+      "copy": "added efootprint/api_utils/object_library.py in _copied_entry — Loads `inputs_only_document` of the object, rewritten by `with_fresh_ids`, with `load_system_document`, and returns the built object under the original's new id.",
+      "fresh-ids": "added efootprint/api_utils/object_library.py in with_fresh_ids — Gives each object a new id: block key, id field and every reference. Returns the document and the map from old ids to new.",
+      "inputs-only": "added efootprint/api_utils/system_to_json.py in inputs_only_document — Writes the roots and what their inputs reach, inputs only, stamped and with their Sources: never an object linked to them through a dict."
+    },
+    "library-file": {
+      "save": "added efootprint/api_utils/object_library.py in object_library_to_json — Writes `inputs_only_document` of every entry, to the file when one is given.",
+      "load": "added efootprint/api_utils/object_library.py in load_object_library — Builds the document with `load_system_document`, which upgrades it, and gives `ObjectLibrary.__init__` each server and edge device as an entry."
+    },
+    "workspace-library": {
+      "write": "changed efootprint/api_utils/system_to_json.py in systems_to_json — Takes an optional object_library and writes `object_library_to_json` of it under an object_library key, beside models."
+    }
+  }
+}
