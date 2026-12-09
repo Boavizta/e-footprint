@@ -1,4 +1,5 @@
 import json
+import os.path
 
 import efootprint
 import pytest
@@ -19,6 +20,8 @@ from efootprint.core.hardware.gpu_server import GPUServer
 from efootprint.core.hardware.storage import Storage
 from tests.integration_tests.integration_edge_device_group_base_class import IntegrationEdgeDeviceGroupBaseClass
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
+
+API_UTILS_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 @titled("object-library#library: a server, its entry by `ObjectLibrary.add` and a server made by "
@@ -177,27 +180,26 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
 
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
-# No library was written before this feature: the earlier document is one written today under an earlier stamp.
+# No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
+# 26→27 handler makes the System-less pass. From 28 on, every later handler runs on this real 27 document as well.
 @titled("object-library#workspace-library: a library document of an earlier major version loads upgraded, "
         "alone and from a workspace file [survives-upgrades]")
 def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
+    with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:
+        document = {**json.load(file), "efootprint_version": "26.0.0"}
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
-    library = ObjectLibrary([system.servers[0]])
-    earlier_version = f"{int(efootprint.__version__.split('.')[0]) - 1}.0.0"
-    previous_major = int(earlier_version.split(".")[0])
+    workspace_dict = {**workspace_to_json([system]), "object_library": document}
     upgraded_documents = []
-    handler = VERSION_UPGRADE_HANDLERS[previous_major]
+    handler = VERSION_UPGRADE_HANDLERS[26]
 
-    def recording_handler(document, efootprint_classes_dict=None):
-        upgraded_documents.append(document)
-        return handler(document, efootprint_classes_dict)
+    def recording_handler(upgraded_document, efootprint_classes_dict=None):
+        upgraded_documents.append(upgraded_document)
+        return handler(upgraded_document, efootprint_classes_dict)
 
-    monkeypatch.setitem(VERSION_UPGRADE_HANDLERS, previous_major, recording_handler)
-    alone = {**object_library_to_json(library), "efootprint_version": earlier_version}
-    workspace_dict = workspace_to_json([system], object_library=library)
-    workspace_dict["object_library"]["efootprint_version"] = earlier_version
+    monkeypatch.setitem(VERSION_UPGRADE_HANDLERS, 26, recording_handler)
 
-    for document in (alone, workspace_dict["object_library"]):
-        assert load_object_library(document).entries == library.entries
+    for library_document in (document, workspace_dict["object_library"]):
+        assert load_object_library(library_document).entries == {
+            "Application server": "Server", "Checkout kiosk": "EdgeComputer", "Inference server": "GPUServer"}
     assert len(upgraded_documents) == 2
-    assert all("System" not in document for document in upgraded_documents)
+    assert all("System" not in upgraded_document for upgraded_document in upgraded_documents)
