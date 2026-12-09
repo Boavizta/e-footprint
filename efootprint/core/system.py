@@ -62,7 +62,9 @@ class System(ModelingObject):
                 narrate("An object already owned by another system is refused: **a second system cannot reuse the first system's live objects**.", lambda: {"object": mod_obj.name, "existing_system": mod_obj_systems[0].name, "new_system": self.name})
                 raise PermissionError(f"{mod_obj.name} is already linked to {mod_obj_systems[0].name}, so it is "
                                       f"impossible to link it to {self.name}. "
-                                      "Use duplicate_system to create an independent copy of the existing system.")
+                                      "Use duplicate_system to create an independent copy of the existing system, "
+                                      "or an ObjectLibrary (efootprint.api_utils.object_library) to reuse a server "
+                                      "or an edge device across models.")
             if len(mod_obj_systems) > 1:
                 raise ValueError(f"{mod_obj.name} is linked to 2 systems, this should never happen, please report an"
                                  f" e-footprint bug at https://github.com/Boavizta/e-footprint/issues")
