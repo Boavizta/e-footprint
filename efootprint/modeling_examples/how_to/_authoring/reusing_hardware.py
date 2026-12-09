@@ -44,8 +44,8 @@ print(library.entries)
 # %% [markdown]
 # ## Make the hardware of two models
 #
-# Each model gets its own server from the library's entry. The models below are two small web services, a shop
-# and a blog, built the same way around the server they are given.
+# Each model gets its own server from the library's entry, under a name given to `make`. The models below are two
+# small web services, a shop and a blog, built the same way around the server they are given.
 
 # %%
 from efootprint.builders.timeseries import ExplainableHourlyQuantitiesFromFormInputs
@@ -74,8 +74,8 @@ def web_service(name, server, yearly_visits):
     return System(name, [usage_pattern], edge_usage_patterns=[])
 
 
-shop_server = library.make("Reference web server")
-blog_server = library.make("Reference web server")
+shop_server = library.make("Reference web server", name="Shop server")
+blog_server = library.make("Reference web server", name="Blog server")
 shop = web_service("Shop", shop_server, yearly_visits=1_000_000)
 blog = web_service("Blog", blog_server, yearly_visits=100_000)
 
@@ -96,7 +96,8 @@ print("Blog footprint after the edit:", blog.total_footprint.sum().display_quant
 
 # %% [markdown]
 # An entry comes with its parts: the gateway made from the library has its own copy of the entry's storage, and is
-# used in an edge model like any [EdgeComputer](EdgeComputer.md).
+# used in an edge model like any [EdgeComputer](EdgeComputer.md). Made without a name, it takes the entry's name;
+# its parts always keep the names they have in the entry.
 
 # %%
 site_gateway = library.make("Reference gateway")

@@ -119,6 +119,21 @@ def test_two_servers_made_from_one_entry_share_a_model():
     assert {server.id for server in loaded.servers} == {first.id, second.id}
 
 
+# Catches a name set after the id is drawn: under the name-as-id convention the id would keep the entry's name.
+@titled("object-library#library: `ObjectLibrary.make` under a name of its own gives that name and an id derived "
+        "from it")
+def test_a_server_made_under_a_name_of_its_own():
+    server = Server.from_defaults("Reference server", storage=Storage.from_defaults("Reference storage"))
+    library = ObjectLibrary([server])
+
+    made = library.make("Reference server", name="Shop server")
+
+    assert made.name == "Shop server"
+    assert made.id.startswith("Shop-server-")
+    assert made.storage.name == "Reference storage"
+    assert library.entries == {"Reference server": "Server"}
+
+
 @titled("object-library#entry-copy: an edge device in use is copied with its components, without the group "
         "that deploys it")
 def test_an_edge_device_in_use_is_copied_without_its_group():

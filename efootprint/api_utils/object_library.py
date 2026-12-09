@@ -45,22 +45,27 @@ class ObjectLibrary:
         if modeling_object.name in self._entries:
             raise ValueError(f"The library already has an entry named {modeling_object.name!r}.")
 
-    def make(self, name: str) -> ModelingObject:
-        """A new copy of the entry of that name, with its parts, ready to be used in a model."""
+    def make(self, entry_name: str, name: str | None = None) -> ModelingObject:
+        """A new copy of the entry named ``entry_name``, with its parts, ready to be used in a model. It takes
+        ``name`` when given, the entry's name otherwise; its parts keep the names they have in the entry."""
         built("object-library#library:make")
         narrate.planned("hardware-library:make", "The entry is copied again for the other model, under ids of its "
                         "own: **two servers made from one entry can share a model**, since an object's hash is its "
                         "id, and the entry stays as it was.")
-        return _copied_entry(self._entries[name])
+        return _copied_entry(self._entries[entry_name], name)
 
 
-def _copied_entry(modeling_object: ModelingObject) -> ModelingObject:
-    """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id."""
+def _copied_entry(modeling_object: ModelingObject, name: str | None = None) -> ModelingObject:
+    """A new object with the inputs of ``modeling_object`` and of what its inputs reach, each under a fresh id. The
+    copy takes ``name`` when given, before its id is drawn, so that the id derives from it."""
     built("object-library#entry-copy:copy")
     narrate.planned("hardware-library:copy", "The copy is an inputs-only document of the object and what its inputs "
                     "reach, each object renamed by `with_fresh_ids`, then loaded by `load_system_document`: **each "
                     "value keeps its source, confidence and comment, and no computed value travels**.")
-    document, new_ids = with_fresh_ids(inputs_only_document([modeling_object]))
+    document = inputs_only_document([modeling_object])
+    if name is not None:
+        document[modeling_object.class_as_simple_str][modeling_object.id]["name"] = name
+    document, new_ids = with_fresh_ids(document)
     _, flat_obj_dict, _ = load_system_document(document)
     return flat_obj_dict[new_ids[modeling_object.id]]
 
