@@ -36,7 +36,12 @@
    library a workspace file, under `object_library` beside `models`, and none in a single-system
    file. The published how-to teaches that shape. Either the interface's spec is amended, or
    `#workspace-library` and the guide's last section are.
-   Verdict:
+   Verdict: **a library sits inside its model's document**, under `object_library`, in a
+   single-system file and in each model of a workspace file alike, and nothing sits beside
+   `models`. A library given once to `workspace_to_json` is written into every model, so a script
+   never duplicates it by hand. `#workspace-library` and the guide's last section are amended
+   before the next release, by e-footprint's plan of `object-library-picking`. The interface's
+   spec stands.
 
 ## Post-run operations
 
