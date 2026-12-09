@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/)
 
 ### Changed
 
-- `efootprint.api_utils.system_to_json.systems_to_json` is renamed `workspace_to_json`, with the same arguments: it saves several systems to one workspace file, in the order given, the first being the reference. `efootprint.api_utils.json_to_system.load_systems` keeps its name and reads the workspace file's `models` key as before.
+- `efootprint.api_utils.system_to_json.systems_to_json` is renamed `workspace_to_json`, with the same arguments: it saves several systems to one workspace file, in the order given, the first being the reference. `efootprint.api_utils.json_to_system.load_systems` keeps its name and reads the workspace file's `models` key as before; its parameter is renamed `workspace_dict`.
 
 ## [V27.3.0] - 2026-12-07
 
