@@ -98,8 +98,13 @@ def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=
 def load_object_library(document: dict) -> ObjectLibrary:
     """The library of a library document, upgraded through the system upgrade handlers when of an earlier version.
     Its entries are the servers and edge devices the load builds, kept under the document's ids and not copied
-    again: nothing else holds them, and a library saved back is the document it was loaded from."""
+    again: nothing else holds them, and a library saved back is the document it was loaded from. A document that
+    holds a System is a model's file and is refused: its hardware would stay part of the model the load builds."""
     built("object-library#library-file:load")
+    if "System" in document:
+        raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
+                         "model's hardware in a library, load the model with load_system and give its servers or "
+                         "edge devices to ObjectLibrary.add, which keeps a copy of each.")
     _, flat_obj_dict, _ = load_system_document(document)
     library = ObjectLibrary()
     for modeling_object in flat_obj_dict.values():

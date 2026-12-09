@@ -188,6 +188,15 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
     assert json.dumps(saved_again, indent=4) == saved_text
 
 
+# Catches entries that are part of a model: a load keeps what it builds, and a model's file builds its servers in use.
+@titled("object-library#library-file: `load_object_library` refuses a model's file, a document that holds a System")
+def test_a_models_file_is_refused():
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+
+    with pytest.raises(ValueError, match="model's file.*ObjectLibrary.add"):
+        load_object_library(system_to_json(system))
+
+
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
 # 26→27 handler makes the System-less pass. From 28 on, every later handler runs on this real 27 document as well.
