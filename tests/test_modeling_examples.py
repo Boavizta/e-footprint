@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+import efootprint
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.contextual_modeling_object_attribute import ContextualModelingObjectAttribute
 from efootprint.abstract_modeling_classes.explainable_hourly_quantities import ExplainableHourlyQuantities
@@ -204,6 +205,15 @@ def test_introductory_example_loads_via_json_to_system(example: IntroductoryExam
 @_introductory_example_params
 def test_introductory_example_input_timeseries_are_editable_builders(example: IntroductoryExample):
     _assert_input_timeseries_are_editable_builders(load_introductory_example_system(example.id), example.id)
+
+
+@pytest.mark.parametrize("example", (*INTRODUCTORY_EXAMPLES, *HOW_TO_EXAMPLES), ids=lambda t: t.id)
+def test_packaged_example_is_saved_at_the_current_version(example):
+    with open(example.json_path) as f:
+        saved_version = json.load(f)["efootprint_version"]
+    assert saved_version == efootprint.__version__, (
+        f"{example.json_path.name} is saved at {saved_version}. A release writes its version to every packaged "
+        "example with `python scripts/bump_version.py <x.y.z>`.")
 
 
 # Build and install an artifact in isolation; block notebook tooling and networking while listing entries and reading their packaged content.

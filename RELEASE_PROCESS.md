@@ -4,9 +4,15 @@
 
 `feature-implement` writes each feature's entry into `## [Unreleased]` as it ships, so by release time the section should already hold everything notable. Rename it to `## [Vx.y.z] - <today's date>` and start a fresh empty `## [Unreleased]` above it. Only author new entries from scratch if something shipped without going through `feature-implement` (e.g. a standalone `task-implement` run whose CHANGELOG entry is missing) — check the merged commits since the last release tag to be sure nothing is missing.
 
-## Update e-footprint version in [pyproject.toml](pyproject.toml) and [version.py](efootprint/version.py) to match
+## Write the new e-footprint version
 
-You might need to update the version in the reference integration test json files as well.
+```shell
+python scripts/bump_version.py x.y.z
+```
+
+The script writes the version to [pyproject.toml](pyproject.toml) and [version.py](efootprint/version.py), and to every
+tracked document saved at the current version: the reference documents of the integration tests and the packaged
+modeling examples. The test suite fails on any of them left at another version.
 
 ## Refresh the bundled Boavizta cloud-instance snapshot
 

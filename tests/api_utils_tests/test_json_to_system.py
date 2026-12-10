@@ -3,6 +3,7 @@ import os.path
 from copy import deepcopy
 from unittest.mock import patch
 
+import efootprint
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system_document, compute_classes_generation_order
 from efootprint.api_utils.system_to_json import system_to_json
@@ -84,7 +85,7 @@ class TestJsonToSystem(IntegrationTestBaseClass):
             resolution=SourceObject("1080p (1920 x 1080)", source=Sources.USER_DATA,
                                     confidence="high", comment="Keep authored choice"))
         snapshot = system_to_json(job, save_computed_state=False)
-        self.assertEqual("27.3.0", snapshot["efootprint_version"])
+        self.assertEqual(efootprint.__version__, snapshot["efootprint_version"])
         with patch.dict("efootprint.api_utils.version_upgrade_handlers.VERSION_UPGRADE_HANDLERS",
                         {25: lambda *_: self.fail("Current files must skip the historical handler")}):
             _, loaded, upgraded = load_system_document(snapshot)
