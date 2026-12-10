@@ -212,8 +212,8 @@ def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
 # 26→27 handler makes the System-less pass. From 28 on, every later handler runs on this real 27 document as well.
-@titled("a library document of an earlier major version loads upgraded, "
-        "alone and from a workspace file")
+@titled("object-library-picking#library-load: a library document of an earlier major version loads upgraded, "
+        "alone and from a model's document")
 def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
     with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:
         document = {**json.load(file), "efootprint_version": "26.0.0"}
