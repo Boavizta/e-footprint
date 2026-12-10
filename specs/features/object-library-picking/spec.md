@@ -11,12 +11,14 @@ A workspace file carries one library beside its systems, and a single-system fil
 - A system's document can carry a library: a single-system file holds its model's library, and a workspace file holds one in each model that has one. Nothing sits beside the models any longer.
 - A library given once for a whole workspace file is written into every model, so a script that uses one library across a comparison never copies it by hand. Models can also be given different libraries, or none.
 - A model's library is read back from that model's document, in a single-system file and in a workspace file alike.
+- A library load takes the library a single-system file carries.
 - The how-to on reusing hardware across models teaches where a library sits and how to read it back.
 
 ## Behavioral requirements
 
 - **library-outside-the-model** Loading a model from a document that carries a library builds none of the library's entries into the model.
-- **model-files-refused** Loading a library from a workspace file is refused, as from a single-system file, with an error a caller tells apart from a damaged file: it says the file holds models, not a library. Today a workspace file gives an empty library in silence.
+- **model-file-gives-its-library** Loading a library from a single-system file gives the library the file carries. A file that carries none is refused, saying so, and the error still points to `load_system` and `ObjectLibrary.add` for making entries of a model's hardware.
+- **workspace-files-refused** Loading a library from a workspace file is refused, with an error a caller tells apart from a damaged file: it says the file holds several models, not a library. Today a workspace file gives an empty library in silence.
 
 ## Not doing
 
