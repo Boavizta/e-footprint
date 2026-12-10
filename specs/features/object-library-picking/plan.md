@@ -40,3 +40,7 @@ it, each read back from a model's document.
 
 The guide teaches the shape the interface reads and writes. It runs with the suite and is published, so it is
 written once the API it shows stands.
+
+## Delivery
+
+- **library-in-its-model** #library-load #model-document-library #workspace-libraries #guide — #library-load first, its tests building a model's document by hand. The other three make one commit: the narrative case and the guide read the workspace's library from beside the models, so none holds alone.

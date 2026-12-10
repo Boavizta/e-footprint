@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from comprehension_harness.python.declare import titled
+from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system, load_systems
@@ -22,6 +22,14 @@ def test_workspace_to_json_writes_the_file_it_is_given(tmp_path):
 
     assert workspace_dict == {"models": [system_to_json(system)]}
     assert json.loads(output_filepath.read_text()) == workspace_dict
+
+
+# Catches a list written as one library, a model left without the library given once, or a library written beside the
+# models: the narrative writes one system with one library, which tells none of these apart.
+@planned_test("object-library-picking#workspace-libraries: `workspace_to_json` writes one library into every model's "
+              "document, and from a list a library or none to each, in order")
+def test_libraries_are_written_into_each_model():
+    pass
 
 
 @titled("`workspace_to_json` refuses two systems sharing a System id, naming the id "
