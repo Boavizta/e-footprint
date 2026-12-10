@@ -7,7 +7,11 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import built, narrate
+from efootprint.narrate import built, narrate, planned
+
+
+# @planned object-library-picking#library-load NotALibraryError, a ValueError, is raised for a document that holds
+# models but no library, so a caller tells it apart from a damaged file.
 
 
 class ObjectLibrary:
@@ -115,6 +119,12 @@ def load_object_library(document: dict) -> ObjectLibrary:
     """The library of a library document, of this version or an earlier one. A document that holds a System is a
     model's file and is refused: its hardware would stay part of the model the load builds."""
     built("object-library#library-file:load")
+    planned("object-library-picking#library-load:workspace-refused",
+            "A document with models, a workspace file, is refused with NotALibraryError, saying it holds several "
+            "models and that each model's document carries its library.")
+    planned("object-library-picking#library-load:from-model",
+            "A document with a System gives the library under its object_library key; one without is refused with "
+            "NotALibraryError, still naming load_system and ObjectLibrary.add.")
     if "System" in document:
         raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
                          "model's hardware in a library, load the model with load_system and give its servers or "

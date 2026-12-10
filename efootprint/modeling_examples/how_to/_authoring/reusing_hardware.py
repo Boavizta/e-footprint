@@ -123,6 +123,9 @@ object_library_to_json(library, output_filepath=str(output_dir / "hardware_libra
 reloaded_library = load_object_library(json.loads((output_dir / "hardware_library.json").read_text()))
 print(reloaded_library.entries)
 
+# @planned object-library-picking#guide The last section writes a model with its library, then a workspace carrying
+# it in every model, each read back by load_object_library.
+
 # %% [markdown]
 # ## Save the library with the models in a workspace file
 #

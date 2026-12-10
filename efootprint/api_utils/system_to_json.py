@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import built, event, narrate
+from efootprint.narrate import built, event, narrate, planned
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -264,6 +264,10 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
             "recomputes.", lambda: {"candidate sources": len(sources_by_id)})
     output_dict = with_sources_block(output_dict, sources_by_id)
 
+    planned("object-library-picking#model-document-library:write",
+            "A new object_library parameter, when given, is written under the object_library key, as "
+            "object_library_to_json writes it: the library narrative's beside-models step moves here.")
+
     if save_computed_state:
         output_dict[CALCULATION_GRAPH_KEY] = calculation_graph_section(collected_objects)
 
@@ -307,6 +311,9 @@ def workspace_to_json(systems, output_filepath=None, object_library=None):
                              f"System id.")
         seen_system_ids.add(system.id)
     built("object-library#workspace-rename:writer")
+    planned("object-library-picking#workspace-libraries:every-model",
+            "object_library, one library or a list of a library or None a system, goes to each system_to_json; "
+            "nothing is written beside models.")
     workspace_dict = {"models": [system_to_json(system) for system in systems]}
     if object_library is not None:
         built("object-library#workspace-library:write")

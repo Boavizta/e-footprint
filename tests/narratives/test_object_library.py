@@ -21,6 +21,9 @@ class TestObjectLibrary:
     into another model. Hardware enters and leaves a library by copy, so the library and the models share no
     object."""
 
+    # @planned object-library-picking#model-document-library The reference case reads its library from the workspace
+    # file's model, and the beside-models step becomes system_to_json's, reworded.
+
     @canonical(steps=("hardware-library:add", "hardware-library:copy", "hardware-library:beside-models",
                       "hardware-library:save", "hardware-library:load", "hardware-library:make"))
     @titled("object-library#library-narrative: a server reused in another model through a workspace file's "

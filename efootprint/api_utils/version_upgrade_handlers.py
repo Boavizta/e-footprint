@@ -891,6 +891,9 @@ def upgrade_version_26_to_27(system_dict, efootprint_classes_dict=None):
     return system_dict
 
 
+# @planned object-library-picking#model-document-library The comment below adds: a model's document carries its
+# library under object_library, a key naming no class, which handlers leave to load_object_library.
+
 # A library document (object_library.py) goes through these handlers too: from version 27 on, a handler skips any
 # class block, System included, that the document lacks.
 VERSION_UPGRADE_HANDLERS = {

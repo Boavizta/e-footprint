@@ -3,7 +3,7 @@ import os.path
 
 import efootprint
 import pytest
-from comprehension_harness.python.declare import titled
+from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.object_library import (
@@ -175,6 +175,29 @@ def test_a_models_file_is_refused():
     with pytest.raises(ValueError, match="model's file.*ObjectLibrary.add"):
         load_object_library(system_to_json(system))
 
+
+# The case above, given also a model's file written with a library, and retitled: no case is added.
+@planned_test("object-library-picking#library-load: `load_object_library` gives the library a single-system file "
+              "carries, and refuses one carrying none, naming `load_system` and `ObjectLibrary.add` "
+              "[model-file-gives-its-library]")
+def test_a_models_file_gives_the_library_it_carries():
+    pass
+
+
+@planned_test("object-library-picking#library-load: `load_object_library` refuses a workspace file with an error of "
+              "its own kind, saying it holds several models, not a library [workspace-files-refused]")
+def test_a_workspace_file_is_refused():
+    pass
+
+
+@planned_test("object-library-picking#model-document-library: a model loaded from a document that carries a library "
+              "builds none of the library's entries [library-outside-the-model]")
+def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
+    pass
+
+
+# @planned object-library-picking#library-load The workspace leg below reads the library from a model's document of the
+# workspace file, no longer from beside the models.
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
