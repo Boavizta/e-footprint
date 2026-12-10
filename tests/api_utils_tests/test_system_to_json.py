@@ -29,7 +29,7 @@ def test_workspace_to_json_writes_the_file_it_is_given(tmp_path):
 
 # Catches a list written as one library, a model left without the library given once, or a library written beside the
 # models: the narrative writes one system with one library, which tells none of these apart.
-@titled("object-library-picking#workspace-libraries: `workspace_to_json` writes one library into every model's "
+@titled("`workspace_to_json` writes one library into every model's "
         "document, and from a list a library or none to each, in order")
 def test_libraries_are_written_into_each_model():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()

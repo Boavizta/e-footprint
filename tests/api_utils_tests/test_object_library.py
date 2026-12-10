@@ -169,9 +169,9 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
 
 
 # Catches entries that are part of a model: a load keeps what it builds, and a model's file builds its servers in use.
-@titled("object-library-picking#library-load: `load_object_library` gives the library a single-system file "
+@titled("`load_object_library` gives the library a single-system file "
         "carries, and refuses one carrying none, naming `load_system` and `ObjectLibrary.add` "
-        "[model-file-gives-its-library]")
+        "")
 def test_a_models_file_gives_the_library_it_carries():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
     library = ObjectLibrary([GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU storage"))])
@@ -184,8 +184,8 @@ def test_a_models_file_gives_the_library_it_carries():
         load_object_library(system_to_json(system))
 
 
-@titled("object-library-picking#library-load: `load_object_library` refuses a workspace file with an error of "
-        "its own kind, saying it holds several models, not a library [workspace-files-refused]")
+@titled("`load_object_library` refuses a workspace file with an error of "
+        "its own kind, saying it holds several models, not a library")
 def test_a_workspace_file_is_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
 
@@ -195,8 +195,8 @@ def test_a_workspace_file_is_refused():
 
 
 # Catches a later loader that builds every block it meets: the library's entries would join the model it loads.
-@titled("object-library-picking#model-document-library: a model loaded from a document that carries a library "
-        "builds none of the library's entries [library-outside-the-model]")
+@titled("a model loaded from a document that carries a library "
+        "builds none of the library's entries")
 def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
     library = ObjectLibrary([GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU storage"))])
@@ -212,7 +212,7 @@ def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
 # 26→27 handler makes the System-less pass. From 28 on, every later handler runs on this real 27 document as well.
-@titled("object-library-picking#library-load: a library document of an earlier major version loads upgraded, "
+@titled("a library document of an earlier major version loads upgraded, "
         "alone and from a model's document")
 def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
     with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:

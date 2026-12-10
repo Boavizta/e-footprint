@@ -7,7 +7,7 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import built, narrate
+from efootprint.narrate import narrate
 
 
 class NotALibraryError(ValueError):
@@ -113,12 +113,10 @@ def load_object_library(document: dict) -> ObjectLibrary:
     under its ``object_library`` key. A model's own hardware never becomes an entry: it would stay part of the model
     the load builds. A workspace file is refused, since each of its models' documents carries its own library."""
     if "models" in document:
-        built("object-library-picking#library-load:workspace-refused")
         raise NotALibraryError("This document is a workspace file: it holds several models, not a library. Each "
                                "model's document carries its own library: give load_object_library one of the "
                                "documents under the models key.")
     if "System" in document:
-        built("object-library-picking#library-load:from-model")
         if "object_library" not in document:
             raise NotALibraryError(
                 "This document is a model's file that carries no library. To put a model's hardware in a library, "

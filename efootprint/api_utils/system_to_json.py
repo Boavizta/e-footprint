@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import built, event, narrate
+from efootprint.narrate import event, narrate
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -267,7 +267,6 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
     output_dict = with_sources_block(output_dict, sources_by_id)
 
     if object_library is not None:
-        built("object-library-picking#model-document-library:write")
         narrate("The library is written under the object_library key of the model's document, a key that names no "
                 "class: **a library belongs to no model**, so loading the model leaves it, and the library keeps a "
                 "version stamp of its own.", step="hardware-library:in-model-document")
@@ -316,7 +315,6 @@ def workspace_to_json(systems, output_filepath=None, object_library=None):
                              f"id. Make the variant with duplicate_system(reference), which gives the copy its own "
                              f"System id.")
         seen_system_ids.add(system.id)
-    built("object-library-picking#workspace-libraries:every-model")
     libraries = object_library if isinstance(object_library, list) else [object_library] * len(systems)
     workspace_dict = {"models": [system_to_json(system, object_library=library)
                                  for system, library in zip(systems, libraries, strict=True)]}
