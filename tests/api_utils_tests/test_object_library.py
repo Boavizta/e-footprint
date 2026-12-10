@@ -3,9 +3,10 @@ import os.path
 
 import efootprint
 import pytest
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
+from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.object_library import (
     NotALibraryError, ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
 from efootprint.api_utils.system_to_json import (
@@ -192,10 +193,19 @@ def test_a_workspace_file_is_refused():
         load_object_library(workspace_to_json([system]))
 
 
-@planned_test("object-library-picking#model-document-library: a model loaded from a document that carries a library "
-              "builds none of the library's entries [library-outside-the-model]")
+# Catches a later loader that builds every block it meets: the library's entries would join the model it loads.
+@titled("object-library-picking#model-document-library: a model loaded from a document that carries a library "
+        "builds none of the library's entries [library-outside-the-model]")
 def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary([GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU storage"))])
+    library_ids = {entry.id for entry in library._entries.values()} | {
+        entry.storage.id for entry in library._entries.values()}
+
+    _, flat_obj_dict, _ = load_system_document(system_to_json(system, object_library=library))
+
+    assert flat_obj_dict.keys() == load_system_document(system_to_json(system))[1].keys()
+    assert not library_ids & flat_obj_dict.keys()
 
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.

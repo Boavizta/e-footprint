@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import event, narrate, planned
+from efootprint.narrate import built, event, narrate
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -236,14 +236,16 @@ def with_sources_block(document, sources_by_id) -> dict:
             **{key: value for key, value in document.items() if key != "efootprint_version"}}
 
 
-def system_to_json(input_system, output_filepath=None, indent=4, save_computed_state=True):
+def system_to_json(input_system, output_filepath=None, indent=4, save_computed_state=True, object_library=None):
     """Serialize a system under the minimal persistence contract: every object's inputs, the cached
     values of serialize-flagged slots (with their formulas), and the values-free calculation graph.
     Its output is the supported input to ``load_system_document``; arbitrary externally authored or untrusted
     JSON is outside the serialization contract.
 
     ``save_computed_state=False`` writes a pure inputs-only file (no stored values, no calculation
-    graph) — for lean committed files and from-scratch rebuilds."""
+    graph) — for lean committed files and from-scratch rebuilds. An ``object_library``, when given, is written
+    under the ``object_library`` key, as ``object_library_to_json`` writes it: a key naming no class, which a load
+    of the model passes over and ``load_object_library`` reads."""
     event("A system is saved to its JSON form.", lambda: {"system": input_system.id})
     narrate("The document is stamped with the library's `efootprint` version: **a later load compares it with "
             "its own to decide whether the saved values can be trusted**.",
@@ -264,9 +266,14 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
             "recomputes.", lambda: {"candidate sources": len(sources_by_id)})
     output_dict = with_sources_block(output_dict, sources_by_id)
 
-    planned("object-library-picking#model-document-library:write",
-            "A new object_library parameter, when given, is written under the object_library key, as "
-            "object_library_to_json writes it: the library narrative's beside-models step moves here.")
+    if object_library is not None:
+        built("object-library-picking#model-document-library:write")
+        narrate("The library is written under the object_library key of the model's document, a key that names no "
+                "class: **a library belongs to no model**, so loading the model leaves it, and the library keeps a "
+                "version stamp of its own.", step="hardware-library:beside-models")
+        # Imported here: object_library.py builds on this module.
+        from efootprint.api_utils.object_library import object_library_to_json
+        output_dict["object_library"] = object_library_to_json(object_library)
 
     if save_computed_state:
         output_dict[CALCULATION_GRAPH_KEY] = calculation_graph_section(collected_objects)
@@ -295,9 +302,9 @@ def inputs_only_document(roots) -> dict:
 
 def workspace_to_json(systems, output_filepath=None, object_library=None):
     """Writes ``systems`` in order, the first being the reference, as a workspace file: a dict whose ``models``
-    key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused. An
-    ``object_library``, when given, is written beside the models under the ``object_library`` key, as
-    ``object_library_to_json`` writes it; ``load_object_library`` reads it back from there."""
+    key lists each system's ``system_to_json`` document. Two systems sharing a System id are refused.
+    ``object_library`` is one library, written into every model's document, or a list holding a library or None for
+    each system, in the systems' order."""
     narrate("The systems are written in order, the first the reference, each as its own `system_to_json` save: "
             "**a System id shared by two systems is refused, never renamed**, since the System id is what tells the "
             "reference from its variant once the file is loaded.",
@@ -309,17 +316,10 @@ def workspace_to_json(systems, output_filepath=None, object_library=None):
                              f"id. Make the variant with duplicate_system(reference), which gives the copy its own "
                              f"System id.")
         seen_system_ids.add(system.id)
-    planned("object-library-picking#workspace-libraries:every-model",
-            "object_library, one library or a list of a library or None a system, goes to each system_to_json; "
-            "nothing is written beside models.")
-    workspace_dict = {"models": [system_to_json(system) for system in systems]}
-    if object_library is not None:
-        narrate("The library is written under the object_library key, beside the models and in none of them: **a "
-                "library belongs to no model**, and loading the models leaves it.",
-                step="hardware-library:beside-models")
-        # Imported here: object_library.py builds on this module.
-        from efootprint.api_utils.object_library import object_library_to_json
-        workspace_dict["object_library"] = object_library_to_json(object_library)
+    built("object-library-picking#workspace-libraries:every-model")
+    libraries = object_library if isinstance(object_library, list) else [object_library] * len(systems)
+    workspace_dict = {"models": [system_to_json(system, object_library=library)
+                                 for system, library in zip(systems, libraries, strict=True)]}
     if output_filepath is not None:
         with open(output_filepath, "w") as file:
             file.write(json.dumps(workspace_dict, indent=4))

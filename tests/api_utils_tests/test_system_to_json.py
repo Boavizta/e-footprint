@@ -2,13 +2,16 @@ import json
 
 import pytest
 
-from comprehension_harness.python.declare import planned_test, titled
+from comprehension_harness.python.declare import titled
 from efootprint.abstract_modeling_classes.reactive_core import computed_slots
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system, load_systems
+from efootprint.api_utils.object_library import ObjectLibrary, object_library_to_json
 from efootprint.api_utils.system_to_json import system_to_json, workspace_to_json
 from efootprint.comparison.duplication import duplicate_system
 from efootprint.constants.units import u
+from efootprint.core.hardware.gpu_server import GPUServer
+from efootprint.core.hardware.storage import Storage
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 
@@ -26,10 +29,21 @@ def test_workspace_to_json_writes_the_file_it_is_given(tmp_path):
 
 # Catches a list written as one library, a model left without the library given once, or a library written beside the
 # models: the narrative writes one system with one library, which tells none of these apart.
-@planned_test("object-library-picking#workspace-libraries: `workspace_to_json` writes one library into every model's "
-              "document, and from a list a library or none to each, in order")
+@titled("object-library-picking#workspace-libraries: `workspace_to_json` writes one library into every model's "
+        "document, and from a list a library or none to each, in order")
 def test_libraries_are_written_into_each_model():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    systems = [system, duplicate_system(system), duplicate_system(system)]
+    library = ObjectLibrary([system.servers[0]])
+    other_library = ObjectLibrary([GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU storage"))])
+
+    one_library = workspace_to_json(systems, object_library=library)
+    listed_libraries = workspace_to_json(systems, object_library=[other_library, None, library])
+
+    assert one_library == {"models": [system_to_json(item, object_library=library) for item in systems]}
+    assert [model.get("object_library") for model in listed_libraries["models"]] == [
+        object_library_to_json(other_library), None, object_library_to_json(library)]
+    assert set(listed_libraries) == {"models"}
 
 
 @titled("`workspace_to_json` refuses two systems sharing a System id, naming the id "

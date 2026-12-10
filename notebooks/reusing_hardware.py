@@ -116,17 +116,31 @@ object_library_to_json(library, output_filepath=str(output_dir / "hardware_libra
 reloaded_library = load_object_library(json.loads((output_dir / "hardware_library.json").read_text()))
 print(reloaded_library.entries)
 
-# @planned object-library-picking#guide The last section writes a model with its library, then a workspace carrying
-# it in every model, each read back by load_object_library.
+# %% [markdown]
+# ## Save the library with a model
+#
+# `system_to_json` takes the library as `object_library` and writes it into the model's file, under the
+# `object_library` key. Loading the model leaves the library out of it; `load_object_library` reads the library
+# from the model's file.
+
+# %%
+from efootprint.api_utils.system_to_json import system_to_json
+
+system_to_json(shop, output_filepath=str(output_dir / "shop.json"), object_library=library)
+
+shop_library = load_object_library(json.loads((output_dir / "shop.json").read_text()))
+print("Shop's library:", shop_library.entries)
 
 # %% [markdown]
 # ## Save the library with the models in a workspace file
 #
-# `workspace_to_json` writes several models to one workspace file, the first being the reference. Pass
-# `object_library` to write the library in the same file, beside the models.
+# `workspace_to_json` writes several models to one workspace file, the first being the reference. Pass one
+# `object_library` to write it into every model's document, or a list holding a library or `None` for each model,
+# in the models' order.
 #
-# `load_systems` gives back the models alone; `load_object_library` reads the library from the file's
-# `object_library` key.
+# `load_systems` gives back the models alone; `load_object_library` reads a model's library from its document
+# under the file's `models` key. Given the whole workspace file, it refuses it: the file holds several models, not
+# a library.
 
 # %%
 from efootprint.api_utils.json_to_system import load_systems
@@ -136,6 +150,6 @@ workspace_to_json([shop, blog], output_filepath=str(output_dir / "workspace.json
 
 workspace_dict = json.loads((output_dir / "workspace.json").read_text())
 reloaded_shop, reloaded_blog = load_systems(workspace_dict)
-workspace_library = load_object_library(workspace_dict["object_library"])
+blog_library = load_object_library(workspace_dict["models"][1])
 print("Reloaded models:", reloaded_shop.name, "and", reloaded_blog.name)
-print("Workspace library:", workspace_library.entries)
+print("Blog's library:", blog_library.entries)

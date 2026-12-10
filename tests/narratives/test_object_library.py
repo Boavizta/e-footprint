@@ -1,11 +1,11 @@
-"""The narrative of reference hardware kept in a library apart from any model, saved beside the models of a workspace
-file and made into another model."""
+"""The narrative of reference hardware kept in a library apart from any model, saved in a model's document of a
+workspace file and made into another model."""
 import json
 
 from comprehension_harness.python.declare import canonical, narrative, titled
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.json_to_system import load_system, load_systems
-from efootprint.api_utils.object_library import ObjectLibrary, load_object_library, object_library_to_json
+from efootprint.api_utils.object_library import ObjectLibrary, load_object_library
 from efootprint.api_utils.system_to_json import system_to_json, workspace_to_json
 from efootprint.constants.units import u
 from efootprint.narrate import event
@@ -20,9 +20,6 @@ class TestObjectLibrary:
     """A server of one model is added to a library, written with that model to a workspace file, loaded back and made
     into another model. Hardware enters and leaves a library by copy, so the library and the models share no
     object."""
-
-    # @planned object-library-picking#model-document-library The reference case reads its library from the workspace
-    # file's model, and the beside-models step becomes system_to_json's, reworded.
 
     @canonical(steps=("hardware-library:add", "hardware-library:copy", "hardware-library:beside-models",
                       "hardware-library:save", "hardware-library:load", "hardware-library:make"))
@@ -42,9 +39,9 @@ class TestObjectLibrary:
         workspace_dict = workspace_to_json([first_system], output_filepath=workspace_filepath,
                                            object_library=library)
 
-        event("The modeler loads the workspace file back: the library from its object_library key, then its models.")
+        event("The modeler loads the workspace file back: the library from its model's document, then its models.")
         saved = json.loads(workspace_filepath.read_text())
-        loaded_library = load_object_library(saved["object_library"])
+        loaded_library = load_object_library(saved["models"][0])
         loaded_systems = load_systems(saved)
 
         event("The modeler makes two servers from the entry for another model.")
@@ -55,8 +52,7 @@ class TestObjectLibrary:
         loaded_other_system = load_system(system_to_json(other_system))
         first_made.storage.data_storage_duration = SourceValue(7 * u.hours)
 
-        assert workspace_dict == {
-            "models": [system_to_json(first_system)], "object_library": object_library_to_json(library)}
+        assert workspace_dict == {"models": [system_to_json(first_system, object_library=library)]}
         assert saved == workspace_dict
         assert [loaded.id for loaded in loaded_systems] == [first_system.id]
         objects = [server, server.storage, entry, entry.storage, first_made, first_made.storage]
