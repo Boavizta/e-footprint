@@ -20,7 +20,7 @@ from a list; nothing sits beside the models any longer.
 A script using one library across a comparison gives it once. Written into each model, it is repeated in the file:
 the spec leaves a shared copy out. Refused: a second parameter for per-model libraries.
 
-To confirm: **`object_library` takes one library, written into every model, or a list holding a library or None for each system, in the systems' order.** The alternative is a dict from each system to its library: it names the systems again, and a model left out has none.
+Confirmed: **`object_library` takes one library, written into every model, or a list holding a library or None for each system, in the systems' order.**
 
 ## #library-load
 
@@ -31,7 +31,7 @@ A model's library is read from its own document in either file: a workspace file
 `load_object_library(document["models"][i])`, and no function is added. Refused: a load of every model's library
 from a workspace file at once, which would have to merge or list them.
 
-To confirm: **Both refusals raise NotALibraryError: the workspace file's, and the single-system file's that carries no library.** The spec asks an error of its own kind for the workspace file alone. A plain ValueError for the other would leave the interface unable to tell a model's file without a library from a damaged file, where its spec says where each belongs.
+Confirmed: **Both refusals raise NotALibraryError: the workspace file's, and the single-system file's that carries no library.**
 
 ## #guide
 
