@@ -5,7 +5,7 @@
 
 [project]
 name = "efootprint"
-version = "27.3.0"
+version = "27.4.0"
 description = "Digital service environmental footprint model"
 authors = [{name = "Vincent Villet for Publicis Sapient"}]
 readme = "README.md"
