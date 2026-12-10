@@ -12,18 +12,7 @@ The loader already ignores a key that names no class, so the library stays outsi
 loading; the planned test holds it against a later loader. The library keeps its own version stamp and upgrades
 through its own load. Refused: entries written into the model's class blocks, which the load would build.
 
-Changed: **The guide's published copy, `efootprint/modeling_examples/how_to/reusing_hardware.md`, and its generated
-notebooks change with it**, though no place names them. Both are generated from the guide's source, which `#guide`
-rewrites, and the stale-copy checks fail unless they are regenerated in the same commit. → code "reusing_hardware.md"; commit db739fa7
-
-Changed: **The narrative step `hardware-library:beside-models` is renamed `hardware-library:in-model-document`**, in
-`system_to_json` and in the reference case's steps. The library no longer sits beside the models, and the step id
-outlives the archive, which strips no narrative. → commit 069b2ee8
-
-To confirm: **The upgrade handlers keep leaving a model's `object_library` key alone by the comment above them alone:
-no handler today walks it, and none could meet it before version 27.** The alternative: the chain that runs the
-handlers sets the key aside and puts it back, about three lines and a test, so that a future handler written on the
-usual guard cannot walk the library's blocks as objects.
+Confirmed: **The upgrade handlers keep leaving a model's `object_library` key alone by the comment above them alone: no handler today walks it, and none could meet it before version 27.**
 
 Note: **The archive promotes the rule of the `object_library` key to `specs/architecture/persistence.html`.** Today
 only the comment above the upgrade handlers holds it.
@@ -51,15 +40,6 @@ A model's library is read from its own document in either file: a workspace file
 from a workspace file at once, which would have to merge or list them.
 
 Confirmed: **Both refusals raise NotALibraryError: the workspace file's, and the single-system file's that carries no library.**
-
-Changed: **The test "`load_object_library` refuses a model's file, a document that holds a System" is retitled into the
-planned test of a single-system file's library.** The plan's comment asked for this ("retitled: no case is added"), but
-no `@planned.remove` marked the old title, so the check reads a deletion. Nothing is lost: the refusal is the planned
-test's second assertion. → test "refuses a model's file, a document that holds a System"; commit 5dc85d12
-
-Changed: **The test "a library document of an earlier major version loads upgraded, alone and from a workspace file"
-is retitled "…alone and from a model's document", under this piece's tag.** As the plan's comment above it said, its
-second leg now reads the library from a model's document, and a workspace file is refused. → test "alone and from a model's document"; commit 5f9c65c6
 
 Note: **A model's file that carries a library is now read, not refused, and both refusals are `NotALibraryError`.**
 The interface's plan, which raises the refusal "of a model's file" again as `FileKindError`

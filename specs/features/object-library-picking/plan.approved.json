@@ -1,34 +1,8 @@
 {
   "feature": "object-library-picking",
-  "base": "2f930ce0c98cf2566c70a803902314423853a14d",
+  "base": "49f86ff7e0abef7c56ba54067f9f4426ed7b1112",
   "approvedOn": "2026-12-10",
   "units": [
-    {
-      "kind": "piece",
-      "name": "#model-document-library",
-      "facets": {
-        "statement": [
-          "`system_to_json` takes an optional library and writes it into the model's document under `object_library`; a load of the model passes that key over, so no entry joins the model."
-        ],
-        "reason": [
-          "The loader already ignores a key that names no class, so the library stays outside the model with no change to loading; the planned test holds it against a later loader. The library keeps its own version stamp and upgrades through its own load. Refused: entries written into the model's class blocks, which the load would build."
-        ],
-        "sites": [
-          "changed efootprint/api_utils/system_to_json.py in system_to_json — A new object_library parameter, when given, is written under the object_library key, as object_library_to_json writes it: the library narrative's beside-models step moves here."
-        ],
-        "comments": [
-          "changes efootprint/api_utils/version_upgrade_handlers.py — The comment below adds: a model's document carries its library under object_library, a key naming no class, which handlers leave to load_object_library.",
-          "changes tests/narratives/test_object_library.py — The reference case reads its library from the workspace file's model, and the beside-models step becomes system_to_json's, reworded."
-        ],
-        "tests": [
-          "unit tests/api_utils_tests/test_object_library.py — a model loaded from a document that carries a library builds none of the library's entries [library-outside-the-model]"
-        ],
-        "reproductions": [],
-        "helpers": [],
-        "question": [],
-        "notes": []
-      }
-    },
     {
       "kind": "piece",
       "name": "#workspace-libraries",
@@ -55,6 +29,36 @@
     },
     {
       "kind": "piece",
+      "name": "#model-document-library",
+      "facets": {
+        "statement": [
+          "`system_to_json` takes an optional library and writes it into the model's document under `object_library`; a load of the model passes that key over, so no entry joins the model."
+        ],
+        "reason": [
+          "The loader already ignores a key that names no class, so the library stays outside the model with no change to loading; the planned test holds it against a later loader. The library keeps its own version stamp and upgrades through its own load. Refused: entries written into the model's class blocks, which the load would build.",
+          "The upgrade handlers keep leaving a model's `object_library` key alone by the comment above them alone: no handler today walks it, and none could meet it before version 27."
+        ],
+        "sites": [
+          "changed efootprint/api_utils/system_to_json.py in system_to_json — A new object_library parameter, when given, is written under the object_library key, as object_library_to_json writes it: the library narrative's beside-models step moves here."
+        ],
+        "comments": [
+          "changes efootprint/api_utils/version_upgrade_handlers.py — The comment below adds: a model's document carries its library under object_library, a key naming no class, which handlers leave to load_object_library.",
+          "changes tests/narratives/test_object_library.py — The reference case reads its library from the workspace file's model, and the beside-models step becomes system_to_json's, reworded."
+        ],
+        "tests": [
+          "unit tests/api_utils_tests/test_object_library.py — a model loaded from a document that carries a library builds none of the library's entries [library-outside-the-model]"
+        ],
+        "reproductions": [],
+        "helpers": [],
+        "question": [],
+        "notes": [
+          "**The archive promotes the rule of the `object_library` key to `specs/architecture/persistence.html`.** Today only the comment above the upgrade handlers holds it.",
+          "**`efootprint/utils/merge_json_systems.py` drops a model's library** with every key that names no class, as its docstring says. The interface does not call it."
+        ]
+      }
+    },
+    {
+      "kind": "piece",
       "name": "#library-load",
       "facets": {
         "statement": [
@@ -74,12 +78,15 @@
         ],
         "tests": [
           "unit tests/api_utils_tests/test_object_library.py — `load_object_library` gives the library a single-system file carries, and refuses one carrying none, naming `load_system` and `ObjectLibrary.add` [model-file-gives-its-library]",
-          "unit tests/api_utils_tests/test_object_library.py — `load_object_library` refuses a workspace file with an error of its own kind, saying it holds several models, not a library [workspace-files-refused]"
+          "unit tests/api_utils_tests/test_object_library.py — `load_object_library` refuses a workspace file with an error of its own kind, saying it holds several models, not a library [workspace-files-refused]",
+          "unit tests/api_utils_tests/test_object_library.py — a library document of an earlier major version loads upgraded, alone and from a model's document"
         ],
         "reproductions": [],
         "helpers": [],
         "question": [],
-        "notes": []
+        "notes": [
+          "**A model's file that carries a library is now read, not refused, and both refusals are `NotALibraryError`.** The interface's plan, which raises the refusal \"of a model's file\" again as `FileKindError` (`model_builder/application/use_cases/object_library.py`), rests on the earlier behaviour."
+        ]
       }
     },
     {
@@ -135,16 +142,31 @@
         "steps": [
           "ObjectLibrary.add — The library keeps a copy of the server under its name, its storage included: **hardware enters a library by copy alone**, so an entry is never part of a model and no edit of the model reaches it.",
           "_copied_entry — The copy is an inputs-only document of the object and what its inputs reach, each object given a fresh id by `with_fresh_ids`, then loaded by `load_system_document`: **each value keeps its source, confidence and comment, and no computed value travels**.",
-          "workspace_to_json#1 — The systems are written in order, the first the reference, each as its own `system_to_json` save: **a System id shared by two systems is refused, never renamed**, since the System id is what tells the reference from its variant once the file is loaded.",
-          "workspace_to_json#2 — The library is written under the object_library key, beside the models and in none of them: **a library belongs to no model**, and loading the models leaves it.",
+          "workspace_to_json — The systems are written in order, the first the reference, each as its own `system_to_json` save: **a System id shared by two systems is refused, never renamed**, since the System id is what tells the reference from its variant once the file is loaded.",
+          "system_to_json#5 — The library is written under the object_library key of the model's document, a key that names no class: **a library belongs to no model**, so loading the model leaves it, and the library keeps a version stamp of its own.",
           "object_library_to_json — The library document is a system document without System: its entries' inputs in name order, stamped with the version. **An entry has no usage, so no computed value and no calculation graph is written.**",
-          "load_object_library — The document is loaded by `load_system_document`, upgraded by the system handlers when of an earlier version, and the servers and edge devices it builds become the entries under the document's ids: **copied no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
+          "load_object_library — The library document, or the one under a model's object_library key, is loaded by `load_system_document`, upgraded by the system handlers when of an earlier version, and the servers and edge devices it builds become the entries under the document's ids: **copied no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
           "ObjectLibrary.make — The entry is copied again for the other model, under ids of its own: **two servers made from one entry can share a model**, since an object's hash is its id, and the entry stays as it was."
         ]
       }
     }
   ],
   "landings": {
+    "workspace-libraries": [
+      {
+        "line": "changed efootprint/api_utils/system_to_json.py in workspace_to_json — object_library, one library or a list of a library or None a system, goes to each system_to_json; nothing is written beside models.",
+        "crossedBy": [
+          {
+            "narrative": "Hardware is kept in a library and reused in another model",
+            "step": {
+              "label": "workspace_to_json#2",
+              "sentence": "The library is written under the object_library key, beside the models and in none of them: **a library belongs to no model**, and loading the models leaves it.",
+              "how": "in"
+            }
+          }
+        ]
+      }
+    ],
     "model-document-library": [
       {
         "line": "changed efootprint/api_utils/system_to_json.py in system_to_json — A new object_library parameter, when given, is written under the object_library key, as object_library_to_json writes it: the library narrative's beside-models step moves here.",
@@ -162,21 +184,6 @@
             "step": {
               "label": "system_to_json#4",
               "sentence": "The Sources block keeps only the sources a written value refers to, as `collect_referenced_source_ids` finds them: a computed value gets its provenance back when it recomputes.",
-              "how": "in"
-            }
-          }
-        ]
-      }
-    ],
-    "workspace-libraries": [
-      {
-        "line": "changed efootprint/api_utils/system_to_json.py in workspace_to_json — object_library, one library or a list of a library or None a system, goes to each system_to_json; nothing is written beside models.",
-        "crossedBy": [
-          {
-            "narrative": "Hardware is kept in a library and reused in another model",
-            "step": {
-              "label": "workspace_to_json#2",
-              "sentence": "The library is written under the object_library key, beside the models and in none of them: **a library belongs to no model**, and loading the models leaves it.",
               "how": "in"
             }
           }
@@ -213,11 +220,11 @@
     ]
   },
   "ids": {
-    "model-document-library": {
-      "write": "changed efootprint/api_utils/system_to_json.py in system_to_json — A new object_library parameter, when given, is written under the object_library key, as object_library_to_json writes it: the library narrative's beside-models step moves here."
-    },
     "workspace-libraries": {
       "every-model": "changed efootprint/api_utils/system_to_json.py in workspace_to_json — object_library, one library or a list of a library or None a system, goes to each system_to_json; nothing is written beside models."
+    },
+    "model-document-library": {
+      "write": "changed efootprint/api_utils/system_to_json.py in system_to_json — A new object_library parameter, when given, is written under the object_library key, as object_library_to_json writes it: the library narrative's beside-models step moves here."
     },
     "library-load": {
       "workspace-refused": "changed efootprint/api_utils/object_library.py in load_object_library — A document with models, a workspace file, is refused with NotALibraryError, saying it holds several models and that each model's document carries its library.",
