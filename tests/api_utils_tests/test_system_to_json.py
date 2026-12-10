@@ -43,6 +43,7 @@ def test_libraries_are_written_into_each_model():
     assert one_library == {"models": [system_to_json(item, object_library=library) for item in systems]}
     assert [model.get("object_library") for model in listed_libraries["models"]] == [
         object_library_to_json(other_library), None, object_library_to_json(library)]
+    assert "object_library" not in listed_libraries["models"][1]
     assert set(listed_libraries) == {"models"}
 
 
