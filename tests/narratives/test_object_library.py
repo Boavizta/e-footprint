@@ -21,7 +21,7 @@ class TestObjectLibrary:
     into another model. Hardware enters and leaves a library by copy, so the library and the models share no
     object."""
 
-    @canonical(steps=("hardware-library:add", "hardware-library:copy", "hardware-library:beside-models",
+    @canonical(steps=("hardware-library:add", "hardware-library:copy", "hardware-library:in-model-document",
                       "hardware-library:save", "hardware-library:load", "hardware-library:make"))
     @titled("a server reused in another model through a workspace file's "
             "library shares no object with the first or the library")

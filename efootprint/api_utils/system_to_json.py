@@ -270,7 +270,7 @@ def system_to_json(input_system, output_filepath=None, indent=4, save_computed_s
         built("object-library-picking#model-document-library:write")
         narrate("The library is written under the object_library key of the model's document, a key that names no "
                 "class: **a library belongs to no model**, so loading the model leaves it, and the library keeps a "
-                "version stamp of its own.", step="hardware-library:beside-models")
+                "version stamp of its own.", step="hardware-library:in-model-document")
         # Imported here: object_library.py builds on this module.
         from efootprint.api_utils.object_library import object_library_to_json
         output_dict["object_library"] = object_library_to_json(object_library)
