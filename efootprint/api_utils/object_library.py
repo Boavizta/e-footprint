@@ -125,9 +125,10 @@ def load_object_library(document: dict) -> ObjectLibrary:
                 "load the model with load_system and give its servers or edge devices to ObjectLibrary.add, which "
                 "keeps a copy of each.")
         document = document["object_library"]
-    narrate("The document is loaded by `load_system_document`, upgraded by the system handlers when of an earlier "
-            "version, and the servers and edge devices it builds become the entries under the document's ids: **copied "
-            "no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
+    narrate("The library document, or the one under a model's object_library key, is loaded by `load_system_document`, "
+            "upgraded by the system handlers when of an earlier version, and the servers and edge devices it builds "
+            "become the entries under the document's ids: **copied no further, since nothing else holds them**, so a "
+            "library saved back is the document it was loaded from.",
             step="hardware-library:load")
     _, flat_obj_dict, _ = load_system_document(document)
     library = ObjectLibrary()

@@ -180,7 +180,7 @@ def test_a_models_file_gives_the_library_it_carries():
     loaded = load_object_library(model_document)
 
     assert loaded.entries == {"GPU server": "GPUServer"}
-    with pytest.raises(NotALibraryError, match="load_system.*ObjectLibrary.add"):
+    with pytest.raises(NotALibraryError, match="carries no library.*load_system.*ObjectLibrary.add"):
         load_object_library(system_to_json(system))
 
 
@@ -189,7 +189,8 @@ def test_a_models_file_gives_the_library_it_carries():
 def test_a_workspace_file_is_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
 
-    with pytest.raises(NotALibraryError, match="several models, not a library"):
+    with pytest.raises(NotALibraryError,
+                       match="several models, not a library.*Each model's document carries its own library"):
         load_object_library(workspace_to_json([system]))
 
 
@@ -217,8 +218,8 @@ def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
     with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:
         document = {**json.load(file), "efootprint_version": "26.0.0"}
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
-    # Through the file's form, so the workspace leg loads a document of its own, not the same dict again.
-    workspace_dict = json.loads(json.dumps({"models": [{**system_to_json(system), "object_library": document}]}))
+    # Through the file's form, so the model document's leg loads a library of its own, not the same dict again.
+    model_document = json.loads(json.dumps({**system_to_json(system), "object_library": document}))
     upgraded_documents = []
     handler = VERSION_UPGRADE_HANDLERS[26]
 
@@ -228,7 +229,7 @@ def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
 
     monkeypatch.setitem(VERSION_UPGRADE_HANDLERS, 26, recording_handler)
 
-    for library_document in (document, workspace_dict["models"][0]):
+    for library_document in (document, model_document):
         assert load_object_library(library_document).entries == {
             "Application server": "Server", "Checkout kiosk": "EdgeComputer", "Inference server": "GPUServer"}
     assert len(upgraded_documents) == 2
