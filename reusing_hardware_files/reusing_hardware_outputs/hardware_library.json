@@ -1,0 +1,328 @@
+{
+    "efootprint_version": "27.4.0",
+    "Sources": {
+        "78bd83f6-1cb": {
+            "id": "78bd83f6-1cb",
+            "name": "Dirty secret of SSDs: embodied carbon",
+            "link": "https://arxiv.org/pdf/2207.10793.pdf"
+        },
+        "89178aa6-f4a": {
+            "id": "89178aa6-f4a",
+            "name": "Base ADEME_V19",
+            "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+        },
+        "hypothesis": {
+            "id": "hypothesis",
+            "name": "e-footprint hypothesis",
+            "link": null
+        }
+    },
+    "EdgeComputer": {
+        "2979dc62-796": {
+            "name": "Reference gateway",
+            "id": "2979dc62-796",
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "components": [
+                "1016482f-65c",
+                "2feb522a-816",
+                "8ede3037-5f6"
+            ],
+            "storage": "8ede3037-5f6",
+            "carbon_footprint_manufacturing": {
+                "value": 60.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "hypothesis"
+            },
+            "power": {
+                "value": 30.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 5.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "ram": {
+                "value": 8.0,
+                "unit": "gigabyte_ram",
+                "label": "RAM",
+                "source": "hypothesis"
+            },
+            "compute": {
+                "value": 4.0,
+                "unit": "cpu_core",
+                "label": "Compute",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 1.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.0,
+                "unit": "cpu_core",
+                "label": "Base compute consumption",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeComputerCPUComponent": {
+        "1016482f-65c": {
+            "name": "Reference gateway CPU",
+            "id": "1016482f-65c",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeComputerRAMComponent": {
+        "2feb522a-816": {
+            "name": "Reference gateway RAM",
+            "id": "2feb522a-816",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "EdgeStorage": {
+        "8ede3037-5f6": {
+            "name": "Gateway storage",
+            "id": "8ede3037-5f6",
+            "carbon_footprint_manufacturing_per_unit": {
+                "value": 0.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing per unit",
+                "source": "hypothesis"
+            },
+            "power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power per unit",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "idle_power_per_unit": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Idle power per unit",
+                "source": "hypothesis"
+            },
+            "nb_of_units": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Number of units",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per unit per storage capacity",
+                "source": "hypothesis"
+            },
+            "storage_capacity_per_unit": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity per unit",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 30.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            }
+        }
+    },
+    "Server": {
+        "d45aed7c-398": {
+            "name": "Reference web server",
+            "id": "d45aed7c-398",
+            "carbon_footprint_manufacturing": {
+                "value": 600.0,
+                "unit": "kilogram",
+                "label": "Carbon footprint manufacturing",
+                "source": "89178aa6-f4a"
+            },
+            "power": {
+                "value": 300.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "server_type": {
+                "value": "autoscaling",
+                "label": "Server type",
+                "source": "hypothesis"
+            },
+            "idle_power": {
+                "value": 50.0,
+                "unit": "watt",
+                "label": "Idle power",
+                "source": "hypothesis"
+            },
+            "ram": {
+                "value": 128.0,
+                "unit": "gigabyte_ram",
+                "label": "RAM",
+                "source": "hypothesis"
+            },
+            "compute": {
+                "value": 24.0,
+                "unit": "cpu_core",
+                "label": "Nb cpu cores",
+                "source": "hypothesis"
+            },
+            "power_usage_effectiveness": {
+                "value": 1.2,
+                "unit": "dimensionless",
+                "label": "PUE",
+                "source": "hypothesis"
+            },
+            "average_carbon_intensity": {
+                "value": 400.0,
+                "unit": "gram / kilowatt_hour",
+                "label": "Average carbon intensity of electricity",
+                "source": "hypothesis"
+            },
+            "utilization_rate": {
+                "value": 0.9,
+                "unit": "dimensionless",
+                "label": "Utilization rate",
+                "source": "hypothesis"
+            },
+            "base_ram_consumption": {
+                "value": 0.0,
+                "unit": "gigabyte_ram",
+                "label": "Base RAM consumption",
+                "source": "hypothesis"
+            },
+            "base_compute_consumption": {
+                "value": 0.0,
+                "unit": "cpu_core",
+                "label": "Base cpu core consumption",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            },
+            "storage": "c8256646-76c"
+        }
+    },
+    "Storage": {
+        "c8256646-76c": {
+            "name": "Reference web storage",
+            "id": "c8256646-76c",
+            "power": {
+                "value": 0.0,
+                "unit": "watt",
+                "label": "Power",
+                "source": "hypothesis"
+            },
+            "lifespan": {
+                "value": 6.0,
+                "unit": "year",
+                "label": "Lifespan",
+                "source": "hypothesis"
+            },
+            "fraction_of_usage_time": {
+                "value": 1.0,
+                "unit": "dimensionless",
+                "label": "Fraction of usage time",
+                "source": "hypothesis"
+            },
+            "carbon_footprint_manufacturing_per_storage_capacity": {
+                "value": 160.0,
+                "unit": "kilogram / terabyte_stored",
+                "label": "Manufacturing carbon footprint per storage capacity",
+                "source": "78bd83f6-1cb"
+            },
+            "storage_capacity": {
+                "value": 1.0,
+                "unit": "terabyte_stored",
+                "label": "Storage capacity",
+                "source": "78bd83f6-1cb"
+            },
+            "data_replication_factor": {
+                "value": 3.0,
+                "unit": "dimensionless",
+                "label": "Data replication factor",
+                "source": "hypothesis"
+            },
+            "data_storage_duration": {
+                "value": 5.0,
+                "unit": "year",
+                "label": "Data storage duration",
+                "source": "hypothesis"
+            },
+            "base_storage_need": {
+                "value": 10.0,
+                "unit": "gigabyte_stored",
+                "label": "Initial storage need",
+                "source": "hypothesis"
+            },
+            "fixed_nb_of_instances": {
+                "value": null,
+                "label": "User defined number of instances"
+            }
+        }
+    }
+}

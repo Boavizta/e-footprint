@@ -1084,6 +1084,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reusing_hardware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to reuse hardware across models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4072,7 +4100,7 @@ differs.</p>
 </span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
 </span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="s2">"GenAI for Marketing video on social"</span><span class="p">,</span> <span class="p">[</span><span class="n">usage_pattern</span><span class="p">],</span> <span class="n">edge_usage_patterns</span><span class="o">=</span><span class="p">[])</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>2026-12-07 14:32:19,090 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'dev1-s'} in 68 ms.
+<div class="language-text highlight"><pre><span></span><code>2026-12-10 17:10:43,988 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'dev1-s'} in 87 ms.
 </code></pre></div>
 <h2 id="read-the-footprint-by-activity">Read the footprint by activity</h2>
 <p>The period total covers the full journey. The activity comparison adds both
@@ -4084,7 +4112,7 @@ and the <a href="../tutorial/#export-to-the-interface">export lesson</a> covers 
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">attribution</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.core.lifecycle_phases</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifeCyclePhases</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">for</span> <span class="n">activity</span><span class="p">,</span> <span class="n">jobs</span> <span class="ow">in</span> <span class="p">(</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="p">(</span><span class="s2">"Draft jobs"</span><span class="p">,</span> <span class="p">(</span><span class="n">draft_seedance_job</span><span class="p">,</span> <span class="n">draft_veo_job</span><span class="p">)),</span>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="p">(</span><span class="s2">"Final jobs"</span><span class="p">,</span> <span class="p">(</span><span class="n">final_veo_job</span><span class="p">,</span> <span class="n">final_seedance_job</span><span class="p">)),</span>
@@ -4092,12 +4120,12 @@ and the <a href="../tutorial/#export-to-the-interface">export lesson</a> covers 
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="p">):</span>
 </span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">footprint</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">attribution</span><span class="o">.</span><span class="n">attributed_footprint</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="n">phase</span><span class="p">)</span>
 </span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>                    <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span> <span class="k">for</span> <span class="n">phase</span> <span class="ow">in</span> <span class="n">LifeCyclePhases</span><span class="p">)</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">activity</span><span class="p">,</span> <span class="s2">"footprint:"</span><span class="p">,</span> <span class="n">footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">activity</span><span class="p">,</span> <span class="s2">"footprint:"</span><span class="p">,</span> <span class="n">footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>Period total: 10.2 kilogram
-Draft jobs footprint: 6.58 kilogram
-Final jobs footprint: 3.22 kilogram
-Upload job footprint: 32.9 gram
+<div class="language-text highlight"><pre><span></span><code>Period total: 10.2 kg
+Draft jobs footprint: 6.58 kg
+Final jobs footprint: 3.22 kg
+Upload job footprint: 32.9 g
 </code></pre></div>
 <h2 id="pitfalls">Pitfalls</h2>
 <ul>

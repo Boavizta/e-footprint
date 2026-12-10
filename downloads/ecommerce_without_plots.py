@@ -297,7 +297,7 @@ system = System("E-commerce web and database system", [france_shoppers, us_shopp
 # updates the dependent results when they are read again.
 #
 # `total_footprint` contains hourly emissions. Its `.sum()` gives a total over the
-# modeled period, and `.display_quantity` presents the result with a suitable unit.
+# modeled period, which prints with a suitable unit.
 # The manufacturing and use totals separate the two lifecycle phases.
 #
 # The loop then asks `attributed_footprint` for each country's share. It adds both
@@ -305,14 +305,14 @@ system = System("E-commerce web and database system", [france_shoppers, us_shopp
 # while still sharing the same application and database infrastructure.
 
 # %%
-print("Period total:", system.total_footprint.sum().display_quantity)
-print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()).display_quantity)
-print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()).display_quantity)
+print("Period total:", system.total_footprint.sum())
+print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()))
+print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()))
 for shoppers in (france_shoppers, us_shoppers):
     attributed = sum(
         (attribution.attributed_footprint(shoppers, phase) for phase in LifeCyclePhases)
     )
-    print(shoppers.name, attributed.sum().display_quantity)
+    print(shoppers.name, attributed.sum())
 
 # %% [markdown]
 # ## Follow a calculation
@@ -347,25 +347,25 @@ variant_catalog_job = next(
     obj for obj in smaller_pages.all_linked_objects if obj.id == serve_catalog.id
 )
 variant_catalog_job.data_transferred = SourceValue(0.75 * u.MB)
-print("Original:", system.total_footprint.sum().display_quantity)
-print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
-print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
+print("Original:", system.total_footprint.sum())
+print("Smaller pages:", smaller_pages.total_footprint.sum())
+print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum())
 
 # %% [markdown]
 # ## Export to the interface
 #
 # You can continue exploring the model in the
 # [e-footprint interface](https://e-footprint.boavizta.org/). Set `output_dir` near
-# the start, then use `system_to_json` to write the original model. `systems_to_json`
-# writes the comparison: the first system is the reference and the second is the
-# smaller-page variant.
+# the start, then use `system_to_json` to write the original model. `workspace_to_json`
+# writes both systems to one workspace file, which the interface opens as a comparison:
+# the first system is the reference and the second is the smaller-page variant.
 #
 # The single-model file contains inputs only by default. These are enough to load
 # the model and calculate results. Set `include_calculated_values = True` to also
-# save complete calculated snapshots of both models. Otherwise, comparison files
+# save complete calculated snapshots of both models. Otherwise, workspace files
 # include the calculated results already available on each model.
 #
-# Open the single-model file to inspect or edit one scenario, or the comparison
+# Open the single-model file to inspect or edit one scenario, or the workspace
 # file to examine the change side by side.
 # In Python, `load_system` returns the single `System`; `load_systems` returns the
 # comparison systems in file order, with the reference first. Use
@@ -374,7 +374,7 @@ print("Difference:", (smaller_pages.total_footprint - system.total_footprint).su
 
 # %%
 from efootprint.api_utils.system_to_json import (
-    materialize_serialized_state, system_to_json, systems_to_json,
+    materialize_serialized_state, system_to_json, workspace_to_json,
 )
 
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -385,7 +385,7 @@ system_to_json(
     system, save_computed_state=include_calculated_values,
     output_filepath=str(output_dir / "ecommerce.json"),
 )
-systems_to_json(
+workspace_to_json(
     [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 )
 print("Exported model and reference-first comparison to", output_dir)
@@ -404,6 +404,6 @@ comparison_document = json.loads((output_dir / "ecommerce_comparison.json").read
 reopened_system = load_system(single_document)
 reopened_comparison = load_systems(comparison_document)
 
-print("Reopened model:", reopened_system.total_footprint.sum().display_quantity)
-print("Comparison reference:", reopened_comparison[0].total_footprint.sum().display_quantity)
-print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum().display_quantity)
+print("Reopened model:", reopened_system.total_footprint.sum())
+print("Comparison reference:", reopened_comparison[0].total_footprint.sum())
+print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum())

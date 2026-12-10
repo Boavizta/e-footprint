@@ -1234,6 +1234,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reusing_hardware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to reuse hardware across models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4481,12 +4509,12 @@ remain shared resources in the combined model.</p>
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="p">[</span><span class="n">analyst_usage_pattern</span><span class="p">],</span>
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="n">edge_usage_patterns</span><span class="o">=</span><span class="p">[</span><span class="n">edge_usage_pattern</span><span class="p">])</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>2026-12-07 14:32:11,756 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 80 ms.
+<div class="language-text highlight"><pre><span></span><code>2026-12-10 17:10:37,167 - INFO - Called GET https://api.boavizta.org/v1/cloud/instance with params {'provider': 'scaleway', 'instance_type': 'ent1-l'} in 73 ms.
 </code></pre></div>
 <h2 id="inspect-numerical-results">Inspect numerical results</h2>
 <p>The linked model now has enough information to calculate a footprint. Read
 <code>system.total_footprint</code> for hourly emissions and use <code>.sum()</code> for the period
-total. <code>.display_quantity</code> formats the result with a suitable unit.</p>
+total, which prints with a suitable unit.</p>
 <p>The two counts printed below are different: <code>total_nb_of_units</code> is the number
 of sensors in one site, while the sum of deployment starts counts sites deployed.
 Their product gives the deployed sensor count; the active fleet at any hour also
@@ -4495,18 +4523,18 @@ depends on when those sites started and on their usage lifetime.</p>
 years. The total therefore extends beyond the dashboard projection. Use
 <code>attributed_footprint</code> to distinguish fleet-driven work from analyst activity,
 including each pattern's share of the common server.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Sensors per site:"</span><span class="p">,</span> <span class="n">factory_sensor</span><span class="o">.</span><span class="n">total_nb_of_units</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Site starts:"</span><span class="p">,</span> <span class="n">edge_usage_pattern</span><span class="o">.</span><span class="n">hourly_deployment_starts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Period total:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Sensors per site:"</span><span class="p">,</span> <span class="n">factory_sensor</span><span class="o">.</span><span class="n">total_nb_of_units</span><span class="p">)</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Site starts:"</span><span class="p">,</span> <span class="n">edge_usage_pattern</span><span class="o">.</span><span class="n">hourly_deployment_starts</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="p">(</span><span class="n">edge_usage_pattern</span><span class="p">,</span> <span class="n">analyst_usage_pattern</span><span class="p">):</span>
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">attribution</span><span class="o">.</span><span class="n">attributed_footprint</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">phase</span><span class="p">)</span> <span class="k">for</span> <span class="n">phase</span> <span class="ow">in</span> <span class="n">LifeCyclePhases</span><span class="p">)</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">pattern</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">total</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">pattern</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">total</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>Period total: 196.0 metric_ton
-Sensors per site: 50.0 dimensionless
-Site starts: 15.0 occurrence
-Factory sites starting up 196.0 metric_ton
-Daily analyst sessions 44.4 kilogram
+<div class="language-text highlight"><pre><span></span><code>Period total: 196 t
+Sensors per site: 50 
+Site starts: 15 
+Factory sites starting up 196 t
+Daily analyst sessions 44.4 kg
 </code></pre></div>
 <h2 id="follow-fleet-and-cloud-attribution">Follow fleet and cloud attribution</h2>
 <p>The Sankey connects the physical footprint to the activities it supports. Follow
@@ -4525,10 +4553,10 @@ full-window link when the whole allocation chain is difficult to read inline.</p
 </span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">filename</span><span class="o">=</span><span class="s2">"iot_sankey.html"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">900</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1800</span><span class="p">)</span>
 </span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">display</span><span class="p">(</span><span class="n">IFrame</span><span class="p">(</span><span class="s2">"iot_sankey.html"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">950</span><span class="p">))</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>2026-12-07 14:32:11,818 - INFO - Function build took 13.1 ms to execute.
+<div class="language-text highlight"><pre><span></span><code>2026-12-10 17:10:37,228 - INFO - Function build took 12.0 ms to execute.
 
 
-2026-12-07 14:32:11,928 - INFO - Function figure took 123.5 ms to execute.
+2026-12-10 17:10:37,335 - INFO - Function figure took 119.9 ms to execute.
 </code></pre></div>
 <p><a href="../tutorial_edge_files/iot_sankey.html" target="_blank">Open visualization in a full window</a></p>
 <p><iframe
@@ -4603,24 +4631,25 @@ work and stored readings. Interpret the difference within those assumptions.</p>
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="n">variant_upload</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">obj</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">fewer_uploads</span><span class="o">.</span><span class="n">all_linked_objects</span> <span class="k">if</span> <span class="n">obj</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">upload_sensor_data</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
 </span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="n">variant_upload</span><span class="o">.</span><span class="n">recurrent_volume_per_edge_device</span> <span class="o">=</span> <span class="n">ExplainableRecurrentQuantitiesFromConstant</span><span class="p">(</span>
 </span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>    <span class="p">{</span><span class="s2">"constant_value"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"constant_unit"</span><span class="p">:</span> <span class="s2">"occurrence"</span><span class="p">},</span> <span class="n">source</span><span class="o">=</span><span class="n">Sources</span><span class="o">.</span><span class="n">HYPOTHESIS</span><span class="p">)</span>
-</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Original:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
-</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Fewer uploads:"</span><span class="p">,</span> <span class="n">fewer_uploads</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
-</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Difference:"</span><span class="p">,</span> <span class="p">(</span><span class="n">fewer_uploads</span><span class="o">.</span><span class="n">total_footprint</span> <span class="o">-</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">display_quantity</span><span class="p">)</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Original:"</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Fewer uploads:"</span><span class="p">,</span> <span class="n">fewer_uploads</span><span class="o">.</span><span class="n">total_footprint</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Difference:"</span><span class="p">,</span> <span class="p">(</span><span class="n">fewer_uploads</span><span class="o">.</span><span class="n">total_footprint</span> <span class="o">-</span> <span class="n">system</span><span class="o">.</span><span class="n">total_footprint</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>2026-12-07 14:32:12,317 - INFO - 1 changes affected 51 reactive slots in 4.0 ms.
+<div class="language-text highlight"><pre><span></span><code>2026-12-10 17:10:37,710 - INFO - 1 changes affected 51 reactive slots in 3.9 ms.
 
 
-2026-12-07 14:32:12,318 - INFO - Fetched GET https://api.boavizta.org/v1/cloud/instance params {'provider': 'scaleway', 'instance_type': 'ent1-l'} Boavizta API response from cache.
+2026-12-10 17:10:37,711 - INFO - Fetched GET https://api.boavizta.org/v1/cloud/instance params {'provider': 'scaleway', 'instance_type': 'ent1-l'} Boavizta API response from cache.
 
 
-Original: 196.0 metric_ton
-Fewer uploads: 196.0 metric_ton
-Difference: -107.0 kilogram
+Original: 196 t
+Fewer uploads: 196 t
+Difference: -107 kg
 </code></pre></div>
 <h2 id="export-to-the-interface">Export to the interface</h2>
 <p>Set <code>output_dir</code> near the start to choose where to write the files.
-<code>system_to_json</code> saves the original fleet. <code>systems_to_json</code> saves a comparison
-whose first system is the reference and whose second is the fewer-upload variant.
+<code>system_to_json</code> saves the original fleet. <code>workspace_to_json</code> writes both systems
+to one workspace file, which the interface opens as a comparison: the first system
+is the reference and the second is the fewer-upload variant.
 Their matching object IDs let the interface pair corresponding parts of the models.</p>
 <p>The single-model file contains inputs only by default. Set
 <code>include_calculated_values = True</code> to save complete calculated snapshots as well.
@@ -4628,7 +4657,7 @@ Open the resulting files in the interface to inspect one model or compare the tw
 The <a href="../tutorial/#export-to-the-interface">web export lesson</a> describes the file
 options in more detail.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">efootprint.api_utils.system_to_json</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    <span class="n">materialize_serialized_state</span><span class="p">,</span> <span class="n">system_to_json</span><span class="p">,</span> <span class="n">systems_to_json</span><span class="p">,</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    <span class="n">materialize_serialized_state</span><span class="p">,</span> <span class="n">system_to_json</span><span class="p">,</span> <span class="n">workspace_to_json</span><span class="p">,</span>
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="p">)</span>
 </span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
 </span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -4637,8 +4666,8 @@ options in more detail.</p>
 </span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="n">materialize_serialized_state</span><span class="p">(</span><span class="n">fewer_uploads</span><span class="p">)</span>
 </span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="n">system_to_json</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">save_computed_state</span><span class="o">=</span><span class="n">include_calculated_values</span><span class="p">,</span>
 </span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>               <span class="n">output_filepath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"iot_industrial.json"</span><span class="p">))</span>
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">systems_to_json</span><span class="p">([</span><span class="n">system</span><span class="p">,</span> <span class="n">fewer_uploads</span><span class="p">],</span>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>                <span class="n">output_filepath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"iot_industrial_comparison.json"</span><span class="p">))</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">workspace_to_json</span><span class="p">([</span><span class="n">system</span><span class="p">,</span> <span class="n">fewer_uploads</span><span class="p">],</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>                  <span class="n">output_filepath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"iot_industrial_comparison.json"</span><span class="p">))</span>
 </span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Exported model and reference-first comparison to"</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>Exported model and reference-first comparison to iot_industrial_outputs

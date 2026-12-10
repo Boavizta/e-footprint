@@ -194,15 +194,15 @@ system = System(
 # and the [export lesson](https://boavizta.github.io/e-footprint/tutorial/#export-to-the-interface) for file options.
 
 # %%
-print("Period total:", system.total_footprint.sum().display_quantity)
-print("Training starts:", training_pattern.hourly_occurrences.sum().display_quantity)
-print("Inference starts:", inference_pattern.hourly_occurrences.sum().display_quantity)
+print("Period total:", system.total_footprint.sum())
+print("Training starts:", training_pattern.hourly_occurrences.sum())
+print("Inference starts:", inference_pattern.hourly_occurrences.sum())
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
 
 for activity, pattern in (("Training", training_pattern), ("Inference", inference_pattern)):
     footprint = sum(attribution.attributed_footprint(pattern, phase) for phase in LifeCyclePhases)
-    print(activity, "footprint:", footprint.sum().display_quantity)
+    print(activity, "footprint:", footprint.sum())
 
 # %% [markdown]
 # ## Pitfalls

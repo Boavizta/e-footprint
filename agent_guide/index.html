@@ -968,6 +968,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reusing_hardware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to reuse hardware across models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4117,19 +4145,19 @@ linked inputs: there is no separate calculation to write for every server, job
 or usage pattern. Reading a result computes what it needs; changing an input
 updates the dependent results when they are read again.</p>
 <p><code>total_footprint</code> contains hourly emissions. Its <code>.sum()</code> gives a total over the
-modeled period, and <code>.display_quantity</code> presents the result with a suitable unit.
+modeled period, which prints with a suitable unit.
 The manufacturing and use totals separate the two lifecycle phases.</p>
 <p>The loop then asks <code>attributed_footprint</code> for each country's share. It adds both
 phases before summing over time. That lets us compare the two usage patterns
 while still sharing the same application and database infrastructure.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>print("Period total:", system.total_footprint.sum().display_quantity)
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()).display_quantity)
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()).display_quantity)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>print("Period total:", system.total_footprint.sum())
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()))
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()))
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>for shoppers in (france_shoppers, us_shoppers):
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    attributed = sum(
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>        (attribution.attributed_footprint(shoppers, phase) for phase in LifeCyclePhases)
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    )
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    print(shoppers.name, attributed.sum().display_quantity)
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    print(shoppers.name, attributed.sum())
 </span></code></pre></div>
 <h2 id="follow-a-calculation">Follow a calculation</h2>
 <p>A result can be traced back to the inputs that produced it. Call <code>.explain()</code> on
@@ -4154,28 +4182,28 @@ the difference as the effect of this intervention under the model's assumptions.
 </span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    obj for obj in smaller_pages.all_linked_objects if obj.id == serve_catalog.id
 </span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>)
 </span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>variant_catalog_job.data_transferred = SourceValue(0.75 * u.MB)
-</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>print("Original:", system.total_footprint.sum().display_quantity)
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
-</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>print("Original:", system.total_footprint.sum())
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>print("Smaller pages:", smaller_pages.total_footprint.sum())
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum())
 </span></code></pre></div>
 <h2 id="export-to-the-interface">Export to the interface</h2>
 <p>You can continue exploring the model in the
 <a href="https://e-footprint.boavizta.org/">e-footprint interface</a>. Set <code>output_dir</code> near
-the start, then use <code>system_to_json</code> to write the original model. <code>systems_to_json</code>
-writes the comparison: the first system is the reference and the second is the
-smaller-page variant.</p>
+the start, then use <code>system_to_json</code> to write the original model. <code>workspace_to_json</code>
+writes both systems to one workspace file, which the interface opens as a comparison:
+the first system is the reference and the second is the smaller-page variant.</p>
 <p>The single-model file contains inputs only by default. These are enough to load
 the model and calculate results. Set <code>include_calculated_values = True</code> to also
-save complete calculated snapshots of both models. Otherwise, comparison files
+save complete calculated snapshots of both models. Otherwise, workspace files
 include the calculated results already available on each model.</p>
-<p>Open the single-model file to inspect or edit one scenario, or the comparison
+<p>Open the single-model file to inspect or edit one scenario, or the workspace
 file to examine the change side by side.
 In Python, <code>load_system</code> returns the single <code>System</code>; <code>load_systems</code> returns the
 comparison systems in file order, with the reference first. Use
 <code>load_system_document</code> when you need every reconstructed object and the upgraded
 document as well.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>from efootprint.api_utils.system_to_json import (
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    materialize_serialized_state, system_to_json, systems_to_json,
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    materialize_serialized_state, system_to_json, workspace_to_json,
 </span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>)
 </span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
 </span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>output_dir.mkdir(parents=True, exist_ok=True)
@@ -4186,7 +4214,7 @@ document as well.</p>
 </span><span id="__span-16-10"><a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    system, save_computed_state=include_calculated_values,
 </span><span id="__span-16-11"><a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>    output_filepath=str(output_dir / "ecommerce.json"),
 </span><span id="__span-16-12"><a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>)
-</span><span id="__span-16-13"><a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>systems_to_json(
+</span><span id="__span-16-13"><a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>workspace_to_json(
 </span><span id="__span-16-14"><a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>    [system, smaller_pages], output_filepath=str(output_dir / "ecommerce_comparison.json"),
 </span><span id="__span-16-15"><a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>)
 </span><span id="__span-16-16"><a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>print("Exported model and reference-first comparison to", output_dir)
@@ -4201,9 +4229,9 @@ reference and the second is the smaller-page variant.</p>
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>reopened_system = load_system(single_document)
 </span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>reopened_comparison = load_systems(comparison_document)
 </span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>print("Reopened model:", reopened_system.total_footprint.sum().display_quantity)
-</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>print("Comparison reference:", reopened_comparison[0].total_footprint.sum().display_quantity)
-</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum().display_quantity)
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>print("Reopened model:", reopened_system.total_footprint.sum())
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>print("Comparison reference:", reopened_comparison[0].total_footprint.sum())
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum())
 </span></code></pre></div>
 <h2 id="further-reading-and-examples">Further reading and examples</h2>
 <ul>
@@ -4217,6 +4245,7 @@ reference and the second is the smaller-page variant.</p>
 <li>How to model generative video. <a href="../genai_video/">genai_video</a></li>
 <li>How to model edge hardware. <a href="../smart_building/">smart_building</a></li>
 <li>How to attribute a footprint. <a href="../attributing_footprint/">attributing_footprint</a></li>
+<li>How to reuse hardware across models. <a href="../reusing_hardware/">reusing_hardware</a></li>
 </ul>
 <h2 id="topic-lookups">Topic lookups</h2>
 <ul>

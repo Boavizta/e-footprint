@@ -1,0 +1,3964 @@
+{
+    "models": [
+        {
+            "efootprint_version": "27.4.0",
+            "Sources": {
+                "78bd83f6-1cb": {
+                    "id": "78bd83f6-1cb",
+                    "name": "Dirty secret of SSDs: embodied carbon",
+                    "link": "https://arxiv.org/pdf/2207.10793.pdf"
+                },
+                "84f87bb6-d68": {
+                    "id": "84f87bb6-d68",
+                    "name": "DATA.AI - STATE OF MOBILE",
+                    "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+                },
+                "89178aa6-f4a": {
+                    "id": "89178aa6-f4a",
+                    "name": "Base ADEME_V19",
+                    "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+                },
+                "e0abe7c3-141": {
+                    "id": "e0abe7c3-141",
+                    "name": "Traficom study",
+                    "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+                },
+                "f1e7c1b3-80f": {
+                    "id": "f1e7c1b3-80f",
+                    "name": "Our world in data (2024)",
+                    "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+                },
+                "hypothesis": {
+                    "id": "hypothesis",
+                    "name": "e-footprint hypothesis",
+                    "link": null
+                },
+                "user_data": {
+                    "id": "user_data",
+                    "name": "user data",
+                    "link": null
+                }
+            },
+            "System": {
+                "a9617632-668": {
+                    "name": "Shop",
+                    "id": "a9617632-668",
+                    "usage_patterns": [
+                        "7128e05b-deb"
+                    ],
+                    "edge_usage_patterns": [],
+                    "total_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACDzapY9AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Total carbon footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    [
+                                        [
+                                            [
+                                                [
+                                                    [
+                                                        "('20ac0fe8-a49', 'instances_manufacturing_footprint', None)",
+                                                        "",
+                                                        null
+                                                    ],
+                                                    "+",
+                                                    [
+                                                        "('20ac0fe8-a49', 'use_footprint', None)",
+                                                        "",
+                                                        null
+                                                    ]
+                                                ],
+                                                "+",
+                                                {
+                                                    "value": null,
+                                                    "label": "no value"
+                                                }
+                                            ],
+                                            "+",
+                                            [
+                                                [
+                                                    "('d81356ea-483', 'instances_manufacturing_footprint', None)",
+                                                    "",
+                                                    null
+                                                ],
+                                                "+",
+                                                [
+                                                    "('d81356ea-483', 'use_footprint', None)",
+                                                    "+ 0",
+                                                    null
+                                                ]
+                                            ]
+                                        ],
+                                        "",
+                                        null
+                                    ],
+                                    "+",
+                                    [
+                                        [
+                                            "('598676db-983', 'use_footprint', None)",
+                                            "",
+                                            null
+                                        ],
+                                        "+",
+                                        [
+                                            "('598676db-983', 'instances_manufacturing_footprint', None)",
+                                            "+ 0",
+                                            null
+                                        ]
+                                    ]
+                                ],
+                                "+",
+                                [
+                                    [
+                                        "('8afc752b-b05', 'instances_manufacturing_footprint', None)",
+                                        "",
+                                        null
+                                    ],
+                                    "+",
+                                    [
+                                        "('8afc752b-b05', 'use_footprint', None)",
+                                        "",
+                                        null
+                                    ]
+                                ]
+                            ],
+                            "",
+                            null
+                        ]
+                    }
+                }
+            },
+            "UsagePattern": {
+                "7128e05b-deb": {
+                    "name": "Shop visitors",
+                    "id": "7128e05b-deb",
+                    "hourly_occurrences": {
+                        "form_inputs": {
+                            "start_date": "2025-01-01",
+                            "modeling_duration_value": 1,
+                            "modeling_duration_unit": "year",
+                            "initial_volume": 1000000,
+                            "initial_volume_timespan": "year",
+                            "net_growth_rate_in_percentage": 0,
+                            "net_growth_rate_timespan": "year"
+                        },
+                        "label": "Hourly nb of pattern occurrences",
+                        "source": "user_data"
+                    },
+                    "usage_journeys": {
+                        "56836a14-c72": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "unnamed source",
+                            "source": "hypothesis"
+                        }
+                    },
+                    "devices": [
+                        "8afc752b-b05"
+                    ],
+                    "network": "598676db-983",
+                    "country": "6c0a5a27-1c3"
+                }
+            },
+            "Device": {
+                "8afc752b-b05": {
+                    "name": "Default laptop",
+                    "id": "8afc752b-b05",
+                    "carbon_footprint_manufacturing": {
+                        "value": 156.0,
+                        "unit": "kilogram",
+                        "label": "Carbon footprint manufacturing",
+                        "source": "89178aa6-f4a"
+                    },
+                    "power": {
+                        "value": 50.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 6.0,
+                        "unit": "year",
+                        "label": "Lifespan",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 7.0,
+                        "unit": "hour / day",
+                        "label": "Fraction of usage time",
+                        "source": "84f87bb6-d68"
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACAjKIk7AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Devices use footprint",
+                        "explain_nested_tuples": [
+                            "('8afc752b-b05', 'use_footprint_per_usage_pattern', '7128e05b-deb')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    },
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACAbf548AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Devices manufacturing footprint",
+                        "explain_nested_tuples": [
+                            "('8afc752b-b05', 'instances_manufacturing_footprint_per_usage_pattern', '7128e05b-deb')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "Network": {
+                "598676db-983": {
+                    "name": "Default wifi network",
+                    "id": "598676db-983",
+                    "bandwidth_energy_intensity": {
+                        "value": 0.05,
+                        "unit": "kilowatt_hour / gigabyte",
+                        "label": "bandwith energy intensity",
+                        "source": "e0abe7c3-141"
+                    },
+                    "instances_manufacturing_footprint": {
+                        "value": null,
+                        "label": "no value",
+                        "explain_nested_tuples": null
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACAwAR44AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('598676db-983', 'use_footprint_per_job', '55bd83fc-530')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "Country": {
+                "6c0a5a27-1c3": {
+                    "name": "France",
+                    "id": "6c0a5a27-1c3",
+                    "short_name": "FRA",
+                    "average_carbon_intensity": {
+                        "value": 44.0,
+                        "unit": "gram / kilowatt_hour",
+                        "label": "Average carbon intensity",
+                        "source": "f1e7c1b3-80f",
+                        "confidence": "high"
+                    },
+                    "timezone": {
+                        "zone": "Europe/Paris",
+                        "label": "Timezone",
+                        "source": "user_data"
+                    }
+                }
+            },
+            "UsageJourney": {
+                "56836a14-c72": {
+                    "name": "Shop journey",
+                    "id": "56836a14-c72",
+                    "uj_steps": {
+                        "29e2dbd6-5d0": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "unnamed source",
+                            "source": "hypothesis"
+                        }
+                    }
+                }
+            },
+            "UsageJourneyStep": {
+                "29e2dbd6-5d0": {
+                    "name": "Shop visit",
+                    "id": "29e2dbd6-5d0",
+                    "user_time_spent": {
+                        "value": 1.0,
+                        "unit": "minute",
+                        "label": "Time spent by user",
+                        "source": "hypothesis"
+                    },
+                    "jobs": {
+                        "55bd83fc-530": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Times per step",
+                            "source": "hypothesis"
+                        }
+                    }
+                }
+            },
+            "Job": {
+                "55bd83fc-530": {
+                    "name": "Shop page",
+                    "id": "55bd83fc-530",
+                    "data_transferred": {
+                        "value": 150.0,
+                        "unit": "kilobyte",
+                        "label": "Sum of all data uploads and downloads by request",
+                        "source": "hypothesis"
+                    },
+                    "data_stored": {
+                        "value": 100.0,
+                        "unit": "kilobyte_stored",
+                        "label": "Data stored by request",
+                        "source": "hypothesis"
+                    },
+                    "request_duration": {
+                        "value": 1.0,
+                        "unit": "second",
+                        "label": "Request duration",
+                        "source": "hypothesis"
+                    },
+                    "ram_needed": {
+                        "value": 50.0,
+                        "unit": "megabyte_ram",
+                        "label": "RAM needed during job processing",
+                        "source": "hypothesis"
+                    },
+                    "compute_needed": {
+                        "value": 0.1,
+                        "unit": "cpu_core",
+                        "label": "cpu cores needed on server Shop server during job processing",
+                        "source": "hypothesis"
+                    },
+                    "server": "20ac0fe8-a49"
+                }
+            },
+            "Server": {
+                "20ac0fe8-a49": {
+                    "name": "Shop server",
+                    "id": "20ac0fe8-a49",
+                    "carbon_footprint_manufacturing": {
+                        "value": 600.0,
+                        "unit": "kilogram",
+                        "label": "Carbon footprint manufacturing",
+                        "source": "89178aa6-f4a"
+                    },
+                    "power": {
+                        "value": 300.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 3.0,
+                        "unit": "year",
+                        "label": "unnamed source",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 1.0,
+                        "unit": "dimensionless",
+                        "label": "Fraction of usage time",
+                        "source": "hypothesis"
+                    },
+                    "server_type": {
+                        "value": "autoscaling",
+                        "label": "Server type",
+                        "source": "hypothesis"
+                    },
+                    "idle_power": {
+                        "value": 50.0,
+                        "unit": "watt",
+                        "label": "Idle power",
+                        "source": "hypothesis"
+                    },
+                    "ram": {
+                        "value": 128.0,
+                        "unit": "gigabyte_ram",
+                        "label": "RAM",
+                        "source": "hypothesis"
+                    },
+                    "compute": {
+                        "value": 24.0,
+                        "unit": "cpu_core",
+                        "label": "Nb cpu cores",
+                        "source": "hypothesis"
+                    },
+                    "power_usage_effectiveness": {
+                        "value": 1.2,
+                        "unit": "dimensionless",
+                        "label": "PUE",
+                        "source": "hypothesis"
+                    },
+                    "average_carbon_intensity": {
+                        "value": 400.0,
+                        "unit": "gram / kilowatt_hour",
+                        "label": "Average carbon intensity of electricity",
+                        "source": "hypothesis"
+                    },
+                    "utilization_rate": {
+                        "value": 0.9,
+                        "unit": "dimensionless",
+                        "label": "Utilization rate",
+                        "source": "hypothesis"
+                    },
+                    "base_ram_consumption": {
+                        "value": 0.0,
+                        "unit": "gigabyte_ram",
+                        "label": "Base RAM consumption",
+                        "source": "hypothesis"
+                    },
+                    "base_compute_consumption": {
+                        "value": 0.0,
+                        "unit": "cpu_core",
+                        "label": "Base cpu core consumption",
+                        "source": "hypothesis"
+                    },
+                    "fixed_nb_of_instances": {
+                        "value": null,
+                        "label": "User defined number of instances"
+                    },
+                    "storage": "d81356ea-483",
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACBp57o8AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly instances manufacturing footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    "('20ac0fe8-a49', 'nb_of_instances', None)",
+                                    "*",
+                                    "('20ac0fe8-a49', 'carbon_footprint_manufacturing', None)"
+                                ],
+                                "*",
+                                {
+                                    "value": 1.0,
+                                    "unit": "hour",
+                                    "label": "one hour"
+                                }
+                            ],
+                            "/",
+                            "('20ac0fe8-a49', 'lifespan', None)"
+                        ]
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACCYwMQ8AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('20ac0fe8-a49', 'idle_use_footprint', None)",
+                            "+",
+                            "('20ac0fe8-a49', 'load_use_footprint', None)"
+                        ]
+                    }
+                }
+            },
+            "Storage": {
+                "d81356ea-483": {
+                    "name": "Reference web storage",
+                    "id": "d81356ea-483",
+                    "power": {
+                        "value": 0.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 6.0,
+                        "unit": "year",
+                        "label": "Lifespan",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 1.0,
+                        "unit": "dimensionless",
+                        "label": "Fraction of usage time",
+                        "source": "hypothesis"
+                    },
+                    "carbon_footprint_manufacturing_per_storage_capacity": {
+                        "value": 160.0,
+                        "unit": "kilogram / terabyte_stored",
+                        "label": "Manufacturing carbon footprint per storage capacity",
+                        "source": "78bd83f6-1cb"
+                    },
+                    "storage_capacity": {
+                        "value": 1.0,
+                        "unit": "terabyte_stored",
+                        "label": "Storage capacity",
+                        "source": "78bd83f6-1cb"
+                    },
+                    "data_replication_factor": {
+                        "value": 3.0,
+                        "unit": "dimensionless",
+                        "label": "Data replication factor",
+                        "source": "hypothesis"
+                    },
+                    "data_storage_duration": {
+                        "value": 43830.0,
+                        "unit": "hour",
+                        "label": "Data storage duration",
+                        "source": "hypothesis"
+                    },
+                    "base_storage_need": {
+                        "value": 10.0,
+                        "unit": "gigabyte_stored",
+                        "label": "Initial storage need",
+                        "source": "hypothesis"
+                    },
+                    "fixed_nb_of_instances": {
+                        "value": null,
+                        "label": "User defined number of instances"
+                    },
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACA8XUc7AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly instances manufacturing footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    "('d81356ea-483', 'nb_of_instances', None)",
+                                    "*",
+                                    "('d81356ea-483', 'carbon_footprint_manufacturing', None)"
+                                ],
+                                "*",
+                                {
+                                    "value": 1.0,
+                                    "unit": "hour",
+                                    "label": "one hour"
+                                }
+                            ],
+                            "/",
+                            "('d81356ea-483', 'lifespan', None)"
+                        ]
+                    },
+                    "use_footprint": {
+                        "value": null,
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('20ac0fe8-a49', 'average_carbon_intensity', None)",
+                            "*",
+                            "('d81356ea-483', 'instances_energy', None)"
+                        ]
+                    }
+                }
+            },
+            "object_library": {
+                "efootprint_version": "27.4.0",
+                "Sources": {
+                    "78bd83f6-1cb": {
+                        "id": "78bd83f6-1cb",
+                        "name": "Dirty secret of SSDs: embodied carbon",
+                        "link": "https://arxiv.org/pdf/2207.10793.pdf"
+                    },
+                    "89178aa6-f4a": {
+                        "id": "89178aa6-f4a",
+                        "name": "Base ADEME_V19",
+                        "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+                    },
+                    "hypothesis": {
+                        "id": "hypothesis",
+                        "name": "e-footprint hypothesis",
+                        "link": null
+                    }
+                },
+                "EdgeComputer": {
+                    "2979dc62-796": {
+                        "name": "Reference gateway",
+                        "id": "2979dc62-796",
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "components": [
+                            "1016482f-65c",
+                            "2feb522a-816",
+                            "8ede3037-5f6"
+                        ],
+                        "storage": "8ede3037-5f6",
+                        "carbon_footprint_manufacturing": {
+                            "value": 60.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing",
+                            "source": "hypothesis"
+                        },
+                        "power": {
+                            "value": 30.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "idle_power": {
+                            "value": 5.0,
+                            "unit": "watt",
+                            "label": "Idle power",
+                            "source": "hypothesis"
+                        },
+                        "ram": {
+                            "value": 8.0,
+                            "unit": "gigabyte_ram",
+                            "label": "RAM",
+                            "source": "hypothesis"
+                        },
+                        "compute": {
+                            "value": 4.0,
+                            "unit": "cpu_core",
+                            "label": "Compute",
+                            "source": "hypothesis"
+                        },
+                        "base_ram_consumption": {
+                            "value": 1.0,
+                            "unit": "gigabyte_ram",
+                            "label": "Base RAM consumption",
+                            "source": "hypothesis"
+                        },
+                        "base_compute_consumption": {
+                            "value": 0.0,
+                            "unit": "cpu_core",
+                            "label": "Base compute consumption",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeComputerCPUComponent": {
+                    "1016482f-65c": {
+                        "name": "Reference gateway CPU",
+                        "id": "1016482f-65c",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeComputerRAMComponent": {
+                    "2feb522a-816": {
+                        "name": "Reference gateway RAM",
+                        "id": "2feb522a-816",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power per unit",
+                            "source": "hypothesis"
+                        },
+                        "idle_power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Idle power per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeStorage": {
+                    "8ede3037-5f6": {
+                        "name": "Gateway storage",
+                        "id": "8ede3037-5f6",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power per unit",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "idle_power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Idle power per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        },
+                        "carbon_footprint_manufacturing_per_storage_capacity": {
+                            "value": 160.0,
+                            "unit": "kilogram / terabyte_stored",
+                            "label": "Manufacturing carbon footprint per unit per storage capacity",
+                            "source": "hypothesis"
+                        },
+                        "storage_capacity_per_unit": {
+                            "value": 1.0,
+                            "unit": "terabyte_stored",
+                            "label": "Storage capacity per unit",
+                            "source": "hypothesis"
+                        },
+                        "base_storage_need": {
+                            "value": 30.0,
+                            "unit": "gigabyte_stored",
+                            "label": "Initial storage need",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "Server": {
+                    "d45aed7c-398": {
+                        "name": "Reference web server",
+                        "id": "d45aed7c-398",
+                        "carbon_footprint_manufacturing": {
+                            "value": 600.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing",
+                            "source": "89178aa6-f4a"
+                        },
+                        "power": {
+                            "value": 300.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "fraction_of_usage_time": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Fraction of usage time",
+                            "source": "hypothesis"
+                        },
+                        "server_type": {
+                            "value": "autoscaling",
+                            "label": "Server type",
+                            "source": "hypothesis"
+                        },
+                        "idle_power": {
+                            "value": 50.0,
+                            "unit": "watt",
+                            "label": "Idle power",
+                            "source": "hypothesis"
+                        },
+                        "ram": {
+                            "value": 128.0,
+                            "unit": "gigabyte_ram",
+                            "label": "RAM",
+                            "source": "hypothesis"
+                        },
+                        "compute": {
+                            "value": 24.0,
+                            "unit": "cpu_core",
+                            "label": "Nb cpu cores",
+                            "source": "hypothesis"
+                        },
+                        "power_usage_effectiveness": {
+                            "value": 1.2,
+                            "unit": "dimensionless",
+                            "label": "PUE",
+                            "source": "hypothesis"
+                        },
+                        "average_carbon_intensity": {
+                            "value": 400.0,
+                            "unit": "gram / kilowatt_hour",
+                            "label": "Average carbon intensity of electricity",
+                            "source": "hypothesis"
+                        },
+                        "utilization_rate": {
+                            "value": 0.9,
+                            "unit": "dimensionless",
+                            "label": "Utilization rate",
+                            "source": "hypothesis"
+                        },
+                        "base_ram_consumption": {
+                            "value": 0.0,
+                            "unit": "gigabyte_ram",
+                            "label": "Base RAM consumption",
+                            "source": "hypothesis"
+                        },
+                        "base_compute_consumption": {
+                            "value": 0.0,
+                            "unit": "cpu_core",
+                            "label": "Base cpu core consumption",
+                            "source": "hypothesis"
+                        },
+                        "fixed_nb_of_instances": {
+                            "value": null,
+                            "label": "User defined number of instances"
+                        },
+                        "storage": "c8256646-76c"
+                    }
+                },
+                "Storage": {
+                    "c8256646-76c": {
+                        "name": "Reference web storage",
+                        "id": "c8256646-76c",
+                        "power": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "fraction_of_usage_time": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Fraction of usage time",
+                            "source": "hypothesis"
+                        },
+                        "carbon_footprint_manufacturing_per_storage_capacity": {
+                            "value": 160.0,
+                            "unit": "kilogram / terabyte_stored",
+                            "label": "Manufacturing carbon footprint per storage capacity",
+                            "source": "78bd83f6-1cb"
+                        },
+                        "storage_capacity": {
+                            "value": 1.0,
+                            "unit": "terabyte_stored",
+                            "label": "Storage capacity",
+                            "source": "78bd83f6-1cb"
+                        },
+                        "data_replication_factor": {
+                            "value": 3.0,
+                            "unit": "dimensionless",
+                            "label": "Data replication factor",
+                            "source": "hypothesis"
+                        },
+                        "data_storage_duration": {
+                            "value": 5.0,
+                            "unit": "year",
+                            "label": "Data storage duration",
+                            "source": "hypothesis"
+                        },
+                        "base_storage_need": {
+                            "value": 10.0,
+                            "unit": "gigabyte_stored",
+                            "label": "Initial storage need",
+                            "source": "hypothesis"
+                        },
+                        "fixed_nb_of_instances": {
+                            "value": null,
+                            "label": "User defined number of instances"
+                        }
+                    }
+                }
+            },
+            "calculation_graph": {
+                "nodes": [
+                    [
+                        "20ac0fe8-a49",
+                        "available_compute_per_instance",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "available_ram_per_instance",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "average_carbon_intensity",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "base_compute_consumption",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "base_ram_consumption",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "compute",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "direct_jobs",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "fixed_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "fixed_nb_of_instances_validation",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "hour_by_hour_compute_need",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "hour_by_hour_ram_need",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "idle_power",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "idle_use_footprint",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "installed_services",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "load_use_footprint",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "nb_of_instances",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "occupied_compute_per_instance",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "occupied_ram_per_instance",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "power",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "power_usage_effectiveness",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "ram",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "raw_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "server_type",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "storage",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "20ac0fe8-a49",
+                        "utilization_rate",
+                        null
+                    ],
+                    [
+                        "29e2dbd6-5d0",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "29e2dbd6-5d0",
+                        "jobs",
+                        null
+                    ],
+                    [
+                        "29e2dbd6-5d0",
+                        "jobs",
+                        "55bd83fc-530"
+                    ],
+                    [
+                        "29e2dbd6-5d0",
+                        "user_time_spent",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "compute_needed",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "data_stored",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "data_transferred",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_avg_occurrences_across_usage_patterns",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_avg_occurrences_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_avg_occurrences_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_data_stored_across_usage_patterns",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_data_stored_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_data_stored_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_data_transferred_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_data_transferred_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_occurrences_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "hourly_occurrences_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "ram_needed",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "recurrent_server_needs",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "request_duration",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "server",
+                        null
+                    ],
+                    [
+                        "55bd83fc-530",
+                        "usage_journey_steps",
+                        null
+                    ],
+                    [
+                        "56836a14-c72",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "56836a14-c72",
+                        "duration",
+                        null
+                    ],
+                    [
+                        "56836a14-c72",
+                        "nb_usage_journeys_in_parallel_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "56836a14-c72",
+                        "nb_usage_journeys_in_parallel_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "56836a14-c72",
+                        "uj_steps",
+                        null
+                    ],
+                    [
+                        "56836a14-c72",
+                        "uj_steps",
+                        "29e2dbd6-5d0"
+                    ],
+                    [
+                        "598676db-983",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "598676db-983",
+                        "bandwidth_energy_intensity",
+                        null
+                    ],
+                    [
+                        "598676db-983",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "598676db-983",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "598676db-983",
+                        "use_footprint_per_job",
+                        null
+                    ],
+                    [
+                        "598676db-983",
+                        "use_footprint_per_job",
+                        "55bd83fc-530"
+                    ],
+                    [
+                        "6c0a5a27-1c3",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "6c0a5a27-1c3",
+                        "average_carbon_intensity",
+                        null
+                    ],
+                    [
+                        "6c0a5a27-1c3",
+                        "timezone",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "country",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "devices",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "hourly_occurrences",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "network",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "usage_journeys",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "usage_journeys",
+                        "56836a14-c72"
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "usage_journeys_validation",
+                        null
+                    ],
+                    [
+                        "7128e05b-deb",
+                        "utc_hourly_occurrences",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "fraction_of_usage_time",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "instances_manufacturing_footprint_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "instances_manufacturing_footprint_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "nb_journeys_in_parallel_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "nb_journeys_in_parallel_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "power",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "use_footprint_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "8afc752b-b05",
+                        "use_footprint_per_usage_pattern",
+                        "7128e05b-deb"
+                    ],
+                    [
+                        "a9617632-668",
+                        "edge_usage_patterns",
+                        null
+                    ],
+                    [
+                        "a9617632-668",
+                        "total_footprint",
+                        null
+                    ],
+                    [
+                        "a9617632-668",
+                        "usage_patterns",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "base_storage_need",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "carbon_footprint_manufacturing_per_storage_capacity",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "data_replication_factor",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "data_storage_duration",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "fixed_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "full_cumulative_storage_need",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "full_cumulative_storage_need_per_job",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "full_cumulative_storage_need_per_job",
+                        "55bd83fc-530"
+                    ],
+                    [
+                        "d81356ea-483",
+                        "instances_energy",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "nb_of_instances",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "raw_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "server",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "storage_capacity",
+                        null
+                    ],
+                    [
+                        "d81356ea-483",
+                        "use_footprint",
+                        null
+                    ]
+                ],
+                "edges": [
+                    [
+                        0,
+                        [
+                            6,
+                            19,
+                            28
+                        ],
+                        []
+                    ],
+                    [
+                        1,
+                        [
+                            20,
+                            23,
+                            28
+                        ],
+                        []
+                    ],
+                    [
+                        9,
+                        [
+                            8,
+                            25
+                        ],
+                        []
+                    ],
+                    [
+                        10,
+                        [
+                            34,
+                            37
+                        ],
+                        [
+                            7,
+                            14
+                        ]
+                    ],
+                    [
+                        11,
+                        [
+                            37,
+                            47
+                        ],
+                        [
+                            7,
+                            14
+                        ]
+                    ],
+                    [
+                        13,
+                        [
+                            2,
+                            12,
+                            18,
+                            22
+                        ],
+                        []
+                    ],
+                    [
+                        15,
+                        [
+                            5,
+                            16,
+                            18
+                        ],
+                        []
+                    ],
+                    [
+                        17,
+                        [
+                            2,
+                            12,
+                            21,
+                            22,
+                            24
+                        ],
+                        []
+                    ],
+                    [
+                        18,
+                        [
+                            24,
+                            25
+                        ],
+                        []
+                    ],
+                    [
+                        19,
+                        [
+                            3
+                        ],
+                        [
+                            14
+                        ]
+                    ],
+                    [
+                        20,
+                        [
+                            4
+                        ],
+                        [
+                            14
+                        ]
+                    ],
+                    [
+                        24,
+                        [
+                            0,
+                            1,
+                            10,
+                            11
+                        ],
+                        []
+                    ],
+                    [
+                        27,
+                        [
+                            13,
+                            17
+                        ],
+                        []
+                    ],
+                    [
+                        37,
+                        [
+                            39
+                        ],
+                        [
+                            29,
+                            38,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        38,
+                        [],
+                        [
+                            29,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        39,
+                        [
+                            46,
+                            49
+                        ],
+                        [
+                            45
+                        ]
+                    ],
+                    [
+                        40,
+                        [
+                            42
+                        ],
+                        [
+                            29,
+                            41,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        41,
+                        [],
+                        [
+                            29,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        42,
+                        [
+                            35,
+                            39,
+                            49
+                        ],
+                        [
+                            38
+                        ]
+                    ],
+                    [
+                        43,
+                        [],
+                        [
+                            29,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        44,
+                        [
+                            36,
+                            39,
+                            49
+                        ],
+                        [
+                            38
+                        ]
+                    ],
+                    [
+                        45,
+                        [],
+                        [
+                            29,
+                            48,
+                            51,
+                            52
+                        ]
+                    ],
+                    [
+                        46,
+                        [
+                            31,
+                            57,
+                            73,
+                            75
+                        ],
+                        [
+                            30,
+                            56,
+                            72
+                        ]
+                    ],
+                    [
+                        53,
+                        [
+                            32,
+                            57
+                        ],
+                        [
+                            56
+                        ]
+                    ],
+                    [
+                        54,
+                        [],
+                        [
+                            52
+                        ]
+                    ],
+                    [
+                        55,
+                        [
+                            53,
+                            73,
+                            75
+                        ],
+                        [
+                            72
+                        ]
+                    ],
+                    [
+                        61,
+                        [
+                            63
+                        ],
+                        [
+                            62
+                        ]
+                    ],
+                    [
+                        62,
+                        [],
+                        [
+                            30,
+                            56,
+                            58,
+                            72
+                        ]
+                    ],
+                    [
+                        63,
+                        [
+                            44,
+                            59,
+                            65
+                        ],
+                        [
+                            29,
+                            43,
+                            48,
+                            51,
+                            52,
+                            58,
+                            68
+                        ]
+                    ],
+                    [
+                        74,
+                        [],
+                        [
+                            72
+                        ]
+                    ],
+                    [
+                        75,
+                        [
+                            66,
+                            70
+                        ],
+                        [
+                            68
+                        ]
+                    ],
+                    [
+                        79,
+                        [
+                            81
+                        ],
+                        [
+                            80
+                        ]
+                    ],
+                    [
+                        80,
+                        [],
+                        [
+                            76
+                        ]
+                    ],
+                    [
+                        81,
+                        [
+                            77,
+                            78,
+                            82,
+                            84
+                        ],
+                        [
+                            83
+                        ]
+                    ],
+                    [
+                        83,
+                        [],
+                        [
+                            76
+                        ]
+                    ],
+                    [
+                        84,
+                        [
+                            55
+                        ],
+                        [
+                            54,
+                            72
+                        ]
+                    ],
+                    [
+                        86,
+                        [
+                            88
+                        ],
+                        [
+                            87
+                        ]
+                    ],
+                    [
+                        87,
+                        [],
+                        [
+                            76
+                        ]
+                    ],
+                    [
+                        88,
+                        [
+                            65,
+                            84,
+                            85
+                        ],
+                        [
+                            68,
+                            83
+                        ]
+                    ],
+                    [
+                        90,
+                        [
+                            15,
+                            27,
+                            60,
+                            61,
+                            79,
+                            86,
+                            102,
+                            108
+                        ],
+                        [
+                            7,
+                            14,
+                            26,
+                            29,
+                            30,
+                            33,
+                            50,
+                            52,
+                            56,
+                            58,
+                            64,
+                            67,
+                            68,
+                            69,
+                            71,
+                            72,
+                            76,
+                            89,
+                            91,
+                            106
+                        ]
+                    ],
+                    [
+                        93,
+                        [
+                            94,
+                            107
+                        ],
+                        []
+                    ],
+                    [
+                        98,
+                        [
+                            92,
+                            100
+                        ],
+                        [
+                            99
+                        ]
+                    ],
+                    [
+                        99,
+                        [],
+                        [
+                            7,
+                            14,
+                            106
+                        ]
+                    ],
+                    [
+                        100,
+                        [
+                            40,
+                            95,
+                            96
+                        ],
+                        []
+                    ],
+                    [
+                        102,
+                        [
+                            93,
+                            103,
+                            104
+                        ],
+                        []
+                    ],
+                    [
+                        104,
+                        [
+                            25,
+                            97,
+                            105
+                        ],
+                        [
+                            106
+                        ]
+                    ],
+                    [
+                        105,
+                        [
+                            98,
+                            107
+                        ],
+                        []
+                    ],
+                    [
+                        108,
+                        [
+                            2,
+                            101
+                        ],
+                        [
+                            106
+                        ]
+                    ]
+                ],
+                "labels": {
+                    "0": "Available CPU per instance",
+                    "1": "Available RAM per instance",
+                    "9": "no value",
+                    "10": "Hour by hour compute need",
+                    "11": "Hour by hour ram need",
+                    "13": "Hourly idle use footprint",
+                    "15": "Hourly instances manufacturing footprint",
+                    "17": "Hourly load use footprint",
+                    "18": "Hourly number of instances",
+                    "19": "Occupied CPU per instance including services",
+                    "20": "Occupied RAM per instance including services",
+                    "24": "Hourly raw number of instances",
+                    "27": "Hourly use footprint",
+                    "37": "Hourly average occurrences across usage patterns",
+                    "39": "Average hourly occurrences in Shop visitors",
+                    "40": "Hourly data stored across usage patterns",
+                    "42": "Hourly data stored in Shop visitors",
+                    "44": "Hourly data transferred in Shop visitors",
+                    "46": "Hourly occurrences in Shop visitors",
+                    "53": "Duration",
+                    "55": "Shop visitors hourly nb of user journeys in parallel",
+                    "60": "no value",
+                    "61": "Hourly use footprint",
+                    "63": "Shop page network use footprint",
+                    "74": "no value",
+                    "75": "Hourly nb of pattern occurrences (UTC)",
+                    "79": "Devices manufacturing footprint",
+                    "81": "Manufacturing footprint for Shop visitors",
+                    "84": "Shop visitors hourly nb of journeys in parallel",
+                    "86": "Devices use footprint",
+                    "88": "Usage footprint for Shop visitors",
+                    "90": "Total carbon footprint",
+                    "93": "Carbon footprint",
+                    "98": "Full cumulative storage need",
+                    "100": "Cumulative storage need for Shop page",
+                    "101": "no value",
+                    "102": "Hourly instances manufacturing footprint",
+                    "104": "Hourly number of instances",
+                    "105": "Hourly raw number of instances",
+                    "108": "Hourly use footprint"
+                }
+            }
+        },
+        {
+            "efootprint_version": "27.4.0",
+            "Sources": {
+                "78bd83f6-1cb": {
+                    "id": "78bd83f6-1cb",
+                    "name": "Dirty secret of SSDs: embodied carbon",
+                    "link": "https://arxiv.org/pdf/2207.10793.pdf"
+                },
+                "84f87bb6-d68": {
+                    "id": "84f87bb6-d68",
+                    "name": "DATA.AI - STATE OF MOBILE",
+                    "link": "https://www.data.ai/en/GB/state-of-mobile-2022"
+                },
+                "89178aa6-f4a": {
+                    "id": "89178aa6-f4a",
+                    "name": "Base ADEME_V19",
+                    "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+                },
+                "e0abe7c3-141": {
+                    "id": "e0abe7c3-141",
+                    "name": "Traficom study",
+                    "link": "https://www.traficom.fi/en/news/first-study-energy-consumption-communications-networks"
+                },
+                "f1e7c1b3-80f": {
+                    "id": "f1e7c1b3-80f",
+                    "name": "Our world in data (2024)",
+                    "link": "https://ourworldindata.org/grapher/carbon-intensity-electricity"
+                },
+                "hypothesis": {
+                    "id": "hypothesis",
+                    "name": "e-footprint hypothesis",
+                    "link": null
+                },
+                "user_data": {
+                    "id": "user_data",
+                    "name": "user data",
+                    "link": null
+                }
+            },
+            "System": {
+                "10ad2687-cee": {
+                    "name": "Blog",
+                    "id": "10ad2687-cee",
+                    "usage_patterns": [
+                        "c088dbd9-eb4"
+                    ],
+                    "edge_usage_patterns": [],
+                    "total_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACD1Jic9AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Total carbon footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    [
+                                        [
+                                            [
+                                                [
+                                                    [
+                                                        "('592d16c5-1ac', 'instances_manufacturing_footprint', None)",
+                                                        "",
+                                                        null
+                                                    ],
+                                                    "+",
+                                                    [
+                                                        "('592d16c5-1ac', 'use_footprint', None)",
+                                                        "",
+                                                        null
+                                                    ]
+                                                ],
+                                                "+",
+                                                {
+                                                    "value": null,
+                                                    "label": "no value"
+                                                }
+                                            ],
+                                            "+",
+                                            [
+                                                [
+                                                    "('e2b148f3-e50', 'instances_manufacturing_footprint', None)",
+                                                    "",
+                                                    null
+                                                ],
+                                                "+",
+                                                [
+                                                    "('e2b148f3-e50', 'use_footprint', None)",
+                                                    "+ 0",
+                                                    null
+                                                ]
+                                            ]
+                                        ],
+                                        "",
+                                        null
+                                    ],
+                                    "+",
+                                    [
+                                        [
+                                            "('d0e94d5e-075', 'use_footprint', None)",
+                                            "",
+                                            null
+                                        ],
+                                        "+",
+                                        [
+                                            "('d0e94d5e-075', 'instances_manufacturing_footprint', None)",
+                                            "+ 0",
+                                            null
+                                        ]
+                                    ]
+                                ],
+                                "+",
+                                [
+                                    [
+                                        "('ec1336bb-5cd', 'instances_manufacturing_footprint', None)",
+                                        "",
+                                        null
+                                    ],
+                                    "+",
+                                    [
+                                        "('ec1336bb-5cd', 'use_footprint', None)",
+                                        "",
+                                        null
+                                    ]
+                                ]
+                            ],
+                            "",
+                            null
+                        ]
+                    }
+                }
+            },
+            "UsagePattern": {
+                "c088dbd9-eb4": {
+                    "name": "Blog visitors",
+                    "id": "c088dbd9-eb4",
+                    "hourly_occurrences": {
+                        "form_inputs": {
+                            "start_date": "2025-01-01",
+                            "modeling_duration_value": 1,
+                            "modeling_duration_unit": "year",
+                            "initial_volume": 100000,
+                            "initial_volume_timespan": "year",
+                            "net_growth_rate_in_percentage": 0,
+                            "net_growth_rate_timespan": "year"
+                        },
+                        "label": "Hourly nb of pattern occurrences",
+                        "source": "user_data"
+                    },
+                    "usage_journeys": {
+                        "d25babca-8a4": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "unnamed source",
+                            "source": "hypothesis"
+                        }
+                    },
+                    "devices": [
+                        "ec1336bb-5cd"
+                    ],
+                    "network": "d0e94d5e-075",
+                    "country": "b2e2798d-83b"
+                }
+            },
+            "Device": {
+                "ec1336bb-5cd": {
+                    "name": "Default laptop",
+                    "id": "ec1336bb-5cd",
+                    "carbon_footprint_manufacturing": {
+                        "value": 156.0,
+                        "unit": "kilogram",
+                        "label": "Carbon footprint manufacturing",
+                        "source": "89178aa6-f4a"
+                    },
+                    "power": {
+                        "value": 50.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 6.0,
+                        "unit": "year",
+                        "label": "Lifespan",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 7.0,
+                        "unit": "hour / day",
+                        "label": "Fraction of usage time",
+                        "source": "84f87bb6-d68"
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACBsc9s5AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Devices use footprint",
+                        "explain_nested_tuples": [
+                            "('ec1336bb-5cd', 'use_footprint_per_usage_pattern', 'c088dbd9-eb4')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    },
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACAtmP06AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Devices manufacturing footprint",
+                        "explain_nested_tuples": [
+                            "('ec1336bb-5cd', 'instances_manufacturing_footprint_per_usage_pattern', 'c088dbd9-eb4')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "Network": {
+                "d0e94d5e-075": {
+                    "name": "Default wifi network",
+                    "id": "d0e94d5e-075",
+                    "bandwidth_energy_intensity": {
+                        "value": 0.05,
+                        "unit": "kilowatt_hour / gigabyte",
+                        "label": "bandwith energy intensity",
+                        "source": "e0abe7c3-141"
+                    },
+                    "instances_manufacturing_footprint": {
+                        "value": null,
+                        "label": "no value",
+                        "explain_nested_tuples": null
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACCxznw2AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('d0e94d5e-075', 'use_footprint_per_job', 'cb55ef15-c3a')",
+                            "+",
+                            {
+                                "value": null,
+                                "label": "no value"
+                            }
+                        ]
+                    }
+                }
+            },
+            "Country": {
+                "b2e2798d-83b": {
+                    "name": "France",
+                    "id": "b2e2798d-83b",
+                    "short_name": "FRA",
+                    "average_carbon_intensity": {
+                        "value": 44.0,
+                        "unit": "gram / kilowatt_hour",
+                        "label": "Average carbon intensity",
+                        "source": "f1e7c1b3-80f",
+                        "confidence": "high"
+                    },
+                    "timezone": {
+                        "zone": "Europe/Paris",
+                        "label": "Timezone",
+                        "source": "user_data"
+                    }
+                }
+            },
+            "UsageJourney": {
+                "d25babca-8a4": {
+                    "name": "Blog journey",
+                    "id": "d25babca-8a4",
+                    "uj_steps": {
+                        "c02ad441-235": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "unnamed source",
+                            "source": "hypothesis"
+                        }
+                    }
+                }
+            },
+            "UsageJourneyStep": {
+                "c02ad441-235": {
+                    "name": "Blog visit",
+                    "id": "c02ad441-235",
+                    "user_time_spent": {
+                        "value": 1.0,
+                        "unit": "minute",
+                        "label": "Time spent by user",
+                        "source": "hypothesis"
+                    },
+                    "jobs": {
+                        "cb55ef15-c3a": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Times per step",
+                            "source": "hypothesis"
+                        }
+                    }
+                }
+            },
+            "Job": {
+                "cb55ef15-c3a": {
+                    "name": "Blog page",
+                    "id": "cb55ef15-c3a",
+                    "data_transferred": {
+                        "value": 150.0,
+                        "unit": "kilobyte",
+                        "label": "Sum of all data uploads and downloads by request",
+                        "source": "hypothesis"
+                    },
+                    "data_stored": {
+                        "value": 100.0,
+                        "unit": "kilobyte_stored",
+                        "label": "Data stored by request",
+                        "source": "hypothesis"
+                    },
+                    "request_duration": {
+                        "value": 1.0,
+                        "unit": "second",
+                        "label": "Request duration",
+                        "source": "hypothesis"
+                    },
+                    "ram_needed": {
+                        "value": 50.0,
+                        "unit": "megabyte_ram",
+                        "label": "RAM needed during job processing",
+                        "source": "hypothesis"
+                    },
+                    "compute_needed": {
+                        "value": 0.1,
+                        "unit": "cpu_core",
+                        "label": "cpu cores needed on server Blog server during job processing",
+                        "source": "hypothesis"
+                    },
+                    "server": "592d16c5-1ac"
+                }
+            },
+            "Server": {
+                "592d16c5-1ac": {
+                    "name": "Blog server",
+                    "id": "592d16c5-1ac",
+                    "carbon_footprint_manufacturing": {
+                        "value": 600.0,
+                        "unit": "kilogram",
+                        "label": "Carbon footprint manufacturing",
+                        "source": "89178aa6-f4a"
+                    },
+                    "power": {
+                        "value": 300.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 6.0,
+                        "unit": "year",
+                        "label": "Lifespan",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 1.0,
+                        "unit": "dimensionless",
+                        "label": "Fraction of usage time",
+                        "source": "hypothesis"
+                    },
+                    "server_type": {
+                        "value": "autoscaling",
+                        "label": "Server type",
+                        "source": "hypothesis"
+                    },
+                    "idle_power": {
+                        "value": 50.0,
+                        "unit": "watt",
+                        "label": "Idle power",
+                        "source": "hypothesis"
+                    },
+                    "ram": {
+                        "value": 128.0,
+                        "unit": "gigabyte_ram",
+                        "label": "RAM",
+                        "source": "hypothesis"
+                    },
+                    "compute": {
+                        "value": 24.0,
+                        "unit": "cpu_core",
+                        "label": "Nb cpu cores",
+                        "source": "hypothesis"
+                    },
+                    "power_usage_effectiveness": {
+                        "value": 1.2,
+                        "unit": "dimensionless",
+                        "label": "PUE",
+                        "source": "hypothesis"
+                    },
+                    "average_carbon_intensity": {
+                        "value": 400.0,
+                        "unit": "gram / kilowatt_hour",
+                        "label": "Average carbon intensity of electricity",
+                        "source": "hypothesis"
+                    },
+                    "utilization_rate": {
+                        "value": 0.9,
+                        "unit": "dimensionless",
+                        "label": "Utilization rate",
+                        "source": "hypothesis"
+                    },
+                    "base_ram_consumption": {
+                        "value": 0.0,
+                        "unit": "gigabyte_ram",
+                        "label": "Base RAM consumption",
+                        "source": "hypothesis"
+                    },
+                    "base_compute_consumption": {
+                        "value": 0.0,
+                        "unit": "cpu_core",
+                        "label": "Base cpu core consumption",
+                        "source": "hypothesis"
+                    },
+                    "fixed_nb_of_instances": {
+                        "value": null,
+                        "label": "User defined number of instances"
+                    },
+                    "storage": "e2b148f3-e50",
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACBp5zo8AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly instances manufacturing footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    "('592d16c5-1ac', 'nb_of_instances', None)",
+                                    "*",
+                                    "('592d16c5-1ac', 'carbon_footprint_manufacturing', None)"
+                                ],
+                                "*",
+                                {
+                                    "value": 1.0,
+                                    "unit": "hour",
+                                    "label": "one hour"
+                                }
+                            ],
+                            "/",
+                            "('592d16c5-1ac', 'lifespan', None)"
+                        ]
+                    },
+                    "use_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACBYn8Q8AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('592d16c5-1ac', 'idle_use_footprint', None)",
+                            "+",
+                            "('592d16c5-1ac', 'load_use_footprint', None)"
+                        ]
+                    }
+                }
+            },
+            "Storage": {
+                "e2b148f3-e50": {
+                    "name": "Reference web storage",
+                    "id": "e2b148f3-e50",
+                    "power": {
+                        "value": 0.0,
+                        "unit": "watt",
+                        "label": "Power",
+                        "source": "hypothesis"
+                    },
+                    "lifespan": {
+                        "value": 6.0,
+                        "unit": "year",
+                        "label": "Lifespan",
+                        "source": "hypothesis"
+                    },
+                    "fraction_of_usage_time": {
+                        "value": 1.0,
+                        "unit": "dimensionless",
+                        "label": "Fraction of usage time",
+                        "source": "hypothesis"
+                    },
+                    "carbon_footprint_manufacturing_per_storage_capacity": {
+                        "value": 160.0,
+                        "unit": "kilogram / terabyte_stored",
+                        "label": "Manufacturing carbon footprint per storage capacity",
+                        "source": "78bd83f6-1cb"
+                    },
+                    "storage_capacity": {
+                        "value": 1.0,
+                        "unit": "terabyte_stored",
+                        "label": "Storage capacity",
+                        "source": "78bd83f6-1cb"
+                    },
+                    "data_replication_factor": {
+                        "value": 3.0,
+                        "unit": "dimensionless",
+                        "label": "Data replication factor",
+                        "source": "hypothesis"
+                    },
+                    "data_storage_duration": {
+                        "value": 43830.0,
+                        "unit": "hour",
+                        "label": "Data storage duration",
+                        "source": "hypothesis"
+                    },
+                    "base_storage_need": {
+                        "value": 10.0,
+                        "unit": "gigabyte_stored",
+                        "label": "Initial storage need",
+                        "source": "hypothesis"
+                    },
+                    "fixed_nb_of_instances": {
+                        "value": null,
+                        "label": "User defined number of instances"
+                    },
+                    "instances_manufacturing_footprint": {
+                        "compressed_values": "KLUv/WDgh2UAACA8XUc7AQDZiHVHBA==",
+                        "unit": "kilogram",
+                        "start_date": "2025-01-01 00:00:00",
+                        "timezone": "UTC",
+                        "label": "Hourly instances manufacturing footprint",
+                        "explain_nested_tuples": [
+                            [
+                                [
+                                    "('e2b148f3-e50', 'nb_of_instances', None)",
+                                    "*",
+                                    "('e2b148f3-e50', 'carbon_footprint_manufacturing', None)"
+                                ],
+                                "*",
+                                {
+                                    "value": 1.0,
+                                    "unit": "hour",
+                                    "label": "one hour"
+                                }
+                            ],
+                            "/",
+                            "('e2b148f3-e50', 'lifespan', None)"
+                        ]
+                    },
+                    "use_footprint": {
+                        "value": null,
+                        "label": "Hourly use footprint",
+                        "explain_nested_tuples": [
+                            "('592d16c5-1ac', 'average_carbon_intensity', None)",
+                            "*",
+                            "('e2b148f3-e50', 'instances_energy', None)"
+                        ]
+                    }
+                }
+            },
+            "object_library": {
+                "efootprint_version": "27.4.0",
+                "Sources": {
+                    "78bd83f6-1cb": {
+                        "id": "78bd83f6-1cb",
+                        "name": "Dirty secret of SSDs: embodied carbon",
+                        "link": "https://arxiv.org/pdf/2207.10793.pdf"
+                    },
+                    "89178aa6-f4a": {
+                        "id": "89178aa6-f4a",
+                        "name": "Base ADEME_V19",
+                        "link": "https://data.ademe.fr/datasets/base-carbone(r)"
+                    },
+                    "hypothesis": {
+                        "id": "hypothesis",
+                        "name": "e-footprint hypothesis",
+                        "link": null
+                    }
+                },
+                "EdgeComputer": {
+                    "2979dc62-796": {
+                        "name": "Reference gateway",
+                        "id": "2979dc62-796",
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "components": [
+                            "1016482f-65c",
+                            "2feb522a-816",
+                            "8ede3037-5f6"
+                        ],
+                        "storage": "8ede3037-5f6",
+                        "carbon_footprint_manufacturing": {
+                            "value": 60.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing",
+                            "source": "hypothesis"
+                        },
+                        "power": {
+                            "value": 30.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "idle_power": {
+                            "value": 5.0,
+                            "unit": "watt",
+                            "label": "Idle power",
+                            "source": "hypothesis"
+                        },
+                        "ram": {
+                            "value": 8.0,
+                            "unit": "gigabyte_ram",
+                            "label": "RAM",
+                            "source": "hypothesis"
+                        },
+                        "compute": {
+                            "value": 4.0,
+                            "unit": "cpu_core",
+                            "label": "Compute",
+                            "source": "hypothesis"
+                        },
+                        "base_ram_consumption": {
+                            "value": 1.0,
+                            "unit": "gigabyte_ram",
+                            "label": "Base RAM consumption",
+                            "source": "hypothesis"
+                        },
+                        "base_compute_consumption": {
+                            "value": 0.0,
+                            "unit": "cpu_core",
+                            "label": "Base compute consumption",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeComputerCPUComponent": {
+                    "1016482f-65c": {
+                        "name": "Reference gateway CPU",
+                        "id": "1016482f-65c",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeComputerRAMComponent": {
+                    "2feb522a-816": {
+                        "name": "Reference gateway RAM",
+                        "id": "2feb522a-816",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power per unit",
+                            "source": "hypothesis"
+                        },
+                        "idle_power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Idle power per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "EdgeStorage": {
+                    "8ede3037-5f6": {
+                        "name": "Gateway storage",
+                        "id": "8ede3037-5f6",
+                        "carbon_footprint_manufacturing_per_unit": {
+                            "value": 0.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing per unit",
+                            "source": "hypothesis"
+                        },
+                        "power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power per unit",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "idle_power_per_unit": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Idle power per unit",
+                            "source": "hypothesis"
+                        },
+                        "nb_of_units": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Number of units",
+                            "source": "hypothesis"
+                        },
+                        "carbon_footprint_manufacturing_per_storage_capacity": {
+                            "value": 160.0,
+                            "unit": "kilogram / terabyte_stored",
+                            "label": "Manufacturing carbon footprint per unit per storage capacity",
+                            "source": "hypothesis"
+                        },
+                        "storage_capacity_per_unit": {
+                            "value": 1.0,
+                            "unit": "terabyte_stored",
+                            "label": "Storage capacity per unit",
+                            "source": "hypothesis"
+                        },
+                        "base_storage_need": {
+                            "value": 30.0,
+                            "unit": "gigabyte_stored",
+                            "label": "Initial storage need",
+                            "source": "hypothesis"
+                        }
+                    }
+                },
+                "Server": {
+                    "d45aed7c-398": {
+                        "name": "Reference web server",
+                        "id": "d45aed7c-398",
+                        "carbon_footprint_manufacturing": {
+                            "value": 600.0,
+                            "unit": "kilogram",
+                            "label": "Carbon footprint manufacturing",
+                            "source": "89178aa6-f4a"
+                        },
+                        "power": {
+                            "value": 300.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "fraction_of_usage_time": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Fraction of usage time",
+                            "source": "hypothesis"
+                        },
+                        "server_type": {
+                            "value": "autoscaling",
+                            "label": "Server type",
+                            "source": "hypothesis"
+                        },
+                        "idle_power": {
+                            "value": 50.0,
+                            "unit": "watt",
+                            "label": "Idle power",
+                            "source": "hypothesis"
+                        },
+                        "ram": {
+                            "value": 128.0,
+                            "unit": "gigabyte_ram",
+                            "label": "RAM",
+                            "source": "hypothesis"
+                        },
+                        "compute": {
+                            "value": 24.0,
+                            "unit": "cpu_core",
+                            "label": "Nb cpu cores",
+                            "source": "hypothesis"
+                        },
+                        "power_usage_effectiveness": {
+                            "value": 1.2,
+                            "unit": "dimensionless",
+                            "label": "PUE",
+                            "source": "hypothesis"
+                        },
+                        "average_carbon_intensity": {
+                            "value": 400.0,
+                            "unit": "gram / kilowatt_hour",
+                            "label": "Average carbon intensity of electricity",
+                            "source": "hypothesis"
+                        },
+                        "utilization_rate": {
+                            "value": 0.9,
+                            "unit": "dimensionless",
+                            "label": "Utilization rate",
+                            "source": "hypothesis"
+                        },
+                        "base_ram_consumption": {
+                            "value": 0.0,
+                            "unit": "gigabyte_ram",
+                            "label": "Base RAM consumption",
+                            "source": "hypothesis"
+                        },
+                        "base_compute_consumption": {
+                            "value": 0.0,
+                            "unit": "cpu_core",
+                            "label": "Base cpu core consumption",
+                            "source": "hypothesis"
+                        },
+                        "fixed_nb_of_instances": {
+                            "value": null,
+                            "label": "User defined number of instances"
+                        },
+                        "storage": "c8256646-76c"
+                    }
+                },
+                "Storage": {
+                    "c8256646-76c": {
+                        "name": "Reference web storage",
+                        "id": "c8256646-76c",
+                        "power": {
+                            "value": 0.0,
+                            "unit": "watt",
+                            "label": "Power",
+                            "source": "hypothesis"
+                        },
+                        "lifespan": {
+                            "value": 6.0,
+                            "unit": "year",
+                            "label": "Lifespan",
+                            "source": "hypothesis"
+                        },
+                        "fraction_of_usage_time": {
+                            "value": 1.0,
+                            "unit": "dimensionless",
+                            "label": "Fraction of usage time",
+                            "source": "hypothesis"
+                        },
+                        "carbon_footprint_manufacturing_per_storage_capacity": {
+                            "value": 160.0,
+                            "unit": "kilogram / terabyte_stored",
+                            "label": "Manufacturing carbon footprint per storage capacity",
+                            "source": "78bd83f6-1cb"
+                        },
+                        "storage_capacity": {
+                            "value": 1.0,
+                            "unit": "terabyte_stored",
+                            "label": "Storage capacity",
+                            "source": "78bd83f6-1cb"
+                        },
+                        "data_replication_factor": {
+                            "value": 3.0,
+                            "unit": "dimensionless",
+                            "label": "Data replication factor",
+                            "source": "hypothesis"
+                        },
+                        "data_storage_duration": {
+                            "value": 5.0,
+                            "unit": "year",
+                            "label": "Data storage duration",
+                            "source": "hypothesis"
+                        },
+                        "base_storage_need": {
+                            "value": 10.0,
+                            "unit": "gigabyte_stored",
+                            "label": "Initial storage need",
+                            "source": "hypothesis"
+                        },
+                        "fixed_nb_of_instances": {
+                            "value": null,
+                            "label": "User defined number of instances"
+                        }
+                    }
+                }
+            },
+            "calculation_graph": {
+                "nodes": [
+                    [
+                        "10ad2687-cee",
+                        "edge_usage_patterns",
+                        null
+                    ],
+                    [
+                        "10ad2687-cee",
+                        "total_footprint",
+                        null
+                    ],
+                    [
+                        "10ad2687-cee",
+                        "usage_patterns",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "available_compute_per_instance",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "available_ram_per_instance",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "average_carbon_intensity",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "base_compute_consumption",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "base_ram_consumption",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "compute",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "direct_jobs",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "fixed_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "fixed_nb_of_instances_validation",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "hour_by_hour_compute_need",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "hour_by_hour_ram_need",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "idle_power",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "idle_use_footprint",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "installed_services",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "load_use_footprint",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "nb_of_instances",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "occupied_compute_per_instance",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "occupied_ram_per_instance",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "power",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "power_usage_effectiveness",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "ram",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "raw_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "server_type",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "storage",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "592d16c5-1ac",
+                        "utilization_rate",
+                        null
+                    ],
+                    [
+                        "b2e2798d-83b",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "b2e2798d-83b",
+                        "average_carbon_intensity",
+                        null
+                    ],
+                    [
+                        "b2e2798d-83b",
+                        "timezone",
+                        null
+                    ],
+                    [
+                        "c02ad441-235",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "c02ad441-235",
+                        "jobs",
+                        null
+                    ],
+                    [
+                        "c02ad441-235",
+                        "jobs",
+                        "cb55ef15-c3a"
+                    ],
+                    [
+                        "c02ad441-235",
+                        "user_time_spent",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "country",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "devices",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "hourly_occurrences",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "network",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "usage_journeys",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "usage_journeys",
+                        "d25babca-8a4"
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "usage_journeys_validation",
+                        null
+                    ],
+                    [
+                        "c088dbd9-eb4",
+                        "utc_hourly_occurrences",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "compute_needed",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "data_stored",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "data_transferred",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_avg_occurrences_across_usage_patterns",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_avg_occurrences_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_avg_occurrences_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_data_stored_across_usage_patterns",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_data_stored_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_data_stored_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_data_transferred_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_data_transferred_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_occurrences_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "hourly_occurrences_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "ram_needed",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "recurrent_server_needs",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "request_duration",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "server",
+                        null
+                    ],
+                    [
+                        "cb55ef15-c3a",
+                        "usage_journey_steps",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "bandwidth_energy_intensity",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "use_footprint_per_job",
+                        null
+                    ],
+                    [
+                        "d0e94d5e-075",
+                        "use_footprint_per_job",
+                        "cb55ef15-c3a"
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "duration",
+                        null
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "nb_usage_journeys_in_parallel_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "nb_usage_journeys_in_parallel_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "uj_steps",
+                        null
+                    ],
+                    [
+                        "d25babca-8a4",
+                        "uj_steps",
+                        "c02ad441-235"
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "base_storage_need",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "carbon_footprint_manufacturing_per_storage_capacity",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "data_replication_factor",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "data_storage_duration",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "fixed_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "full_cumulative_storage_need",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "full_cumulative_storage_need_per_job",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "full_cumulative_storage_need_per_job",
+                        "cb55ef15-c3a"
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "instances_energy",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "nb_of_instances",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "raw_nb_of_instances",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "server",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "storage_capacity",
+                        null
+                    ],
+                    [
+                        "e2b148f3-e50",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "__containers__",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "carbon_footprint_manufacturing",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "fraction_of_usage_time",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "instances_manufacturing_footprint",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "instances_manufacturing_footprint_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "instances_manufacturing_footprint_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "lifespan",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "nb_journeys_in_parallel_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "nb_journeys_in_parallel_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "power",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "use_footprint",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "use_footprint_per_usage_pattern",
+                        null
+                    ],
+                    [
+                        "ec1336bb-5cd",
+                        "use_footprint_per_usage_pattern",
+                        "c088dbd9-eb4"
+                    ]
+                ],
+                "edges": [
+                    [
+                        1,
+                        [
+                            18,
+                            30,
+                            69,
+                            70,
+                            89,
+                            95,
+                            99,
+                            106
+                        ],
+                        [
+                            0,
+                            2,
+                            10,
+                            17,
+                            29,
+                            32,
+                            35,
+                            36,
+                            39,
+                            40,
+                            41,
+                            43,
+                            44,
+                            48,
+                            65,
+                            67,
+                            73,
+                            77,
+                            93,
+                            96
+                        ]
+                    ],
+                    [
+                        3,
+                        [
+                            9,
+                            22,
+                            31
+                        ],
+                        []
+                    ],
+                    [
+                        4,
+                        [
+                            23,
+                            26,
+                            31
+                        ],
+                        []
+                    ],
+                    [
+                        12,
+                        [
+                            11,
+                            28
+                        ],
+                        []
+                    ],
+                    [
+                        13,
+                        [
+                            49,
+                            52
+                        ],
+                        [
+                            10,
+                            17
+                        ]
+                    ],
+                    [
+                        14,
+                        [
+                            52,
+                            62
+                        ],
+                        [
+                            10,
+                            17
+                        ]
+                    ],
+                    [
+                        16,
+                        [
+                            5,
+                            15,
+                            21,
+                            25
+                        ],
+                        []
+                    ],
+                    [
+                        18,
+                        [
+                            8,
+                            19,
+                            21
+                        ],
+                        []
+                    ],
+                    [
+                        20,
+                        [
+                            5,
+                            15,
+                            24,
+                            25,
+                            27
+                        ],
+                        []
+                    ],
+                    [
+                        21,
+                        [
+                            27,
+                            28
+                        ],
+                        []
+                    ],
+                    [
+                        22,
+                        [
+                            6
+                        ],
+                        [
+                            17
+                        ]
+                    ],
+                    [
+                        23,
+                        [
+                            7
+                        ],
+                        [
+                            17
+                        ]
+                    ],
+                    [
+                        27,
+                        [
+                            3,
+                            4,
+                            13,
+                            14
+                        ],
+                        []
+                    ],
+                    [
+                        30,
+                        [
+                            16,
+                            20
+                        ],
+                        []
+                    ],
+                    [
+                        46,
+                        [],
+                        [
+                            44
+                        ]
+                    ],
+                    [
+                        47,
+                        [
+                            34,
+                            42
+                        ],
+                        [
+                            40
+                        ]
+                    ],
+                    [
+                        52,
+                        [
+                            54
+                        ],
+                        [
+                            35,
+                            53,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        53,
+                        [],
+                        [
+                            35,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        54,
+                        [
+                            61,
+                            64
+                        ],
+                        [
+                            60
+                        ]
+                    ],
+                    [
+                        55,
+                        [
+                            57
+                        ],
+                        [
+                            35,
+                            56,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        56,
+                        [],
+                        [
+                            35,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        57,
+                        [
+                            50,
+                            54,
+                            64
+                        ],
+                        [
+                            53
+                        ]
+                    ],
+                    [
+                        58,
+                        [],
+                        [
+                            35,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        59,
+                        [
+                            51,
+                            54,
+                            64
+                        ],
+                        [
+                            53
+                        ]
+                    ],
+                    [
+                        60,
+                        [],
+                        [
+                            35,
+                            63,
+                            66,
+                            73
+                        ]
+                    ],
+                    [
+                        61,
+                        [
+                            37,
+                            45,
+                            47,
+                            78
+                        ],
+                        [
+                            36,
+                            44,
+                            77
+                        ]
+                    ],
+                    [
+                        70,
+                        [
+                            72
+                        ],
+                        [
+                            71
+                        ]
+                    ],
+                    [
+                        71,
+                        [],
+                        [
+                            36,
+                            44,
+                            67,
+                            77
+                        ]
+                    ],
+                    [
+                        72,
+                        [
+                            33,
+                            59,
+                            68
+                        ],
+                        [
+                            35,
+                            40,
+                            58,
+                            63,
+                            66,
+                            67,
+                            73
+                        ]
+                    ],
+                    [
+                        74,
+                        [
+                            38,
+                            78
+                        ],
+                        [
+                            77
+                        ]
+                    ],
+                    [
+                        75,
+                        [],
+                        [
+                            73
+                        ]
+                    ],
+                    [
+                        76,
+                        [
+                            45,
+                            47,
+                            74
+                        ],
+                        [
+                            44
+                        ]
+                    ],
+                    [
+                        80,
+                        [
+                            81,
+                            94
+                        ],
+                        []
+                    ],
+                    [
+                        85,
+                        [
+                            79,
+                            87
+                        ],
+                        [
+                            86
+                        ]
+                    ],
+                    [
+                        86,
+                        [],
+                        [
+                            10,
+                            17,
+                            93
+                        ]
+                    ],
+                    [
+                        87,
+                        [
+                            55,
+                            82,
+                            83
+                        ],
+                        []
+                    ],
+                    [
+                        89,
+                        [
+                            80,
+                            90,
+                            91
+                        ],
+                        []
+                    ],
+                    [
+                        91,
+                        [
+                            28,
+                            84,
+                            92
+                        ],
+                        [
+                            93
+                        ]
+                    ],
+                    [
+                        92,
+                        [
+                            85,
+                            94
+                        ],
+                        []
+                    ],
+                    [
+                        95,
+                        [
+                            5,
+                            88
+                        ],
+                        [
+                            93
+                        ]
+                    ],
+                    [
+                        99,
+                        [
+                            101
+                        ],
+                        [
+                            100
+                        ]
+                    ],
+                    [
+                        100,
+                        [],
+                        [
+                            96
+                        ]
+                    ],
+                    [
+                        101,
+                        [
+                            97,
+                            98,
+                            102,
+                            104
+                        ],
+                        [
+                            103
+                        ]
+                    ],
+                    [
+                        103,
+                        [],
+                        [
+                            96
+                        ]
+                    ],
+                    [
+                        104,
+                        [
+                            76
+                        ],
+                        [
+                            44,
+                            75
+                        ]
+                    ],
+                    [
+                        106,
+                        [
+                            108
+                        ],
+                        [
+                            107
+                        ]
+                    ],
+                    [
+                        107,
+                        [],
+                        [
+                            96
+                        ]
+                    ],
+                    [
+                        108,
+                        [
+                            33,
+                            104,
+                            105
+                        ],
+                        [
+                            40,
+                            103
+                        ]
+                    ]
+                ],
+                "labels": {
+                    "1": "Total carbon footprint",
+                    "3": "Available CPU per instance",
+                    "4": "Available RAM per instance",
+                    "12": "no value",
+                    "13": "Hour by hour compute need",
+                    "14": "Hour by hour ram need",
+                    "16": "Hourly idle use footprint",
+                    "18": "Hourly instances manufacturing footprint",
+                    "20": "Hourly load use footprint",
+                    "21": "Hourly number of instances",
+                    "22": "Occupied CPU per instance including services",
+                    "23": "Occupied RAM per instance including services",
+                    "27": "Hourly raw number of instances",
+                    "30": "Hourly use footprint",
+                    "46": "no value",
+                    "47": "Hourly nb of pattern occurrences (UTC)",
+                    "52": "Hourly average occurrences across usage patterns",
+                    "54": "Average hourly occurrences in Blog visitors",
+                    "55": "Hourly data stored across usage patterns",
+                    "57": "Hourly data stored in Blog visitors",
+                    "59": "Hourly data transferred in Blog visitors",
+                    "61": "Hourly occurrences in Blog visitors",
+                    "69": "no value",
+                    "70": "Hourly use footprint",
+                    "72": "Blog page network use footprint",
+                    "74": "Duration",
+                    "76": "Blog visitors hourly nb of user journeys in parallel",
+                    "80": "Carbon footprint",
+                    "85": "Full cumulative storage need",
+                    "87": "Cumulative storage need for Blog page",
+                    "88": "no value",
+                    "89": "Hourly instances manufacturing footprint",
+                    "91": "Hourly number of instances",
+                    "92": "Hourly raw number of instances",
+                    "95": "Hourly use footprint",
+                    "99": "Devices manufacturing footprint",
+                    "101": "Manufacturing footprint for Blog visitors",
+                    "104": "Blog visitors hourly nb of journeys in parallel",
+                    "106": "Devices use footprint",
+                    "108": "Usage footprint for Blog visitors"
+                }
+            }
+        }
+    ]
+}

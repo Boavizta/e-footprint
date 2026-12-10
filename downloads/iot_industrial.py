@@ -351,7 +351,7 @@ system = System(
 #
 # The linked model now has enough information to calculate a footprint. Read
 # `system.total_footprint` for hourly emissions and use `.sum()` for the period
-# total. `.display_quantity` formats the result with a suitable unit.
+# total, which prints with a suitable unit.
 #
 # The two counts printed below are different: `total_nb_of_units` is the number
 # of sensors in one site, while the sum of deployment starts counts sites deployed.
@@ -364,12 +364,12 @@ system = System(
 # including each pattern's share of the common server.
 
 # %%
-print("Period total:", system.total_footprint.sum().display_quantity)
-print("Sensors per site:", factory_sensor.total_nb_of_units.display_quantity)
-print("Site starts:", edge_usage_pattern.hourly_deployment_starts.sum().display_quantity)
+print("Period total:", system.total_footprint.sum())
+print("Sensors per site:", factory_sensor.total_nb_of_units)
+print("Site starts:", edge_usage_pattern.hourly_deployment_starts.sum())
 for pattern in (edge_usage_pattern, analyst_usage_pattern):
     total = sum(attribution.attributed_footprint(pattern, phase) for phase in LifeCyclePhases)
-    print(pattern.name, total.sum().display_quantity)
+    print(pattern.name, total.sum())
 
 # %% [markdown] {"tags": ["plot"]}
 # ## Follow fleet and cloud attribution
@@ -456,16 +456,17 @@ fewer_uploads.name = "Factory sensors with fewer uploads"
 variant_upload = next(obj for obj in fewer_uploads.all_linked_objects if obj.id == upload_sensor_data.id)
 variant_upload.recurrent_volume_per_edge_device = ExplainableRecurrentQuantitiesFromConstant(
     {"constant_value": 0.5, "constant_unit": "occurrence"}, source=Sources.HYPOTHESIS)
-print("Original:", system.total_footprint.sum().display_quantity)
-print("Fewer uploads:", fewer_uploads.total_footprint.sum().display_quantity)
-print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).sum().display_quantity)
+print("Original:", system.total_footprint.sum())
+print("Fewer uploads:", fewer_uploads.total_footprint.sum())
+print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).sum())
 
 # %% [markdown]
 # ## Export to the interface
 #
 # Set `output_dir` near the start to choose where to write the files.
-# `system_to_json` saves the original fleet. `systems_to_json` saves a comparison
-# whose first system is the reference and whose second is the fewer-upload variant.
+# `system_to_json` saves the original fleet. `workspace_to_json` writes both systems
+# to one workspace file, which the interface opens as a comparison: the first system
+# is the reference and the second is the fewer-upload variant.
 # Their matching object IDs let the interface pair corresponding parts of the models.
 #
 # The single-model file contains inputs only by default. Set
@@ -476,7 +477,7 @@ print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).su
 
 # %%
 from efootprint.api_utils.system_to_json import (
-    materialize_serialized_state, system_to_json, systems_to_json,
+    materialize_serialized_state, system_to_json, workspace_to_json,
 )
 
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -485,6 +486,6 @@ if include_calculated_values:
     materialize_serialized_state(fewer_uploads)
 system_to_json(system, save_computed_state=include_calculated_values,
                output_filepath=str(output_dir / "iot_industrial.json"))
-systems_to_json([system, fewer_uploads],
-                output_filepath=str(output_dir / "iot_industrial_comparison.json"))
+workspace_to_json([system, fewer_uploads],
+                  output_filepath=str(output_dir / "iot_industrial_comparison.json"))
 print("Exported model and reference-first comparison to", output_dir)
