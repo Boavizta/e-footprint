@@ -411,6 +411,9 @@ class FileIndex(ast.NodeVisitor):
         if isinstance(callee, ast.Attribute):
             if self.imported_as(callee.value, self.calls) == "narrate" and callee.attr == "planned":
                 return "step", "intended"
+            if (callee.attr == "remove" and isinstance(callee.value, ast.Attribute) and callee.value.attr == "planned"
+                    and self.imported_as(callee.value.value, self.calls) == "narrate"):
+                return "step", "removed"
             if self.imported_as(callee.value, self.calls) == "planned" and callee.attr in PLANNED_FORMS:
                 return "planned", PLANNED_FORMS[callee.attr]
             if callee.attr in KINDS and self.dotted_of(callee.value) == self.calls:
@@ -433,20 +436,23 @@ class FileIndex(ast.NodeVisitor):
             self.refuse(node, f"one narrate, event, planned or built call a line: a site is a file and a line, and "
                               f"this line already holds a {self.site_lines[node.lineno]}")
         self.site_lines[node.lineno] = kind
-        if change == "intended":
+        if kind == "step" and change in ("intended", "removed"):
+            removes = change == "removed"
             step = literal_argument(node, 0)
-            sentence = literal_argument(node, 1)
-            if len(node.args) != 2 or sentence is None or any(k.arg != "changes" for k in node.keywords):
-                self.refuse(node, 'narrate.planned takes a literal step id, sentence and optional changes tuple')
+            sentence = "" if removes else literal_argument(node, 1)
+            if (len(node.args) != (1 if removes else 2) or sentence is None or len(node.keywords) > 1
+                    or any(k.arg != "changes" for k in node.keywords)):
+                self.refuse(node, 'narrate.planned.remove takes a literal step id and an optional changes tuple'
+                            if removes else
+                            'narrate.planned takes a literal step id, sentence and optional changes tuple')
             self.step_id(step, node)
             changes = self.literal_strings(node.keywords[0].value) if node.keywords else []
             for tag in changes:
-                piece = planned_piece(tag, "changed", lambda what: self.refuse(node, what))
-                if "place" not in piece:
-                    self.refuse(node, 'a narrative step links to a change place: <feature>#<piece>:<place>')
+                planned_piece(tag, "changed", lambda what: self.refuse(node, what))
             self.sites.append({"kind": "step", "line": node.lineno, "column": node.col_offset + 1,
                                "fn": self.frame_name(), "sentence": sentence,
-                               "narration": {"id": step, "planned": True, "changes": changes}})
+                               "narration": {"id": step, "planned": True, "changes": changes,
+                                             **({"removes": True} if removes else {})}})
             return
         if change == "built":
             tag = literal_argument(node, 0)
@@ -558,7 +564,7 @@ class FileIndex(ast.NodeVisitor):
             return None
         body = function.body[1:] if ast.get_docstring(function, clean=False) is not None else function.body
         body = [s for s in body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Call)
-                and self.call_kind(s.value) == ("step", "intended"))]
+                and self.call_kind(s.value) in (("step", "intended"), ("step", "removed")))]
         if len(body) < 2 or not isinstance(body[0], ast.Expr) or body[0].value is not call:
             return None
         raising = body[-1]
@@ -618,14 +624,22 @@ class FileIndex(ast.NodeVisitor):
         answer.update(options)
         if marked and isinstance(marked[0][1], ast.Call):
             marker = marked[0][1]
-            if marker.args or len(marker.keywords) != 1 or marker.keywords[0].arg != "steps":
-                self.refuse(marker, '@canonical takes only steps=("<flow>:<step>", …)')
-            steps = self.literal_strings(marker.keywords[0].value)
-            if not steps:
-                self.refuse(marker, "a planned narrative sequence has at least one step")
-            for step in steps:
-                self.step_id(step, marker)
-            answer["intended"] = {"steps": steps, "planned": title_kind == "planned_test", "test": first}
+            given = {keyword.arg: keyword.value for keyword in marker.keywords}
+            if marker.args or "steps" not in given or not set(given) <= {"steps", "planned"}:
+                self.refuse(marker, '@canonical takes steps=("<flow>:<step>", …) and, on a written test, '
+                                    'planned=("<flow>:<step>", …)')
+            sequences = {name: self.literal_strings(value) for name, value in given.items()}
+            for steps in sequences.values():
+                if not steps:
+                    self.refuse(marker, "a planned narrative sequence has at least one step")
+                for step in steps:
+                    self.step_id(step, marker)
+            answer["intended"] = {"steps": sequences["steps"], "planned": title_kind == "planned_test", "test": first}
+            if "planned" in sequences:
+                if title_kind == "planned_test":
+                    self.refuse(marker, "planned=(…) is the order a plan leaves a written reference test: a test "
+                                        "to write declares its one order in steps=(…)")
+                answer["intended"]["plannedSteps"] = sequences["planned"]
         return answer
 
 

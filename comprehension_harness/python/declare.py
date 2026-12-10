@@ -12,6 +12,8 @@
 - ``@canonical(steps=("<flow>:<step>", …))`` declares an intended reference order. Its sentences live in
   ``narrate.planned`` calls beside the code. A written test keeps this order and promotes those calls to
   ``narrate(sentence, step="<flow>:<step>")``; its test-body first crossings must match the declared order.
+  On a written test, ``planned=("<flow>:<step>", …)`` beside it is the whole order a plan leaves: ``steps`` stays
+  what the run crosses today, and takes that order once the plan is built.
 - ``@reproduces("<feature>#<slug>: <title> [<rule>]")`` is a written test that fails today, for the bug its piece
   fixes: it asserts what should be. A run expects its failure, strictly: the fix cannot land without the
   declaration becoming ``@titled``, under the same title. Its story is the bug's evidence, so it observes

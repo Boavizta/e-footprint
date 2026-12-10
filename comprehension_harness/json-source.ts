@@ -40,7 +40,9 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
   }
   for (const n of doc.narratives) {
     if (typeof n?.file !== 'string' || typeof n.title !== 'string' || typeof n.line !== 'number' || typeof n.summary !== 'string') fail(`a narrative is not { file, title, line, summary, firstTest }: ${JSON.stringify(n)}`);
-    if (n.intended && (!Array.isArray(n.intended.steps) || !n.intended.steps.length || !n.intended.steps.every((id) => typeof id === 'string') || new Set(n.intended.steps).size !== n.intended.steps.length || typeof n.intended.planned !== 'boolean' || typeof n.intended.test !== 'string')) fail(`invalid intended reference sequence for ${n.title}`);
+    const sequence = (steps: unknown) => Array.isArray(steps) && steps.length > 0 && steps.every((id) => typeof id === 'string') && new Set(steps).size === steps.length;
+    if (n.intended && (!sequence(n.intended.steps) || typeof n.intended.planned !== 'boolean' || typeof n.intended.test !== 'string'
+      || (n.intended.plannedSteps !== undefined && (!sequence(n.intended.plannedSteps) || n.intended.planned)))) fail(`invalid intended reference sequence for ${n.title}`);
   }
   for (const n of doc.narratives) {
     if (n.tags !== undefined && !(Array.isArray(n.tags) && n.tags.every((tag) => NARRATIVE_TAGS.includes(tag)))) fail(`invalid narrative tags for ${n.title}: ${JSON.stringify(n.tags)}`);
@@ -50,7 +52,7 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
   for (const [file, tables] of Object.entries(doc.files)) {
     for (const table of TABLES) if (!Array.isArray((tables as Partial<SourceFileIndex>)?.[table])) fail(`"${table}" of ${file} is not a list`);
     for (const site of tables.sites) {
-      if (site.narration && (site.kind !== 'step' || typeof site.narration.id !== 'string' || typeof site.narration.planned !== 'boolean' || !Array.isArray(site.narration.changes) || !site.narration.changes.every((tag) => typeof tag === 'string'))) fail(`invalid narrative step at ${file}:${site.line}`);
+      if (site.narration && (site.kind !== 'step' || typeof site.narration.id !== 'string' || typeof site.narration.planned !== 'boolean' || !Array.isArray(site.narration.changes) || !site.narration.changes.every((tag) => typeof tag === 'string') || (site.narration.removes !== undefined && !(site.narration.removes === true && site.narration.planned)))) fail(`invalid narrative step at ${file}:${site.line}`);
       if (!SITE_KINDS.includes(site.kind) || typeof site.line !== 'number' || typeof site.column !== 'number' || typeof site.fn !== 'string') fail(`a site of ${file} is not { kind, line, column, fn, sentence }: ${JSON.stringify(site)}`);
       if (site.kind === 'arrival' ? typeof site.arrival !== 'string' || site.sentence === null : site.arrival !== undefined) fail(`an arrival, and nothing else, has a name ("arrival") and a literal sentence: ${file}:${site.line}`);
       if (site.after && (site.kind !== 'step' || !Array.isArray(site.after.arrivals) || !site.after.arrivals.length || !site.after.arrivals.every((name) => typeof name === 'string') || typeof site.after.via !== 'string')) fail(`"after" at ${file}:${site.line} is a step's, { arrivals: [a name each], via }`);

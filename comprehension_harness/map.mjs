@@ -193,14 +193,16 @@ const tagged = (n) => (n.tags.length ? `  [${n.tags.join(', ')}]` : '');
 const sharedLines = (s) => s.alsoIn.map((m) => `     ⇄ also a step of ${m.slug}${m.step ? `#${m.step}` : ''} — no ride declared between them`);
 
 /** The arrivals a step needs, in the order they came, and how they lead to it. */
+/** What a plan makes of a declared step: `code` stays as it runs, `planned` is new. */
+const stepLabel = (s) => ({ kept: 'code', added: 'planned' })[s.change] ?? s.change;
 const afterLines = (s) => (s.after ? [`     ↳ after ${s.after.arrivals.join(', ')} — ${s.after.via}`] : []);
 
 function narrative(map, name) {
   const n = pick(map, name);
   say(`# ${n.title}${tagged(n)}`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
   if (n.intended) {
-    say(n.intended.planned ? 'PLANNED — intended reference sequence, not an observed run:' : 'Declared reference sequence:');
-    for (const s of n.intended.steps) say(`  ${s.n}. ${s.sentence} [${s.planned ? 'planned' : 'code'}]`, `     ${at(s)}  in ${s.fn}${s.changes.length ? `\n     linked changes: ${s.changes.join(', ')}` : ''}`);
+    say(n.intended.planned ? 'PLANNED — intended reference sequence, not an observed run:' : n.intended.changed ? 'CHANGED BY A PLAN — the sequence its reference test plans, not an observed run:' : 'Declared reference sequence:');
+    for (const s of n.intended.steps) say(`  ${s.n || '−'}. ${s.sentence} [${stepLabel(s)}]`, `     ${at(s)}  in ${s.fn}${s.changes.length ? `\n     linked changes: ${s.changes.join(', ')}` : ''}`);
     if (n.steps.length) say('', 'Observed steps:');
   }
   let cause;
@@ -283,7 +285,7 @@ function where(map, what) {
   const match = (x) => (isFile ? x.file === what || x.file.endsWith(`/${what}`) : x.fn === what);
   const out = [];
   for (const n of map.narratives) {
-    for (const s of n.intended?.steps ?? []) if (match(s)) out.push(`  intended step ${s.n} of ${n.slug} (not an observed crossing)  ${at(s)}  in ${s.fn}\n     ${s.sentence}`);
+    for (const s of n.intended?.steps ?? []) if ((n.intended.planned || s.planned) && match(s)) out.push(`  intended step ${s.n} of ${n.slug} (not an observed crossing)  ${at(s)}  in ${s.fn}\n     ${s.sentence}`);
     for (const s of n.steps) if (match(s)) out.push(`  step ${s.n} of ${n.slug}  ${at(s)}  in ${s.fn}\n     ${s.sentence}`);
     for (const a of n.arrivals) if (match(a)) out.push(`  arrival ${a.name} of ${n.slug}, needed by step ${n.steps.filter((s) => s.after?.arrivals.includes(a.name)).map((s) => s.n).join(', ')}  ${at(a)}  in ${a.fn}\n     ${a.sentence}`);
     for (const b of n.branches) if (match(b)) out.push(`  a branch of ${n.slug}  ${at(b)}  in ${b.fn}, told by "${b.toldBy}"\n     ${b.sentence}`);
@@ -526,8 +528,8 @@ function plan(map, feature) {
   // A piece of a bug is told under its bug, below: the groups hold the others.
   const intended = map.narratives.filter((n) => n.intended && (n.canonical?.startsWith(`${feature}#`) || n.intended.steps.some((s) => s.changes.some((tag) => tag.startsWith(`${feature}#`)))));
   for (const n of intended) {
-    say(`Planned narrative — ${n.title} (intended, not observed)`, `  reference: ${n.file}`);
-    for (const step of n.intended.steps) say(`  ${step.n}. ${step.sentence}`, `     ${at(step)}${step.changes.length ? ` → ${step.changes.join(', ')}` : ''}`);
+    say(`${n.intended.planned ? 'Planned narrative' : n.intended.changed ? 'Narrative this plan changes' : 'Declared narrative'} — ${n.title} (intended, not observed)`, `  reference: ${n.file}`);
+    for (const step of n.intended.steps) say(`  ${step.n || '−'}. ${step.planned ? `[${stepLabel(step)}] ` : ''}${step.sentence}`, `     ${at(step)}${step.changes.length ? ` → ${step.changes.join(', ')}` : ''}`);
     say('');
   }
   for (const g of p.groups) {

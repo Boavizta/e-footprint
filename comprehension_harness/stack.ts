@@ -146,8 +146,10 @@ export interface After {
 
 /** A `narrate`, `event`, `arrival` or `planned` call, as the source holds it. */
 export interface RawSite extends Location {
-  /** Intended steps are source declarations only; promoted steps keep the same id. */
-  narration?: { id: string; planned: boolean; changes: string[] };
+  /** Intended steps are source declarations only; promoted steps keep the same id. `removes` marks the
+   *  declaration that takes a step off its narrative: it has no sentence. A change is a place of a plan
+   *  (`<feature>#<piece>:<place>`) or a piece of one (`<feature>#<piece>`). */
+  narration?: { id: string; planned: boolean; changes: string[]; removes?: true };
   /** Only on a step that names the arrivals it needs. */
   after?: After;
   /** Only on an arrival, and always there: its name, which one site of the source holds. */
@@ -175,7 +177,8 @@ export interface Declaration {
   /** The titles of the narratives it declares it rides on: their steps, where it crosses them, are told on their
    *  pages and folded on its own. */
   ridesOn?: string[];
-  intended?: { steps: string[]; planned: boolean; test: string };
+  /** The order its reference test declares; `plannedSteps`, on a written test, the whole order a plan leaves. */
+  intended?: { steps: string[]; planned: boolean; test: string; plannedSteps?: string[] };
   summary: string;
   firstTest: string | null;
   line: number;

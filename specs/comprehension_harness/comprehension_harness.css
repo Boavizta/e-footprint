@@ -180,21 +180,16 @@
   button.new-reference { border: 0; cursor: pointer; vertical-align: middle; }
   button.new-reference:hover { background: #a7f3d0; }
   button.new-reference:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
-  .pline.declaration-highlight, .frow.declaration-highlight { background: #d1fae5; outline: 2px solid #10b981; outline-offset: 2px; }
+  .pline.declaration-highlight { background: #d1fae5; outline: 2px solid #10b981; outline-offset: 2px; }
   .mark.tier { background: #dbeafe; color: #1d4ed8; }
-  .flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: .8rem; align-items: start; }
-  .flow { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: .7rem .9rem; }
-  .flow h3 { margin: 0 0 .4rem; }
-  .fcause { color: var(--muted); font-size: .8rem; margin: .5rem 0 .15rem; } .fcause::before { content: "▸ "; }
-  .frow { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: .05rem .5rem; align-items: baseline; padding: .22rem .4rem; border-left: 3px solid transparent; border-radius: 4px; font-size: .92rem; }
-  .frow .n { color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; }
-  .frow .today { grid-column: 2 / 4; color: var(--muted); } .frow .today a.src { font: .82rem ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .frow .stepref { color: var(--faint); font-size: .78rem; }
-  .frow .chg { grid-column: 2; font-weight: 600; } .frow .chg small { font-weight: 400; color: var(--muted); } .frow > .slug { grid-column: 3; justify-self: end; }
-  .frow.same { opacity: .55; }
-  .frow.touched { border-left-color: #f59e0b; background: #fffbeb; }
-  .frow.new { border-left-color: #10b981; background: #ecfdf5; }
-  .frow.done { border-left-color: #9ca3af; background: #f3f4f6; }
+  /* A declared step of a narrative: its row in the sequence on top of a plan, and its chip on the place or the piece that makes the change. */
+  .pline.nstep { grid-template-columns: 6.8rem minmax(15rem, 34%) 1fr; padding: .2rem .4rem; border-left: 3px solid transparent; border-radius: 4px; }
+  .pline.nstep.kept, .pline.nstep.fold { color: var(--muted); }
+  .pline.nstep.added { border-left-color: #10b981; background: #ecfdf5; }
+  .pline.nstep.restated { border-left-color: #f59e0b; background: #fffbeb; }
+  .pline.nstep.removed { border-left-color: #ef4444; background: #fef2f2; }
+  .pline.nstep del { color: var(--muted); }
+  a.slug.nstep.added { color: #047857; background: #d1fae5; } a.slug.nstep.restated { color: #b45309; background: #fef3c7; } a.slug.nstep.removed { color: #b91c1c; background: #fee2e2; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: .7rem; margin: .4rem 0 1.4rem; }
   .card { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: .6rem .9rem; font-size: .9rem; scroll-margin-top: .5rem; }
   .card h2 { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 .35rem; }
@@ -299,4 +294,4 @@
   .commits > .cblock { margin: .1rem 0; font-size: .8rem; } .csum { color: var(--accent); border-bottom: 1px dotted var(--accent); text-decoration: none; }
   .commits > .cpart { margin: .45rem 0 .2rem; padding: .2rem .5rem; font-size: .8rem; color: #92400e; background: #fffbeb; border-left: 3px solid #fcd34d; } .cpart .csha code { font-size: .76rem; color: var(--accent); border-bottom: 1px dotted var(--accent); }
   .badge { font: 600 .66rem/1.6 system-ui, sans-serif; color: #b45309; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 999px; padding: 0 .45rem; white-space: nowrap; }
-  @media (max-width: 46rem) { .pline, .pbox.rules .pline { grid-template-columns: 4.6rem 1fr; } .pline .clause { grid-column: 2; } .pbox.rules .pline .where { grid-column: 2; } .pbox.outside .pline { grid-template-columns: 1fr; } .pbox.outside .pline .clause { grid-column: 1; } }
+  @media (max-width: 46rem) { .pline, .pbox.rules .pline { grid-template-columns: 4.6rem 1fr; } .pline.nstep { grid-template-columns: 6.8rem 1fr; } .pline .clause { grid-column: 2; } .pbox.rules .pline .where { grid-column: 2; } .pbox.outside .pline { grid-template-columns: 1fr; } .pbox.outside .pline .clause { grid-column: 1; } }

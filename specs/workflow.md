@@ -14,9 +14,11 @@ stage is for, who approves what, and what never happens without a person.
   per step, and a test crosses the steps in order. Its page is rendered from the run, so it cannot drift.
 - A feature's plan is its **pieces**, each tagged at the places it changes: a `planned` call
   where a change lands, a test title with no body, a comment where no line runs. The plan page
-  draws the narratives the change lands in, each change at the step it lands in, then a card a
-  piece. A piece no narrative shows, in none yet or with no place in this repository, is put first.
-  A place that is built stays on its flow: the clause approved, under what its step tells now.
+  draws the narratives the plan changes, each as its steps once the plan is built, then a card a
+  piece. **A change of a narrative is declared, never inferred from where a place runs**: a step
+  that is new, restated or removed is linked to the place or the piece that makes it, and a place
+  no step is linked to changes no narrative's telling. A piece's card says which narrative's
+  reference case crosses its places and near which step: where to read today's flow, and no more.
 - **A spec and a plan are local to the changes of their repository.** A feature that changes two
   has a spec and a plan in each: the driving spec links the other's, and the plan that relies on
   a piece of the other points at it
@@ -60,6 +62,8 @@ declare, a step that belongs to a narrative of its own, or two flows that only m
 
 A useful new flow can be declared as an intended narrative during planning, with its ordered steps
 and change links visible before a reference run exists ([the declarations](workflow-formats.md#a-site)).
+A plan that changes a narrative that runs declares that the same way: the steps it adds, restates
+or removes, and the whole order it leaves.
 
 ## Documentation ownership
 

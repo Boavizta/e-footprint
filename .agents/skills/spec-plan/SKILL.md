@@ -147,6 +147,13 @@ This audits your reasoning. It is no section of `plan.md`.
   reference test declares the IDs in intended order, without repeating the sentences. The page must label
   this as intent, never an observed run or landing. On implementation the named steps become recorded
   narration and the reference verifies their order. An existing-behaviour step needs no change link.
+- **A change of a narrative that runs is declared, never left to the page.** Where a piece adds a
+  step to a narrative, changes what one says or where it stands, or takes one off, declare it with
+  the stack's planned narration, linked to the place or the piece that makes the change, and give
+  the reference test the whole order the plan leaves (`repository.md` § "The stack"). Give an ID
+  first to each step the plan touches and to the others of that sequence. The page infers nothing:
+  an undeclared change of a narrative is one the reviewer does not see. Most places change no step,
+  and are linked to none.
 - **Cross-piece sections hold genuinely shared decisions, stated once.** Keep one only when it
   constrains several named pieces and has no clear owning piece or site. Put owned details with
   their pieces and sites, and test expectations in their cases. Remove repeated overviews,
@@ -221,8 +228,8 @@ calls for. Plan rule owners in any appropriate tier here; additional unit covera
 
 ## The review, and the approval
 
-- The reviewer reads the page top down: the pieces no narrative shows, the narratives the change lands in,
-  then a card a piece in `plan.md` section order. They ask in this session, and answer each
+- The reviewer reads the page top down: the points to confirm, the narratives the plan changes,
+  each as its steps once the plan is built, then a card a piece in `plan.md` section order. They ask in this session, and answer each
   point to confirm under it on the served page (`npm run comprehension`). Read those answers with
   `map feedback <feature>`; each answer is an edit in place and a commit.
 - A simplification of the underlying code found on the way is made in another session, and the

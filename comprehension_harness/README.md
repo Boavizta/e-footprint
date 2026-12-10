@@ -70,7 +70,8 @@ class TestClassMetadata:
 ```
 
 Step IDs are `<flow>:<step>`, two kebab-case names independent of a feature. `changes` is an optional
-literal tuple of existing `<feature>#<piece>:<place>` IDs; an existing-behaviour step can omit it.
+literal tuple of existing `<feature>#<piece>:<place>` IDs, or `<feature>#<piece>` where the piece has no
+place for the change (a comment, a test); an existing-behaviour step can omit it.
 Several steps may link to one change, and one step to several changes. A Python shell may contain
 these declarations alongside its `planned` calls and raise. Its first `planned` call introduces the
 function and names the piece in the `NotImplementedError` message. Later calls mark changes within it.
@@ -78,7 +79,7 @@ function and names the piece in the `NotImplementedError` message. Later calls m
 The pages and `map narrative` label this sequence **intended, not observed**, even with no story file.
 It contributes no recorded steps, coverage or ownership. The feature plan shows the linked sequences,
 and its approval holds their IDs, sentences and order. The check rejects missing or duplicate step IDs,
-orphan planned steps and unknown change places.
+orphan planned steps and unknown change places or pieces.
 
 When building the narrative, replace each declaration with `narrate("…", step="class-lookup:read")`
 at the actual operation, and write the test under `@titled` instead of `@planned_test`. Keep
@@ -86,6 +87,45 @@ at the actual operation, and write the test under `@titled` instead of `@planned
 against that order. Setup and teardown do not satisfy it. The render check also rejects a written
 reference that still names a planned step or has no matching recorded sequence. Planned declarations
 are always inert, even with a collector installed; promoted steps retain their stable identities.
+
+## Planning a change of a narrative that runs
+
+A plan that adds a step to a narrative, changes what one says or where it stands, or takes one off
+declares it: the plan page infers no change of a narrative from where a place runs.
+
+```python
+# In the product's code. A step the plan touches carries an id: give it one first when it has none.
+narrate("The library is written beside the models.", step="hardware-library:beside-models")
+narrate.planned.remove("hardware-library:beside-models", changes=("library-picking#workspace:every-model",))
+
+narrate.planned("hardware-library:in-model", "The library is written into the model's document.",
+                changes=("library-picking#model-document:write",))
+
+# Under the id of a step that runs: what it will say, where it will stand.
+narrate.planned("hardware-library:load", "The library is read from the model's document.",
+                changes=("library-picking#library-load",))
+
+# On the written reference test: the order that runs, and the whole order the plan leaves.
+@canonical(steps=("hardware-library:add", "hardware-library:beside-models", "hardware-library:load"),
+           planned=("hardware-library:add", "hardware-library:in-model", "hardware-library:load"))
+@titled("a server is reused in another model through a library")
+def test_a_server_is_reused(self):
+    ...
+```
+
+`steps` stays what the run crosses, and the collector holds the run to it. `planned` is read from the
+source alone. A step it adds has its `narrate.planned` declaration, a step it leaves out its
+`narrate.planned.remove`, and each such declaration links at least one place or piece: that link puts
+the change on a feature's plan. The check rejects an order the declarations do not account for, and a
+planned order that changes nothing.
+
+The plan page draws each narrative a plan changes on top, as its steps once the plan is built: new,
+reworded, moved or removed, unchanged steps away from a change folded. Each change carries the chip of
+its place or piece, and the place's line on its piece's card carries the chip of the step. A place no
+step is linked to carries none. The approval holds the sequence as it does a new narrative's.
+
+Built, each `narrate.planned` becomes the `narrate(…, step=…)` call it names, a removed step's `narrate`
+call goes with its mark, and `steps` takes the planned order as `planned` is taken off.
 
 ## What is copied
 

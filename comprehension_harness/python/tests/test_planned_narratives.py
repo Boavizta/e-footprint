@@ -90,7 +90,9 @@ def test_promoted_reference_enforces_the_observed_sequence(project, order, passe
 @pytest.mark.parametrize("before, after, message", [
     ('"checkout:read", "The input is **read**."', 'make_id(), "The input is **read**."', 'step id'),
     ('changes=("checkout#save:input",)', 'changes=collect_links()', 'literal tuples'),
-    ('changes=("checkout#save:input",)', 'changes=("checkout#save",)', 'change place'),
+    ('changes=("checkout#save:input",)', 'changes=("checkout save",)', 'checkout save'),
+    ('steps=("checkout:read", "checkout:write")', 'steps=("checkout:read",), planned=("checkout:read",)', 'a test to write'),
+    ('steps=("checkout:read", "checkout:write")', 'steps=("checkout:read",), after=("checkout:read",)', '@canonical takes'),
     ('steps=("checkout:read", "checkout:write")', 'steps=("checkout:read", "checkout:read")', 'not repeated'),
     ('steps=("checkout:read", "checkout:write")', 'steps=()', 'at least one'),
 ])
@@ -120,3 +122,42 @@ def test_shell_detection_ignores_intended_declarations_on_either_side_of_its_rai
     assert done.returncode == 0, done.stderr
     sites = json.loads(done.stdout)["files"]["shop/checkout.py"]["sites"]
     assert next(site for site in sites if site["kind"] == "planned")["planned"]["change"] == "added"
+
+
+def test_a_written_reference_declares_the_order_a_plan_leaves_and_the_steps_it_restates_or_removes(project):
+    inputs = files(False)
+    inputs["shop/checkout.py"] = inputs["shop/checkout.py"].replace('    return 3\n', (
+        '    narrate.planned("checkout:read", "The input is **read once**.", changes=("checkout#save:input",))\n'
+        '    narrate.planned("checkout:check", "The input is **checked**.", changes=("checkout#save",))\n'
+        '    narrate.planned.remove("checkout:write", changes=("checkout#save:input",))\n'
+        '    return 3\n'))
+    inputs["checks/test_checkout.py"] = inputs["checks/test_checkout.py"].replace(
+        'steps=("checkout:read", "checkout:write")',
+        'steps=("checkout:read", "checkout:write"), planned=("checkout:read", "checkout:check")')
+    root = project(inputs)
+    done = index(root)
+    assert done.returncode == 0, done.stderr
+    doc = json.loads(done.stdout)
+    assert doc["narratives"][0]["intended"] == {
+        "steps": ["checkout:read", "checkout:write"], "planned": False, "test": "checkout#save: A checkout reads then writes",
+        "plannedSteps": ["checkout:read", "checkout:check"]}
+    declared = [(s["sentence"], s["narration"]) for s in doc["files"]["shop/checkout.py"]["sites"] if s.get("narration", {}).get("planned")]
+    assert declared == [
+        ("The input is **read once**.", {"id": "checkout:read", "planned": True, "changes": ["checkout#save:input"]}),
+        ("The input is **checked**.", {"id": "checkout:check", "planned": True, "changes": ["checkout#save"]}),
+        ("", {"id": "checkout:write", "planned": True, "changes": ["checkout#save:input"], "removes": True}),
+    ]
+    # The run is held to today's order: the planned one is read from the source alone.
+    tested = run_tests(root)
+    assert tested.returncode == 0, tested.stdout + tested.stderr
+
+
+def test_a_removed_step_records_nothing_even_with_a_collector():
+    from comprehension_harness.python.narrate import install_collector, narrate
+    hits = []
+    install_collector(lambda *args, **kwargs: hits.append(args))
+    try:
+        narrate.planned.remove("checkout:read", changes=("checkout#save:input",))
+        assert hits == []
+    finally:
+        install_collector(None)

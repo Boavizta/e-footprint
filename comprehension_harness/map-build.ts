@@ -24,7 +24,7 @@ import { openSource, toolSources } from './project-stack';
 import type { After, NarrativeTag, Neighbour } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, rideIssues, sharedSteps, staleTestFiles } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, rideIssues, sharedSteps, staleTestFiles, stepChanges, type StepChange } from './render';
 import type { Narrative } from './render';
 
 export { MAP_DIR };
@@ -68,7 +68,10 @@ export interface MapArrival {
 }
 
 export interface MapNarrative {
-  intended?: { planned: boolean; steps: Array<{ id: string; n: number; file: string; line: number; fn: string; sentence: string; changes: string[]; planned: boolean }> };
+  /** The sequence its reference test declares. `planned`: the test is to write. `changed`: a plan changes a
+   *  narrative that runs, and the steps are the order it leaves. A step is where it will stand and what it will
+   *  say, a removed one (`n` 0) where it stands and what it says; `planned` is false for a step that stays. */
+  intended?: { planned: boolean; changed: boolean; steps: Array<{ id: string; n: number; change: StepChange; file: string; line: number; fn: string; sentence: string; changes: string[]; planned: boolean }> };
   slug: string;
   tags: NarrativeTag[];
   title: string;
@@ -186,10 +189,12 @@ function build(): NarrativeMap {
       branches.push({ file: site.file, line: site.line, fn: site.fn, sentence: hit.sentence, toldBy: story.test });
     }
     return {
-      ...(n.intended ? { intended: { planned: n.intended.planned, steps: n.intended.sites.map((s) => ({
-        id: s.id, n: n.intended!.ids.indexOf(s.id) + 1, file: s.file, line: s.line, fn: s.fn,
-        sentence: s.sentence!, changes: s.narration!.changes, planned: s.narration!.planned,
-      })) } } : {}),
+      ...(n.intended ? { intended: { planned: n.intended.planned, changed: n.intended.after !== undefined, steps: n.intended.steps.flatMap((step) => {
+        const order = n.intended!.after ?? n.intended!.ids;
+        const at = step.change === 'added' || step.change === 'restated' ? step.planned : step.today ?? step.planned;
+        return at ? [{ id: step.id, n: order.indexOf(step.id) + 1, change: step.change, file: at.file, line: at.line, fn: at.fn,
+          sentence: (step.change === 'removed' ? step.today ?? at : at).sentence!, changes: stepChanges(step), planned: step.change !== 'kept' }] : [];
+      }) } } : {}),
       slug: n.slug,
       tags: n.tags,
       title: n.title,

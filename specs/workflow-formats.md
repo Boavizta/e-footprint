@@ -87,6 +87,23 @@ behaviour, and several steps can explain one change. The stack spells the declar
 The plan page labels the sequence as intended, without claiming observed crossings. Once built,
 the reference run must reach its declared steps in order.
 
+A plan that changes a narrative that already runs declares the change, with the same narration
+([Python example](../comprehension_harness/README.md#planning-a-change-of-a-narrative-that-runs)):
+
+- **A step the plan adds** is planned narration under a new ID, where the step will stand.
+- **A step it restates** is planned narration under the ID of the step that runs: what it will
+  say, written where it will stand. A step the plan touches is given an ID first when it has none.
+- **A step it takes off** carries the removing form of planned narration, beside the call that goes.
+- **The reference test keeps the order that runs and names beside it the whole order the plan
+  leaves.** The run is held to the first, the reviewer approves the second.
+- **Each of these declarations links at least one change**: a place, or a piece where the piece has
+  no place for it. The link is what puts the change on a feature's plan, and what the piece's card
+  shows on the place's line.
+
+The plan page draws nothing of a narrative that is not declared this way. Built, a planned step is
+promoted to recorded narration, a removed step's call goes with its mark, and the reference test
+takes the planned order as the one that runs.
+
 One of three, each carrying `<feature>#<slug>`:
 
 - **A `planned` call** marks a change on code that runs. Its removing form marks a function
@@ -430,14 +447,15 @@ collects its own alone (`comprehension_harness/README.md` § "The Python stack")
 `plan.approved.json` is written by the approval command and by nothing else. It is committed: it
 is the approval. It holds the plan a unit at a time, with no line number, and for a piece that
 fixes a bug what each reproduction told that day (§ "A bug"), which is kept and never compared.
-It keeps the same way the step of each narrative a place lands in, by its sentence: once the place
-is code no story crosses a `planned` call there, and the plan page goes on drawing the clause
-approved on its flow, under what the step tells now. Building a piece often gives its function one
+It keeps the same way the step of each narrative a place runs near, by its sentence: once the place
+is code no story crosses a `planned` call there, and the piece's card goes on saying which
+narrative crosses its places and near which step. Building a piece often gives its function one
 more step: the step kept is found again by its sentence, and where that was reworded among several
-the page draws the closest and says so. A place the approval froze nowhere (a function the plan added, a
-place built before the approval kept this) is drawn where its own function tells a step, or where
-a step's sentence names that function; where a function tells several steps and nothing says
-which, the page says so.
+the closest is taken. A place the approval froze nowhere (a function the plan added, a
+place built before the approval kept this) is placed where its own function tells a step, or where
+a step's sentence names that function.
+It holds the sequence of each narrative the plan declares or changes: the steps' IDs, what each
+will say and their order, a removed step by its ID.
 The command approves a plan that passes the check, read before it writes anything: refused, it
 leaves `plan.md` as the reviewer read it. It refuses while a `To confirm:` stands that the page did
 not answer "Yes, as proposed", saying what the page answered. It then writes each accepted
@@ -541,9 +559,10 @@ for none. A function that no commit naming a piece changed is other work's, and 
   replaces and nothing else, on the line where the change is, written by the commit that takes
   the `planned` call off. A new function holds it as its first line. It is inert, as the other
   calls are, and stays until the archive. A story that crosses it tells which step the built
-  place lands in, and the plan page draws the clause approved there, linked to that line.
+  place runs near, and its line on the piece's card holds the clause approved, linked to that
+  line, with the commits of the piece that changed its function.
   A comment that named its place leaves its `built` call the same way, in the code it announced:
-  its line of the piece opens there, and it is drawn on no flow. In a file the stack reads no
+  its line of the piece opens there. In a file the stack reads no
   call in, it leaves the comment `@built <feature>#<slug>:<place>` instead, which the check holds
   the place to as it does a call, and refuses in a file the stack reads.
 - **The check holds a built place to its call.** A place the approval holds with an id, whose

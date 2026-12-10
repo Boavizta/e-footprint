@@ -4,6 +4,10 @@
 - ``narrate.planned("<flow>:<step>", sentence, changes=("<feature>#<piece>:<place>", …))`` declares an
   intended step, never a recorded hit. Its reference test names the IDs in ``@canonical(steps=(…))``.
   On implementation, ``narrate(sentence, step="<flow>:<step>")`` keeps that identity on the actual operation.
+  In a narrative that already runs, it is a step a plan adds, or, under the id of a step that runs, what that
+  step will say and where: the reference test then names the order the plan leaves in
+  ``@canonical(steps=(…), planned=(…))``. ``narrate.planned.remove("<flow>:<step>", changes=(…))`` marks a step
+  that order leaves out. A change is a place, or ``<feature>#<piece>`` where the piece has no place for it.
 - ``event(sentence, watch)`` is a cause, written at its handler: the steps that follow answer it.
 - ``planned("<feature>#<slug>:<place>", sentence)`` is a place a feature's plan changes, written before the
   code: the place is the site's own id within its piece, which the ``built`` call that replaces it carries.
@@ -103,6 +107,11 @@ def _planned_step(step: str, sentence: str, *, changes: tuple[str, ...] = ()) ->
     """An intended narrative step, read from source only; even a test run records no crossing."""
 
 
+def _removed_step(step: str, *, changes: tuple[str, ...] = ()) -> None:
+    """A step a plan takes off its narrative, read from source only: it goes with the ``narrate`` call it names."""
+
+
+_planned_step.remove = _removed_step
 narrate.planned = _planned_step
 
 

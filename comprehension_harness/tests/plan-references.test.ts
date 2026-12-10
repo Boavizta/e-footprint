@@ -61,7 +61,9 @@ describe('plan review order', () => {
     });
     const html = renderPlanPage(plan, withFlow ? [story] : [], narratives, index);
     expect([...html.matchAll(/<section[^>]*id="piece-([^"]+)"/g)].map((m) => m[1])).toEqual(order);
-    if (withFlow) expect(html).toContain('id="flows"');
+    // A crossing is a position in the card's header, and no section of its own.
+    expect(html).not.toContain('id="flows"');
+    if (withFlow) expect(html).toContain('crossed by The customer pays a basket, near step <a href="../narratives/the-customer-pays-a-basket.html#the-customer-pays-a-basket-step-1">1</a>');
   });
 });
 

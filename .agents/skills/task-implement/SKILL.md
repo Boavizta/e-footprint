@@ -43,7 +43,7 @@ to do differently goes in your report.
    **A `built` call stands where the `planned` one stood**, with its tag and nothing else
    (`repository.md` § "The stack" has the spelling; your brief gives each place's line). Put it
    on the line where the change is, where the code runs whenever the change does: the reviewer's
-   page opens there, and the stories read off it which step the place lands in. A new function
+   page opens there, and the stories read off it which step the place runs near. A new function
    holds it as its first line. A comment whose tag names a place (`…:<place>`) leaves the
    `built` call of that tag in the code it announced; one that names none leaves nothing.
    In a file the stack reads no call in (a script of another language, a stylesheet), it
@@ -54,6 +54,12 @@ to do differently goes in your report.
    stays (a kind of view, a file, a case) rules places out, and a clause repeated over many
    places hides the one it does not fit. A place the reason rules out is not built: its call
    goes, nothing is written, no `built` call either, and it is the first of your deviations.
+   **A narrative step the plan declared is built with the place it is linked to**
+   (`repository.md` § "The stack"). A planned step becomes the `narrate` call it names, under its
+   ID and with its sentence, at the line the step happens; a step marked removed goes with its
+   `narrate` call and its mark. In the same commit the reference test's order that runs takes the
+   step in or drops it, so the run is held to what the code now tells; the planned order goes
+   once the two are the same.
 2. **Each planned test becomes a test under the same title**, tag and `[rule]` kept. An existing
    case extended takes the planned title. A test under an `@planned.remove` comment is deleted,
    one under an `@planned` comment changed as the comment says.

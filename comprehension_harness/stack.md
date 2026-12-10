@@ -137,10 +137,21 @@ A named step adds `narration: { id, planned, changes: ["<feature>#<piece>:<place
 source site. Its `kind` remains `step`, but a planned declaration never writes a story hit. A
 promoted step keeps the ID with `planned: false`; a recorded hit may carry `step: "<flow>:<step>"`.
 Planned steps do not establish coverage, step ownership or observed landings. Their change links
-are explicit and optional, so a narrative can also describe existing behaviour.
+are explicit and optional, so a narrative can also describe existing behaviour. A change is a place
+of a plan, or `<feature>#<piece>` where the piece has no place for it.
 
-The Python forms are `narrate.planned(id, sentence, changes=(…))`, and `@canonical(steps=(…))`
-on the reference test under `@narrative`. A skipped `@planned_test` is intended; a written `@titled`
+A plan changes a narrative that already runs with the same declarations. Beside `steps`, the order
+the run crosses, the source declaration of a written reference test adds `plannedSteps`, the whole
+order the plan leaves; a reference test to write has none. A planned declaration under a new ID is a
+step the plan adds; under the ID of a step that runs, what that step will say and where it will stand,
+so one promoted site and one planned site may share an ID. A step the planned order leaves out has a
+planned site with `removes: true` and an empty sentence. The tools hold the two orders to the
+declarations, and each declaration of such a narrative to at least one change.
+
+The Python forms are `narrate.planned(id, sentence, changes=(…))`,
+`narrate.planned.remove(id, changes=(…))`, and `@canonical(steps=(…), planned=(…))`
+on the reference test under `@narrative`; the TypeScript ones `narrate.planned(id, sentence, { changes })`,
+`narrate.planned.remove(id, { changes })`, and `steps` and `planned` in the options of `narrative(…)`. A skipped `@planned_test` is intended; a written `@titled`
 reference is checked against the first occurrences of its named `narrate(sentence, step=id)` calls
 in the test body. Shell detection ignores the planned step declarations. A step ID is two kebab-case
 names parted by `:`, independent of the feature whose change places it may link.
