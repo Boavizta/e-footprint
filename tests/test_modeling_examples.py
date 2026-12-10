@@ -372,7 +372,7 @@ def test_tutorial_exports_keep_models_comparable(tmp_path, monkeypatch):
                 result_lines = [line for line in printed if line.startswith(labels)]
                 loaded_models = [load_system(single), *load_systems(comparison)]
                 assert result_lines == [
-                    f"{label} {model.total_footprint.sum().display_quantity}"
+                    f"{label} {model.total_footprint.sum()}"
                     for label, model in zip(labels, loaded_models, strict=True)
                 ]
             else:

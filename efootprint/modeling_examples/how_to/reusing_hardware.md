@@ -72,8 +72,8 @@ blog_server = library.make("Reference web server", name="Blog server")
 shop = web_service("Shop", shop_server, yearly_visits=1_000_000)
 blog = web_service("Blog", blog_server, yearly_visits=100_000)
 
-print("Shop footprint:", shop.total_footprint.sum().display_quantity)
-print("Blog footprint:", blog.total_footprint.sum().display_quantity)
+print("Shop footprint:", shop.total_footprint.sum())
+print("Blog footprint:", blog.total_footprint.sum())
 ```
 
 The two servers are separate objects. An edit of the shop's server changes the shop alone, and neither the
@@ -85,8 +85,8 @@ shop_server.lifespan = SourceValue(3 * u.year)
 print("Shop server lifespan:", shop_server.lifespan.value)
 print("Blog server lifespan:", blog_server.lifespan.value)
 print("Library entry lifespan:", library.make("Reference web server").lifespan.value)
-print("Shop footprint after the edit:", shop.total_footprint.sum().display_quantity)
-print("Blog footprint after the edit:", blog.total_footprint.sum().display_quantity)
+print("Shop footprint after the edit:", shop.total_footprint.sum())
+print("Blog footprint after the edit:", blog.total_footprint.sum())
 ```
 
 An entry comes with its parts: the gateway made from the library has its own copy of the entry's storage, and is
@@ -118,6 +118,9 @@ object_library_to_json(library, output_filepath=str(output_dir / "hardware_libra
 
 reloaded_library = load_object_library(json.loads((output_dir / "hardware_library.json").read_text()))
 print(reloaded_library.entries)
+
+# @planned object-library-picking#guide The last section writes a model with its library, then a workspace carrying
+# it in every model, each read back by load_object_library.
 ```
 
 ## Save the library with the models in a workspace file

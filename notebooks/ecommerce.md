@@ -313,7 +313,7 @@ or usage pattern. Reading a result computes what it needs; changing an input
 updates the dependent results when they are read again.
 
 `total_footprint` contains hourly emissions. Its `.sum()` gives a total over the
-modeled period, and `.display_quantity` presents the result with a suitable unit.
+modeled period, which prints with a suitable unit.
 The manufacturing and use totals separate the two lifecycle phases.
 
 The loop then asks `attributed_footprint` for each country's share. It adds both
@@ -322,14 +322,14 @@ while still sharing the same application and database infrastructure.
 
 
 ```
-print("Period total:", system.total_footprint.sum().display_quantity)
-print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()).display_quantity)
-print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()).display_quantity)
+print("Period total:", system.total_footprint.sum())
+print("Manufacturing:", sum(system.total_manufacturing_footprint_sum_over_period.values()))
+print("Use-phase electricity:", sum(system.total_use_footprint_sum_over_period.values()))
 for shoppers in (france_shoppers, us_shoppers):
     attributed = sum(
         (attribution.attributed_footprint(shoppers, phase) for phase in LifeCyclePhases)
     )
-    print(shoppers.name, attributed.sum().display_quantity)
+    print(shoppers.name, attributed.sum())
 ```
 
 ## Follow a calculation
@@ -366,9 +366,9 @@ variant_catalog_job = next(
     obj for obj in smaller_pages.all_linked_objects if obj.id == serve_catalog.id
 )
 variant_catalog_job.data_transferred = SourceValue(0.75 * u.MB)
-print("Original:", system.total_footprint.sum().display_quantity)
-print("Smaller pages:", smaller_pages.total_footprint.sum().display_quantity)
-print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum().display_quantity)
+print("Original:", system.total_footprint.sum())
+print("Smaller pages:", smaller_pages.total_footprint.sum())
+print("Difference:", (smaller_pages.total_footprint - system.total_footprint).sum())
 ```
 
 ## Export to the interface
@@ -425,7 +425,7 @@ comparison_document = json.loads((output_dir / "ecommerce_comparison.json").read
 reopened_system = load_system(single_document)
 reopened_comparison = load_systems(comparison_document)
 
-print("Reopened model:", reopened_system.total_footprint.sum().display_quantity)
-print("Comparison reference:", reopened_comparison[0].total_footprint.sum().display_quantity)
-print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum().display_quantity)
+print("Reopened model:", reopened_system.total_footprint.sum())
+print("Comparison reference:", reopened_comparison[0].total_footprint.sum())
+print("Smaller-page variant:", reopened_comparison[1].total_footprint.sum())
 ```

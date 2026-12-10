@@ -161,11 +161,11 @@ system = System("Video streaming service system", [usage_pattern], edge_usage_pa
 # and comparisons.
 
 # %%
-print("Dynamic bitrate:", streaming_job.dynamic_bitrate.display_quantity)
-print("Data per session:", streaming_job.data_transferred.display_quantity)
-print("CPU per concurrent stream:", streaming_job.compute_needed.display_quantity)
-print("RAM per concurrent stream:", streaming_job.ram_needed.display_quantity)
-print("Period total:", system.total_footprint.sum().display_quantity)
+print("Dynamic bitrate:", streaming_job.dynamic_bitrate)
+print("Data per session:", streaming_job.data_transferred)
+print("CPU per concurrent stream:", streaming_job.compute_needed)
+print("RAM per concurrent stream:", streaming_job.ram_needed)
+print("Period total:", system.total_footprint.sum())
 
 # %% [markdown]
 # ## Pitfalls

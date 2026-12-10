@@ -175,14 +175,14 @@ views and the [export lesson](https://boavizta.github.io/e-footprint/tutorial/#e
 from efootprint.core import attribution
 from efootprint.core.lifecycle_phases import LifeCyclePhases
 
-print("Period total:", system.total_footprint.sum().display_quantity)
+print("Period total:", system.total_footprint.sum())
 for activity, jobs in (
     ("AI jobs", (quick_answer_job, route_question_job, detailed_answer_job)),
     ("Web jobs", (open_chat_job, quick_request_job, detailed_request_job)),
 ):
     footprint = sum(attribution.attributed_footprint(job, phase)
                     for job in jobs for phase in LifeCyclePhases)
-    print(activity, "footprint:", footprint.sum().display_quantity)
+    print(activity, "footprint:", footprint.sum())
 ```
 
 ## Pitfalls

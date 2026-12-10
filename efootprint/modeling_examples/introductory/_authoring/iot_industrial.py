@@ -358,7 +358,7 @@ system = System(
 #
 # The linked model now has enough information to calculate a footprint. Read
 # `system.total_footprint` for hourly emissions and use `.sum()` for the period
-# total. `.display_quantity` formats the result with a suitable unit.
+# total, which prints with a suitable unit.
 #
 # The two counts printed below are different: `total_nb_of_units` is the number
 # of sensors in one site, while the sum of deployment starts counts sites deployed.
@@ -371,12 +371,12 @@ system = System(
 # including each pattern's share of the common server.
 
 # %%
-print("Period total:", system.total_footprint.sum().display_quantity)
-print("Sensors per site:", factory_sensor.total_nb_of_units.display_quantity)
-print("Site starts:", edge_usage_pattern.hourly_deployment_starts.sum().display_quantity)
+print("Period total:", system.total_footprint.sum())
+print("Sensors per site:", factory_sensor.total_nb_of_units)
+print("Site starts:", edge_usage_pattern.hourly_deployment_starts.sum())
 for pattern in (edge_usage_pattern, analyst_usage_pattern):
     total = sum(attribution.attributed_footprint(pattern, phase) for phase in LifeCyclePhases)
-    print(pattern.name, total.sum().display_quantity)
+    print(pattern.name, total.sum())
 
 # %% [markdown] {"tags": ["plot"]}
 # ## Follow fleet and cloud attribution
@@ -463,9 +463,9 @@ fewer_uploads.name = "Factory sensors with fewer uploads"
 variant_upload = next(obj for obj in fewer_uploads.all_linked_objects if obj.id == upload_sensor_data.id)
 variant_upload.recurrent_volume_per_edge_device = ExplainableRecurrentQuantitiesFromConstant(
     {"constant_value": 0.5, "constant_unit": "occurrence"}, source=Sources.HYPOTHESIS)
-print("Original:", system.total_footprint.sum().display_quantity)
-print("Fewer uploads:", fewer_uploads.total_footprint.sum().display_quantity)
-print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).sum().display_quantity)
+print("Original:", system.total_footprint.sum())
+print("Fewer uploads:", fewer_uploads.total_footprint.sum())
+print("Difference:", (fewer_uploads.total_footprint - system.total_footprint).sum())
 
 # %% [markdown]
 # ## Export to the interface
