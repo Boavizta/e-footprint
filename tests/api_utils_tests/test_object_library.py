@@ -24,8 +24,8 @@ from tests.integration_tests.integration_simple_system_base_class import Integra
 API_UTILS_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-@titled("object-library#library: `ObjectLibrary.add` refuses an object under a name an entry already "
-        "has, leaving the library unchanged [distinct-names]")
+@titled("`ObjectLibrary.add` refuses an object under a name an entry already "
+        "has, leaving the library unchanged")
 def test_a_name_an_entry_has_is_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
     server = system.servers[0]
@@ -40,7 +40,7 @@ def test_a_name_an_entry_has_is_refused():
 
 
 # Catches an entry listed under its base class, or the entry object itself handed out.
-@titled("object-library#library: `ObjectLibrary.entries` gives each entry's name with its own class name, a "
+@titled("`ObjectLibrary.entries` gives each entry's name with its own class name, a "
         "`GPUServer` and an `EdgeComputer` included")
 def test_entries_give_each_name_with_its_class_name():
     library = ObjectLibrary([
@@ -51,7 +51,7 @@ def test_entries_give_each_name_with_its_class_name():
 
 
 # Catches a lone part or a group kept as an entry, which the spec leaves out.
-@titled("object-library#library: `ObjectLibrary.add` refuses an object neither a server nor an edge device, a "
+@titled("`ObjectLibrary.add` refuses an object neither a server nor an edge device, a "
         "storage alone among them, leaving the library unchanged")
 def test_an_object_neither_a_server_nor_an_edge_device_is_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
@@ -65,7 +65,7 @@ def test_an_object_neither_a_server_nor_an_edge_device_is_refused():
 
 
 # Catches a copy that would fail once begun: the loader passes over a class block it does not know.
-@titled("object-library#library: `ObjectLibrary.add` refuses a server of a class no document can hold, a "
+@titled("`ObjectLibrary.add` refuses a server of a class no document can hold, a "
         "`BoaviztaServerFromConfig`, leaving the library unchanged")
 def test_a_server_of_a_class_no_document_holds_is_refused():
     library = ObjectLibrary()
@@ -79,7 +79,7 @@ def test_a_server_of_a_class_no_document_holds_is_refused():
 
 
 # Catches a name set after the id is drawn: under the name-as-id convention the id would keep the entry's name.
-@titled("object-library#library: `ObjectLibrary.make` under a name of its own gives that name and an id derived "
+@titled("`ObjectLibrary.make` under a name of its own gives that name and an id derived "
         "from it")
 def test_a_server_made_under_a_name_of_its_own():
     server = Server.from_defaults("Reference server", storage=Storage.from_defaults("Reference storage"))
@@ -93,7 +93,7 @@ def test_a_server_made_under_a_name_of_its_own():
     assert library.entries == {"Reference server": "Server"}
 
 
-@titled("object-library#entry-copy: an edge device in use is copied with its components, without the group "
+@titled("an edge device in use is copied with its components, without the group "
         "that deploys it")
 def test_an_edge_device_in_use_is_copied_without_its_group():
     system, _ = IntegrationEdgeDeviceGroupBaseClass.generate_edge_device_group_system()
@@ -111,7 +111,7 @@ def test_an_edge_device_in_use_is_copied_without_its_group():
     assert "EdgeDeviceGroup" not in inputs_only_document([edge_device])
 
 
-@titled("object-library#entry-copy: a copied value keeps its source, its confidence and its comment")
+@titled("a copied value keeps its source, its confidence and its comment")
 def test_a_copied_value_keeps_what_the_modeler_said_of_it():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
     server = system.servers[0]
@@ -128,7 +128,7 @@ def test_a_copied_value_keeps_what_the_modeler_said_of_it():
 
 # Catches the model's computed values or calculation graph travelling into an entry, where a load would trust them,
 # and a document left without the stamp its later upgrade reads.
-@titled("object-library#entry-copy: `inputs_only_document` of a computed server in use is stamped with the "
+@titled("`inputs_only_document` of a computed server in use is stamped with the "
         "efootprint version and writes inputs only, no calculation graph")
 def test_the_document_of_a_server_in_use_holds_its_inputs_alone():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
@@ -145,7 +145,7 @@ def test_the_document_of_a_server_in_use_holds_its_inputs_alone():
 
 # Written through a file: `object_library_to_json` given an output path and the file read back, so a library the
 # file does not receive fails here too.
-@titled("object-library#library-file: a library written by `object_library_to_json` comes back from "
+@titled("a library written by `object_library_to_json` comes back from "
         "`load_object_library` with the same `ObjectLibrary.entries`")
 def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
     # Added in an order that is neither name order nor the loader's class order (edge computers before servers).
@@ -168,7 +168,7 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
 
 
 # Catches entries that are part of a model: a load keeps what it builds, and a model's file builds its servers in use.
-@titled("object-library#library-file: `load_object_library` refuses a model's file, a document that holds a System")
+@titled("`load_object_library` refuses a model's file, a document that holds a System")
 def test_a_models_file_is_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
 
@@ -202,8 +202,8 @@ def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
 # 26→27 handler makes the System-less pass. From 28 on, every later handler runs on this real 27 document as well.
-@titled("object-library#workspace-library: a library document of an earlier major version loads upgraded, "
-        "alone and from a workspace file [survives-upgrades]")
+@titled("a library document of an earlier major version loads upgraded, "
+        "alone and from a workspace file")
 def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
     with open(os.path.join(API_UTILS_TEST_DIR, "object_library_v27.json")) as file:
         document = {**json.load(file), "efootprint_version": "26.0.0"}

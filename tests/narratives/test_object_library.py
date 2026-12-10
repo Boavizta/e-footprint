@@ -26,8 +26,8 @@ class TestObjectLibrary:
 
     @canonical(steps=("hardware-library:add", "hardware-library:copy", "hardware-library:beside-models",
                       "hardware-library:save", "hardware-library:load", "hardware-library:make"))
-    @titled("object-library#library-narrative: a server reused in another model through a workspace file's "
-            "library shares no object with the first or the library [independent-copies]")
+    @titled("a server reused in another model through a workspace file's "
+            "library shares no object with the first or the library")
     def test_a_server_of_one_model_is_reused_in_another_through_a_library(self, tmp_path):
         first_system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
         other_system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
@@ -42,12 +42,10 @@ class TestObjectLibrary:
         workspace_dict = workspace_to_json([first_system], output_filepath=workspace_filepath,
                                            object_library=library)
 
-        event("The modeler loads the workspace file's models back.")
+        event("The modeler loads the workspace file back: the library from its object_library key, then its models.")
         saved = json.loads(workspace_filepath.read_text())
-        loaded_systems = load_systems(saved)
-
-        event("The modeler reads the library from the workspace file's object_library key.")
         loaded_library = load_object_library(saved["object_library"])
+        loaded_systems = load_systems(saved)
 
         event("The modeler makes two servers from the entry for another model.")
         first_made, second_made = loaded_library.make(server.name), loaded_library.make(server.name)

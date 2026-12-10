@@ -6,7 +6,7 @@ from efootprint.abstract_modeling_classes.explainable_object_dict import Explain
 from efootprint.abstract_modeling_classes.modeling_object import ModelingObject
 from efootprint.abstract_modeling_classes.reactive_core import (
     computed_slots, peek_instance_slot_registry, serialized_slots)
-from efootprint.narrate import built, event, narrate, planned
+from efootprint.narrate import event, narrate, planned
 
 CALCULATION_GRAPH_KEY = "calculation_graph"
 
@@ -282,7 +282,6 @@ def inputs_only_document(roots) -> dict:
     """The roots and the objects their inputs reach, inputs only, stamped with the efootprint version and with the
     Sources their values cite: no computed value and no calculation graph. An object linked to a root through a
     dict, such as the group that deploys an edge device, is left out."""
-    built("object-library#entry-copy:inputs-only")
     document = {"efootprint_version": efootprint.__version__}
     sources_by_id = {}
     # A queue handed in is never processed by the writer: the objects found through dict links wait in it, unwritten.
@@ -310,13 +309,11 @@ def workspace_to_json(systems, output_filepath=None, object_library=None):
                              f"id. Make the variant with duplicate_system(reference), which gives the copy its own "
                              f"System id.")
         seen_system_ids.add(system.id)
-    built("object-library#workspace-rename:writer")
     planned("object-library-picking#workspace-libraries:every-model",
             "object_library, one library or a list of a library or None a system, goes to each system_to_json; "
             "nothing is written beside models.")
     workspace_dict = {"models": [system_to_json(system) for system in systems]}
     if object_library is not None:
-        built("object-library#workspace-library:write")
         narrate("The library is written under the object_library key, beside the models and in none of them: **a "
                 "library belongs to no model**, and loading the models leaves it.",
                 step="hardware-library:beside-models")

@@ -2,7 +2,7 @@
 
 **Status:** parked. Left out of `object-library` when its scope was fixed (2026-12-07).
 
-**Origin:** the spec of [`object-library`](../../features/object-library/spec.md), whose entries are whole servers
+**Origin:** the spec of `object-library` (`git show 4aed2e69:specs/features/object-library/spec.md`), whose entries are whole servers
 and whole edge devices.
 
 ## Problem

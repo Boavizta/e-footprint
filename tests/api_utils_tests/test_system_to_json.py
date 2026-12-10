@@ -12,7 +12,7 @@ from efootprint.constants.units import u
 from tests.integration_tests.integration_simple_system_base_class import IntegrationTestSimpleSystemBaseClass
 
 
-@titled("object-library#workspace-rename: `workspace_to_json` writes the dict it returns to the file it is given")
+@titled("`workspace_to_json` writes the dict it returns to the file it is given")
 def test_workspace_to_json_writes_the_file_it_is_given(tmp_path):
     """Test that workspace_to_json writes the dict it returns to the file it is given."""
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
@@ -24,7 +24,7 @@ def test_workspace_to_json_writes_the_file_it_is_given(tmp_path):
     assert json.loads(output_filepath.read_text()) == workspace_dict
 
 
-@titled("object-library#workspace-rename: `workspace_to_json` refuses two systems sharing a System id, naming the id "
+@titled("`workspace_to_json` refuses two systems sharing a System id, naming the id "
         "and duplicate_system")
 def test_two_systems_sharing_a_system_id_are_refused():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
@@ -35,7 +35,7 @@ def test_two_systems_sharing_a_system_id_are_refused():
     assert "duplicate_system" in str(error.value)
 
 
-@titled("object-library#workspace-rename: systems written by `workspace_to_json` come back from `load_systems` in "
+@titled("systems written by `workspace_to_json` come back from `load_systems` in "
         "their order, each as its own save and load gives it")
 def test_systems_saved_to_one_file_load_back_in_their_order():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()

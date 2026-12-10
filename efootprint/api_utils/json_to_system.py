@@ -13,7 +13,7 @@ from efootprint.api_utils.suppressed_efootprint_classes import ALL_SUPPRESSED_EF
 from efootprint.api_utils.system_to_json import CALCULATION_GRAPH_KEY
 from efootprint.constants.sources import Sources
 from efootprint.logger import logger
-from efootprint.narrate import built, event, narrate
+from efootprint.narrate import event, narrate
 from efootprint.utils.tools import get_init_signature_params
 
 
@@ -274,7 +274,6 @@ def load_system(system_dict):
 def load_systems(workspace_dict):
     """Loads the systems of a workspace file in the file's order: each document under the ``models`` key is loaded
     by ``load_system_document``, as its own save and load would give it."""
-    built("object-library#workspace-rename:reader")
     return [load_system(system_dict) for system_dict in workspace_dict["models"]]
 
 

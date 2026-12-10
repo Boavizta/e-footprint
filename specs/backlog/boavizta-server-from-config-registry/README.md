@@ -3,7 +3,7 @@
 **Status:** parked, waiting for a decision: register the class or retire it.
 
 **Origin:** found while delivering the object library. The review that found it is in that feature's gates file,
-§ "Found on the way": `git show COMMIT:specs/features/object-library/gates.md`.
+§ "Found on the way": `git show 4aed2e69:specs/features/object-library/gates.md`.
 
 ## Problem
 
