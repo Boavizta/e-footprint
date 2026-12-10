@@ -7,7 +7,7 @@ from comprehension_harness.python.declare import planned_test, titled
 from efootprint.abstract_modeling_classes.explainable_object_base_class import Source
 from efootprint.abstract_modeling_classes.source_objects import SourceValue
 from efootprint.api_utils.object_library import (
-    ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
+    NotALibraryError, ObjectLibrary, _copied_entry, load_object_library, object_library_to_json)
 from efootprint.api_utils.system_to_json import (
     CALCULATION_GRAPH_KEY, inputs_only_document, system_to_json, workspace_to_json)
 from efootprint.api_utils.version_upgrade_handlers import VERSION_UPGRADE_HANDLERS
@@ -168,26 +168,28 @@ def test_a_library_saved_and_loaded_back_keeps_its_entries(tmp_path):
 
 
 # Catches entries that are part of a model: a load keeps what it builds, and a model's file builds its servers in use.
-@titled("`load_object_library` refuses a model's file, a document that holds a System")
-def test_a_models_file_is_refused():
+@titled("object-library-picking#library-load: `load_object_library` gives the library a single-system file "
+        "carries, and refuses one carrying none, naming `load_system` and `ObjectLibrary.add` "
+        "[model-file-gives-its-library]")
+def test_a_models_file_gives_the_library_it_carries():
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+    library = ObjectLibrary([GPUServer.from_defaults("GPU server", storage=Storage.from_defaults("GPU storage"))])
+    model_document = {**system_to_json(system), "object_library": object_library_to_json(library)}
 
-    with pytest.raises(ValueError, match="model's file.*ObjectLibrary.add"):
+    loaded = load_object_library(model_document)
+
+    assert loaded.entries == {"GPU server": "GPUServer"}
+    with pytest.raises(NotALibraryError, match="load_system.*ObjectLibrary.add"):
         load_object_library(system_to_json(system))
 
 
-# The case above, given also a model's file written with a library, and retitled: no case is added.
-@planned_test("object-library-picking#library-load: `load_object_library` gives the library a single-system file "
-              "carries, and refuses one carrying none, naming `load_system` and `ObjectLibrary.add` "
-              "[model-file-gives-its-library]")
-def test_a_models_file_gives_the_library_it_carries():
-    pass
-
-
-@planned_test("object-library-picking#library-load: `load_object_library` refuses a workspace file with an error of "
-              "its own kind, saying it holds several models, not a library [workspace-files-refused]")
+@titled("object-library-picking#library-load: `load_object_library` refuses a workspace file with an error of "
+        "its own kind, saying it holds several models, not a library [workspace-files-refused]")
 def test_a_workspace_file_is_refused():
-    pass
+    system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
+
+    with pytest.raises(NotALibraryError, match="several models, not a library"):
+        load_object_library(workspace_to_json([system]))
 
 
 @planned_test("object-library-picking#model-document-library: a model loaded from a document that carries a library "
@@ -195,9 +197,6 @@ def test_a_workspace_file_is_refused():
 def test_a_model_loaded_with_its_library_holds_none_of_its_entries():
     pass
 
-
-# @planned object-library-picking#library-load The workspace leg below reads the library from a model's document of the
-# workspace file, no longer from beside the models.
 
 # Catches a library document kept out of the upgrade handlers, or a handler failing on a document without System.
 # No library document was written before version 27: the fixture, written at 27, is loaded under a 26 stamp so that the
@@ -209,7 +208,7 @@ def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
         document = {**json.load(file), "efootprint_version": "26.0.0"}
     system, _ = IntegrationTestSimpleSystemBaseClass.generate_simple_system()
     # Through the file's form, so the workspace leg loads a document of its own, not the same dict again.
-    workspace_dict = json.loads(json.dumps({**workspace_to_json([system]), "object_library": document}))
+    workspace_dict = json.loads(json.dumps({"models": [{**system_to_json(system), "object_library": document}]}))
     upgraded_documents = []
     handler = VERSION_UPGRADE_HANDLERS[26]
 
@@ -219,7 +218,7 @@ def test_a_library_of_an_earlier_version_loads_upgraded(monkeypatch):
 
     monkeypatch.setitem(VERSION_UPGRADE_HANDLERS, 26, recording_handler)
 
-    for library_document in (document, workspace_dict["object_library"]):
+    for library_document in (document, workspace_dict["models"][0]):
         assert load_object_library(library_document).entries == {
             "Application server": "Server", "Checkout kiosk": "EdgeComputer", "Inference server": "GPUServer"}
     assert len(upgraded_documents) == 2

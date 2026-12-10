@@ -7,11 +7,11 @@ from efootprint.api_utils.json_to_system import load_system_document
 from efootprint.api_utils.system_to_json import inputs_only_document
 from efootprint.core.hardware.edge.edge_device import EdgeDevice
 from efootprint.core.hardware.server_base import ServerBase
-from efootprint.narrate import narrate, planned
+from efootprint.narrate import built, narrate
 
 
-# @planned object-library-picking#library-load NotALibraryError, a ValueError, is raised for a document that holds
-# models but no library, so a caller tells it apart from a damaged file.
+class NotALibraryError(ValueError):
+    """Raised for a document that holds models but no library, so a caller tells it apart from a damaged file."""
 
 
 class ObjectLibrary:
@@ -109,18 +109,22 @@ def object_library_to_json(library: ObjectLibrary, output_filepath=None, indent=
 
 
 def load_object_library(document: dict) -> ObjectLibrary:
-    """The library of a library document, of this version or an earlier one. A document that holds a System is a
-    model's file and is refused: its hardware would stay part of the model the load builds."""
-    planned("object-library-picking#library-load:workspace-refused",
-            "A document with models, a workspace file, is refused with NotALibraryError, saying it holds several "
-            "models and that each model's document carries its library.")
-    planned("object-library-picking#library-load:from-model",
-            "A document with a System gives the library under its object_library key; one without is refused with "
-            "NotALibraryError, still naming load_system and ObjectLibrary.add.")
+    """The library of a library document, of this version or an earlier one, or the one a model's document carries
+    under its ``object_library`` key. A model's own hardware never becomes an entry: it would stay part of the model
+    the load builds. A workspace file is refused, since each of its models' documents carries its own library."""
+    if "models" in document:
+        built("object-library-picking#library-load:workspace-refused")
+        raise NotALibraryError("This document is a workspace file: it holds several models, not a library. Each "
+                               "model's document carries its own library: give load_object_library one of the "
+                               "documents under the models key.")
     if "System" in document:
-        raise ValueError("This document holds a System: it is a model's file, not a library document. To put a "
-                         "model's hardware in a library, load the model with load_system and give its servers or "
-                         "edge devices to ObjectLibrary.add, which keeps a copy of each.")
+        built("object-library-picking#library-load:from-model")
+        if "object_library" not in document:
+            raise NotALibraryError(
+                "This document is a model's file that carries no library. To put a model's hardware in a library, "
+                "load the model with load_system and give its servers or edge devices to ObjectLibrary.add, which "
+                "keeps a copy of each.")
+        document = document["object_library"]
     narrate("The document is loaded by `load_system_document`, upgraded by the system handlers when of an earlier "
             "version, and the servers and edge devices it builds become the entries under the document's ids: **copied "
             "no further, since nothing else holds them**, so a library saved back is the document it was loaded from.",
