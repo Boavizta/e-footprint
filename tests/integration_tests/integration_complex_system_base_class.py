@@ -1,3 +1,5 @@
+import os
+import tempfile
 from copy import copy
 
 from efootprint.abstract_modeling_classes.explainable_object_dict import to_weighted_explainable_object_dict
@@ -253,7 +255,10 @@ class IntegrationTestComplexSystemBaseClass(IntegrationTestBaseClass):
 
     @needs_viz
     def run_test_plot_footprints_by_category_and_object(self):
-        self.system.plot_footprints_by_category_and_object()
+        with tempfile.TemporaryDirectory() as temporary:
+            filename = os.path.join(temporary, "footprints.html")
+            self.system.plot_footprints_by_category_and_object(filename=filename)
+            self.assertTrue(os.path.isfile(filename))
 
     @needs_viz
     def run_test_plot_footprints_by_category_and_object_notebook_false(self):
