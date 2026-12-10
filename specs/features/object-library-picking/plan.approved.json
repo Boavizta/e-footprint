@@ -1,6 +1,6 @@
 {
   "feature": "object-library-picking",
-  "base": "687fdc502bf3964e46fedcb850895e8040dce45e",
+  "base": "2f930ce0c98cf2566c70a803902314423853a14d",
   "approvedOn": "2026-12-10",
   "units": [
     {
@@ -44,7 +44,9 @@
           "changed efootprint/api_utils/system_to_json.py in workspace_to_json — object_library, one library or a list of a library or None a system, goes to each system_to_json; nothing is written beside models."
         ],
         "comments": [],
-        "tests": [],
+        "tests": [
+          "unit tests/api_utils_tests/test_system_to_json.py — `workspace_to_json` writes one library into every model's document, and from a list a library or none to each, in order"
+        ],
         "reproductions": [],
         "helpers": [],
         "question": [],
@@ -99,6 +101,15 @@
         "helpers": [],
         "question": [],
         "notes": []
+      }
+    },
+    {
+      "kind": "delivery",
+      "name": "Delivery",
+      "facets": {
+        "lots": [
+          "library-in-its-model #library-load #model-document-library #workspace-libraries #guide — #library-load first, its tests building a model's document by hand. The other three make one commit: the narrative case and the guide read the workspace's library from beside the models, so none holds alone."
+        ]
       }
     },
     {
