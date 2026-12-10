@@ -25,6 +25,12 @@ no handler today walks it, and none could meet it before version 27.** The alter
 handlers sets the key aside and puts it back, about three lines and a test, so that a future handler written on the
 usual guard cannot walk the library's blocks as objects.
 
+Note: **The archive promotes the rule of the `object_library` key to `specs/architecture/persistence.html`.** Today
+only the comment above the upgrade handlers holds it.
+
+Note: **`efootprint/utils/merge_json_systems.py` drops a model's library** with every key that names no class, as its
+docstring says. The interface does not call it.
+
 ## #workspace-libraries
 
 `workspace_to_json` writes the library it is given into every model's document, or a library or none to each model
@@ -54,6 +60,10 @@ test's second assertion. → test "refuses a model's file, a document that holds
 Changed: **The test "a library document of an earlier major version loads upgraded, alone and from a workspace file"
 is retitled "…alone and from a model's document", under this piece's tag.** As the plan's comment above it said, its
 second leg now reads the library from a model's document, and a workspace file is refused. → test "alone and from a model's document"; commit 5f9c65c6
+
+Note: **A model's file that carries a library is now read, not refused, and both refusals are `NotALibraryError`.**
+The interface's plan, which raises the refusal "of a model's file" again as `FileKindError`
+(`model_builder/application/use_cases/object_library.py`), rests on the earlier behaviour.
 
 ## #guide
 
