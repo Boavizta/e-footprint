@@ -6,11 +6,34 @@
  *  - a step's identity is derived, `<file>#<function>#<ordinal>`: the ordinal counts the `narrate` and `event`
  *    sites of one function in source order, so a story's hit is matched to a step by its call site alone;
  *  - an arrival is known by its name, `arrival:<name>`, and is not counted among them;
- *  - a site a run recorded at a line that has since moved is found again by its sentence (`siteNow`, `realign`).
+ *  - a site a run recorded at a line that has since moved is found again by its sentence (`siteNow`, `realign`);
+ *  - a site the stack could not map to a line of the source is the one call of its file that says what the hit
+ *    said (`saying`), or an issue (`realign`, `unplaced`).
  *
  * Every other question goes to the reader as it is asked.
  */
-import type { Around, Declaration, Location, RawSite, Resolution, SourceReader, Story, StoryFrame, SymbolContext } from './stack';
+import type { Around, Declaration, Handing, Location, RawSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, SymbolContext } from './stack';
+
+/**
+ * What tells a call from the other calls of its file, its kind aside, as a hit and a site both say it: a plan's
+ * site its tag, its change and its sentence (a piece has several sites; a `built` call's sentence is empty), a step
+ * that names its id that id, any other call its sentence. Null for what says nothing a hit could match: a call
+ * whose sentence is no literal, a step only planned (it does nothing), a `planned` hit with no tag.
+ */
+export function saying(said: Pick<StoryHit, 'kind' | 'step' | 'planned'> & { sentence: string | null }): string | null {
+  if (said.kind === 'planned') {
+    const p = said.planned;
+    return p ? `${p.change} ${p.feature}#${p.slug}${p.place === undefined ? '' : `:${p.place}`} ${JSON.stringify(said.sentence)}` : null;
+  }
+  if (said.step !== undefined) return `step ${said.step}`;
+  return said.sentence === null ? null : `${said.kind} ${JSON.stringify(said.sentence)}`;
+}
+
+/** A site as a hit of it would say it (`saying`). */
+function siteSaying(site: RawSite): string | null {
+  if (site.narration?.planned) return null;
+  return saying({ kind: site.kind, sentence: site.sentence, step: site.narration?.id, planned: site.planned });
+}
 
 export interface SourceSite extends RawSite {
   /** Among the `narrate`/`event` sites of the function; 0 for a planned site, which its piece's slug names, and
@@ -25,6 +48,9 @@ export class SourceIndex {
   private readonly sitesByFile = new Map<string, Map<number, SourceSite>>();
 
   private read: Set<string> | null = null;
+
+  /** What the last `realign` could not place (`unplaced`). */
+  private unplacedHits: string[] = [];
 
   constructor(private readonly reader: SourceReader) {}
 
@@ -90,8 +116,10 @@ export class SourceIndex {
 
   /** Moves every hit of `stories` whose site has shifted to where that site is now (`siteNow`), in place;
    *  returns how many moved. Called once, right after the stories are read: everything downstream names a
-   *  site by `hit.site`, and then a story stays good across an edit that only moves lines. */
+   *  site by `hit.site`, and then a story stays good across an edit that only moves lines. A hit the stack
+   *  could not map is placed first (`place`). */
   realign(stories: Story[]): number {
+    this.unplacedHits = this.place(stories);
     let moved = 0;
     for (const story of stories) for (const hit of story.hits) {
       const now = this.siteNow(hit.site.file, hit.site.line, hit.kind, hit.sentence);
@@ -100,6 +128,59 @@ export class SourceIndex {
       moved += 1;
     }
     return moved;
+  }
+
+  /**
+   * Places each hit of `stories` whose site the stack could not map (`StoryFrame.mapped`), in place. Its line is
+   * where the running code was, which no line of its file holds, so it is put on the one call of its file that
+   * says what it said (`saying`), at that call's line and column. A hit that no call or several calls of its file
+   * answer is taken out of its story, and the issue returned says why: where it ran is unknown, so it is neither
+   * a step of a narrative nor a sign that its story is older than the source.
+   */
+  private place(stories: Story[]): string[] {
+    const issues: string[] = [];
+    for (const story of stories) {
+      story.hits = story.hits.filter((hit) => {
+        if (hit.site.mapped !== false) return true;
+        const said = saying(hit);
+        let why: string;
+        try {
+          const candidates = said === null ? [] : [...this.sites(hit.site.file).values()].filter((site) => siteSaying(site) === said);
+          if (candidates.length === 1) {
+            const { mapped: _, ...site } = hit.site;
+            hit.site = { ...site, line: candidates[0].line, column: candidates[0].column };
+            return true;
+          }
+          why = candidates.length ? `${candidates.length} calls of the file say it` : 'no call of the file says it';
+        } catch (err) {
+          why = `its calls cannot be read: ${err instanceof Error ? err.message : String(err)}`;
+        }
+        issues.push(`unmapped position ${hit.site.file}:${hit.site.line} for ${toldAs(hit)}: ${why} (a module mocked with importOriginal?) — crossed by "${story.test}" of ${story.file}`);
+        return false;
+      });
+    }
+    return issues;
+  }
+
+  /** What the last `realign` could not place: a hit the stack could not map, which no single call of its file
+   *  says. `--check` fails on each, and the map lists them. */
+  unplaced(): string[] {
+    return [...this.unplacedHits];
+  }
+
+  /** The calls of a file that say the same as another call of it (`saying`): a hit of either that the stack could
+   *  not map cannot be placed. */
+  sameSayings(): string[] {
+    const out: string[] = [];
+    for (const file of this.reader.siteFiles()) {
+      const lines = new Map<string, number[]>();
+      for (const site of this.sites(file).values()) {
+        const said = siteSaying(site);
+        if (said !== null) lines.set(said, [...(lines.get(said) ?? []), site.line]);
+      }
+      for (const [said, at] of lines) if (at.length > 1) out.push(`${file}: lines ${at.sort((a, b) => a - b).join(', ')} say the same, ${said} — a hit of one the stack could not map could not be placed`);
+    }
+    return out;
   }
 
   /** The test files a story of which crossed a call that is gone (`siteNow` finds none): each is older than the
@@ -141,6 +222,8 @@ export class SourceIndex {
   useIn(file: string, fn: string, name: string, at: Location): Location | null { return this.reader.useIn(file, fn, name, at); }
   sourceFile(token: string): string | null { return this.reader.sourceFile(token); }
   around(site: RawSite): Around | null { return this.reader.around(site); }
+  /** Where the source hands on the function running at a place; none where the stack gives none. */
+  handed(at: Location): Handing[] { return this.reader.handed?.(at) ?? []; }
 
   /** Whether `file` is one the stack reads calls in: a place built there takes a `built` call, not a comment. */
   reads(file: string): boolean {
@@ -171,4 +254,10 @@ export class SourceIndex {
   sourceSites(): SourceSite[] {
     return this.reader.siteFiles().flatMap((file) => [...this.sites(file).values()].sort((a, b) => a.line - b.line));
   }
+}
+
+/** A hit as an issue names it: its tag for a plan's site, its id for a step that names one, its sentence otherwise. */
+function toldAs(hit: StoryHit): string {
+  if (hit.planned) return `${hit.planned.change === 'built' ? 'built' : 'planned'} "${hit.planned.feature}#${hit.planned.slug}${hit.planned.place === undefined ? '' : `:${hit.planned.place}`}"`;
+  return hit.step !== undefined ? `step "${hit.step}"` : `${hit.kind} "${hit.sentence}"`;
 }

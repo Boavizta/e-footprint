@@ -56,8 +56,6 @@ export interface Config extends LayoutSettings {
     tool: string[];
     /** Runs test files once, their paths following. */
     tests: string[];
-    /** Keeps test files running at each save, their paths following. */
-    watch: string[];
     /** Runs screen journeys. An empty list disables this optional integration, regardless of whether
      *  the product has a UI. Its spec is then spec.md alone and needs no journey run or captures. */
     journeys: string[];
@@ -93,7 +91,7 @@ const SHAPES: Array<[key: string, shape: Shape, nullable?: true]> = [
   ['tests', 'object'], ['tests.roots', 'strings'], ['tests.files', 'string'], ['tests.narrative', 'strings'], ['tests.browser', 'strings'],
   ['tests.journeys', 'string'], ['tests.server', 'object', true],
   ['pagesNamingCode', 'array'],
-  ['commands', 'object'], ['commands.tool', 'strings'], ['commands.tests', 'strings'], ['commands.watch', 'strings'], ['commands.journeys', 'strings'],
+  ['commands', 'object'], ['commands.tool', 'strings'], ['commands.tests', 'strings'], ['commands.journeys', 'strings'],
   ['planDiff', 'string', true],
 ];
 

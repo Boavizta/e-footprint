@@ -87,8 +87,8 @@ the umbrella's brief.
    `spec.md` with the problem and the moved interactions; the core lists them under "Not doing".
    An umbrella gets its `brief.md`. **Write the order in `specs/current.md`**
    (`workflow-formats.md` § "`current.md`, and a feature that comes from another"): a numbered
-   line for each feature cut, under their origin's heading, or one line under `## Alone` for a
-   feature that comes from no other.
+   line for each feature cut, under their origin's heading or their lane's, or one line under
+   `## Alone` for a feature that comes from no other and stands in no lane.
 5. **Write `spec.md`.** Ask the user any open question about audience, outcome or scope; never
    invent the answer, and never ask a design question here.
    - **A change the feature needs in another repository gets a spec there**, under the same

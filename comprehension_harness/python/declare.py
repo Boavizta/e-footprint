@@ -5,16 +5,16 @@
   ``rides_on=("<title>", …)`` names the narratives it rides on: where it crosses their steps, its page folds them
   into one row that links theirs. ``tags=("mechanism",)`` or ``("doc",)`` labels what it is about, and changes
   nothing else.
-- ``@planned_test("<feature>#<slug>: <title> [<rule>]")`` on a test function with an empty body is a test to
-  write. It is skipped by a run and listed by the plan.
-- ``@titled("<feature>#<slug>: <title> [<rule>]")`` gives a written test the title a function name cannot hold.
+- ``@planned_test("<feature>#<slug>: <title> [<rule-slug>]")`` on a test function with an empty body is a test to
+  write, the bracket only when the test owns a rule of the spec. It is skipped by a run and listed by the plan.
+- ``@titled("<feature>#<slug>: <title> [<rule-slug>]")`` gives a written test the title a function name cannot hold.
   A test without it is titled by its function's name.
 - ``@canonical(steps=("<flow>:<step>", …))`` declares an intended reference order. Its sentences live in
   ``narrate.planned`` calls beside the code. A written test keeps this order and promotes those calls to
   ``narrate(sentence, step="<flow>:<step>")``; its test-body first crossings must match the declared order.
   On a written test, ``planned=("<flow>:<step>", …)`` beside it is the whole order a plan leaves: ``steps`` stays
   what the run crosses today, and takes that order once the plan is built.
-- ``@reproduces("<feature>#<slug>: <title> [<rule>]")`` is a written test that fails today, for the bug its piece
+- ``@reproduces("<feature>#<slug>: <title>")`` is a written test that fails today, for the bug its piece
   fixes: it asserts what should be. A run expects its failure, strictly: the fix cannot land without the
   declaration becoming ``@titled``, under the same title. Its story is the bug's evidence, so it observes
   everything it has to and asserts once, at its end: a story stops where its test fails. It is one test, not

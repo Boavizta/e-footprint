@@ -28,6 +28,9 @@ change how the answer is understood. Name what is left to ordinary tests.
 - **Start where the trigger enters the code**, not at the first interesting function. For each
   step, ask who calls this function and whether the reader has seen it. If not, a step is
   missing or a sentence must say so. Where a framework makes the call, say which one, and why.
+  Where the stack tells entries, the map prints under the step where its function is handed on
+  (`↪ entered from outside the code`): check the sentence against it, and have the sentence say
+  what the line cannot, which is who makes the call, and when.
 - **Trace what runs.** A comment or a document is no evidence. A sentence never guesses at a
   cause that is still being measured.
 - **Tell the order the run records**, not the one that explains best. Where work is concurrent,
@@ -39,6 +42,10 @@ change how the answer is understood. Name what is left to ordinary tests.
   unless it belongs to all of them.
 - **The test runs the real code of the flow**, on a small fixture, and asserts outcomes. Stand in
   only for what is not the flow, and say why.
+- **Each cause the test marks is answered by a step**, or the check refuses it as a dead action.
+  A cause that sets nothing off in the code yet (a row that waits on the server) is told in the
+  sentence of the next cause that does. One whose right answer is silence ends with "nothing
+  follows".
 - **How fast the test runs never changes its result.** If a real timer could change which steps
   run, the test controls it. A wait for real work allows for a slow run. If steps depend on
   concurrent work, run the test a few times to see that their order holds. If it does not, fix
@@ -47,8 +54,11 @@ change how the answer is understood. Name what is left to ordinary tests.
 
 ## 3. Read it without the code
 
-Run its tests, and render its page **only once they pass**: a failed case can leave a story cut
-short, which the check does not refuse. Run the check, and see whether other narratives changed.
+While you word it, ask the map for the narrative's own check, `map check-narrative <slug>`
+(`code-map` skill): it runs the test file and answers in seconds, where the whole check runs
+every plan's reproductions first. Render its page **only once its tests pass**: a failed case can
+leave a story cut short, which the check does not refuse. Then run the whole check once, and see
+whether other narratives changed.
 
 Then read its steps as text, in order, with the values they recorded. Each must stand without
 the code, with no word only its author would know. If a plan's place is drawn at a step that

@@ -1,12 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { config } from '../config';
 import { JsonSource, checkSourceIndex } from '../json-source';
-import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, renderNarrativePage } from '../render';
+import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, narrativeFindings, readStories, renderNarrativePage, stepEntries } from '../render';
 import { SourceIndex } from '../source-index';
-import type { SourceIndexDocument, Story, StoryFrame, StoryHit } from '../stack';
+import type { Handing, Location, SourceIndexDocument, Story, StoryFrame, StoryHit } from '../stack';
 
 const SHOP = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/shop');
 const FILE = 'shop/checkout.py';
@@ -112,7 +113,7 @@ describe('narratives scoped to the test body', () => {
   it('keeps setup as plan evidence and locates test-body planned hits in the filtered narrative', () => {
     const { index, stories, canonical } = example();
     stories.push({ ...canonical, narrative: null });
-    const plans = derivePlans(stories, deriveNarratives(stories, index), index, { statics: [], marks: [], todos: [], journeyCases: [] });
+    const plans = derivePlans(stories, deriveNarratives(stories, index), index, { statics: [], marks: [], todos: [], journeyCases: [], journeyTests: [] });
     const sites = plans.flatMap((p) => p.pieces.flatMap((piece) => piece.sites));
     const setup = sites.find((s) => s.line === 28)!;
     const body = sites.find((s) => s.line === 18)!;
@@ -268,6 +269,86 @@ function arriving(edit: (sites: SourceIndexDocument['files'][string]['sites']) =
   return { index, story, told };
 }
 
+describe('how the code of a step was entered', () => {
+  const TEST = 'tests/test_checkout.py';
+  const frame = (file: string, line: number, fn: string | null): StoryFrame => ({ file, line, column: 5, fn });
+  const handing = (fn: string | null, line: number): Handing => ({ fn, how: "handed to signals.connect('paid')", file: FILE, line,
+    by: { file: FILE, line: 32, fn: 'pay_all', narrated: false }, from: [{ file: 'shop/pricing.py', line: 12, fn: 'round_price', narrated: false }] });
+
+  /** The reference case as two steps, `Basket.total` then `charge`, each reached under the frames given, nearest
+   *  first, over a source that hands functions on as `handed` says. `charge` is called by `pay`; nothing the
+   *  fixture's index can place calls `Basket.total`. */
+  function entered(above: { total: StoryFrame[]; charge: StoryFrame[] }, handed: (at: Location) => Handing[], testLine = '') {
+    const { index, stories, canonical } = example();
+    const event = canonical.hits.find((h) => h.kind === 'event' && h.phase === 'call')!;
+    const charge = canonical.hits.find((h) => h.site.fn === 'charge' && h.phase === 'call')!;
+    const total = stories.find((s) => s.test === 'test_builds_then_pays')!.hits.find((h) => h.site.fn === 'Basket.total')!;
+    canonical.hits = [event, { ...total, stack: above.total }, { ...charge, stack: above.charge }];
+    const asked = vi.spyOn(index, 'handed').mockImplementation(handed);
+    const narratives = deriveNarratives([canonical], index);
+    const entries = stepEntries(narratives[0], index, () => testLine);
+    return { index, canonical, narratives, asked: asked.mock.calls.map(([at]) => at.line), told: narratives[0].steps.map((step) => entries.get(step) ?? null) };
+  }
+
+  it('is where the source hands on a function no code of the source stood above, told once a narrative', () => {
+    const { told, asked } = entered({ total: [], charge: [] }, () => [handing('on_paid', 40)]);
+    expect(told).toEqual([[handing('on_paid', 40)], null]);
+    expect(asked).toEqual([11, 23]);
+  });
+
+  it('is where an inline callback is handed on when it stands alone above the function, and nothing for a chain that names its callers', () => {
+    const callback = frame(FILE, 33, null);
+    const { told, asked } = entered({ total: [callback], charge: [frame(FILE, 19, 'pay')] }, (at) => [handing(null, at.line)]);
+    expect(told).toEqual([[handing(null, 33)], null]);
+    expect(asked).toEqual([33]);
+    expect(entered({ total: [frame(FILE, 19, 'pay'), callback], charge: [] }, (at) => [handing(null, at.line)]).told).toEqual([null, [handing(null, 23)]]);
+  });
+
+  it('is told under a test that calls the function by name, standing in for its caller, unless code of the source calls it too', () => {
+    const test = [frame(TEST, 7, 'test_charges_the_total_with_tax')];
+    const handed = (at: Location) => [handing(at.line === 11 ? 'Basket.total' : 'charge', 40 + at.line)];
+    expect(entered({ total: test, charge: test }, handed, '    signals.send("paid")').told).toEqual([[handing('Basket.total', 51)], [handing('charge', 63)]]);
+    expect(entered({ total: test, charge: test }, handed, '    assert charge(basket.total()) == 12').told).toEqual([[handing('Basket.total', 51)], null]);
+  });
+
+  it('is drawn under the sentence of its step, each function linked to its place', () => {
+    const { index, canonical, narratives } = entered({ total: [], charge: [frame(FILE, 19, 'pay')] }, () => [handing('on_paid', 40)]);
+    const html = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() });
+    const line = html.match(/<span class="entry" data-entry[^]*?<\/span>/g)!;
+    expect(line).toHaveLength(1);
+    expect(line[0]).toMatch(/↪ entered from outside the code: <code>on_paid<\/code> is handed to signals\.connect\('paid'\) by <a [^>]+>pay_all<\/a> at <a [^>]+>checkout\.py:40<\/a>, which <a [^>]+>round_price<\/a> refers to<\/span>$/);
+  });
+});
+
+describe('what the check fails on in one narrative', () => {
+  const findings = (stories: Story[], index: SourceIndex) => narrativeFindings(deriveNarratives(stories, index)[0], index);
+
+  it('is nothing for a case whose cause is answered and whose sentences are in budget', () => {
+    const { index, story } = arriving();
+    expect(findings([story('reference', CAUSE, BASKET, CARD, CHARGE)], index)).toEqual([]);
+  });
+
+  // A name in the bold is a symbol as any other: it links, or the check says it did not.
+  it('is a sentence over its budget, a name in its bold that nothing declares, a cause no step answers and an arrival that came late, each once', () => {
+    const long = `The amount ${'is '.repeat(60)}charged, **by \`charge_card\` alone**.`;
+    const { index, story } = arriving((sites) => { sites.find((s) => s.line === CHARGE)!.sentence = long; });
+    expect(findings([story('reference', CAUSE, BASKET, CARD, CHARGE), story('pressed twice', CAUSE, CHARGE, BASKET, CARD, CAUSE)], index)).toEqual([
+      'The customer pays a basket, step 1 `charge_card` — no declaration of that name in the source',
+      'dead action: no step after "The customer presses Pay." in "pressed twice"',
+      `The customer pays a basket: the step at ${FILE}:${CHARGE} needs the arrival the-card, and "pressed twice" crosses it only after the step`,
+      `The customer pays a basket: the step at ${FILE}:${CHARGE} needs the arrival the-basket, and "pressed twice" crosses it only after the step`,
+      `sentence: ${FILE}:${CHARGE} in charge tells its step in 66 words, and the budget is 60 — a step tells its own line, and a branch is its test's`,
+    ]);
+  });
+});
+
+describe('a symbol named in the bold of a sentence', () => {
+  it('links to its declaration, as one named outside it', () => {
+    const { story, told } = arriving((sites) => { sites.find((s) => s.line === CHARGE)!.sentence = 'The amount **is taxed by `with_tax`**.'; });
+    expect(told(story('reference', CAUSE, BASKET, CARD, CHARGE)).html).toMatch(/<b>is taxed by <a class="src"[^>]*>with_tax<\/a><\/b>/);
+  });
+});
+
 describe('the arrivals a step needs', () => {
   it('are each linked to the last answer before the step, in the order they came, with no step of their own', () => {
     const { story, told } = arriving();
@@ -345,5 +426,32 @@ describe('what the check refuses', () => {
       sites.find((s) => s.line === CHARGE)!.after!.via = 'word '.repeat(41);
     });
     expect(arrivalIssues(index)).toEqual([expect.stringContaining('its sentence holds a bold'), expect.stringContaining('its via takes 41 words')]);
+  });
+});
+
+describe('the stories of a test file that is gone', () => {
+  it('are removed from the cache as they are read, and said that once; a story older than the source whose test file is there is read, and named', () => {
+    const { index, canonical } = example();
+    const root = mkdtempSync(join(tmpdir(), 'comprehension-stories-'));
+    const dir = join(root, 'cache/stories');
+    mkdirSync(join(root, 'tests'), { recursive: true });
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(root, 'tests/test_checkout.py'), '');
+    // Each crossed a call that is gone since: no run of a test file that is gone would record its story again.
+    const older = (file: string): Story => ({ ...canonical, file, hits: [{ ...canonical.hits[0], sentence: 'A call taken off since.', site: { ...canonical.hits[0].site, line: 99 } }] });
+    writeFileSync(join(dir, 'tests__test_checkout.py.json'), JSON.stringify([older('tests/test_checkout.py')]));
+    writeFileSync(join(dir, 'tests__test_merged_away.py.json'), JSON.stringify([older('tests/test_merged_away.py')]));
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const stories = readStories(dir, root);
+      expect(stories.map((story) => story.file)).toEqual(['tests/test_checkout.py']);
+      expect(index.olderThanSource(stories)).toEqual(['tests/test_checkout.py']);
+      expect(readdirSync(dir)).toEqual(['tests__test_checkout.py.json']);
+      readStories(dir, root);
+      expect(said.mock.calls).toEqual([['comprehension-render: removed cache/stories/tests__test_merged_away.py.json: its test file, tests/test_merged_away.py, is gone']]);
+    } finally {
+      said.mockRestore();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

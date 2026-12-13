@@ -15,7 +15,10 @@ export interface LayoutSettings {
     scan: string[];
     /** The app's own code: a frame of it is "inside the app", and a name of a sentence is looked for there. */
     app: string[];
-    /** The product's code: a commit that changes a file of it beyond the plan is a line of the lot check. */
+    /** The product's code: a commit that changes a file of it beyond the plan is a line of the lot check. A
+     *  file is read by its folder alone: a test that stands beside its code under one of these is product code
+     *  to the plan (no brief lists its planned tests, and the lot check counts it), so a project keeps its tests
+     *  under `tests.roots`. */
     product: string[];
     /** The folders whose words count as "the code": a page token that appears in none of them is stale. */
     words: string[];

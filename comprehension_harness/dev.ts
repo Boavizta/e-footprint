@@ -1,7 +1,7 @@
 /**
  * dev.ts — `npm run comprehension`: the narrative page kept live.
  *
- * One command, two processes of this file, and the tests' watcher:
+ * One command, two processes of this file:
  *  - **the app** (`app`) serves and watches, and does nothing that holds it: a static server over `specs/` on a
  *    free port, whose own address lists every generated page and is said again at each render, and which
  *    reloads the open pages when they were re-rendered (`serve.ts`). It also takes the reviewer's answers from
@@ -15,10 +15,16 @@
  *    whole source and takes seconds, during which its process answers nothing: in the app's own, no page would
  *    open meanwhile. A page asked for during a render is served as the last one left it, and loads again when
  *    this one ends. The renders hold the source reader, so the approval of a plan, which reads the source, is
- *    theirs too;
- *  - the tests' watch command on every test file that declares a narrative (found in the source,
- *    `SourceReader.narrativeTestFiles`), so every save of a narrated file or of a test re-runs it and the
- *    collector rewrites its stories.
+ *    theirs too.
+ *
+ * **No save runs a test.** A page shows what the last run of each test file recorded, whoever made that run: the
+ * collector writes the stories of any run, and the watcher on the stories folder renders them. A change under
+ * way saves often, and whoever makes it runs the tests at its end. The app runs test files itself in three
+ * cases, each file with the command that runs it once (`testCommandOf`), one batch at a time:
+ *  - at its start, those of the files that declare a narrative or hold a plan's reproduction that no run on
+ *    this checkout recorded (a fresh checkout, a clean install);
+ *  - all of those files, when the list of pages asks (`POST /__tests`);
+ *  - the files whose stories are older than the source, below.
  *
  * Where screen journeys are configured, the app also keeps the journey pages and the specs' drawn
  * (`journey-render.ts`, run as a process of its own): after the first render, then when a journey run wrote a
@@ -26,35 +32,36 @@
  * browser: a feature whose spec page still waits for one is named on the terminal and on the list of pages, with
  * the command, and the list offers to run it (`POST /__journeys`).
  *
- * A render stops on a story older than the source (a call it crossed is gone), and the tests' watcher runs few of
- * the files that have stories. So the app runs the others' test files again itself, once until a save, and
- * removes the stories of a test file that is gone (`staleRuns`). What is still stale after that is named, with
- * the pages said to be those of the last render.
+ * A render stops on a story older than the source (a call it crossed is gone). The app then runs that story's
+ * test file again itself, once until a save and only when no save came for `STALE_QUIET_MS` (`staleRuns`). What
+ * is still stale after that is named, with the pages said to be those of the last render. The stories of a test
+ * file that is gone never reach a render: reading them removes them (`readStories`).
  *
  * Both processes hold the renderer as it was when they started: once one of the renderer's own sources is saved,
  * the app asks for no render and says so on every page, until it is started again.
  *
- * Ctrl-C stops them all.
+ * Ctrl-C stops them all, and a test run under way with them.
  */
 import { fork, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, watch } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync, watch } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FEATURES, JOURNEYS, PAGES, ROOT, STORIES_DIR, config, storyFile, testCommandOf, typed } from './config';
 import { openSource, toolSources } from './project-stack';
-import { approveFromPage, generatedPages, planDbDiffs, readFeedback, readPlanSources, readStories, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited, staleTestFiles } from './render';
+import { approveFromPage, generatedPages, planDbDiffs, readFeedback, readPlanSources, readStories, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited } from './render';
 import { OUTDATED_NOTE, pagesServer } from './serve';
 import { SourceIndex } from './source-index';
 
 /** What the app asks of the renders. An approval carries a number its answer says again. */
 type Asked = { kind: 'render'; reason: string } | { kind: 'approve'; id: number; feature: string };
 
-/** What the renders say to the app. `ready` comes once, first, with the test files to keep running. */
+/** What the renders say to the app. `ready` comes once, first, with the test files the app runs at its start
+ *  when nothing recorded them, and when the list of pages asks. */
 type Said =
   | { kind: 'ready'; tests: string[] }
   /** `planned`: the features the journey tests declare cases for, whose spec page a journey run gives. */
   | { kind: 'rendered'; reason: string; stories: number; pages: number; planned: string[] }
-  /** `stale`: the test files whose stories are stale (`staleTestFiles`). */
+  /** `stale`: the test files whose stories are older than the source (`SourceIndex.olderThanSource`). */
   | { kind: 'failed'; reason: string; stale: string[]; error: string }
   | { kind: 'approved'; id: number; said: string }
   | { kind: 'refused'; id: number; why: string };
@@ -89,14 +96,14 @@ export function oneAtATime(start: (reason: string) => void): { ask(reason: strin
 }
 
 /**
- * What comes of each stale test file of a failed render: `awaited`, a run in progress or the tests' watcher
- * records it again, and no second run of the same file writes its stories meanwhile; `again`, to run now, one
- * batch at a time; `left`, no tool runs it, or its run since the last save did not record it again. A file is
- * run once until a save: its run changes the stories, which asks for a render, and a file that stays stale
- * would run without end.
+ * What comes of each stale test file of a failed render: `awaited`, a batch in progress ends first, and no
+ * second run of the same file writes its stories meanwhile; `again`, to run, one batch at a time; `left`, no
+ * tool runs it, or its run since the last save did not record it again. A file is run once until a save: its
+ * run changes the stories, which asks for a render, and a file that stays stale would run without end. A batch
+ * the app runs for another reason (its start, the list of pages) is started here too: its files are run as much.
  */
 export function staleRuns(runnable: (file: string) => boolean): {
-  sort(stale: string[], watched: ReadonlySet<string>): { awaited: string[]; again: string[]; left: string[] };
+  sort(stale: string[]): { awaited: string[]; again: string[]; left: string[] };
   /** Starts a batch; what it returns ends it. A save during the batch lets its files run again. */
   start(files: string[]): () => void;
   saved(): void;
@@ -105,8 +112,8 @@ export function staleRuns(runnable: (file: string) => boolean): {
   const ran = new Set<string>();
   let saves = 0;
   return {
-    sort(stale, watched) {
-      const others = stale.filter((file) => !watched.has(file) && !running.has(file));
+    sort(stale) {
+      const others = stale.filter((file) => !running.has(file));
       const left = others.filter((file) => !runnable(file) || ran.has(file));
       const again = running.size ? [] : others.filter((file) => !left.includes(file));
       return { awaited: stale.filter((file) => !left.includes(file) && !again.includes(file)), again, left };
@@ -149,7 +156,7 @@ function renders(): void {
       const index = new SourceIndex(source);
       const recorded = readStories();
       index.realign(recorded);
-      stale = staleTestFiles(recorded, index);
+      stale = index.olderThanSource(recorded);
       // The database diff of a plan's proposed migration is drawn once per SQL text, so a re-render pays nothing for it.
       const sources = readPlanSources();
       const { stories, pages } = render(source, await planDbDiffs(sources), sources);
@@ -176,14 +183,19 @@ function renders(): void {
   process.on('SIGINT', () => {});
   process.on('disconnect', () => process.exit(0));
 
-  // The test files to keep running: every one that declares a narrative, found in the source, and every one that
-  // holds a reproduction of a plan and that `commands.tests` runs, whose page shows what it sees now. A reproduction
-  // another command runs (`commands.testsUnder`) is not run at each save: its page shows what the last render's run
-  // of it saw.
-  say({ kind: 'ready', tests: [...new Set([...source.narrativeTestFiles(), ...reproductionFiles(readPlanSources()).filter((r) => r.command === config.commands.tests).map((r) => r.file)])] });
+  // The test files the app runs itself: every one that declares a narrative, found in the source, and every one
+  // that holds a reproduction of a plan, as far as `commands.tests` runs it. One another command runs
+  // (`commands.testsUnder`) can need what a page must not start, a server or a database: its page shows what the
+  // last run of it saw.
+  const ofTests = (file: string) => testCommandOf(file) === config.commands.tests;
+  say({ kind: 'ready', tests: [...new Set([...source.narrativeTestFiles(), ...reproductionFiles(readPlanSources()).map((r) => r.file)])].filter(ofTests) });
 }
 
-/** The app: the server, the watchers, the tests' watcher, and the renders it starts and asks. */
+/** A stale story's test file is run again once no save came for this long: a change under way saves every few
+ *  seconds, and each of its saves would otherwise run the tests of the files it has just moved a call of. */
+const STALE_QUIET_MS = 10_000;
+
+/** The app: the server, the watchers, the test runs it makes, and the renders it starts and asks. */
 function app(): void {
   const SERVE_ROOT = join(ROOT, config.docs);
 
@@ -198,9 +210,14 @@ function app(): void {
   /** The address of the pages' list, once the server listens. */
   let base = '';
   let stopping = false;
-  /** The test files the tests' watcher runs, and the run of stale ones it does not. */
-  let watched: ReadonlySet<string> = new Set();
-  let rerun: ReturnType<typeof spawn> | null = null;
+  /** The test files the list of pages offers to run, as the renders found them at the start. */
+  let offered: string[] = [];
+  /** The app's test runs: whether a batch is under way, the command of it that runs now, what the last batch
+   *  failed on, and the stale files that wait for the saves to stop. */
+  let recording = false;
+  let testRun: ReturnType<typeof spawn> | null = null;
+  let testsFailure: string | null = null;
+  let staleWait: NodeJS.Timeout | null = null;
   const stales = staleRuns((file) => testCommandOf(file) !== null);
 
   // The same file, run as this one was: the options that let Node read TypeScript are passed on.
@@ -277,7 +294,8 @@ function app(): void {
     root: SERVE_ROOT,
     // The page at the server's own address: the index the render writes, its paths from the served folder, and
     // the offer to run the journeys while a spec page waits for one.
-    index: () => renderIndexPage(generatedPages(SERVE_ROOT), '/', { features: specsAwaited(planned), run: journeyRun ? 'running' : 'offered', failure: journeyFailure }),
+    index: () => renderIndexPage(generatedPages(SERVE_ROOT), '/', { features: specsAwaited(planned), run: journeyRun ? 'running' : 'offered', failure: journeyFailure },
+      { files: offered.length, run: recording ? 'running' : 'offered', failure: testsFailure }),
     outdated,
     answers: readFeedback,
     save: (answer) => saveFeedback(answer.feature, answer),
@@ -288,48 +306,51 @@ function app(): void {
     }),
     rerender,
     runJourneys,
+    runTests,
   });
 
-  /** Starts the watch command of the configuration on the test files: one that keeps running with no TTY, or the
-   *  app would stop at once. */
-  let tests: ReturnType<typeof spawn> | null = null;
-  function watchTests(files: string[]): void {
-    const [watcher, ...watcherArgs] = config.commands.watch;
-    tests = spawn(watcher, [...watcherArgs, ...files], { cwd: ROOT, stdio: 'inherit' });
-    tests.on('exit', (code) => {
-      console.log(`[comprehension] the tests' watcher exited (${code ?? 'signal'}); stopping`);
-      stop(code ?? 0);
-    });
-  }
-
-  /** Runs stale test files again, each with its own command. A run that fails still records. */
-  async function recordAgain(files: string[]): Promise<void> {
+  /** Runs a batch of test files once, each with its own command, and keeps what the last command that failed
+   *  ended on, for the list of pages. A run that fails still records. The caller starts none while one is under
+   *  way (`recording`). `shown` lets the runner print its results on the terminal: a person asked for the run. */
+  async function record(files: string[], why: string, results: 'shown' | 'unsaid'): Promise<void> {
+    recording = true;
+    testsFailure = null;
     const endBatch = stales.start(files);
     const byCommand = new Map<string[], string[]>();
     for (const file of files) byCommand.set(testCommandOf(file)!, [...(byCommand.get(testCommandOf(file)!) ?? []), file]);
     for (const [command, ofCommand] of byCommand) {
       const asTyped = typed(command, ...ofCommand);
-      console.log(`[comprehension] stories older than the source — running ${asTyped}`);
+      console.log(`[comprehension] ${why} — running ${asTyped}`);
       const [program, ...args] = command;
-      rerun = spawn(program, [...args, ...ofCommand], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-      const failure = await ended(rerun);
-      rerun = null;
+      testRun = spawn(program, [...args, ...ofCommand], { cwd: ROOT, stdio: ['ignore', results === 'shown' ? 'inherit' : 'ignore', 'inherit'] });
+      const failure = await ended(testRun);
+      testRun = null;
       if (stopping) return;
       if (failure) console.error(`[comprehension] that run failed (${failure}): ${asTyped}`);
+      testsFailure = failure ?? testsFailure;
     }
     endBatch();
-    soon('stale stories run again');
+    recording = false;
+    // The list of pages says a run is under way: it loads again here, whatever the render that follows gives.
+    reload();
+    soon(`tests ran: ${why}`);
   }
 
-  /** A render failed on stale stories: what is gone is removed, what can be is run again, and the rest is said. */
+  /** Runs every offered test file as the list of pages asked, unless a batch is under way. */
+  function runTests(): void {
+    if (recording || offered.length === 0) return;
+    void record(offered, 'asked from the list of pages', 'shown');
+  }
+
+  /** Lets go of the stale files that wait to run: a save came, or a render sorted them again. */
+  function unwait(): void {
+    if (staleWait) clearTimeout(staleWait);
+    staleWait = null;
+  }
+
+  /** A render failed on stale stories: what can be is run again, and the rest is said. */
   function refresh(reason: string, stale: string[], error: string): void {
-    const gone = stale.filter((file) => !existsSync(join(ROOT, file)));
-    for (const file of gone) {
-      rmSync(storyFile(file), { force: true });
-      console.log(`[comprehension] removed ${relative(ROOT, storyFile(file))}: its test file, ${file}, is gone`);
-    }
-    if (gone.length) soon('stories of a test file that is gone removed');
-    const { awaited, again, left } = stales.sort(stale.filter((file) => !gone.includes(file)), watched);
+    const { awaited, again, left } = stales.sort(stale);
     if (awaited.length) console.log(`[comprehension] not rendered yet (${reason}): waiting for the tests of ${awaited.join(', ')}`);
     if (left.length) {
       console.error(`[comprehension] not rendered (${reason}), the pages are those of the last render: ${error}`);
@@ -338,12 +359,20 @@ function app(): void {
         console.error(`[comprehension]   ${file} — ${command ? `its run did not record it again: ${typed(command, file)}` : 'no tool runs it: run it by hand'}`);
       }
     }
-    if (again.length) void recordAgain(again);
+    if (again.length) {
+      console.log(`[comprehension] not rendered yet (${reason}): the tests of ${again.join(', ')} run again after ${STALE_QUIET_MS / 1000} s without a save`);
+      staleWait = setTimeout(() => {
+        staleWait = null;
+        // A batch started meanwhile ends on a render, which sorts the stale files again.
+        if (!recording) void record(again, 'stories older than the source', 'unsaid');
+      }, STALE_QUIET_MS);
+    }
   }
 
   function stop(code: number): never {
     stopping = true;
-    rerun?.kill('SIGINT');
+    unwait();
+    testRun?.kill('SIGINT');
     journeyRun?.kill('SIGINT');
     drawing?.kill();
     renderer.kill();
@@ -356,12 +385,17 @@ function app(): void {
       case 'ready':
         for (const waited of early ?? []) renderer.send(waited);
         early = null;
-        watched = new Set(said.tests);
-        watchTests(said.tests);
+        offered = said.tests;
+        // A file with no story file was run by nothing on this checkout: its narrative's page would say nothing.
+        // One whose run writes no story (a narrative still planned) is run at each start, which is once.
+        {
+          const unrecorded = offered.filter((file) => !existsSync(storyFile(file)));
+          if (unrecorded.length && !recording) void record(unrecorded, 'no run on this checkout recorded them', 'unsaid');
+        }
         return;
       case 'rendered':
-        // The address is said again at each render: the tests' watcher redraws the terminal under its own lines,
-        // and what this process printed while it ran can be erased with them.
+        unwait();
+        // The address is said again at each render: what a test run printed since can have pushed it out of sight.
         console.log(`[comprehension] rendered ${said.stories} stories → ${said.pages} pages (${said.reason})${base ? ` · ${base}` : ''}`);
         planned = said.planned;
         // The journey pages link the narratives' steps: they are first drawn once the stories render.
@@ -371,6 +405,7 @@ function app(): void {
         queue.done();
         return;
       case 'failed':
+        unwait();
         if (said.stale.length) refresh(said.reason, said.stale, said.error);
         // A narrative renamed a moment ago: its story is of the old title, and the error says what to run again.
         else if (said.error.includes('older than the source')) console.log(`[comprehension] not rendered yet (${said.reason}): ${said.error.split('\n')[0]}`);
@@ -393,7 +428,6 @@ function app(): void {
   renderer.on('exit', (code, signal) => {
     if (stopping) return;
     console.error(`[comprehension] the renders stopped (${code ?? signal}); stopping`);
-    tests?.kill('SIGINT');
     stop(1);
   });
 
@@ -420,6 +454,7 @@ function app(): void {
     watch(join(ROOT, folder), { recursive: true }, (_event, file) => {
       if (!file || !reads.test(file.toString())) return;
       stales.saved();
+      unwait();
       soon(`${folder}/${file.toString()} changed`);
     });
   }
@@ -460,12 +495,7 @@ function app(): void {
     }
   });
 
-  // The tests' watcher ends on it, and the app with the watcher; with no watcher yet, the app ends here.
-  process.on('SIGINT', () => {
-    stopping = true;
-    if (tests) tests.kill('SIGINT');
-    else stop(130);
-  });
+  process.on('SIGINT', () => stop(130));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

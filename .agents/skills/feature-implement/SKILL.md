@@ -107,7 +107,9 @@ lists is a decision, and you settle it now:
 - a deleted test nobody planned, a product file no place names, a place taken off with nothing
   written, a planned test not written: explained, or undone;
 - a reproduction a commit edited, or a helper it rests on: explained by a paragraph that names
-  that commit, or undone. A paragraph the section already held does not answer for it.
+  that commit, or undone. A paragraph the section already held does not answer for it;
+- a journey case deleted, or written under other words than its planned title: explained by a
+  paragraph that names it (`affects @screen "fragment"`), or put back under its title.
 
 What the check lists as changed "at no place of the plan" fails nothing: it is shown to the
 reviewer with the piece. Write a `Changed:` for one only when it is a decision, not a ripple.

@@ -170,10 +170,10 @@ They are written for any project. What a project is to them is the three things 
    and stops, naming the key, when one is missing or of the wrong shape: the project's name, its
    stack, the cache folder, the documents' folder, the name of the page the product narratives
    are drawn on, what a file is by its path, the pages whose entries mark a step, the commands
-   that run a tool, the narrative tests and the journeys. Two of the commands are held to more
-   than their shape: `tests` is typed with test paths after it, and `watch` must keep running,
-   since the local app stops when it exits. A runner with no watch mode needs a small loop of
-   the stack's own. Three keys are optional: `repositories`, the checkout of another repository by
+   that run a tool, the narrative tests and the journeys. One of the commands is held to more
+   than its shape: `tests` is typed with test paths after it, and ends. No command keeps the
+   tests running: the local app runs none at a save ([`stack.md`](stack.md) § "Beside the four:
+   the tests the local app runs"). Three keys are optional: `repositories`, the checkout of another repository by
    its name, for a plan that points at a piece planned there; `commands.testsUnder`, the
    test folders `tests` does not run, each with the command that runs a plan's reproduction
    there, or null for a folder left to a run by hand; and `otherStack`, the files of a second
@@ -303,7 +303,7 @@ plugin and the declarations, which are pytest's.
 | `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package. It has no `arrival` yet, which is optional ([`stack.md`](stack.md) § "Arrivals") |
 | `declare.py` | What a test declares: `@narrative`, `@canonical`, `@titled`, `@planned_test`, `@reproduces` |
 | `collector.py` | The pytest plugin that writes the stories |
-| `source_index.py`, `titles.py`, `watch.py` | The three commands of the configuration |
+| `source_index.py`, `titles.py` | The two commands of the configuration |
 | `strip.py` | The strip of an archive, a fourth command: a feature's `built` calls and tags, its tests' title tags and its planned screens, taken off one file |
 | `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `seeded`, `pause_clock`, `elapse` |
 
@@ -315,8 +315,7 @@ What the project writes to use it, the same in every project:
 - In `comprehension.config.json`, `"stack": { "calls": "<its package>.narrate", "sourceIndex":
   ["python3", "-m", "comprehension_harness.python.source_index"], "titles": ["python3", "-m",
   "comprehension_harness.python.titles"], "strip": ["python3", "-m",
-  "comprehension_harness.python.strip"] }` and `"watch": ["python3", "-m",
-  "comprehension_harness.python.watch"]` under `commands`.
+  "comprehension_harness.python.strip"] }`.
 - Where its templates hold logic, a tag library of its web framework that hands each tag to
   `template_call` of its copy of the calls, with the template's file and the tag's line. The source
   index reads the tags `narrate`, `event`, `planned`, `evidence` and `built` in the `.html` files of the source
@@ -382,8 +381,7 @@ What the project writes to use it, the same in every project:
   the product, a call is written `/* @__PURE__ */ narrate(…)` so that the build drops it with its
   sentence and its watch.
 - In `comprehension.config.json`, `"stack": { "module": "comprehension_harness/typescript/index.ts",
-  "calls": "<its code>/narrate.ts" }`, the command of its unit tests under `commands.tests` and
-  their watch mode under `commands.watch`.
+  "calls": "<its code>/narrate.ts" }`, and the command of its unit tests under `commands.tests`.
 - `comprehension_harness/typescript/collector.ts` among the `setupFiles` of its unit tests.
 - A test file that declares a narrative imports `narrative` from `declare.ts` by a relative path.
   That import is how the source index finds the file, named `*.test.ts` or `*.test.tsx`, under

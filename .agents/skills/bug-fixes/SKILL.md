@@ -105,9 +105,13 @@ test: the fix makes it pass and edits none of its lines (`specs/workflow-formats
 It is shown to discriminate before the fix exists, which a test written after it never is.
 
 - **Declared with the stack's reproduction form**, under the title
-  `<feature>#<piece>: <the behaviour> [<rule>]` (`repository.md` § "The stack"). A run expects its
+  `<feature>#<piece>: <the behaviour>` (`repository.md` § "The stack"). A run expects its
   failure, strictly, so the suite stays green while the bug stands and the fix cannot land without
   turning it.
+- **The title ends with no bracket.** A bracket at the end of a title claims a rule of a
+  `spec.md` by its slug, and a batch has no `spec.md`. A phrase in a bracket claims nothing, the
+  archive's strip leaves it on the title, and the check refuses it. The invariant the bug breaks
+  is said by the behaviour itself, and at length in the diagnostic.
 - **One a piece.** A title carries one piece. When the fix is two pieces, each has its
   reproduction, failing for its own reason: one failure across two pieces cannot be turned by the
   first one's commit.
@@ -117,16 +121,19 @@ It is shown to discriminate before the fix exists, which a test written after it
   500". Keep each observation short: a long one is cut in its middle.
 - **It is one test, not one a case.** A bug that shows on several inputs is one test that reads
   them all: the page draws one run and one failure, and a parametrized reproduction is refused.
-- **At the supported boundary** (a view, a use case, a hook, an endpoint, a browser), never inside
-  a helper the fix may introduce, sized to what the diagnostic names: every affected class,
-  example, panel or row.
+- **At the supported boundary nearest the cause** (a view, a use case, a hook, an endpoint, a
+  browser), never inside a helper the fix may introduce, sized to what the diagnostic names: every
+  affected class, example, panel or row. Where the symptom was seen is no reason: a page or a
+  browser reproduces a bug of its own wiring, and a rule a hook, a use case or a pure function
+  holds is reproduced there, even when it was reported from the screen.
 - **By the cheapest layer of the testing page that meets the real failure**, through the
   supported entry point and with that layer's fixtures, and with fakes that fail the way the real
   dependency does: a test red only because a fake is harsher than production is no reproduction.
   `repository.md` § "Diagnosis" says which layers are open and with what rules, and which of them
   the tools run themselves; prefer one they run.
-- **A test of its own**, beside the tests of the surface it crosses. An existing passing test is
-  never turned into one: that would hide what it holds today.
+- **A test of its own**, beside the tests of the surface it crosses: in their file when it has
+  one, not in a file made for one bug. An existing passing test is never turned into one: that
+  would hide what it holds today.
 - **Run it.** One that passes, or fails for another reason, is no reproduction. Observe from the
   test side: never edit product code, not even temporarily, and never prototype the fix in the
   working tree, where sibling diagnosticians run their tests.

@@ -38,6 +38,7 @@ beforeEach(async () => {
     approve: vi.fn(async () => 'plan.approved.json written'),
     rerender: vi.fn(),
     runJourneys: vi.fn(),
+    runTests: vi.fn(),
   };
   served = pagesServer(app);
   await new Promise<void>((listening) => { served.server.listen(0, '127.0.0.1', listening); });
@@ -190,21 +191,20 @@ it('renders once more for all that was saved during a render, with the last reas
   expect(started).toEqual(['start', 'another save', 'a commit']);
 });
 
-it('runs a stale test file the watcher does not run, a batch at a time, and once until a save', () => {
+it('runs a stale test file a tool runs, a batch at a time, and once until a save', () => {
   const runs = staleRuns((file) => !file.startsWith('tests/e2e/'));
-  const watched = new Set(['tests/test_narrative.py']);
   const stale = ['tests/e2e/test_browser.py', 'tests/test_a.py', 'tests/test_narrative.py'];
-  expect(runs.sort(stale, watched)).toEqual({ awaited: ['tests/test_narrative.py'], again: ['tests/test_a.py'], left: ['tests/e2e/test_browser.py'] });
+  expect(runs.sort(stale)).toEqual({ awaited: [], again: ['tests/test_a.py', 'tests/test_narrative.py'], left: ['tests/e2e/test_browser.py'] });
 
   // Its run changes the stories, which asks for a render: the file is waited for, and so is one stale since.
   const ended = runs.start(['tests/test_a.py']);
-  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'], watched)).toEqual({ awaited: ['tests/test_a.py', 'tests/test_b.py'], again: [], left: [] });
+  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'])).toEqual({ awaited: ['tests/test_a.py', 'tests/test_b.py'], again: [], left: [] });
 
   ended();
-  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'], watched)).toEqual({ awaited: [], again: ['tests/test_b.py'], left: ['tests/test_a.py'] });
+  expect(runs.sort(['tests/test_a.py', 'tests/test_b.py'])).toEqual({ awaited: [], again: ['tests/test_b.py'], left: ['tests/test_a.py'] });
 
   runs.saved();
-  expect(runs.sort(['tests/test_a.py'], watched).again).toEqual(['tests/test_a.py']);
+  expect(runs.sort(['tests/test_a.py']).again).toEqual(['tests/test_a.py']);
 });
 
 it('runs a stale test file again when a save came during its run', () => {
@@ -212,7 +212,7 @@ it('runs a stale test file again when a save came during its run', () => {
   const ended = runs.start(['tests/test_a.py']);
   runs.saved();
   ended();
-  expect(runs.sort(['tests/test_a.py'], new Set())).toEqual({ awaited: [], again: ['tests/test_a.py'], left: [] });
+  expect(runs.sort(['tests/test_a.py'])).toEqual({ awaited: [], again: ['tests/test_a.py'], left: [] });
 });
 
 it('waits for the approval of a plan, which the app answers later, and says a refusal with its reason', async () => {
@@ -238,6 +238,33 @@ it('starts a journey run asked from the list of pages, and sends the page back t
 
   expect((await fetch(`${base}/__journeys`, { method: 'POST', headers: { origin: 'http://elsewhere.example' } })).status).toBe(403);
   expect(app.runJourneys).toHaveBeenCalledTimes(1);
+});
+
+it('starts a run of the tests asked from the list of pages, and sends the page back to the list', async () => {
+  const asked = await fetch(`${base}/__tests`, { method: 'POST', headers: { origin: base }, redirect: 'manual' });
+  expect({ status: asked.status, to: asked.headers.get('location') }).toEqual({ status: 303, to: '/' });
+  expect(app.runTests).toHaveBeenCalledTimes(1);
+  expect(app.runJourneys).not.toHaveBeenCalled();
+
+  expect((await fetch(`${base}/__tests`, { method: 'POST', headers: { origin: 'http://elsewhere.example' } })).status).toBe(403);
+  expect(app.runTests).toHaveBeenCalledTimes(1);
+});
+
+it('offers on the list of pages a run of the tests where a server can make it, and says one is under way', () => {
+  // In the page a render writes: no offer, which nothing would answer.
+  expect(renderIndexPage([])).not.toContain('/__tests');
+  // A project with no narrative yet has nothing to run.
+  expect(renderIndexPage([], '/', { features: [] }, { files: 0, run: 'offered' })).not.toContain('/__tests');
+
+  const offered = renderIndexPage([], '/', { features: [] }, { files: 3, run: 'offered', failure: 'exit 1' });
+  expect(offered).toContain('saving a file runs none. 3 test files declare a narrative');
+  expect(offered).toContain('<form method="post" action="/__tests"><button>Run the narrative tests</button></form>');
+  expect(offered).toContain('The last run ended on exit 1');
+
+  const running = renderIndexPage([], '/', { features: [] }, { files: 1, run: 'running', failure: 'exit 1' });
+  expect(running).toContain('Running it: this page loads again when the run ends.');
+  expect(running).not.toContain('<button');
+  expect(running).not.toContain('The last run ended');
 });
 
 it('names on the list of pages the specs that wait for a journey run, and offers the run where a server can make it', () => {

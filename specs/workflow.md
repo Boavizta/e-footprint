@@ -132,8 +132,9 @@ of its features is archived.
 
 **The order is `specs/current.md`, and nowhere else**
 ([its form](workflow-formats.md#currentmd-and-a-feature-that-comes-from-another)): a line a
-feature in flight, those of one origin under one heading, each with a number. A feature that
-comes from no other, and that none came from, has a line and no number.
+feature in flight, those of one origin, or of one lane of work, under one heading, each with a
+number. A feature that comes from no other, that none came from and that stands in no lane has
+a line and no number.
 
 - **A feature starts once every smaller whole number is merged.** Those that share one (`2.1`,
   `2.2`) can be built side by side.
@@ -249,8 +250,10 @@ landed in goes, a link to the narrative standing in its place.
 
 Unfinished work is parked where it will be picked up, and the feature's line leaves
 `specs/current.md`. Last, one command strips the feature's
-marks off the code (the `built` calls, the tags of the test titles, the planned screens) and the
-feature folder is deleted: until then the plan page still shows the delivery. Git history is the
+marks off the code (the `built` calls, the tags of the test titles, the planned screens), the
+feature's tests are folded into the tests of what they test (a copy goes, a rule held through a
+larger surface moves to its unit, a file made for the feature is merged), and the feature folder
+is deleted: until then the plan page still shows the delivery. Git history is the
 archive: no per-feature summary is ever written.
 
 **Gate:** the user confirms the deletion.

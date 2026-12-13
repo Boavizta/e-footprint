@@ -121,8 +121,8 @@ import { blocksHtml, parseIntent, type MdBlock } from './intent-md';
 import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
-import type { Declaration, Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
-import { affectedBehavior, approvalRefusal, assemblePlans, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
+import type { Declaration, Handing, Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
+import { affectedBehavior, approvalRefusal, assemblePlans, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanJourneyTests, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type JourneyTest, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -158,23 +158,31 @@ const MECHANISM_FOLDERS = config.source.mechanisms;
 
 // ── Stories ────────────────────────────────────────────────────────────────────
 
-/** Every story of the last unit run: one JSON array per test file, in test order. */
-export function readStories(): Story[] {
-  if (!existsSync(STORIES_DIR)) return [];
+/**
+ * Every story of the last unit run: one JSON array per test file, in test order.
+ *
+ * The stories of a test file that is gone (deleted, renamed, merged into another) are removed from the cache as
+ * they are met, and said: no run would record them again, and a call they crossed that is gone too would be read
+ * as a story older than the source, whose remedy, a run of its test file, cannot be had. Every reader of the
+ * stories goes through here, so none meets such a story.
+ */
+export function readStories(dir = STORIES_DIR, root = ROOT): Story[] {
+  if (!existsSync(dir)) return [];
   const stories: Story[] = [];
-  for (const f of readdirSync(STORIES_DIR).sort()) {
+  for (const f of readdirSync(dir).sort()) {
     if (!f.endsWith('.json')) continue;
-    const ofFile: unknown = JSON.parse(readFileSync(join(STORIES_DIR, f), 'utf8'));
-    if (!Array.isArray(ofFile)) throw new Error(`comprehension-render: ${join(STORIES_DIR, f)} is not an array of stories — delete it and run the unit project again`);
+    const ofFile: unknown = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    if (!Array.isArray(ofFile)) throw new Error(`comprehension-render: ${join(dir, f)} is not an array of stories — delete it and run the unit project again`);
+    const testFile = (ofFile as Story[])[0]?.file;
+    if (testFile !== undefined && !existsSync(join(root, testFile))) {
+      rmSync(join(dir, f), { force: true });
+      console.error(`comprehension-render: removed ${relative(root, join(dir, f))}: its test file, ${testFile}, is gone`);
+      continue;
+    }
     stories.push(...(ofFile as Story[]));
   }
   return stories;
 }
-
-/** The test files whose stories are stale, once `realign` has moved their hits: each is older than the source (a
- *  call it crossed is gone), or is itself gone. */
-export const staleTestFiles = (stories: Story[], index: SourceIndex): string[] =>
-  [...new Set([...index.olderThanSource(stories), ...stories.map((story) => story.file).filter((file) => !existsSync(join(ROOT, file)))])].sort();
 
 /** What a script prints when the cache holds no story: a cold start (a fresh checkout, an `npm ci`), with its remedy. */
 export const NO_STORIES = `no unit stories under ${STORIES}/ (a fresh checkout or an \`npm ci\` leaves none) — ${typed(config.commands.tests)}`;
@@ -546,7 +554,60 @@ const frameName = (f: StoryFrame) => f.fn ?? f.mappedFn ?? '(anonymous)';
  *  left out. Each carries the line it was at. A site written in a test has no chain to tell. */
 const chainOf = (hit: StoryHit): StoryFrame[] => [...hit.stack].reverse().concat(hit.site).filter((f) => !layout.isTest(f.file));
 
+/** A frame's line as a chain tells it: `?` for one the stack could not map (`StoryFrame.mapped`). */
+const chainLine = (f: StoryFrame): number | '?' => (f.mapped === false ? '?' : f.line);
+
 const sameFunction = (a: StoryFrame, b: StoryFrame | undefined) => b !== undefined && a.file === b.file && frameName(a) === frameName(b);
+
+/** One line of a test file, as the run that named it read it; empty where the file or the line is not there. */
+const testLines = new Map<string, string[]>();
+function testLineText(file: string, line: number): string {
+  if (!testLines.has(file)) testLines.set(file, existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), 'utf8').split('\n') : []);
+  return testLines.get(file)![line - 1] ?? '';
+}
+
+/**
+ * How the code of each step was entered, where the run shows it was from outside the source: a browser calling
+ * a listener, a framework a handler, a timer its callback. Read at the step's first stop, from the functions of
+ * the source that were running. The step's function alone: it was called from outside, and the source says
+ * where it is handed on. One inline callback above it and nothing else: the callback was, and it is handed on
+ * where it is written. Any other chain names the step's callers itself, or was cut by the limit of the stack,
+ * and tells no entry.
+ *
+ * A test that calls the function by its name stands in for whoever calls it in production, a router for one,
+ * and the entry is told all the same, unless code of the source calls the function too: the test is then one
+ * caller among others, and where the function is handed on says nothing of this run.
+ *
+ * An entry is told once a narrative, at the first step that shows it. `lineOfTest` reads a line of a test file.
+ */
+export function stepEntries(n: Narrative, index: SourceIndex, lineOfTest: (file: string, line: number) => string = testLineText): Map<Step, Handing[]> {
+  const out = new Map<Step, Handing[]>();
+  const told = new Set<string>();
+  for (const step of n.steps) {
+    const [stop] = step.stops;
+    const chain = chainOf(stop);
+    const [outer] = chain;
+    if (!outer || outer.mapped === false) continue;
+    const own = (f: StoryFrame) => f.file === step.source.file && (sameFunction(f, stop.site) || frameName(f) === step.source.fn);
+    const above = chain.filter((f) => !own(f));
+    if (above.length > 1 || (above.length === 1 && (above[0] !== outer || outer.fn !== null))) continue;
+    let handed = index.handed(outer);
+    const test = above.length === 0 ? stop.stack.find((f) => layout.isTest(f.file) && f.mapped !== false) : undefined;
+    if (test) {
+      const line = lineOfTest(test.file, test.line);
+      // A method is called on a value: its own name is what the line holds, whatever it is qualified by.
+      const named = (fn: string) => new RegExp(`(?<![\\w$])${fn.split('.').at(-1)!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`).test(line);
+      const hands = (c: { file: string; fn: string }) => handed.some((h) => h.by?.file === c.file && h.by.fn === c.fn);
+      const calledToo = (index.around(step.source)?.callers ?? []).some((c) => !c.how && !hands(c));
+      handed = handed.filter((h) => h.fn === null || !(calledToo && named(h.fn)));
+    }
+    const key = JSON.stringify(handed.map((h) => [h.file, h.line, h.how]));
+    if (handed.length === 0 || told.has(key)) continue;
+    told.add(key);
+    out.set(step, handed);
+  }
+  return out;
+}
 
 /** A row's leading cell, its mark (a step's number, a cause's, the sign of another kind of row) then its call
  *  chain, twice: with each line linked, and as plain text for a place that holds no link. `located` is whether
@@ -603,13 +664,15 @@ function chainColumn(): ChainColumn {
         return Math.max(0, Math.min(differs === -1 ? first.length : differs, end));
       };
       const kept = leading((depth) => sameFunction(first[depth], above[depth]));
-      const repeated = leading((depth) => own.every((chain) => sameFunction(chain[depth], above[depth]) && chain[depth].line === above[depth].line));
+      const repeated = leading((depth) => own.every((chain) => sameFunction(chain[depth], above[depth]) && chainLine(chain[depth]) === chainLine(above[depth])));
       above = own.at(-1)!;
       return { members, heading, first, kept, folded: repeated > REPEATED_CALLS_SHOWN ? repeated : 0 };
     });
     const cell = (linked: boolean) => {
-      const at = (frames: StoryFrame[]) => frames.filter((f, i, all) => all.findIndex((g) => g.line === f.line) === i)
-        .map((f) => (linked ? srcLink(f.file, f.line, f.column, `:${f.line}`, ` title="${esc(`${f.file}:${f.line}`)}"`) : `:${f.line}`)).join(' ');
+      // A frame the stack could not map holds the running code's line, no line of its file: it is drawn with none.
+      const at = (frames: StoryFrame[]) => frames.filter((f, i, all) => all.findIndex((g) => chainLine(g) === chainLine(f)) === i)
+        .map((f) => (f.mapped === false ? `<span title="${esc(`${f.file}: the line is unknown, the frame was not mapped to the source`)}">:?</span>`
+          : linked ? srcLink(f.file, f.line, f.column, `:${f.line}`, ` title="${esc(`${f.file}:${f.line}`)}"`) : `:${f.line}`)).join(' ');
       // A qualified name breaks after a dot before it breaks anywhere else.
       const call = (frame: StoryFrame, lines: string, depth: number, kind = '', taken = '') =>
         `<span class="frame${kind}" style="--depth:${depth}"><span class="call"><span class="fn">${esc(frameName(frame)).replaceAll('.', '.<wbr>')}</span> ${lines}${taken}</span></span>`;
@@ -617,7 +680,7 @@ function chainColumn(): ChainColumn {
         const shown = (depth: number) => (folded ? depth - folded + 1 : depth);
         const head = heading ? `<span class="heading${block > 0 ? ' path' : ''}">${esc(heading)}</span>` : '';
         const fold = folded
-          ? `<span class="frame fold" style="--depth:0" title="${esc(first.slice(0, folded).map((f) => `${frameName(f)} :${f.line}`).join(' › '))}"><span class="call">⋮ ${folded} calls as above</span></span>`
+          ? `<span class="frame fold" style="--depth:0" title="${esc(first.slice(0, folded).map((f) => `${frameName(f)} :${chainLine(f)}`).join(' › '))}"><span class="call">⋮ ${folded} calls as above</span></span>`
           : '';
         return head + fold + first.map((frame, depth) => {
           if (depth < folded) return '';
@@ -662,7 +725,7 @@ interface SentenceToken {
 }
 
 /** The line in the step's own function from which a narrated function was called, as the stories saw it: a hit at
- *  one of that function's own sites whose stack carries the step's function as a frame. */
+ *  one of that function's own sites whose stack carries the step's function as a frame, one the stack mapped. */
 function tracedCall(site: SymbolContext, name: string, at: Location, stories: Story[], index: SourceIndex): Location | null {
   if (!layout.isApp(at.file)) return null;
   const narrated = [...index.sites(at.file).values()].some((s) => s.kind !== 'planned' && s.fn === name);
@@ -670,7 +733,7 @@ function tracedCall(site: SymbolContext, name: string, at: Location, stories: St
   for (const story of stories) {
     for (const h of story.hits) {
       if (h.kind === 'event' || h.site.file !== at.file || index.identity(h.site).fn !== name) continue;
-      const frame = h.stack.find((f) => f.file === site.file && (f.fn ?? f.mappedFn) === site.fn);
+      const frame = h.stack.find((f) => f.mapped !== false && f.file === site.file && (f.fn ?? f.mappedFn) === site.fn);
       if (frame) return { file: frame.file, line: frame.line, column: frame.column };
     }
   }
@@ -715,7 +778,8 @@ function siblingCall(site: SymbolContext, name: string, at: Location, siblings: 
 
 function inlineSentenceHtml(sentence: string, renderCode: (code: string) => string = (code) => `<code>${esc(code)}</code>`): string {
   return sentence.replace(/\*\*([^*]+)\*\*|`([^`]+)`|[^*`]+|[*`]/g, (text, bold?: string, code?: string) => {
-    if (bold !== undefined) return `<b>${esc(bold)}</b>`;
+    // The bold may name a symbol: it links there as anywhere, and the check holds it.
+    if (bold !== undefined) return `<b>${inlineSentenceHtml(bold, renderCode)}</b>`;
     return code === undefined ? esc(text) : renderCode(code);
   });
 }
@@ -845,6 +909,8 @@ interface RenderContext {
   backlinks: BacklinkIndex;
   /** Which steps already carry their anchor (a step shown in two segments gets one); null in a variant, which anchors nothing. */
   anchored: Set<string> | null;
+  /** How the code of a step was entered from outside the source (`stepEntries`), for the steps that tell one. */
+  entries: ReadonlyMap<Step, Handing[]>;
 }
 
 /** The arrivals the steps of one story need, by step. */
@@ -863,6 +929,22 @@ function afterHtml(step: Step, links: ArrivalLink[], ctx: RenderContext): string
     return `${name} <small>+${link.hit.atMs} ms${came.length > 1 && link === came.at(-1) ? ', the last to come in this run' : ''}</small>`;
   };
   return `<span class="after" data-after="${esc(step.source.after.arrivals.join(' '))}">↳ after ${links.map(one).join(', ')}<span class="via">${sentenceHtml(step.source.after.via, step.source, ctx.index, narrativeStories(ctx.narrative), ctx.narrative.steps.map((s) => s.source)).html}</span></span>`;
+}
+
+/** How many of the functions that refer to the one handing a function on are named on a line. */
+const ENTRY_FROM_SHOWN = 3;
+
+/** A step's "entered" line: the run found no code of the source above the step's code, and the source hands it
+ *  on here. Each place it does, with who hands it on and who refers to that one. */
+function entryHtml(step: Step, ctx: RenderContext): string {
+  const handed = ctx.entries.get(step);
+  if (!handed) return '';
+  const fn = (n: { file: string; line: number; fn: string }) => srcLink(n.file, n.line, 1, n.fn, ` title="${esc(`${n.file}:${n.line}`)}"`);
+  const one = (h: Handing) => {
+    const from = h.from.length > ENTRY_FROM_SHOWN ? `, which ${h.from.length} functions refer to` : h.from.length ? `, which ${h.from.map(fn).join(', ')} ${h.from.length > 1 ? 'refer' : 'refers'} to` : '';
+    return `${h.fn === null ? 'an inline callback' : `<code>${esc(h.fn)}</code>`} is ${esc(h.how)} ${h.by ? `by ${fn(h.by)} ` : ''}at ${srcLink(h.file, h.line, 1, `${basename(h.file)}:${h.line}`, ` title="${esc(`${h.file}:${h.line}`)}"`)}${from}`;
+  };
+  return `<span class="entry" data-entry title="No code of the source stood above this step's code when the run first reached it: it was called from outside. The source hands it on here; where it does at several places, no run says which one led here.">↪ entered from outside the code: ${handed.map(one).join('; ')}</span>`;
 }
 
 /** One crossing of an arrival some step of the story needs: which answer of its run it is, and whether a step is
@@ -920,7 +1002,7 @@ function stepHtml(step: Step, chain: ChainCell, variants: Story[], ctx: RenderCo
     also.length ? `<span data-also-in title="No ride is declared between these narratives: each tells this step as its own">also in ${also.join(', ')}</span>` : '',
   ].filter(Boolean);
   const body = `
-    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? afterHtml(step, links, ctx) : ''}${facts.length ? `
+    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? entryHtml(step, ctx) + afterHtml(step, links, ctx) : ''}${facts.length ? `
       <span class="test">${facts.join(' · ')}</span>` : ''}</div>
     ${hasWatch ? `<div class="watch">${markers}Stop at ${srcLink(site.file, site.line, site.column, 'the call', ' data-watch')}.${shown}${folded}</div>` : ''}`;
   if (first === 1) {
@@ -1253,7 +1335,7 @@ function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narra
     if (narrative.intended) return intendedNarrativeHtml(narrative, index);
     return `<section class="narr" id="${esc(narrative.slug)}"><header><strong>${esc(narrative.title)}</strong><small>no story yet for its canonical case${narrative.canonicalTest ? ` "${esc(narrative.canonicalTest)}"` : ''} — run <code>npm run comprehension</code> or <code>${esc(typed(config.commands.tests, narrative.file))}</code></small></header></section>`;
   }
-  const ctx: RenderContext = { index, narrative, narratives, links, backlinks, anchored: new Set() };
+  const ctx: RenderContext = { index, narrative, narratives, links, backlinks, anchored: new Set(), entries: stepEntries(narrative, index) };
   return `${intendedNarrativeHtml(narrative, index)}
 <section class="narr" id="${esc(narrative.slug)}" data-narrative>
   <header>
@@ -1366,6 +1448,8 @@ export interface PlanSources {
   todos: PlanTodo[];
   /** The `todo` cases of the journey tests: the spec's criteria nobody has written yet. */
   journeyCases: JourneyCase[];
+  /** The written cases of the journey tests: what tells a case that was written from one that was deleted. */
+  journeyTests: JourneyTest[];
 }
 
 /** Read from the working tree: the tracked files and the new ones git does not ignore, so never `node_modules`
@@ -1383,17 +1467,21 @@ export function readPlanSources(): PlanSources {
   const marks: BuiltComment[] = [];
   const todos: PlanTodo[] = [];
   const journeyCases: JourneyCase[] = [];
+  const journeyTests: JourneyTest[] = [];
   for (const f of files) {
     const t = text(f);
     statics.push(...scanPlannedComments(f, t, titles));
     marks.push(...scanBuiltComments(f, t));
-    if (layout.isJourneyTest(f)) journeyCases.push(...scanJourneyCases(f, t, titles));
+    if (layout.isJourneyTest(f)) {
+      journeyCases.push(...scanJourneyCases(f, t, titles));
+      journeyTests.push(...scanJourneyTests(f, t, titles));
+    }
     // A written test counts when its tag names a feature in flight: titles such as `auth#login: …` open the same way.
     if (layout.isTestFile(f)) todos.push(...scanTodos(f, t, titles)
       .filter((todo) => !todo.written || existsSync(join(ROOT, featureFolder(todo.feature))))
       .map((todo) => ({ ...todo, tier: layout.tierOf(f, truths) })));
   }
-  return { statics, marks, todos, journeyCases };
+  return { statics, marks, todos, journeyCases, journeyTests };
 }
 
 /** The test files that hold a reproduction of a plan, each with the command that runs it once (`testCommandOf`):
@@ -1704,6 +1792,7 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
     statics: sources.statics,
     todos,
     journeyCases: sources.journeyCases,
+    journeyTests: sources.journeyTests,
     narratives: narratives.filter((n) => n.canonical).map((n) => ({ title: n.title, tags: n.tags, steps: n.steps.map((step) => `${label(step, index)} — ${step.sentence}`), stepPlaces: n.steps.map((step) => ({ file: step.source.file, fn: step.source.fn })) })),
     // A place of an approved plan is read by its function: what it gained since the approval. So is what a
     // lot changed beside its places.
@@ -2339,7 +2428,8 @@ export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrati
   // A bug is fixed once every piece under it is built: no place left, and its reproductions tests like others.
   const isFixed = (bug: PlanSection) => fixing(bug).length > 0 && fixing(bug).every((s) => pieceState(s).done);
   const drawnUnits = new Set([...plan.pieces.map((x) => `piece #${x.slug}`), ...[...across, ...bugs.filter((bug) => fixing(bug).length)].map((s) => `decision ${unitNameOf(s)}`)]);
-  const undrawn = (plan.delta ?? []).filter((d) => d.edits.length && !drawnUnits.has(`${d.kind} ${d.name}`));
+  // The journey cases have no section, so no edit of their own: what they gained or lost is drawn with where it is explained.
+  const undrawn = (plan.delta ?? []).filter((d) => (d.edits.length || d.kind === 'journey') && !drawnUnits.has(`${d.kind} ${d.name}`));
   const bugHead = (bug: PlanSection) => `<section class="abug${isFixed(bug) ? ' fixed' : ''}" id="${bug.anchor}"><h3>${isFixed(bug) ? '<span class="mark done">fixed</span>' : '<span class="mark failing">bug</span>'} ${planInline(bug.title, plan)} <small>${srcLink(doc!.file, bug.line, 1, 'plan.md')}</small></h3>${sectionBody(bug)}<p class="also">${isFixed(bug) ? 'Fixed by' : 'To be fixed by'} ${fixing(bug).map(pieceChip).join(' ')}${isFixed(bug) ? ': each is built, and its reproductions pass as tests.' : ''}</p></section>`;
   const byBug = <T>(pieces: PlanPiece[], piece: (s: PlanPiece) => T, head: (bug: PlanSection) => T): T[] => [
     ...pieces.filter((s) => s.bug === null).map(piece),
@@ -2619,19 +2709,25 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
   const files = filesOf(piece);
   const items = editItems(d);
   const said = (c: PlanChange) => `<p class="chg"><span class="askmark">changed</span> ${c.what ? `<b>${codeInline(c.what, plan, files, index)}.</b> ` : ''}${codeInline(c.why, plan, files, index)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`;
-  const need = d.reason === 'needed' ? `<p class="note red">Not as approved, and its section of plan.md says no <code>Changed:</code> — <code>--check</code> fails on it.</p>` : '';
+  // The journey cases have no section: a case added or removed is explained where a `Changed:` names it.
+  const unitRef = (name: string) => (name.startsWith('#') ? `<a class="slug" href="#piece-${esc(name.slice(1))}">${esc(name)}</a>` : `<a href="#unit-${anchorFor(name)}">${esc(name)}</a>`);
+  const need = d.reason !== 'needed' ? ''
+    : d.kind === 'journey' ? `<p class="note red">A journey case of the spec was added or removed, and no <code>Changed:</code> of plan.md names it (<code>→ affects @screen "a fragment of its title"</code>, in the section of the piece that answers for it) — <code>--check</code> fails on it.</p>`
+    : `<p class="note red">Not as approved, and its section of plan.md says no <code>Changed:</code> — <code>--check</code> fails on it.</p>`;
+  const elsewhere = d.explainedIn?.length ? `<p class="note">Explained, and answered, under ${d.explainedIn.map(unitRef).join(', ')}.</p>` : '';
   const edits = d.edits.map((e, n) => {
     const own = e.lines.filter((l) => !shown(l, true));
     const renderAffected = (a: typeof e.affected[number]) => {
       const v = a.after ?? a.before!;
       const at = v.line ? { file: v.file, line: v.line, column: v.column ?? 1 } : v.fn ? functionPlace(index, v.file, v.fn) : null;
-      const label = `${v.file}${v.fn && v.fn !== '(module)' ? ` · ${v.fn}` : ''}`;
-      const location = at ? srcLink(at.file, at.line, at.column, label) : srcLink(v.file, 1, 1, label);
+      // A journey case stands in no function, and one that went with its journey's last case in no file.
+      const label = v.facet === 'cases' ? `journey case${v.file ? ` · ${v.file}` : ''}` : `${v.file}${v.fn && v.fn !== '(module)' ? ` · ${v.fn}` : ''}`;
+      const location = at ? srcLink(at.file, at.line, at.column, label) : v.file ? srcLink(v.file, 1, 1, label) : esc(label);
       const unchanged = a.before && a.after && affectedBehavior(a.before) === affectedBehavior(a.after);
       const version = (x: typeof a.before) => {
         if (!x) return '<span class="note">Not planned</span>';
         const relocated = a.before && a.after && (a.before.file !== a.after.file || a.before.fn !== a.after.fn);
-        return `${relocated ? `<code>${esc(x.file)}${x.fn ? ` · ${esc(x.fn)}` : ''}</code><br>` : ''}<a class="slug" href="#piece-${esc(x.piece.slice(1))}">${esc(x.piece)}</a> · ${x.lot ? `lot ${esc(x.lot)}` : 'no delivery recorded'}${unchanged ? '' : `<br>${codeInline(affectedBehavior(x), plan, [{ file: x.file, line: x.line ?? 1 }], index)}`}`;
+        return `${relocated ? `<code>${esc(x.file)}${x.fn ? ` · ${esc(x.fn)}` : ''}</code><br>` : ''}${x.piece.startsWith('@') ? `<span class="slug">${esc(x.piece)}</span>` : `<a class="slug" href="#piece-${esc(x.piece.slice(1))}">${esc(x.piece)}</a>`} · ${x.lot ? `lot ${esc(x.lot)}` : 'no delivery recorded'}${unchanged ? '' : `<br>${codeInline(affectedBehavior(x), plan, [{ file: x.file, line: x.line ?? 1 }], index)}`}`;
       };
       return `<div class="affected-item"><p><b>${location}</b> <span class="badge">${esc(a.status)}</span> <code>${esc(a.reference)}</code></p><table><tbody><tr><th scope="row">Approved</th><td>${version(a.before)}</td></tr><tr><th scope="row">Proposed</th><td>${version(a.after)}</td></tr></tbody></table>${unchanged ? `<p class="shared-behavior"><b>Planned behavior unchanged:</b> ${codeInline(affectedBehavior(v), plan, [{ file: v.file, line: v.line ?? 1 }], index)}</p>` : ''}</div>`;
     };
@@ -2660,7 +2756,7 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
   const owed = d.edits.length > 1 && unclaimed.some((l) => !asksNoEdit(l.facet));
   const lines = owed ? unclaimed : unclaimed.filter((l) => !shown(l, false));
   const loose = lines.length ? `${owed ? '<p class="note red">Lines no edit names:</p>' : ''}<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
-  return `${need}${edits}${glances}${loose}`;
+  return `${need}${elsewhere}${edits}${glances}${loose}`;
 }
 
 /** The plan is approved, and the tasks stage has written a delivery the approval does not hold yet. While it does
@@ -3011,6 +3107,18 @@ function awaitedHtml({ features, run, failure }: AwaitedSpecs): string {
   return `${said} Run ${command}: this app draws the pages after it.</p>${failure ? `<p class="failed">The last run ended on ${esc(failure)}; the terminal says why.</p>` : ''}<form method="post" action="/__journeys"><button>Run the journeys</button></form>`;
 }
 
+/** What the index says of the test files the pages are read from the runs of, where a server can run them itself
+ *  (`dev.ts`): how many declare a narrative or hold a plan's reproduction, whether a run of them is under way, and
+ *  what the last run the server made failed on. No save runs a test: the offer is how a reader asks for a run. */
+export interface OfferedTests { files: number; run: 'offered' | 'running'; failure?: string | null }
+
+function offeredTestsHtml({ files, run, failure }: OfferedTests): string {
+  if (files === 0) return '';
+  const said = `<p>A page shows what the last run of its tests recorded: saving a file runs none. ${files} test file${files === 1 ? '' : 's'} declare a narrative or hold a plan's reproduction.`;
+  if (run === 'running') return `${said} Running ${files === 1 ? 'it' : 'them'}: this page loads again when the run ends.</p>`;
+  return `${said}</p>${failure ? `<p class="failed">The last run ended on ${esc(failure)}; the terminal says why.</p>` : ''}<form method="post" action="/__tests"><button>Run the narrative tests</button></form>`;
+}
+
 /** Every generated page on disk, by kind, each with the path from `from` and the title it gives itself. A spec page
  *  is listed when it is a generated one: a feature folder may hold a hand-written `spec.html` of an earlier method. */
 export function generatedPages(from: string): Array<{ kind: string; pages: ListedPage[] }> {
@@ -3036,15 +3144,15 @@ export function generatedPages(from: string): Array<{ kind: string; pages: Liste
 }
 
 /** The list of every generated page, by kind. `prefix` goes before each path: `/` where a server serves it from the
- *  documents' folder, nothing in the file under the pages' folder. */
-export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[] }>, prefix = '', awaited: AwaitedSpecs = { features: [] }): string {
+ *  documents' folder, nothing in the file under the pages' folder. `tests` is given by a server that can run them. */
+export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[] }>, prefix = '', awaited: AwaitedSpecs = { features: [] }, tests?: OfferedTests): string {
   // The spec pages still to draw are said under the specs' heading, which is there for them alone when none is drawn.
   const note = awaitedHtml(awaited);
   const shown = note && !groups.some((group) => group.kind === SPECS) ? [...groups, { kind: SPECS, pages: [] }] : groups;
   const list = shown.map(({ kind, pages }) => `<h2>${kind}</h2>${pages.length ? `<ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${tagBadges(x.tags)} <small>${esc(x.href)}</small></li>`).join('')}</ul>` : ''}${kind === SPECS ? note : ''}`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="${esc(SELF)}"><title>${esc(config.name)} — generated pages</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}h2{font-size:1rem;margin:1.4rem 0 .3rem}ul{margin:0;padding-left:1.2rem}small{color:#6b7280;margin-left:.4rem}p{margin:.4rem 0}.failed{color:#b91c1c}button{font:inherit;padding:.25rem .7rem;cursor:pointer}</style></head>
-<body><h1>${esc(config.name)} — generated pages</h1>${HUB ? `<p>${HUB}</p>` : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
+<body><h1>${esc(config.name)} — generated pages</h1>${HUB ? `<p>${HUB}</p>` : ''}${tests ? offeredTestsHtml(tests) : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
 `;
 }
 
@@ -3166,17 +3274,82 @@ export function stripFeature(feature: string, write: boolean, source: SourceRead
 
 // ── `--check`: symbols that did not link, gaps, dead actions, and two informative lines ──
 
+/** The backticked tokens of a step's sentence and of its `via`, each resolved, with the keys of its watch. */
+function stepTokens(n: Narrative, step: Step, index: SourceIndex): { tokens: SentenceToken[]; keys: Set<string> } {
+  const tokens = [step.sentence, ...(step.source.after ? [step.source.after.via] : [])]
+    .flatMap((said) => sentenceHtml(said, step.source, index, narrativeStories(n), n.steps.map((s) => s.source)).tokens);
+  return { tokens, keys: watchKeys(step) };
+}
+
+/** A token the check fails on: it did not link, looks like a declared symbol and is no key of the step's watch. */
+const missed = (t: SentenceToken, keys: Set<string>, index: SourceIndex): boolean => !t.resolution.linked && index.looksDeclared.test(t.name) && !keys.has(t.name);
+
+const missLine = (n: Narrative, step: Step, t: SentenceToken): string => `${n.title}, step ${step.n} \`${t.name}\` — ${t.resolution.linked ? '' : t.resolution.reason}`;
+
+/** Where a story does not hold "no step without a cause, no cause without a step", and where the collector cut
+ *  it short: it then counts fewer stops than the run made, and nothing derived from it holds. */
+function causeIssues(story: Story): string[] {
+  const issues = (story.capped ?? []).map((c) => `capped: "${story.test}" hit ${c.file}:${c.line} ${c.kept + c.omitted} times and the collector kept ${c.kept} — a narrative's case must not loop over a narrated site`);
+  const segments = deriveSegments(story);
+  if (segments[0] && segments[0].event === null) issues.push(`gap: ${answered(segments[0])} step hits before any event in "${story.test}"`);
+  for (const s of segments) {
+    if (!s.event) continue;
+    const silent = EXPECTS_SILENCE.test(s.event.sentence);
+    if (answered(s) === 0 && !silent) issues.push(`dead action: no step after "${s.event.sentence}" in "${story.test}"`);
+    if (answered(s) > 0 && silent) issues.push(`not silent: ${answered(s)} step hits after "${s.event.sentence}" in "${story.test}"`);
+  }
+  return issues;
+}
+
+/** The `narrate` calls a narrative tells as its own: its steps, the branches a variant crosses, and what a plan
+ *  declares of them. Those of a narrative it rides on are that narrative's. */
+function ownSites(n: Narrative, index: SourceIndex): SourceSite[] {
+  const sites = new Map<string, SourceSite>();
+  for (const story of narrativeStories(n)) for (const h of story.hits) {
+    if (h.kind !== 'step') continue;
+    const site = index.identity(h.site);
+    if (!n.folded.has(site.id)) sites.set(site.id, site);
+  }
+  for (const step of n.intended?.steps ?? []) if (step.planned) sites.set(`planned ${step.planned.id}`, step.planned);
+  return [...sites.values()];
+}
+
+const overBudgetLines = (site: SourceSite): string[] => (site.sentence === null ? [] : overSentenceBudget(site.sentence).map((over) => `sentence: ${site.file}:${site.line} in ${site.fn} ${over}`));
+
+/** What `--check` fails on between the narratives, whichever one is asked about: a hit the stack could not map
+ *  (`SourceIndex.unplaced`), two calls of a file that say the same, a declared order or a planned step out of
+ *  place, an arrival's name or budget, a ride. The map keeps them beside each narrative's own. */
+export function narrativeIssues(narratives: Narrative[], index: SourceIndex, sources: PlanSources): string[] {
+  const pieces = new Set([...sources.statics, ...sources.todos].map((x) => `${x.feature}#${x.slug}`));
+  return [...index.unplaced(), ...index.sameSayings(), ...narrativePlanIssues(narratives, index, pieces), ...arrivalIssues(index), ...rideIssues(narratives)];
+}
+
+/** What `--check` fails on in one narrative alone: a symbol of a step that looks declared and did not link, a
+ *  case cut short, a step with no cause or a cause with no step, an arrival out of order, a sentence of its own
+ *  over its budget. The map keeps them by narrative (`map check-narrative`), so one is checked for the price of
+ *  its test's run. What stands between narratives (a ride, a declared order, a name two arrivals share) is
+ *  not here. */
+export function narrativeFindings(n: Narrative, index: SourceIndex): string[] {
+  return [
+    ...n.steps.flatMap((step) => { const { tokens, keys } = stepTokens(n, step, index); return tokens.filter((t) => missed(t, keys, index)).map((t) => missLine(n, step, t)); }),
+    ...narrativeStories(n).flatMap(causeIssues),
+    ...arrivalOrderIssues(n, index),
+    ...ownSites(n, index).flatMap(overBudgetLines),
+  ];
+}
+
 /** Lists every backticked token of every canonical step that the rules did not resolve, with the reason;
  *  returns the gate's misses: a token that looks like a declared symbol and is not a watch key, a step
  *  before any cause, a cause with no step (unless it says "nothing follows"), a step after one that does, an arrival out of order
- *  (`arrivalIssues`, `arrivalOrderIssues`). */
+ *  (`arrivalIssues`, `arrivalOrderIssues`), a hit the stack could not map and no single call says (`SourceIndex.unplaced`), two calls
+ *  of a file that say the same (`SourceIndex.sameSayings`). */
 export function check(source: SourceReader = openSource(), archive: string | null = null): string[] {
   const index = new SourceIndex(source);
   const stories = readStories();
   index.realign(stories);
   const narratives = deriveNarratives(stories, index);
   const sources = readPlanSources();
-  const flagged: string[] = [...narrativePlanIssues(narratives, index, new Set([...sources.statics, ...sources.todos].map((x) => `${x.feature}#${x.slug}`))), ...arrivalIssues(index), ...narratives.flatMap((n) => arrivalOrderIssues(n, index)), ...rideIssues(narratives)];
+  const flagged: string[] = [...narrativeIssues(narratives, index, sources), ...narratives.flatMap((n) => arrivalOrderIssues(n, index))];
   const calledHere = { total: 0, traced: 0, static: 0, caller: 0, sibling: 0, disagree: [] as string[] };
   for (const n of narratives) {
     console.log(`\nnarrative "${n.title}"${n.tags.length ? ` [${n.tags.join(', ')}]` : ''} — ${n.file}`);
@@ -3185,9 +3358,7 @@ export function check(source: SourceReader = openSource(), archive: string | nul
       continue;
     }
     for (const step of n.steps) {
-      const tokens = [step.sentence, ...(step.source.after ? [step.source.after.via] : [])]
-        .flatMap((said) => sentenceHtml(said, step.source, index, narrativeStories(n), n.steps.map((s) => s.source)).tokens);
-      const keys = watchKeys(step);
+      const { tokens, keys } = stepTokens(n, step, index);
       const linked = tokens.filter((t) => t.resolution.linked);
       const unlinked = tokens.filter((t) => !t.resolution.linked);
       console.log(`  step ${step.n} ${step.id} — ${tokens.length} symbols, ${linked.length} linked, ${linked.filter((t) => t.calledHere).length} with "Open call"`);
@@ -3201,32 +3372,21 @@ export function check(source: SourceReader = openSource(), archive: string | nul
       }
       for (const t of unlinked) {
         if (t.resolution.linked) continue;
-        const miss = index.looksDeclared.test(t.name) && !keys.has(t.name);
-        if (miss) flagged.push(`${n.title}, step ${step.n} \`${t.name}\` — ${t.resolution.reason}`);
+        const miss = missed(t, keys, index);
+        if (miss) flagged.push(missLine(n, step, t));
         console.log(`    ${miss ? 'MISS    ' : 'unlinked'} \`${t.name}\` — ${t.resolution.reason}${!miss && keys.has(t.name) ? ' (a watch key)' : ''}`);
       }
     }
     // Causes: every story of the narrative is held to "no step without a cause, no cause without a step".
     for (const story of [n.canonical, ...n.variants]) {
-      // A story the collector cut short counts fewer stops than the run made: nothing derived from it holds.
-      for (const c of story.capped ?? []) flagged.push(`capped: "${story.test}" hit ${c.file}:${c.line} ${c.kept + c.omitted} times and the collector kept ${c.kept} — a narrative's case must not loop over a narrated site`);
       const segments = deriveSegments(story);
       const shape = segments.map((s) => (s.event ? `${actor(s.event.sentence)}:${answered(s)}${EXPECTS_SILENCE.test(s.event.sentence) ? ' (silent)' : ''}` : `GAP:${answered(s)}`)).join(' → ');
       console.log(`  segments of "${story.test.slice(0, 60)}…": ${shape}`);
-      if (segments[0] && segments[0].event === null) flagged.push(`gap: ${answered(segments[0])} step hits before any event in "${story.test}"`);
-      for (const s of segments) {
-        if (!s.event) continue;
-        const silent = EXPECTS_SILENCE.test(s.event.sentence);
-        if (answered(s) === 0 && !silent) flagged.push(`dead action: no step after "${s.event.sentence}" in "${story.test}"`);
-        if (answered(s) > 0 && silent) flagged.push(`not silent: ${answered(s)} step hits after "${s.event.sentence}" in "${story.test}"`);
-      }
+      flagged.push(...causeIssues(story));
     }
   }
   // Every `narrate` sentence under `src/`, crossed by a story or not, is held to its budget.
-  for (const site of index.sitesUnder(config.source.app)) {
-    if (site.sentence === null) continue;
-    for (const over of overSentenceBudget(site.sentence)) flagged.push(`sentence: ${site.file}:${site.line} in ${site.fn} ${over}`);
-  }
+  for (const site of index.sitesUnder(config.source.app)) flagged.push(...overBudgetLines(site));
   console.log(`\ninfo: "Open call" — ${calledHere.traced + calledHere.static + calledHere.caller + calledHere.sibling} of ${calledHere.total} linked sentence symbols have one (${calledHere.traced} traced, ${calledHere.static} static, ${calledHere.caller} in the step's caller, ${calledHere.sibling} in another step's function); ${calledHere.disagree.length} where the static reference and the traced call line disagree${calledHere.disagree.length ? ':' : ''}`);
   for (const d of calledHere.disagree) console.log(`  ${d}`);
   // Plans (`findings` in plan.ts): a site whose feature folder is gone fails, a `[rule]` that names no rule

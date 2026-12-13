@@ -10,7 +10,7 @@ Three things go from a Python file, each by its node and never by a pattern over
 
 - each ``built("<feature>#<slug>:<place>")`` statement of the feature, with the lines it stands on; the
   ``built`` name goes from its import with the last use of it in the file;
-- the tag and the ``[rule]`` of each test titled ``<feature>#<slug>: <title> [<rule>]`` under ``@titled``,
+- the tag and the ``[rule]`` of each test titled ``<feature>#<slug>: <title> [<rule-slug>]`` under ``@titled``,
   ``@reproduces`` or ``@planned_test`` (``declare.py``), which leaves ``<title>``, written as it was;
 - the ``planned={…}`` of each ``screen(…)`` of a journey that names the feature (``journey.py``).
 
@@ -36,6 +36,7 @@ import tokenize
 from .source_index import TEMPLATE_TAG, TEMPLATE_WORD
 from .titles import TITLE_DECORATORS, Refusal, decorator_name, parse
 
+# A slug, as the contract spells it: ``KEBAB`` of ``stack.ts``, whose ``RULE_SUFFIX`` is the rule suffix below.
 KEBAB = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 STRING_OPENING = re.compile(r"""^[A-Za-z]*('''|\"\"\"|'|\")""")
 TEMPLATE_LOAD = re.compile(r"\{%-?\s*load\s+(.*?)\s*-?%\}")

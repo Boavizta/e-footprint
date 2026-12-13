@@ -133,6 +133,8 @@
   .after a { color: inherit; }
   .after small { display: inline; color: var(--muted); }
   .after .via { display: block; color: var(--ink); }
+  .entry { display: block; margin-top: .35rem; padding-left: .6rem; border-left: 2px solid #c7d2fe; font-size: .84rem; color: var(--muted); }
+  .entry code { color: var(--ink); }
   .segment { border-left: 3px solid #fde68a; padding-left: .6rem; margin: 0 0 .4rem .4rem; }
   .rides { margin: .2rem 0 .3rem calc(var(--chain) + .9rem); font-size: .78rem; color: var(--muted); }
   .rides > summary { margin: 0; font-size: inherit; }

@@ -21,10 +21,10 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { dirname, join, relative } from 'node:path';
 import { MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
-import type { After, NarrativeTag, Neighbour } from './stack';
+import type { After, Handing, NarrativeTag, Neighbour } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativePlanIssues, readPlanSources, readStories, rideIssues, sharedSteps, staleTestFiles, stepChanges, type StepChange } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativeFindings, narrativeIssues, readPlanSources, readStories, sharedSteps, stepChanges, stepEntries, type StepChange } from './render';
 import type { Narrative } from './render';
 
 export { MAP_DIR };
@@ -42,6 +42,9 @@ export interface MapStep {
   cause: string | null;
   /** The arrivals the step needs, by name, in the order they came; how they lead to it. */
   after?: After;
+  /** Where the source hands on the code of the step, when the reference case entered it from outside the source
+   *  (`stepEntries`): on the first step of the narrative that shows that entry, and on no other. */
+  entry?: Handing[];
   stops: number;
   /** First and last line of the function the site sits in. */
   range: [number, number] | null;
@@ -79,6 +82,10 @@ export interface MapNarrative {
   /** The declaring test file and its reference case. */
   file: string;
   line: number;
+  /** The command that runs that file, null where no tool does (`testCommandOf`). */
+  command: string[] | null;
+  /** What `--check` fails on in this narrative alone (`narrativeFindings`). */
+  findings: string[];
   canonical: string | null;
   variants: string[];
   steps: MapStep[];
@@ -96,6 +103,8 @@ export interface MapNarrative {
 }
 
 export interface NarrativeMap {
+  /** What `--check` fails on between the narratives (`narrativeIssues` of the render): a hit the stack could not
+   *  map, a declared order or a planned step out of place, an arrival's name, a ride. */
   narrativeIssues: string[];
   builtAt: string;
   /** Each input's modification time; null for a file that was not there, so that writing it rebuilds the map. */
@@ -116,14 +125,17 @@ export interface NarrativeMap {
     failures: string[];
     info: string[];
   }>;
-  /** The story files left out of the snapshot, each older than the source (a call it crossed is gone) or of a
-   *  test file that is gone: the test file, the story file, and the command that runs the test file again, null
-   *  where no tool runs it (`testCommandOf`). `map.mjs` has each recorded again, or removes it. */
-  stale: Array<{ file: string; story: string; command: string[] | null }>;
+  /** The test files whose stories are left out of the snapshot, each older than the source (a call it crossed is
+   *  gone), and the command that runs the test file again, null where no tool runs it (`testCommandOf`). `map.mjs`
+   *  has each recorded again. */
+  stale: Array<{ file: string; command: string[] | null }>;
   /** The test files that declare a narrative no story tells, as a fresh checkout leaves every one: the narrative
    *  is in no list above, and the steps it holds would read as those of the narratives that cross them. Each
    *  with the command that runs it, null where no tool does. `map.mjs` has each run, once. */
   unrecorded: Array<{ file: string; command: string[] | null }>;
+  /** The hits the stack could not map that no single call of their file says (`SourceIndex.unplaced`): each is
+   *  left out of its story, said with every answer, and among `narrativeIssues`. */
+  unplaced: string[];
 }
 
 const rel = (file: string) => relative(ROOT, file);
@@ -131,10 +143,10 @@ const rel = (file: string) => relative(ROOT, file);
 function build(): NarrativeMap {
   const index = new SourceIndex(openSource());
   // A story file older than the source is left out whole, and listed (`NarrativeMap.stale`): a story read
-  // without the hits whose call is gone would tell a flow no test ran. So is one whose test file is gone.
+  // without the hits whose call is gone would tell a flow no test ran.
   const recorded = readStories();
   index.realign(recorded);
-  const stale = staleTestFiles(recorded, index);
+  const stale = index.olderThanSource(recorded);
   const stories = recorded.filter((story) => !stale.includes(story.file));
   const narratives = deriveNarratives(stories, index);
   // A narrative a test file declares and no story tells: the file has not run on this checkout. One planned
@@ -158,6 +170,7 @@ function build(): NarrativeMap {
   }
 
   const shared = sharedSteps(narratives, index);
+  const sources = readPlanSources();
 
   const out: MapNarrative[] = narratives.map((n) => {
     const causes = new Map<string, string | null>();
@@ -172,6 +185,7 @@ function build(): NarrativeMap {
       if (m) rides.set(m, (rides.get(m) ?? 0) + 1);
     }
     const links = new Map(n.steps.map((s) => [s, arrivalLinks(n.canonical!, s, index)]));
+    const entries = stepEntries(n, index);
     const hits = n.canonical?.hits ?? [];
     const arrivals = hits.flatMap((hit, at): MapArrival[] => {
       const link = hit.kind === 'arrival' ? [...links.values()].flat().find((l) => l.hit === hit) : undefined;
@@ -201,6 +215,8 @@ function build(): NarrativeMap {
       summary: n.summary,
       file: n.file,
       line: n.declaredAt,
+      command: testCommandOf(n.file),
+      findings: narrativeFindings(n, index),
       canonical: n.canonicalTest,
       variants: n.variants.map((v) => v.test),
       steps: n.steps.map((s) => {
@@ -214,6 +230,7 @@ function build(): NarrativeMap {
           sentence: s.sentence,
           cause: causes.get(s.id) ?? null,
           ...(s.source.after ? { after: { arrivals: links.get(s)!.map((l) => l.name), via: s.source.after.via } } : {}),
+          ...(entries.has(s) ? { entry: entries.get(s) } : {}),
           stops: s.stops.length,
           range: around?.range ?? null,
           reachedBy: { tests: [...files.values()].reduce((a, t) => a + t.size, 0), files: [...files.keys()].sort() },
@@ -241,13 +258,12 @@ function build(): NarrativeMap {
   const add = (file: string) => { const abs = join(ROOT, file); if (existsSync(abs)) inputs[file] = statSync(abs).mtimeMs; };
   if (existsSync(STORIES_DIR)) for (const f of readdirSync(STORIES_DIR)) add(rel(join(STORIES_DIR, f)));
   for (const file of index.siteFiles()) add(file);
-  for (const n of out) for (const s of n.steps) for (const x of [...s.callers, ...s.callees]) add(x.file);
+  for (const n of out) for (const s of n.steps) for (const x of [...s.callers, ...s.callees, ...(s.entry ?? []).flatMap((h) => [h, ...h.from])]) add(x.file);
   for (const f of index.narrativeTestFiles()) add(f);
   for (const p of PAGES) add(p.page);
   for (const f of [...toolSources(), '.git/logs/HEAD']) add(f);
 
   // The plans: every file a site, a comment or a todo sits in is an input, and so are the feature's two markdown files.
-  const sources = readPlanSources();
   const plans = derivePlans(stories, narratives, index, sources).map((plan) => {
     const { groups, snapshot: _snapshot, ...rest } = plan;
     for (const piece of plan.pieces) for (const x of [...piece.sites, ...piece.statics, ...piece.todos]) add(x.file);
@@ -270,7 +286,7 @@ function build(): NarrativeMap {
     };
   });
 
-  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, story: rel(storyFile(file)), command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), narrativeIssues: [...narrativePlanIssues(narratives, index), ...rideIssues(narratives)] };
+  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), unplaced: index.unplaced(), narrativeIssues: narrativeIssues(narratives, index, sources) };
 }
 
 // A failure the tooling words itself (a story older than its source, a malformed tag) is one line: its message

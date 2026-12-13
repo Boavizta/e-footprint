@@ -12,6 +12,7 @@
  *   npm run map -- brief <feature>#<piece>         one piece of a plan, with the code at each of its sites
  *   npm run map -- brief <feature>/<lot>           a lot of the plan's delivery: its pieces with their code, the decisions that bind them, its journey cases, what the spec plans at its screens
  *   npm run map -- check <feature>                 a plan's check in a screen: what fails, what is not as approved, what each lot owes (exit 1 on a failure)
+ *   npm run map -- check-narrative <slug>          a narrative's check for the price of its test: runs its test file, then says what the whole check fails on in it (exit 1 on a failure)
  *   npm run map -- feedback <feature>              the reviewer's answers from the pages: what is not approved and why, each question's answer, what is not read
  *   npm run map -- reach <feature>#<piece>         the tests that reach its sites today, by file (or <feature>/<lot>): read before a unit test is planned, kept or deleted
  *
@@ -28,7 +29,7 @@
  * browser run) fails with the command to run. `--stale-ok` answers from what is there.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logMapEvent } from './map-log.mjs';
@@ -99,23 +100,20 @@ function snapshot() {
 }
 
 /** The snapshot just built, once its stories are those of the source. A test file it lists as unrecorded
- *  declares a narrative no story tells: it is run, once. A story file it lists as stale was left out of it. One whose test file is gone is removed from the cache, and said then: nothing would record it
- *  again. Of another, a call the story crossed is gone: a run of its test file records it again, with the
- *  command the configuration gives that file. Then the snapshot is built once more. A failing run still
+ *  declares a narrative no story tells: it is run, once. A story file it lists as stale was left out of it: a
+ *  call the story crossed is gone, and a run of its test file records it again, with the command the
+ *  configuration gives that file. (The stories of a test file that is gone are in no snapshot: the build removes
+ *  them as it reads them, and says so.) Then the snapshot is built once more. A failing run still
  *  records: only a narrative's stops the map, since a failing narrative has no steps to report. What is still
- *  stale after that stays left out, and is named with what records it. */
+ *  stale after that stays left out, and is named with what records it; so is a hit the stack could not map that no
+ *  single call says, which a run would record the same. */
 function fresh(map) {
-  const gone = (map.stale ?? []).filter((s) => mtime(s.file) === null);
-  for (const s of gone) {
-    rmSync(join(ROOT, s.story), { force: true });
-    note(`removed ${s.story}: its test file, ${s.file}, is gone`);
-  }
   // By command, then by what the run is for: the files of one command and one reason run together.
   const runs = new Map();
   const queue = (s, why) => { const key = JSON.stringify([s.command, why]); runs.set(key, [...(runs.get(key) ?? []), s.file]); };
-  for (const s of map.stale ?? []) if (s.command && !gone.includes(s)) queue(s, 'crossed a call that is gone');
+  for (const s of map.stale ?? []) if (s.command) queue(s, 'crossed a call that is gone');
   for (const s of map.unrecorded ?? []) if (s.command) queue(s, 'has no story yet');
-  if (gone.length || runs.size) {
+  if (runs.size) {
     usage.refreshed.push('stale-stories');
     for (const [key, files] of runs) {
       const [command, why] = JSON.parse(key);
@@ -130,6 +128,7 @@ function fresh(map) {
   }
   for (const s of map.stale ?? []) note(`${s.file} crossed a call that is gone, and its stories are left out — ${s.command ? `its run did not record it again: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
   for (const s of map.unrecorded ?? []) note(`${s.file} declares a narrative no story tells, and the map leaves it out — ${s.command ? `its run recorded none: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
+  for (const u of map.unplaced ?? []) note(`${u} — the map leaves that hit out of its story`);
   return map;
 }
 
@@ -197,6 +196,12 @@ const sharedLines = (s) => s.alsoIn.map((m) => `     ⇄ also a step of ${m.slug
 const stepLabel = (s) => ({ kept: 'code', added: 'planned' })[s.change] ?? s.change;
 const afterLines = (s) => (s.after ? [`     ↳ after ${s.after.arrivals.join(', ')} — ${s.after.via}`] : []);
 
+/** How a step's code was entered: the run found no code of the source above it, and the source hands it on here. */
+const entryLines = (s, indent = '  ') => (s.entry ?? []).flatMap((h) => [
+  `${indent}↪ entered from outside the code: ${h.fn ?? 'an inline callback'} is ${h.how}${h.by ? ` by ${h.by.fn}` : ''}  ${at(h)}`,
+  ...(h.from.length ? [`${indent}   ${h.by.fn} is referred to by ${h.from.length > 3 ? `${h.from.length} functions` : h.from.map((x) => `${x.fn}  ${at(x)}`).join(', ')}`] : []),
+]);
+
 function narrative(map, name) {
   const n = pick(map, name);
   say(`# ${n.title}${tagged(n)}`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
@@ -209,7 +214,7 @@ function narrative(map, name) {
   for (const s of n.steps) {
     if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); }
     for (const a of n.arrivals) if (a.before === s.n) say(`  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
-    say(`  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
+    say(...entryLines(s), `  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
   }
   if (n.branches.length) {
     say('', 'Branches — a `narrate` the reference case does not reach, told by another case:');
@@ -220,6 +225,7 @@ function narrative(map, name) {
   const shared = n.steps.filter((s) => s.alsoIn.length);
   if (shared.length) say('', ...shared.flatMap((s) => s.alsoIn.map((m) => `Shares step ${s.n} with ${m.slug}${m.step ? `#${m.step}` : ''} (no ride declared)`)));
   if (n.variants.length) say('', 'Other cases:', ...n.variants.map((v) => `  "${v}"`));
+  if (n.findings?.length) say('', 'Fails the check:', ...n.findings.map((f) => `  ${f}`));
   say(...edited(n), '', `next: npm run map -- step ${n.slug}#<n>   ·   npm run map -- around ${n.slug}`);
 }
 
@@ -233,7 +239,7 @@ function step(map, name) {
     return;
   }
   if (!s) fail(`${n.slug} has steps 1 to ${n.steps.length}; ask for ${n.slug}#<n>`);
-  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, ...afterLines(s), ...sharedLines(s), '');
+  say(`# ${n.title} — step ${s.n} of ${n.steps.length}`, s.sentence, '', `${at(s)}  in ${s.fn}${s.cause ? `\ncause: ${s.cause}` : ''}`, ...entryLines(s, ''), ...afterLines(s), ...sharedLines(s), '');
   if (s.range) {
     const lines = readFileSync(join(ROOT, s.file), 'utf8').split('\n');
     const [from, to] = s.range;
@@ -595,13 +601,23 @@ function standsOn(p, unit, line) {
   return sites.length ? `   [on ${sites.map((x) => x.on).join(' · ')}]` : '';
 }
 
+/** What a unit that is not as approved still owes, or where it is explained. The journey cases have no section:
+ *  a case added or removed is explained by the `Changed:` that names it. */
+function owes(d) {
+  if (d.kind === 'journey') {
+    return d.reason === 'needed' ? '  — NO "Changed:" names each case added or removed: → affects @screen "a fragment of its title"'
+      : d.explainedIn?.length ? `  — explained under ${d.explainedIn.join(', ')}` : '';
+  }
+  return d.reason === 'needed' ? '  — NO "Changed:" in its section' : '';
+}
+
 /** What differs from the approved plan, a unit at a time: `+` a line the approval did not hold, `−` one it did. */
 function deltaText(p) {
   if (!p.approved) return [p.doc ? `Never approved. On the reviewer's word: ${typed(tool('render.ts'))} --approve ${p.feature}` : 'No plan.md to approve.'];
   const head = `Approved on ${p.approved.approvedOn} at ${p.approved.base.slice(0, 8)} (${p.approved.file})`;
   if (p.delta.length === 0) return [`${head} — as approved`];
   return [`${head} — ${plural(p.delta.length, 'unit')} not as approved`, ...p.delta.flatMap((d) => [
-    `  ${d.state} ${d.kind} ${d.name}${d.reason === 'needed' ? '  — NO "Changed:" in its section' : ''}`,
+    `  ${d.state} ${d.kind} ${d.name}${owes(d)}`,
     ...unitLines(p, d),
   ]), ...(p.moves?.length ? [`  moved between pieces, unchanged — nothing to answer:`, ...p.moves.map((m) => `    ${m.from} → ${m.to} — ${m.facet}: ${m.text}`)] : [])];
 }
@@ -656,14 +672,39 @@ function check(map, feature) {
   if (!p.approved) say(p.doc ? 'never approved' : 'no plan.md');
   else {
     say(`approved on ${p.approved.approvedOn} at ${p.approved.base.slice(0, 8)} — ${p.delta.length ? `${plural(p.delta.length, 'unit')} not as approved` : 'as approved'}`);
-    for (const d of p.delta) say(`  ${d.state} ${d.kind} ${d.name} — ${d.facets.map((f) => `${f.facet}${f.added.length ? ` +${f.added.length}` : ''}${f.removed.length ? ` −${f.removed.length}` : ''}`).join(', ')}${d.reason === 'needed' ? '  — NO "Changed:" in its section' : ''}`);
+    for (const d of p.delta) say(`  ${d.state} ${d.kind} ${d.name} — ${d.facets.map((f) => `${f.facet}${f.added.length ? ` +${f.added.length}` : ''}${f.removed.length ? ` −${f.removed.length}` : ''}`).join(', ')}${owes(d)}`);
   }
   for (const m of p.moves ?? []) say(`  moved, unchanged: ${m.from} → ${m.to} — ${m.facet}: ${m.text}`);
   for (const r of p.relocations ?? []) say(`  relocated, unchanged and still pending: ${r.piece}:${r.place}`, `    from: ${r.before}`, `    to:   ${r.after}`);
   for (const line of p.info) say(`info: ${line}`);
-  const failures = [...p.failures, ...narrativeIssues];
+  // A narrative the plan changes is held with it: a step it restates is a sentence under the same budget.
+  const changed = map.narratives.filter((n) => n.intended?.steps.some((step) => step.changes.some((change) => change.startsWith(`${p.feature}#`))));
+  const failures = [...p.failures, ...narrativeIssues, ...changed.flatMap((n) => n.findings ?? [])];
   if (failures.length === 0) return say('', `check ${feature}: the plan passes. Its lines: npm run map -- brief ${feature}/<lot>`);
   say('', `check ${feature}: ${plural(failures.length, 'failure')}`, ...failures.map((f) => `  ${f}`));
+  process.exitCode = 1;
+}
+
+/** One narrative's check, for whoever words its sentences: its test file is run, so what is said is of the code
+ *  as it stands, then the snapshot is built again and its findings printed with those that stand between
+ *  narratives. The whole `comprehension-render --check` runs every plan's reproductions first, a minute or more:
+ *  it is run once, when this passes. */
+function checkNarrative(name) {
+  if (!name) fail('check-narrative <slug>');
+  // The snapshot as it stands names the test file, when it knows the narrative: one build then follows the run, not two.
+  const known = (read(SNAPSHOT)?.narratives ?? []).filter((n) => n.command !== undefined && n.slug.includes(name));
+  const asked = known.find((n) => n.slug === name) ?? (known.length === 1 ? known[0] : pick(snapshot(), name));
+  if (!asked.command) fail(`no tool runs ${asked.file}: run it, then ask again for the narrative, which ends with what fails the check`);
+  note(`running ${typed(asked.command, asked.file)}`);
+  usage.refreshed.push('narrative-run');
+  if (!run(asked.command, asked.file)) fail(`the narrative's tests fail, and a failing narrative has no steps to check (${typed(asked.command, asked.file)})`);
+  if (!run(tool('map-build.ts'))) fail(`${TOOLS}/map-build.ts failed (above)`);
+  const map = fresh(read(SNAPSHOT));
+  const n = pick(map, asked.slug);
+  const failures = [...n.findings, ...(map.narrativeIssues ?? [])];
+  const whole = typed(tool('render.ts'), '--check');
+  if (failures.length === 0) return say(`check-narrative ${n.slug}: it passes — ${plural(n.steps.length, 'step')}, ${n.branches.length} branch${n.branches.length === 1 ? '' : 'es'} told by ${plural(n.variants.length, 'other case')}. Every sentence is within its budget, every symbol that looks declared links, every step has a cause and every cause a step. The plans and the other narratives are the whole check's: ${whole}`);
+  say(`check-narrative ${n.slug}: ${plural(failures.length, 'failure')}`, ...failures.map((f) => `  ${f}`));
   process.exitCode = 1;
 }
 
@@ -759,8 +800,9 @@ const VERBS = {
   brief: () => brief(snapshot(), arg),
   reach: () => reach(snapshot(), arg),
   check: () => check(snapshot(), arg),
+  'check-narrative': () => checkNarrative(arg),
   feedback: () => feedback(snapshot(), arg),
-  help: () => say(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 18).map((l) => l.replace(/^ \* ?/, '')).join('\n')),
+  help: () => say(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^ \* ?/, '')).join('\n')),
 };
 
 if (!VERBS[verb]) fail(`no verb "${verb}". Verbs: ${Object.keys(VERBS).join(', ')} — npm run map -- help`);

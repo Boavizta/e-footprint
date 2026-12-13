@@ -93,6 +93,41 @@ describe('sites read from a document', () => {
     expect(index.olderThanSource(stories)).toEqual(['tests/test_call_gone.py', 'tests/test_file_gone.py']);
   });
 
+  it('place a hit the stack could not map on the one call of its file that says what it said', () => {
+    const index = new SourceIndex(reader());
+    const unmapped = { file: CHECKOUT, line: 4, column: 31, fn: 'charge', mapped: false as const };
+    const story = { file: 'tests/test_checkout.py', test: 'test_pays', hits: [
+      { kind: 'step', sentence: 'The amount **is charged**.', site: unmapped },
+      { kind: 'planned', sentence: 'The amount due **loses the card\'s balance**.', planned: { feature: 'gift-cards', slug: 'deduct-the-card', place: 'amount-due', change: 'changed' }, site: { ...unmapped, fn: 'pay' } },
+    ] } as unknown as Story;
+    index.realign([story]);
+    expect(story.hits.map((h) => h.site)).toEqual([{ file: CHECKOUT, line: 23, column: 5, fn: 'charge' }, { file: CHECKOUT, line: 18, column: 5, fn: 'pay' }]);
+    expect(index.unplaced()).toEqual([]);
+  });
+
+  it('say why a hit the stack could not map is placed nowhere, when no call or two calls say it, and leave its story current', () => {
+    const doc = document();
+    doc.files[CHECKOUT].sites.push({ kind: 'step', line: 24, column: 5, fn: 'charge', sentence: 'The amount **is charged**.' });
+    const index = new SourceIndex(new JsonSource(checkSourceIndex(doc, 'x.json'), isSource));
+    const hit = (kind: string, sentence: string, extra: object = {}) => ({ kind, sentence, ...extra, site: { file: CHECKOUT, line: 4, column: 31, fn: 'charge', mapped: false } });
+    const story = { file: 'tests/test_checkout.py', test: 'test_pays', hits: [
+      hit('step', 'The amount **is charged**.'),
+      hit('step', 'The amount is refunded.'),
+      hit('planned', '', { planned: { feature: 'gift-cards', slug: 'deduct-the-card', place: 'amount-due', change: 'built' } }),
+      hit('event', 'The customer presses Pay.'),
+    ] } as unknown as Story;
+    index.realign([story]);
+    expect(index.unplaced()).toEqual([
+      `unmapped position ${CHECKOUT}:4 for step "The amount **is charged**.": 2 calls of the file say it (a module mocked with importOriginal?) — crossed by "test_pays" of tests/test_checkout.py`,
+      `unmapped position ${CHECKOUT}:4 for step "The amount is refunded.": no call of the file says it (a module mocked with importOriginal?) — crossed by "test_pays" of tests/test_checkout.py`,
+      `unmapped position ${CHECKOUT}:4 for built "gift-cards#deduct-the-card:amount-due": no call of the file says it (a module mocked with importOriginal?) — crossed by "test_pays" of tests/test_checkout.py`,
+    ]);
+    // What could not be placed is out of the story, which is no older than the source for it.
+    expect(story.hits.map((h) => [h.kind, h.site.line])).toEqual([['event', 16]]);
+    expect(index.olderThanSource([story])).toEqual([]);
+    expect(index.sameSayings()).toEqual([`${CHECKOUT}: lines 23, 24 say the same, step "The amount **is charged**." — a hit of one the stack could not map could not be placed`]);
+  });
+
   it('are the product\'s when their file is no test file, and a file the document does not hold is refused', () => {
     expect(reader().sourceFiles()).toEqual([PRICING, CHECKOUT]);
     expect(reader().siteFiles()).toEqual([PRICING, CHECKOUT]);

@@ -120,7 +120,9 @@ One of three, each carrying `<feature>#<slug>`:
   `Changed:`, but an id written or changed after an approval is approved again before its place
   is built.
 - **A planned test**: a test declared with no body, titled `<feature>#<slug>: <title>`. The title
-  ends with `[<rule-slug>]` when the test owns a rule. Its tier is where its file stands.
+  ends with `[<rule-slug>]` when the test owns a rule, and with no bracket otherwise: a bracket
+  that holds anything but a slug claims no rule, the archive would leave it on the title, and the
+  check fails on it. Its tier is where its file stands.
 - **A comment opening `@planned <feature>#<slug>`**, where no line runs: a type, a schema, a
   migration, a doc made stale. `@planned.remove <feature>#<slug>` says that what stands under the
   comment goes, and names what holds it instead. The comment is in the file's own syntax. Its text
@@ -166,7 +168,8 @@ A piece that fixes a bug says, beside what changes, what is wrong today. Two for
 the plan page draws them as one chain under the piece: each reproduction, the places it crossed
 in run order with the values it saw at each, then how it failed.
 
-- **A reproduction** is declared in place of a planned test, under the same kind of title. It is
+- **A reproduction** is declared in place of a planned test, under the same kind of title, which
+  in a plan of bugs ends with no bracket: there is no `spec.md` whose rule it could claim. It is
   written, it asserts what should be, and a run expects its failure, strictly. It observes
   everything it has to and asserts once, at its end: a story stops where its test fails. It is
   one test, which reads its cases itself: one run a case at a time is refused. A bug whose chain
@@ -315,6 +318,14 @@ references assign their corresponding local code or test changes; ordinary claim
 statement and reason edits. A moved annotation can have an explanation even when its clause is
 unchanged. Unchanged context alone does not justify a Changed paragraph.
 
+**A journey case added or removed is named by its screen.** The journey cases are the spec's
+criteria and have no section of `plan.md`: `affects @screen "unique fragment"`, the fragment taken
+from the case's title, names one in the `Changed:` of the piece that answers for it. The case is
+drawn under that paragraph, as added or removed, with its screen and the lot that writes the
+screen's cases; the journey cases' own block says where it is answered. The approval keeps a case by
+its words alone, so one that went opens its journey's test, and nothing once the journey holds no
+case.
+
 **A paragraph names the commits that did what it says**: `commit` and seven digits of the hash
 or more, after the same ` → `: `→ test "a wrapped order"; commit 1a2b3c4d`. A `To confirm:`
 names commits the same way, and no line: what was built the proposed way. The pages list under the paragraph what each
@@ -385,14 +396,18 @@ is written by hand, on the integration branch, and no tool reads it.
 - **A heading an origin**: the feature the others were cut or spawned from. An umbrella's heading
   names its brief. An origin that is a feature itself has a line under its own heading, where it
   stands in the order.
+- **Or a heading a lane**: a line of work kept going beside the others, such as the bug batches
+  or the refactorings, whose features share no origin. Under any heading the lines stand in the
+  order they are worked, and the first not merged is the one in hand. A number keeps its meaning:
+  the features of a lane that do not wait for each other share a whole number.
 - **A line a feature**: its number, its name, then twenty words at most where the number does not
   say enough, such as what it waits for when that is less than every smaller number. The name is
   a link once its folder exists.
 - **A number** is a whole number, with a second one after a dot for the features that can be
   built side by side. A feature starts once every smaller whole number is merged. Reordering
   renumbers the lines, and touches nothing else.
-- **`## Alone`**, last: the features that come from no other and that none came from. They have
-  no number.
+- **`## Alone`**, last: the features that come from no other, that none came from and that stand
+  in no lane. They have no number.
 - **A line of another repository** opens with that repository in bold, as a pointer of
   `## Planned elsewhere` does. In that repository's own file the feature is a line of `## Alone`
   that ends with `— part of **<repository>** <origin>`: the order is not copied there.
@@ -438,6 +453,8 @@ which of its pieces stand on it, in 40 words at most.
 - The check fails on a pointer whose repository holds no such piece, and on a tag that is both
   a pointer and a piece. Where no checkout is known it says so and checks nothing.
 - The approval holds the pointers: one that moves since is listed, and carries its own reason.
+- Once the other repository archives its part, its pieces are shipped code: the pointers to them
+  are taken off, and the plan relies on that code as on any other.
 
 A narrative never crosses a repository: each project's calls are its own, and a test run
 collects its own alone (`comprehension_harness/README.md` § "The Python stack").
@@ -468,6 +485,10 @@ From then on the check lists every unit that is not as approved, and fails:
   decision that is new or reads differently, while its section holds no `Changed:`;
 - a reproduction whose lines, or a helper's, are not those approved, the same way (§ "A bug");
 - a commit that edited one, and that no `Changed:` of the piece's section names (§ "`plan.md`");
+- a journey case added or removed that no `Changed:` names (`affects @screen "fragment"`,
+  § "`plan.md`"). A case reworded is one removed and one added. Once the approval holds a delivery,
+  a case is written when a test of its journey holds its title: a case deleted, or written under
+  other words, is one the plan lost;
 - a `Changed:` that stands on no difference.
 
 What asks nothing:

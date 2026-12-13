@@ -220,6 +220,45 @@ describe('affected work on review pages', () => {
   });
 });
 
+describe('a journey case of the spec that went', () => {
+  const theCase = { feature: 'gift-cards', journey: 'Pay with a card', screen: 'balance', title: 'a second card replaces the first', file: 'tests/e2e/journeys/pay.journey.spec.ts', line: 9, column: 3 };
+  const text = (changed = '') => `# Gift cards\n\n## #deduct-the-card\n\nDeduct the balance.\n${changed}\n## #refund-to-card\n\nReturn the amount.\n\n## Delivery\n\n- **cards** #deduct-the-card #refund-to-card @balance — together\n`;
+  const build = (md: string, journeyCases: typeof theCase[], baseline?: ReturnType<typeof assemblePlans>[number]) => {
+    const { plan: source, index } = example();
+    const [plan] = assemblePlans({
+      sites: source.pieces.flatMap((p) => p.sites), statics: [], todos: [], narratives: [], layout: LAYOUT, journeyCases,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') },
+        ...(baseline ? { approved: { file: 'specs/features/gift-cards/plan.approved.json', baseline: { feature: 'gift-cards', base: 'abc12345', approvedOn: '2026-01-01', ...baseline.snapshot, ids: Object.fromEntries(baseline.pieces.map((p) => [p.slug, idsToKeep(p)])) } } } : {}),
+      }),
+    });
+    return { plan, index };
+  };
+  const approved = build(text(), [theCase]).plan;
+
+  it('is drawn as removed under the Changed: that names it, and its own block says where it is answered', () => {
+    const { plan, index } = build(text('\nChanged: **The case leaves the journey.** A test of the view holds it. → affects @balance "a second card"\n'), [], approved);
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      const work = html.slice(html.indexOf('class="affected-work"'));
+      const item = work.slice(0, work.indexOf('</table>'));
+      expect(item).toContain('journey case');
+      expect(item).toContain('class="badge">removed</span>');
+      expect(item).toContain('<span class="slug">@balance</span> · lot 1 · cards');
+      expect(item).toContain('a second card replaces the first');
+      expect(item).toContain('<span class="note">Not planned</span>');
+      expect(html).toContain('Explained, and answered, under <a class="slug" href="#piece-deduct-the-card">#deduct-the-card</a>.');
+      expect(html).not.toContain('no <code>Changed:</code> of plan.md names it');
+    }
+  });
+
+  it('says on both pages that a Changed: is owed while none names it', () => {
+    const { plan, index } = build(text(), [], approved);
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      expect(html).toContain('no <code>Changed:</code> of plan.md names it');
+      expect(html).not.toContain('Explained, and answered, under');
+    }
+  });
+});
+
 describe('lines a Changed paragraph names', () => {
   it('stand open beside its affected work, and the lines it only holds fold', () => {
     const { plan: source, index } = example();

@@ -13,7 +13,8 @@
  *
  * Rules the four share:
  *  - a path is relative to the repository root, with `/`; lines and columns start at 1;
- *  - a site is a file and a line: one `narrate`, `event` or `planned` call per line;
+ *  - a site is a file and a line: one `narrate`, `event` or `planned` call per line. A hit whose line the stack
+ *    could not map (`StoryFrame.mapped`) is placed on the one call of its file that says what it said;
  *  - a function has one name, the one the stack's own frames print: a story's frame and an indexed function are
  *    matched by `file` and `fn`;
  *  - a test has one title: a story's `test`, a narrative's `firstTest` and a `TestTitle.title` are the same
@@ -43,6 +44,10 @@ export interface StoryFrame extends Location {
   fn: string | null;
   /** The TypeScript stack only: the name the source-mapped frame prints, read where `fn` is null. */
   mappedFn?: string | null;
+  /** Written by a stack that maps the running code back to the source, for a frame it could not map: `line` and
+   *  `column` are then where the running code was, which no line of `file` holds. A hit's site so marked is placed
+   *  by what its call says (`SourceIndex.realign`); a frame above it is drawn with no line. Omitted otherwise. */
+  mapped?: false;
 }
 
 /** What a call is: a narrative step (`narrate`), the cause the steps that follow answer (`event`), data that has
@@ -57,6 +62,8 @@ export interface StoryHit {
   step?: string;
   kind: SiteKind;
   sentence: string;
+  /** For a `planned` hit: its tag as the call wrote it, and its change; a `built` call's change is `built`. */
+  planned?: Pick<PlannedSite, 'feature' | 'slug' | 'place' | 'change'>;
   /** The watch's value, made plain; `{ error }` when computing it threw. */
   watch: unknown;
   /** The call site: the first frame outside the calls' own file. */
@@ -196,6 +203,24 @@ export interface Neighbour {
   how?: string;
 }
 
+/** A place the source hands a function on for other code to call: a listener registered, a callback given to a
+ *  timer, a handler set as a property. Read from the source, as a neighbour is: where a function is handed on at
+ *  several places, no run says which of them led to a crossing. */
+export interface Handing {
+  /** The function's name; null for an inline callback, which is handed on where it is written. */
+  fn: string | null;
+  /** How, in the stack's words, to read after the name: "handed to document.addEventListener('visibilitychange')",
+   *  "handed as onClick to <button>", "set as beforeLoad in createRoute". */
+  how: string;
+  /** Where it is handed on. */
+  file: string;
+  line: number;
+  /** The named function that hands it on; none at the top level of a file. */
+  by?: Neighbour;
+  /** The functions that refer to that one: where the handing is set up from. */
+  from: Neighbour[];
+}
+
 /** The nearest named function a site sits in, and the code next to it. Candidates, not what a run observed. */
 export interface Around {
   /** First and last line of the function. */
@@ -240,6 +265,12 @@ export interface SourceReader {
   sourceFile(token: string): string | null;
   /** The function around a site; null when the site sits in no named function. */
   around(site: RawSite): Around | null;
+  /** Optional. Where the source hands on the function that runs at a place, the innermost one that holds it, an
+   *  inline callback included: what the tools ask of a frame no code of the source stands above, to say how
+   *  the code was entered there (§ "The entry of a step" of `stack.md`). None for a function that is only ever
+   *  called, and none where the place comes after a suspension of a named function (an `await`): it was then
+   *  resumed, and who called it first no frame says. A stack that gives none has no entry told. */
+  handed?(at: Location): Handing[];
   /** Optional. The named functions of `file`, each with the line its name is on and its last line; none for a
    *  file the stack does not read. What a place of a plan is once it is code, and what a change is in: a stack
    *  that gives none has its places and its changes read by their file. With `text`, the functions of that
@@ -315,6 +346,15 @@ export interface Stripped {
 }
 
 // ── 3. Test titles ─────────────────────────────────────────────────────────────
+
+/** A slug, as the source of a pattern: kebab-case. */
+export const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+/** The rule a test of a plan claims, at the end of its title: ` [<rule-slug>]`. Who reads a title (`parseTodoTitle`
+ *  of plan.ts) and who takes its marks off at the archive (a stack's strip) read it with this one pattern. A
+ *  bracket that holds anything else is the title's own words for both, so the strip would leave it: the check
+ *  refuses a title of a plan that ends with one (`findings` of plan.ts). */
+export const RULE_SUFFIX = new RegExp(`\\s*\\[(${KEBAB})\\]$`);
 
 export interface TestTitle {
   title: string;

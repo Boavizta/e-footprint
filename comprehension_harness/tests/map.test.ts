@@ -49,6 +49,38 @@ describe('map narrative, step and where', () => {
     expect(ask('step', 'the-list-opens#2')).toContain('↳ after the-rows — The answer renders the list.');
     expect(ask('where', 'readRows')).toContain('arrival the-rows of the-list-opens, needed by step 2  src/read.ts:5  in readRows');
   });
+
+  it('print how a step\'s code was entered above the step: where the source hands it on, by whom, set up from where', () => {
+    const { root, put } = repository();
+    const site = { file: 'src/list.ts', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], alsoIn: [], cause: 'The buyer comes back to the list.' };
+    const fn = (name: string, file: string, line: number) => ({ file, line, fn: name, narrated: false });
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [{
+      slug: 'the-list-refreshes', tags: [], title: 'The list refreshes', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'refreshes', variants: [],
+      steps: [
+        { ...site, n: 1, line: 3, fn: 'onVisible', sentence: 'The page is visible again.', entry: [
+          { fn: 'onVisible', how: "handed to document.addEventListener('visibilitychange')", file: 'src/list.ts', line: 20, by: fn('useRefresh', 'src/list.ts', 12), from: [fn('App', 'src/app.ts', 4)] },
+          { fn: null, how: 'handed to setTimeout', file: 'src/timer.ts', line: 7, from: [] },
+        ] },
+        { ...site, n: 2, line: 9, fn: 'refresh', sentence: 'It asks for the rows.' },
+      ],
+      arrivals: [], branches: [], ridesOn: [], riddenBy: [], editedSince: [],
+    }] }));
+    const ask = (...args: string[]) => {
+      const asked = spawnSync(process.execPath, ['map.mjs', ...args], { cwd: root, encoding: 'utf8' });
+      expect(asked.status, asked.stderr).toBe(0);
+      return asked.stdout;
+    };
+    expect(ask('narrative', 'the-list-refreshes')).toContain(['▸ The buyer comes back to the list.',
+      "  ↪ entered from outside the code: onVisible is handed to document.addEventListener('visibilitychange') by useRefresh  src/list.ts:20",
+      '     useRefresh is referred to by App  src/app.ts:4',
+      '  ↪ entered from outside the code: an inline callback is handed to setTimeout  src/timer.ts:7',
+      '  1. The page is visible again.', '     src/list.ts:3  in onVisible', '  2. It asks for the rows.'].join('\n'));
+    expect(ask('step', 'the-list-refreshes#1')).toContain(['cause: The buyer comes back to the list.',
+      "↪ entered from outside the code: onVisible is handed to document.addEventListener('visibilitychange') by useRefresh  src/list.ts:20",
+      '   useRefresh is referred to by App  src/app.ts:4'].join('\n'));
+    expect(ask('step', 'the-list-refreshes#2')).not.toContain('↪');
+  });
 });
 
 describe('map and the stories its snapshot leaves out', () => {
@@ -93,16 +125,6 @@ describe('map and the stories its snapshot leaves out', () => {
     expect(ran()).toHaveLength(4);
   });
 
-  it('removes the story file of a test file that is gone, runs nothing for it, and says so that once', () => {
-    const { root, story, ask, ran } = stale([{ file: 'tests/test_gone.py', command: record }]);
-    const first = ask();
-    expect(first.status, first.stderr).toBe(0);
-    expect(first.stderr).toBe('map: removed cache/stories/tests__test_gone.py.json: its test file, tests/test_gone.py, is gone\n');
-    expect(existsSync(join(root, story('tests/test_gone.py')))).toBe(false);
-    expect(ran()).toEqual(['build', 'build']);
-    expect(ask().stderr).toBe('');
-    expect(ran()).toHaveLength(2);
-  });
 });
 
 describe('map and the narratives no story tells', () => {
@@ -146,6 +168,83 @@ describe('map and the narratives no story tells', () => {
     // The snapshot is then as fresh as its stories: the next question runs nothing.
     expect(ask().stderr).toBe('');
     expect(ran()).toHaveLength(4);
+  });
+});
+
+describe('map check-narrative', () => {
+  /** A repository whose build writes the narrative with the findings of `findings.json`, and whose test run
+   *  writes that file from `after-run.json`, as a run that records the sentences as they now stand. Each writes
+   *  a line of `ran`. */
+  function worded(before: string[], afterRun: string[], command: string[] | null = [process.execPath, 'record.mjs']) {
+    const made = repository();
+    made.put('comprehension.config.json', JSON.stringify({ cache: 'cache', docs: 'docs',
+      commands: { journeys: [], tool: [process.execPath, 'build.mjs'], tests: [] }, tests: { roots: ['tests/'], journeys: '^tests/journeys/', narrative: [] } }));
+    const narrative = { slug: 'the-list-opens', tags: [], title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, command, canonical: 'opens', variants: ['stays shut'],
+      steps: [], arrivals: [], branches: [], ridesOn: [], riddenBy: [], editedSince: [] };
+    made.put('build.mjs', `import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+      appendFileSync('ran', 'build\\n');
+      mkdirSync('cache/map', { recursive: true });
+      writeFileSync('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, plans: [], stale: [], narrativeIssues: JSON.parse(readFileSync('between.json', 'utf8')),
+        narratives: [{ ...${JSON.stringify(narrative)}, findings: JSON.parse(readFileSync('findings.json', 'utf8')) }] }));`);
+    made.put('record.mjs', `import { appendFileSync, copyFileSync } from 'node:fs';
+      appendFileSync('ran', 'tests ' + process.argv.slice(2).join(' ') + '\\n');
+      if (process.argv.includes('--fail')) process.exit(1);
+      copyFileSync('after-run.json', 'findings.json');`);
+    made.put('findings.json', JSON.stringify(before));
+    made.put('after-run.json', JSON.stringify(afterRun));
+    made.put('between.json', '[]');
+    mkdirSync(join(made.root, 'cache/stories'), { recursive: true });
+    made.put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, plans: [], stale: [], narratives: [{ ...narrative, findings: before }] }));
+    const ask = (...args: string[]) => spawnSync(process.execPath, ['map.mjs', ...args], { cwd: made.root, encoding: 'utf8' });
+    return { ...made, ask, ran: () => readFileSync(join(made.root, 'ran'), 'utf8').trim().split('\n') };
+  }
+  const OVER = 'sentence: src/list.ts:3 in List tells its step in 63 words, and the budget is 60';
+
+  it('runs the narrative\'s test file, builds once, and says what the run left failing, with what stands between narratives', () => {
+    const { put, ask, ran } = worded([], [OVER]);
+    put('between.json', JSON.stringify(['The list opens: it rides on itself']));
+    const asked = ask('check-narrative', 'list');
+    expect(asked.status).toBe(1);
+    expect(ran()).toEqual(['tests tests/list.test.ts', 'build']);
+    expect(asked.stdout).toBe(`check-narrative the-list-opens: 2 failures\n  ${OVER}\n  The list opens: it rides on itself\n`);
+  });
+
+  it('passes on what the run recorded, whatever the snapshot held before it', () => {
+    const { ask, ran } = worded([OVER], []);
+    const asked = ask('check-narrative', 'the-list-opens');
+    expect(asked.status, asked.stderr).toBe(0);
+    expect(ran()).toEqual(['tests tests/list.test.ts', 'build']);
+    expect(asked.stdout).toContain('check-narrative the-list-opens: it passes — 0 steps, 0 branches told by 1 other case.');
+  });
+
+  it('stops on a test run that fails, and on a narrative no tool runs, before any build', () => {
+    const failing = worded([], [], [process.execPath, 'record.mjs', '--fail']);
+    const asked = failing.ask('check-narrative', 'list');
+    expect(asked.status).toBe(1);
+    expect(asked.stderr).toContain('map: the narrative\'s tests fail, and a failing narrative has no steps to check');
+    expect(failing.ran()).toEqual(['tests --fail tests/list.test.ts']);
+    const unrun = worded([], [], null).ask('check-narrative', 'list');
+    expect(unrun.status).toBe(1);
+    expect(unrun.stderr).toContain('map: no tool runs tests/list.test.ts');
+  });
+
+  // A step a plan restates is a sentence under the same budget: the plan's check in a screen holds it.
+  it('is part of the check of a plan that changes the narrative, and of no other plan\'s', () => {
+    const { put, ask } = worded([OVER], []);
+    const plan = (feature: string) => ({ feature, pieces: [], doc: null, approved: null, info: [], failures: [] });
+    const step = { id: 'list:open', n: 1, change: 'restated', file: 'src/list.ts', line: 3, fn: 'List', sentence: 'It opens.', changes: ['example#rows:first'], planned: true };
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, stale: [], plans: [plan('example'), plan('other')], narratives: [{
+      slug: 'the-list-opens', tags: [], title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, command: null, canonical: 'opens', variants: [],
+      steps: [], arrivals: [], branches: [], ridesOn: [], riddenBy: [], editedSince: [], findings: [OVER], intended: { planned: false, changed: true, steps: [step] } }] }));
+    const changed = ask('check', 'example');
+    expect(changed.status).toBe(1);
+    expect(changed.stdout).toContain(`check example: 1 failure\n  ${OVER}`);
+    expect(ask('check', 'other').stdout).toContain('check other: the plan passes.');
+  });
+
+  it('is said at the end of the narrative itself, from the snapshot as it stands', () => {
+    const { ask } = worded([OVER], []);
+    expect(ask('narrative', 'list', '--stale-ok').stdout).toContain(`Fails the check:\n  ${OVER}`);
   });
 });
 

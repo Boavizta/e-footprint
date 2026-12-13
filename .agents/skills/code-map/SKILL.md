@@ -27,6 +27,7 @@ Call it as `node comprehension_harness/map.mjs <verb> …` (or `npm run map -- <
 | One piece of a plan with the code at each of its sites, who will call each new function, the decisions that bind it | `brief <feature>#<piece>` |
 | A lot of the plan's delivery — what an implementer is handed: its pieces in commit order with their code, the decisions across pieces in full, the journey cases it writes last. A piece that is built reads as the approval holds it: each place that became code with its clause, each test written under its title, which is what a reviewer sets the code against | `brief <feature>/<lot>` |
 | A plan's check in a screen: what fails, what is not as approved, what each lot owes — run this while editing a plan, not the whole `comprehension-render --check` | `check <feature>` |
+| A narrative's check for the price of its test: it runs the narrative's test file, then says what the whole check fails on in it (a sentence over its budget, a symbol that did not link, a cause no step answers, an arrival out of order) — run this while wording a narrative, and the whole `comprehension-render --check` once it passes. A plan's `check` holds the narratives the plan changes the same way | `check-narrative <slug>` |
 | The reviewer's answers given from the plan's pages: what is not approved and why, each question's answer, what is not read yet | `feedback <feature>` |
 | The tests that reach a piece's or a lot's sites today, by file, with their titles — read before a unit test is planned, kept or deleted | `reach <feature>#<piece>`, `reach <feature>/<lot>` |
 
@@ -59,6 +60,12 @@ Every line carries a `file:line`. When you do open a file, Read that range.
 - **Where the stack records arrivals, `◆` is data that came, at the point of the run where it did,
   and `↳ after` is what a step needs.** The run says each came before the step. That they set it
   off, and how, is what the author wrote.
+- **`↪ entered from outside the code` joins a run and the source.** The run says no code of the
+  source stood above the step's code: a browser, a framework or a timer called it. The source says
+  where that code is handed on to be called (a listener registered, a handler set on a route or an
+  element), by which function, and who refers to that one. Where it is handed on at several places,
+  all are listed and no run says which led here. No such line under a step means its callers are
+  in the chain, not that nothing outside calls it.
 - **`around` and the "referred to by / calls" lists** come from the stack's reader of the source, not from a
   run: candidates. A handler reached only through a context value is missed; a helper everything
   uses is left out on purpose.

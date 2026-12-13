@@ -12,9 +12,10 @@
  * the page's load and its stream would otherwise not show on it. Approving the plan does render: it rewrites
  * `plan.md` and the approval.
  *
- * **A journey run is asked for and not awaited.** The list of pages offers one while a spec page is missing
- * (`renderIndexPage`): the request starts it (`runJourneys`) and is sent back to the list, which loads again when
- * the pages the run gives are drawn.
+ * **A run is asked for and not awaited.** The list of pages offers two (`renderIndexPage`): of the journeys while
+ * a spec page is missing (`runJourneys`), and of the test files the narratives and the plans' reproductions are
+ * read from (`runTests`). The request starts the run and is sent back to the list, which loads again when the
+ * run ended and its pages are drawn.
  *
  * **Only a page in view holds a stream.** A browser opens six connections at most to one address, over all its
  * tabs: with one a tab, six open pages would leave none for an answer, which would wait unsent. A page names
@@ -76,6 +77,8 @@ export interface PagesApp {
   rerender(reason: string): void;
   /** Starts a run of the journeys unless one is under way, and does not wait for it. */
   runJourneys(): void;
+  /** Starts a run of the narrative tests and the reproductions unless one is under way, and does not wait for it. */
+  runTests(): void;
 }
 
 /** The server, not listening yet, and what tells every open page to load again. */
@@ -111,15 +114,17 @@ export function pagesServer(app: PagesApp): { server: Server; reload(): void } {
       req.on('close', () => clients.delete(res));
       return;
     }
-    if (req.method === 'POST' && (url.pathname === '/__feedback' || url.pathname === '/__approve' || url.pathname === '/__journeys')) {
+    if (req.method === 'POST' && (url.pathname === '/__feedback' || url.pathname === '/__approve' || url.pathname === '/__journeys' || url.pathname === '/__tests')) {
       // Only a page this server served may answer: the browser names the page's origin.
       if (req.headers.origin !== `http://${req.headers.host}`) {
         res.writeHead(403).end('answers come from a page of this server');
         return;
       }
-      if (url.pathname === '/__journeys') {
-        // A run and the drawing of its pages are processes of their own: an app older than its renderer starts them too.
-        app.runJourneys();
+      if (url.pathname === '/__journeys' || url.pathname === '/__tests') {
+        // A run and the drawing of the journeys' pages are processes of their own: an app older than its renderer
+        // starts them too. The stories a test run writes then wait for the app that renders them.
+        if (url.pathname === '/__journeys') app.runJourneys();
+        else app.runTests();
         // Back to the list, which says the run is under way.
         res.writeHead(303, { Location: '/' }).end();
         return;

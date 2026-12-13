@@ -120,11 +120,6 @@
       "run",
       "pytest"
     ],
-    "watch": [
-      "python3",
-      "-m",
-      "comprehension_harness.python.watch"
-    ],
     "journeys": []
   },
   "planDiff": null,

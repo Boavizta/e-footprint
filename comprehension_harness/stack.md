@@ -80,12 +80,20 @@ A hit:
 | `expect` | Optional, for a `planned` hit whose site says what it should see: that, at this crossing, a key of the watch each. `{ "error": "…" }` when computing it threw |
 | `sentence` | As passed to the call |
 | `watch` | The watch's value as plain JSON, or `null`. `{ "error": "…" }` when computing it threw, which never fails the test |
-| `site` | The frame of the call: `{ file, line, column, fn }`, `fn` `null` for a function with no name |
+| `site` | The frame of the call: `{ file, line, column, fn }`, `fn` `null` for a function with no name. `mapped: false` on a frame a stack that maps the running code back to the source could not map: its line and column are then where the running code was, no line of the file |
 | `stack` | The frames above it, nearest first, of the repository's own files only |
 | `atMs` | Milliseconds since the phase began, or since the test began when no phase is given |
 
 A collector may write fields of its own beside these. The tools read one of them when it is
 there: `mappedFn`, a source-mapped name, where `fn` is `null`.
+
+**A frame that was not mapped is said so, never passed off as a line of the source.** The tools put
+a hit whose site is marked `mapped: false` on the one call of its file that says what it said: of
+its kind, with its tag, change and sentence for a `planned` hit, its `step` for a step that names
+one, its sentence otherwise. A hit that no call or several calls of the file say is left out of its
+story, and `--check` fails on it with its file, the line it ran at and what it said; it does not
+make its story older than the source. Two calls of a file that say the same fail `--check` too. A
+frame above a site that is so marked is drawn with no line.
 
 **A run started for a person writes no story and deletes none.** A debug run of one test would
 leave its file's stories with that test alone, worded for a terminal. With
@@ -125,6 +133,30 @@ When to mark one is the stack's to say, in its own folder: no shared skill or fo
 arrival, so a project whose stack has none reads nothing about writing them.
 
 A named arrival takes no ordinal: adding one changes no step's identity.
+
+### The entry of a step
+
+Optional: a stack whose reader does not say where a function is handed on has no entry told. A
+run records the functions that were running at a hit (`stack`), so it shows when no code of the
+source stood above a step's code: a browser called a listener, a framework a handler, a timer its
+callback. The run cannot say who that was. The source can say where the function was handed on for
+it to be called: § 2, "Where a function is handed on".
+
+The tools read the first stop of each step of the reference case, and tell an entry:
+
+- when the step's function is the only function of the source in the chain: the entry is where
+  that function is handed on;
+- when one inline callback stands above it and nothing else: the entry is where that callback is
+  written;
+- and for no other chain. One that holds a named function above the step tells the step's callers
+  itself, or was cut by the limit of the stack's trace, and its outermost frame is then no entry.
+
+A test that calls the function by its name stands in for whoever calls it in production, and the
+entry is told all the same, unless code of the source calls the function too: the test is then one
+caller among others. **The run says the code was entered from outside, and the source alone says
+where it is handed on**: where it is at several places, every one is listed, and none is said to
+be the one this run took. An entry is told once a narrative, at the first step that shows it: on
+its page under the step's sentence, and by `map narrative` and `map step` as a `↪` line.
 
 ### Intended narrative sequences
 
@@ -172,9 +204,9 @@ one `narrative('<title>', { ridesOn: ['<title>', …], tags: ['doc'] }, () => { 
 
 ## 2. The source index: what the source says without running
 
-What the tools ask (`SourceReader`). The identity of a step (`<file>#<function>#<ordinal>`), and
-finding again by its sentence a site whose line moved, are derived by the tools from the first
-row.
+What the tools ask (`SourceReader`). The identity of a step (`<file>#<function>#<ordinal>`),
+finding again by its sentence a site whose line moved, and placing a hit that was not mapped, are
+derived by the tools from the first row.
 
 | Asked | Answered with | How sure |
 |---|---|---|
@@ -186,6 +218,7 @@ row.
 | What a declared name is shaped like | A pattern: a token of a sentence, or of a page of rules, that has that shape and resolves to nothing is flagged | The language's own styles |
 | The functions of a file | Each with the line its name is on and its last line. Optional: without it a place of a plan, and a change a lot made, are read by their file, not by their function. Asked too of a text that is not the checkout's, the file as the commit of an approval held it: a line a lot took off is read into the function that held it then | From `functions` |
 | The function around a site | The nearest named function, its first and last line, who refers to it and what it calls, each marked as holding a `narrate` or not (`map step`, `map around`) | Candidates in both |
+| Where a function is handed on | For the innermost function that holds a place, an inline callback included: each place the source hands it on and does not call it, with how (an argument of which call, which property, which attribute), the function that does, and who refers to that one. Nothing for a function only ever called, for a call that takes a function back, and past a suspension of a named function, which was resumed there. Optional: without it no entry of a step is told (§ 1, "The entry of a step") | Candidates: every place, not the one a run took |
 
 Symbol resolution and the static "Open call" lookup accept a source context (`SymbolContext`:
 `file`, `line`, `column`, `fn`). Test descriptions use the test's declaration as that context, sharing the
@@ -270,7 +303,10 @@ a commit. The answer:
 | `journeyCases` | The cases a feature will add to a journey, declared in a journey test: `{ feature, journey, screen, title, line, column }` |
 
 A test of a plan carries its piece in its title, planned or written:
-`<feature>#<slug>: <title> [<rule-slug>]`, the rule optional. The tools take the title apart.
+`<feature>#<slug>: <title> [<rule-slug>]`, the rule optional. The tools take the title apart
+(`KEBAB` and `RULE_SUFFIX` of `stack.ts`, which a stack's strip reads too). A bracket that ends a
+title and holds anything but a slug is the title's own words: it claims no rule, a strip leaves
+it, and the check fails on it.
 Where a stack keeps such a title when a function name cannot hold it is the stack's own choice,
 under the rule above: a test has one title, the same in its story.
 
@@ -357,13 +393,26 @@ A stack that does not run in Node gives its strip as a command, `"strip": [comma
 one process a file. It refuses by failing, the file and the line on its error output, which
 the tools say as it is.
 
-## Beside the four: a command that keeps the narrative tests running
+## Beside the four: the tests the local app runs
 
-The local app (`dev.ts`) starts the configuration's `commands.watch` with the narrative test
-files after it, and stops when that command exits. A runner with a watch mode is named there as
-it is; for one without, the stack brings a small loop that runs the files again at each save.
+The local app (`dev.ts`) keeps no test running, and a stack brings no watch mode. A page shows
+what the last run of each test file recorded, whoever made that run: the collector writes the
+stories of any run, and the app renders them when they land. A change under way saves every few
+seconds, and a run at each save would be work nobody reads, beside the runs of whoever makes the
+change. What a save does without a run is show: a plan's text, a test's title, a planned place.
 
-A story of another test file can be older than the source too: one that crossed a `planned` call
-a delivery has since built. The app then runs that file once with the command that runs it
-(`commands.tests`, or its folder's in `commands.testsUnder`), **beside** the watch command. The two
-never run the same file, but they run at the same time, so they must not need the same database.
+The app runs test files in three cases, each file once with the command that runs it
+(`commands.tests`, or its folder's in `commands.testsUnder`), one batch at a time:
+
+- **At its start**, the files that declare a narrative or hold a plan's reproduction and have no
+  story file: nothing ran them on this checkout. Only those `commands.tests` runs.
+- **When the list of pages asks**, the same files, all of them: the reader's way to see now what
+  a change did to a watch's value or to a reproduction, which moves no call and makes no story
+  stale.
+- **When a story is older than the source**: it crossed a call that is gone, moved by a save or
+  built by a delivery. Its file is run once until the next save, and only after ten seconds with
+  no save.
+
+A run the app makes can overlap one somebody else started on the same files. Both write the same
+story files whole, so the last to end is what the pages show; the two must not need the same
+database.

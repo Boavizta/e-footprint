@@ -32,10 +32,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Layout } from './layout';
-import type { TitleReader } from './stack';
+import { KEBAB, type TitleReader } from './stack';
 import { testChanges, type CommitTouch, type Hunk, type PieceCommit } from './plan';
 
-const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const IN_PERSON = /^Review:[ \t]*in person[ \t]*$/m;
 
 /** What a commit did, as git tells it: `came` and `gone` are every test title it brought in and took out. */

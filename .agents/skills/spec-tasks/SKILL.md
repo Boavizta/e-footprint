@@ -107,7 +107,9 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
   The listing is the map's; the judgement is a reading of the bodies.
 - **Check each journey case against the behaviour's test owners** the same way: a case that
   restates one leaves, a state worth seeing stays as a screen, and what a leaving case alone
-  held gets an appropriate narrative or ordinary owner first.
+  held gets an appropriate narrative or ordinary owner first. A case that leaves is a criterion
+  of the spec that goes: the `Changed:` of the piece whose test now holds it names the case,
+  `affects @screen "fragment of its title"`, beside the test, and the check fails without it.
 
 What `reach` cannot see: a comment on code that runs (make it a call), a test that throws before
 any site, a helper called on the line before a site. Search for those.
