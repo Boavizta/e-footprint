@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { config } from '../config';
 import { JsonSource, checkSourceIndex } from '../json-source';
-import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, narrativeFindings, readStories, renderNarrativePage, stepEntries } from '../render';
+import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, entryOf, narrativeFindings, readStories, renderNarrativePage } from '../render';
 import { SourceIndex } from '../source-index';
 import type { Handing, Location, SourceIndexDocument, Story, StoryFrame, StoryHit } from '../stack';
 
@@ -211,10 +211,15 @@ describe('step revisits', () => {
     const basket = stories.find((s) => s.test === 'test_builds_then_pays')!.hits.find((h) => h.site.fn === 'Basket.total')!;
     const frame = (fn: string, line: number) => ({ file: join(config.source.app[0], 'example.py'), line, column: 1, fn });
     const served = [frame('Shop.serve', 9), frame('route', 5), frame('Middleware.__call__', 2)];
-    canonical.hits = [event, { ...charge, stack: [frame('submit', 12), ...served] }, { ...basket, stack: [frame('submit', 14), ...served] }, { ...charge, stack: [frame('submit', 12), frame('Shop.serve', 9), frame('route', 6), frame('Middleware.__call__', 2)] }];
-    const narratives = deriveNarratives([canonical], index);
-    const main = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() }).split('<section class="narr"')[1].split('</section>')[0];
-    const [, first, second, third] = [...main.matchAll(/<span class="chain">(.*?)<\/span>(?=\n|<span class="node)/g)].map((m) => m[1]);
+    const cells = (...hits: StoryHit[]) => {
+      canonical.hits = [event, ...hits];
+      const narratives = deriveNarratives([canonical], index);
+      const main = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() }).split('<section class="narr"')[1].split('</section>')[0];
+      return [...main.matchAll(/<span class="chain">(.*?)<\/span>(?=\n|<span class="node)/g)].slice(1).map((m) => m[1]);
+    };
+    const rows = [{ ...charge, stack: [frame('submit', 12), ...served] }, { ...basket, stack: [frame('submit', 14), ...served] }];
+    const [first, second] = cells(...rows);
+    const third = cells(...rows, { ...charge, stack: [frame('submit', 12), frame('Shop.serve', 9), frame('route', 6), frame('Middleware.__call__', 2)] })[2];
     const text = (cell: string) => cell.replace(/<[^>]*>/g, '');
     // The first chain is told whole. The second repeats its three outer calls, and is in `submit` at another line.
     expect(text(first)).toBe('1Middleware.__call__ :2route :5Shop.serve :9submit :12charge :23');
@@ -273,50 +278,139 @@ describe('how the code of a step was entered', () => {
   const TEST = 'tests/test_checkout.py';
   const frame = (file: string, line: number, fn: string | null): StoryFrame => ({ file, line, column: 5, fn });
   const handing = (fn: string | null, line: number): Handing => ({ fn, how: "handed to signals.connect('paid')", file: FILE, line,
-    by: { file: FILE, line: 32, fn: 'pay_all', narrated: false }, from: [{ file: 'shop/pricing.py', line: 12, fn: 'round_price', narrated: false }] });
+    by: { file: FILE, line: 32, fn: 'pay_all', narrated: false }, from: [{ file: 'shop/pricing.py', line: 12, fn: 'round_price', narrated: false, uses: [14] }] });
 
   /** The reference case as two steps, `Basket.total` then `charge`, each reached under the frames given, nearest
    *  first, over a source that hands functions on as `handed` says. `charge` is called by `pay`; nothing the
    *  fixture's index can place calls `Basket.total`. */
-  function entered(above: { total: StoryFrame[]; charge: StoryFrame[] }, handed: (at: Location) => Handing[], testLine = '') {
+  function entered(above: { total: StoryFrame[]; charge: StoryFrame[] }, handed: (at: Location) => Handing[], testLine = '', called: (at: Location) => boolean = () => true) {
     const { index, stories, canonical } = example();
     const event = canonical.hits.find((h) => h.kind === 'event' && h.phase === 'call')!;
     const charge = canonical.hits.find((h) => h.site.fn === 'charge' && h.phase === 'call')!;
     const total = stories.find((s) => s.test === 'test_builds_then_pays')!.hits.find((h) => h.site.fn === 'Basket.total')!;
     canonical.hits = [event, { ...total, stack: above.total }, { ...charge, stack: above.charge }];
     const asked = vi.spyOn(index, 'handed').mockImplementation(handed);
+    vi.spyOn(index, 'called').mockImplementation(called);
     const narratives = deriveNarratives([canonical], index);
-    const entries = stepEntries(narratives[0], index, () => testLine);
-    return { index, canonical, narratives, asked: asked.mock.calls.map(([at]) => at.line), told: narratives[0].steps.map((step) => entries.get(step) ?? null) };
+    return { index, canonical, narratives, told: narratives[0].steps.map((step) => entryOf(step.stops[0], canonical, index, () => testLine)), asked: asked.mock.calls.map(([at]) => at.line) };
   }
 
-  it('is where the source hands on a function no code of the source stood above, told once a narrative', () => {
+  /** What the source says, with no caller recorded by the run. */
+  const unseen = (fn: string | null, line: number) => [{ ...handing(fn, line), seen: false }];
+
+  it('is where the source hands on a function no code of the source stood above, for every step it is true of', () => {
     const { told, asked } = entered({ total: [], charge: [] }, () => [handing('on_paid', 40)]);
-    expect(told).toEqual([[handing('on_paid', 40)], null]);
+    expect(told).toEqual([unseen('on_paid', 40), unseen('on_paid', 40)]);
     expect(asked).toEqual([11, 23]);
   });
 
-  it('is where an inline callback is handed on when it stands alone above the function, and nothing for a chain that names its callers', () => {
+  it('is where an inline callback is handed on when it stands alone above the function, and nothing for a longer chain whose outermost function the source calls: it may have been cut there', () => {
     const callback = frame(FILE, 33, null);
     const { told, asked } = entered({ total: [callback], charge: [frame(FILE, 19, 'pay')] }, (at) => [handing(null, at.line)]);
-    expect(told).toEqual([[handing(null, 33)], null]);
+    expect(told).toEqual([unseen(null, 33), []]);
     expect(asked).toEqual([33]);
-    expect(entered({ total: [frame(FILE, 19, 'pay'), callback], charge: [] }, (at) => [handing(null, at.line)]).told).toEqual([null, [handing(null, 23)]]);
+    expect(entered({ total: [frame(FILE, 19, 'pay'), callback], charge: [] }, (at) => [handing(null, at.line)]).told).toEqual([[], unseen(null, 23)]);
+  });
+
+  it('is where the outermost function of a longer chain is handed on, when nothing in the source calls it', () => {
+    const { told, asked } = entered({ total: [], charge: [frame(FILE, 19, 'pay')] }, (at) => [handing('pay', at.line)], '', () => false);
+    expect(told).toEqual([unseen('pay', 11), unseen('pay', 19)]);
+    expect(asked).toEqual([11, 19]);
   });
 
   it('is told under a test that calls the function by name, standing in for its caller, unless code of the source calls it too', () => {
     const test = [frame(TEST, 7, 'test_charges_the_total_with_tax')];
     const handed = (at: Location) => [handing(at.line === 11 ? 'Basket.total' : 'charge', 40 + at.line)];
-    expect(entered({ total: test, charge: test }, handed, '    signals.send("paid")').told).toEqual([[handing('Basket.total', 51)], [handing('charge', 63)]]);
-    expect(entered({ total: test, charge: test }, handed, '    assert charge(basket.total()) == 12').told).toEqual([[handing('Basket.total', 51)], null]);
+    expect(entered({ total: test, charge: test }, handed, '    signals.send("paid")').told).toEqual([unseen('Basket.total', 51), unseen('charge', 63)]);
+    expect(entered({ total: test, charge: test }, handed, '    assert charge(basket.total()) == 12').told).toEqual([unseen('Basket.total', 51), []]);
   });
 
-  it('is drawn under the sentence of its step, each function linked to its place', () => {
+  it('keeps, of the functions that refer to the one handing it on, those an earlier hit of the run has calling it, at the line they called from', () => {
+    const two = () => [{ ...handing('on_paid', 40), from: [...handing(null, 0).from, { file: FILE, line: 50, fn: 'pay_later', narrated: false, uses: [52] }] }];
+    const callers = (...above: StoryFrame[]) => entered({ total: above, charge: [] }, two).told[1].map((h) => [h.seen, h.from.map((f) => [f.fn, f.uses])]);
+    const payAll = frame(FILE, 40, 'pay_all');
+    expect(callers(payAll, frame(FILE, 53, 'pay_later'))).toEqual([[true, [['pay_later', [53]]]]]);
+    // A frame no source map placed holds no line of the file: the source's is kept.
+    expect(callers(payAll, { ...frame(FILE, 9, 'pay_later'), mapped: false })).toEqual([[true, [['pay_later', [52]]]]]);
+    // The caller of another function, and a caller the source does not name, say nothing.
+    const all = [[false, [['round_price', [14]], ['pay_later', [52]]]]];
+    expect(callers(frame(FILE, 19, 'pay'), frame(FILE, 53, 'pay_later'))).toEqual(all);
+    expect(callers(payAll, frame(FILE, 60, 'elsewhere'))).toEqual(all);
+  });
+
+  it('is what the run saw start a function that waited before the step: who called it, or where it is handed on', () => {
+    const CHARGE = 23;
+    const started = (total: StoryFrame[]) => {
+      const { index, canonical, narratives } = entered({ total, charge: [] }, (at) => (at.line === 20 ? [handing('charge', 40)] : []));
+      vi.spyOn(index, 'resumed').mockImplementation((at) => at.line === CHARGE);
+      return entryOf(narratives[0].steps[1].stops[0], canonical, index);
+    };
+    const charge = frame(FILE, 20, 'charge');
+    expect(started([charge, frame(FILE, 19, 'pay')])).toEqual([
+      { fn: 'charge', how: 'called before it waited', file: FILE, line: 19, by: { file: FILE, line: 19, fn: 'pay', narrated: false }, from: [], seen: true, resumed: true }]);
+    expect(started([charge])).toEqual(unseen('charge', 40));
+    expect(started([])).toEqual([]);
+  });
+
+  it('is told of an arrival as of a step', () => {
+    const { index, story, told } = arriving();
+    vi.spyOn(index, 'handed').mockImplementation(() => [handing('pay', 40)]);
+    const { html } = told(story('reference', CAUSE, BASKET, CARD, CHARGE));
+    const row = html.slice(html.indexOf('data-arrival="the-card"')).split('<div>')[0];
+    const text = (cell: string) => cell.replace(/<[^>]+>/g, '');
+    expect(text(html.slice(html.indexOf('data-arrival="the-basket"')).split('<div>')[0])).toContain("pay_all :40↪ handed to signals.connect('paid')");
+    // The row above was entered the same way: one line says so, and names it on hover.
+    expect(text(row)).toContain('⋮ 2 calls as above');
+    expect(row).toContain(`title="round_price › pay_all › handed to signals.connect('paid')"`);
+    expect(row).not.toContain('frame entry');
+  });
+
+  it('is drawn at the head of its step\'s chain, each function linked to the line where it refers to the next, and the chain set in under it', () => {
     const { index, canonical, narratives } = entered({ total: [], charge: [frame(FILE, 19, 'pay')] }, () => [handing('on_paid', 40)]);
     const html = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() });
-    const line = html.match(/<span class="entry" data-entry[^]*?<\/span>/g)!;
-    expect(line).toHaveLength(1);
-    expect(line[0]).toMatch(/↪ entered from outside the code: <code>on_paid<\/code> is handed to signals\.connect\('paid'\) by <a [^>]+>pay_all<\/a> at <a [^>]+>checkout\.py:40<\/a>, which <a [^>]+>round_price<\/a> refers to<\/span>$/);
+    const text = (row: string) => row.replace(/<[^>]+>/g, '');
+    const cells = [...html.matchAll(/data-step="[^"]+"[^>]*><span class="chain">(.*?)<\/span><\/span>\s*<div>/gs)].map(([, cell]) => cell);
+    expect(cells).toHaveLength(2);
+    const frames = cells[0].split(/<span class="frame(?=[ "])/).slice(1);
+    expect(frames.map((f) => text(`<${f}`))).toEqual(['round_price :14', "pay_all :40↪ on_paid handed to signals.connect('paid')", 'Basket.total :11']);
+    expect(frames.map((f) => f.match(/--depth:(\d)/)![1])).toEqual(['0', '1', '2']);
+    expect(frames[0]).toContain('title="shop/pricing.py:14"');
+    expect(frames[1]).toContain(`title="${FILE}:40"`);
+    expect(cells[1]).not.toContain('frame entry');
+  });
+
+  it('leaves out of a fold the function the next row comes back to, so that both rows show it, each at its line', () => {
+    const { index, canonical, narratives } = entered({ total: [], charge: [] }, () => []);
+    const [event, total, charge] = canonical.hits;
+    const served = [frame(FILE, 9, 'serve'), frame(FILE, 5, 'route'), frame(FILE, 2, 'listen')];
+    const deep = [frame(FILE, 30, 'save'), frame(FILE, 19, 'pay'), ...served];
+    const chains = (last: StoryFrame[]) => {
+      canonical.hits = [event, { ...total, stack: deep }, { ...charge, stack: deep }, { ...total, stack: last }];
+      const told = deriveNarratives([canonical], index);
+      const html = renderNarrativePage(told[0], [canonical], told, index, { entries: [], byKey: new Map() });
+      const main = html.split('<section class="narr"')[1].split('</section>')[0];
+      return [...main.matchAll(/<span class="chain">(.*?)<\/span>(?=\n|<span class="node)/g)].slice(1).map(([, cell]) => cell.replace(/<[^>]+>/g, ''));
+    };
+    expect(narratives).toHaveLength(1);
+    // Back in `pay`, at another line: it is told above as well, with what it had called.
+    expect(chains([frame(FILE, 20, 'pay'), ...served]).slice(1, 3)).toEqual([expect.stringMatching(/^2⋮ 3 calls as abovepay :19save :30charge :23$/), expect.stringMatching(/^1⋮ 3 calls as abovepay :20Basket\.total :\d+$/)]);
+    // Back in nothing the row above was in: the fold is whole.
+    expect(chains([frame(FILE, 50, 'elsewhere')])[1]).toBe('2⋮ 5 calls as abovecharge :23');
+  });
+
+  it('is folded with the calls repeated from the row above, however few, and counted with them', () => {
+    const served = [frame(FILE, 19, 'pay'), frame(FILE, 9, 'serve'), frame(FILE, 5, 'route'), frame(FILE, 2, 'listen')];
+    const { index, canonical, narratives } = entered({ total: served, charge: served }, () => [handing('listen', 40)], '', () => false);
+    const html = renderNarrativePage(narratives[0], [canonical], narratives, index, { entries: [], byKey: new Map() });
+    const [first, second] = [...html.matchAll(/data-step="[^"]+"[^>]*><span class="chain">(.*?)<\/span><\/span>\s*<div>/gs)].map(([, cell]) => cell);
+    expect(first).toContain('frame entry');
+    expect(second.replace(/<[^>]+>/g, '')).toBe('2⋮ 6 calls as abovecharge :23');
+    expect(second).toMatch(/title="round_price › pay_all › handed to [^"]* › listen :2 › /);
+    // One call alone is repeated here, which without the entry would be told.
+    const few = (line: number) => [frame(FILE, line, 'route'), frame(FILE, 2, 'listen')];
+    const other = entered({ total: few(5), charge: few(6) }, () => [handing('listen', 40)], '', () => false);
+    const page = renderNarrativePage(other.narratives[0], [other.canonical], other.narratives, other.index, { entries: [], byKey: new Map() });
+    expect(page.replace(/<[^>]+>/g, '')).toContain('2⋮ 3 calls as aboveroute :6charge :23');
   });
 });
 

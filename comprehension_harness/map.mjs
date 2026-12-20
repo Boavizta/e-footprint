@@ -196,25 +196,30 @@ const sharedLines = (s) => s.alsoIn.map((m) => `     ⇄ also a step of ${m.slug
 const stepLabel = (s) => ({ kept: 'code', added: 'planned' })[s.change] ?? s.change;
 const afterLines = (s) => (s.after ? [`     ↳ after ${s.after.arrivals.join(', ')} — ${s.after.via}`] : []);
 
-/** How a step's code was entered: the run found no code of the source above it, and the source hands it on here. */
+/** How a row's code was entered: the run found no code of the source above it, and the source hands it on here. */
 const entryLines = (s, indent = '  ') => (s.entry ?? []).flatMap((h) => [
-  `${indent}↪ entered from outside the code: ${h.fn ?? 'an inline callback'} is ${h.how}${h.by ? ` by ${h.by.fn}` : ''}  ${at(h)}`,
-  ...(h.from.length ? [`${indent}   ${h.by.fn} is referred to by ${h.from.length > 3 ? `${h.from.length} functions` : h.from.map((x) => `${x.fn}  ${at(x)}`).join(', ')}`] : []),
+  `${indent}↪ ${h.resumed ? 'went on after a wait, started earlier in the run' : 'entered from outside the code'}: ${h.fn ?? 'an inline callback'} is ${h.how}${h.by ? ` by ${h.by.fn}` : ''}  ${at(h)}`,
+  ...(h.from.length ? [`${indent}   ${h.by.fn} ${h.seen ? 'was called in the run by' : 'is referred to by'} ${h.from.length > 3 ? `${h.from.length} functions` : h.from.map((x) => `${x.fn}  ${at({ ...x, line: x.uses?.[0] ?? x.line })}`).join(', ')}`] : []),
 ]);
 
 function narrative(map, name) {
   const n = pick(map, name);
   say(`# ${n.title}${tagged(n)}`, `${n.file}:${n.line} — reference case "${n.canonical}"`, '', n.summary, '');
-  if (n.intended) {
+  // A declared order that no plan changes and the run follows would be the same steps listed twice.
+  if (n.intended?.ranAsDeclared && !n.intended.changed) say(`The reference run follows the order its test declares, ${plural(n.intended.steps.length, 'step')}.`, '');
+  else if (n.intended) {
     say(n.intended.planned ? 'PLANNED — intended reference sequence, not an observed run:' : n.intended.changed ? 'CHANGED BY A PLAN — the sequence its reference test plans, not an observed run:' : 'Declared reference sequence:');
     for (const s of n.intended.steps) say(`  ${s.n || '−'}. ${s.sentence} [${stepLabel(s)}]`, `     ${at(s)}  in ${s.fn}${s.changes.length ? `\n     linked changes: ${s.changes.join(', ')}` : ''}`);
     if (n.steps.length) say('', 'Observed steps:');
   }
   let cause;
+  // An entry is said once here, at the first row that shows it; `map step` says each step's own.
+  const said = new Set();
+  const entered = (row) => { const lines = entryLines(row); const key = lines.join('\n'); if (said.has(key)) return []; said.add(key); return lines; };
   for (const s of n.steps) {
     if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); }
-    for (const a of n.arrivals) if (a.before === s.n) say(`  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
-    say(...entryLines(s), `  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
+    for (const a of n.arrivals) if (a.before === s.n) say(...entered(a), `  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
+    say(...entered(s), `  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
   }
   if (n.branches.length) {
     say('', 'Branches — a `narrate` the reference case does not reach, told by another case:');
@@ -575,6 +580,7 @@ function plan(map, feature) {
   if (p.doc?.lots.length) {
     say('─'.repeat(60), `Delivery — ${plural(p.doc.lots.length, 'lot')}, in order: one implementer and one review a lot, one commit a piece`);
     for (const lot of p.doc.lots) say(`  ${lotLine(p, lot)}`, `    ${lot.reason}`);
+    for (const wave of lotWaves(p.doc.lots)) if (wave.length > 1) say(`  built at the same time, a checkout each: ${wave.map((l) => l.slug).join(' + ')}`);
     // The seams between pieces, read from the commits that name each: where a review of the whole delivery starts.
     const changedBy = new Map();
     for (const piece of p.pieces) for (const c of piece.commits) for (const f of c.files) changedBy.set(f.file, (changedBy.get(f.file) ?? new Set()).add(piece.slug));
@@ -587,10 +593,18 @@ function plan(map, feature) {
   say('', `next: npm run map -- brief ${feature}#<piece>   (a piece with the code at its sites)${p.doc?.lots.length ? `\n      npm run map -- brief ${feature}/<lot>     (a lot: what one implementer is handed)` : ''}`);
 }
 
+/** The lots in the groups they are built in, as `plan.ts` reads them: a lot marked `parallel` joins the group of the
+ *  lot above it. */
+const lotWaves = (lots) => lots.reduce((waves, lot) => {
+  if (lot.parallel && waves.length) waves[waves.length - 1].push(lot);
+  else waves.push([lot]);
+  return waves;
+}, []);
+
 const lotLine = (p, lot) => {
   const left = p.lotsLeft[lot.slug];
   const owed = left.sites + left.tests + left.cases;
-  return `lot ${lot.slug} (${lot.difficulty}) — ${owed === 0 ? 'delivered' : `${plural(left.sites, 'site')}, ${plural(left.tests, 'test')}, ${plural(left.cases, 'journey case')} to go`}: ${[...lot.pieces.map((x) => `#${x}`), ...lot.screens.map((x) => `@${x}`)].join(' ')}`;
+  return `lot ${lot.slug} (${lot.difficulty}${lot.parallel ? ', parallel' : ''}) — ${owed === 0 ? 'delivered' : `${plural(left.sites, 'site')}, ${plural(left.tests, 'test')}, ${plural(left.cases, 'journey case')} to go`}: ${[...lot.pieces.map((x) => `#${x}`), ...lot.screens.map((x) => `@${x}`)].join(' ')}`;
 };
 
 /** For a comment line of the delta, what that comment stands on today (the approval holds the line, not the
@@ -627,9 +641,9 @@ function deltaText(p) {
  *  question, a note and what changed at no place of the plan, which ask no edit and are listed above it. */
 function unitLines(p, d) {
   const line = (l, pad) => `${pad}${l.sign} ${l.facet}: ${l.text}${l.facet === 'comments' && l.sign === '+' ? standsOn(p, d.name, l.text) : ''}`;
-  const owed = d.edits.length > 1 ? d.unclaimed.filter((l) => !['question', 'notes', 'beside'].includes(l.facet)) : [];
+  const owed = d.edits.length > 1 ? d.unclaimed.filter((l) => !['question', 'notes', 'beside', 'rewritten', 'in person'].includes(l.facet)) : [];
   return [
-    ...d.edits.flatMap((e) => [`    edit: ${e.change.what ? `${e.change.what} — ` : ''}${e.change.why}${e.change.commits.length ? `  · git show ${e.change.commits.join(', ')}` : ''}`,
+    ...d.edits.flatMap((e) => [`    edit${e.change.routine ? ' (routine)' : ''}: ${e.change.what ? `${e.change.what} — ` : ''}${e.change.why}${e.change.commits.length ? `  · git show ${e.change.commits.join(', ')}` : ''}`,
       ...(e.split ? [`      split from ${e.split.approved.piece}`, ...[['previously approved', e.split.approved], ['extracted into', e.split.extracted], ['remaining in', e.split.remaining]].flatMap(([label, scope]) =>
         [`        ${label} ${scope.piece}: ${scope.statement}`, ...scope.reason.map((text) => `          ${text}`)])] : []),
       ...(e.invalidSplit ? [`      INVALID: ${e.invalidSplit}`] : []),
@@ -650,14 +664,16 @@ function feedback(map, feature) {
   const p = pickPlan(map, feature);
   const given = (i) => p.feedback[i.key];
   const refused = p.items.filter((i) => given(i)?.verdict === 'refused');
-  const approved = p.items.filter((i) => given(i)?.verdict === 'approved');
-  const unread = p.items.filter((i) => !given(i));
+  const approved = p.items.filter((i) => given(i)?.verdict === 'approved' && !i.routine);
+  const unread = p.items.filter((i) => !given(i) && !i.routine);
+  const covered = p.items.filter((i) => i.routine && given(i)?.verdict !== 'refused');
   const stale = Object.entries(p.feedback).filter(([key]) => !p.items.some((i) => i.key === key));
-  say(`Feedback on ${feature} — ${p.items.length} to answer: ${refused.length} not approved, ${approved.length} approved, ${unread.length} not read`, '');
+  say(`Feedback on ${feature} — ${p.items.length - covered.length} to answer: ${refused.length} not approved, ${approved.length} approved, ${unread.length} not read${covered.length ? `; ${covered.length} routine, which the approval covers` : ''}`, '');
   for (const i of refused) say(`${i.kind === 'question' ? 'ANSWERED    ' : 'NOT APPROVED'} ${i.unit} — ${i.what}`, `  the reviewer: ${given(i).note}`, '');
   for (const i of approved.filter((x) => x.kind === 'question')) say(`YES, AS PROPOSED ${i.unit} — ${i.what}`, '');
   if (approved.some((x) => x.kind === 'edit')) say(`Approved: ${approved.filter((x) => x.kind === 'edit').map((i) => `${i.unit} "${i.what}"`).join('; ')}`, '');
   if (unread.length) say(`Not read yet: ${unread.map((i) => `${i.unit} "${i.what}"`).join('; ')}`, '');
+  if (covered.length) say(`Routine, no answer needed: ${covered.map((i) => `${i.unit} "${i.what}"`).join('; ')}`, '');
   if (stale.length) say(`Of an earlier wording, to drop — ${stale.length}:`, ...stale.map(([, a]) => `  ${a.verdict} ${a.unit} — ${a.what}${a.note ? `: ${a.note}` : ''}`));
 }
 
@@ -742,7 +758,8 @@ function plannedScreens(feature, screens) {
 
 function brief(map, name) {
   const { p, lot, pieces } = scope(map, name, 'brief');
-  if (lot) say(lotLine(p, lot), `  ${lot.reason}`, `  One commit per piece, in this order. Its message ends with the line "Piece: ${p.feature}#<piece>". A piece that cannot typecheck alone lands with the one it needs, in one commit naming both.${lot.screens.length ? ' The journey cases come last.' : ''}`, '');
+  const beside = lot ? (lotWaves(p.doc.lots).find((wave) => wave.includes(lot)) ?? []).filter((l) => l !== lot) : [];
+  if (lot) say(lotLine(p, lot), `  ${lot.reason}`, ...(beside.length ? [`  Built at the same time as ${beside.map((l) => l.slug).join(', ')}, in a checkout of its own: it shares no file with ${beside.length > 1 ? 'them' : 'it'} and stands on nothing ${beside.length > 1 ? 'they build' : 'it builds'}.`] : []), `  One commit per piece, in this order. Its message ends with the line "Piece: ${p.feature}#<piece>". A piece that cannot typecheck alone lands with the one it needs, in one commit naming both.${lot.screens.length ? ' The journey cases come last.' : ''}`, '');
   const printed = new Map();
   for (const piece of pieces) say(...pieceText(p, piece, true, !lot, printed), '');
   // The decisions across pieces are told whole: they hold what no site carries (a snapshot to regenerate, a doc made stale).

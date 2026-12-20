@@ -14,7 +14,8 @@ what landed.
 
 **A run delivers every lot that still owes something, one after another**: each is implemented,
 checked, reviewed and committed before the next starts, and the decisions are handed over at the
-end, grouped by lot. It delivers one lot and stops for the reviewer of the plan only when the user
+end, grouped by lot. Lots the delivery marks `parallel` are built at the same time ("Lots built
+at the same time"). It delivers one lot and stops for the reviewer of the plan only when the user
 asks for that explicitly, by naming the lot or by saying so: the next lot then builds on decisions
 and code that were read.
 
@@ -104,6 +105,8 @@ Run `map check <feature>`. It reads the lot's commits against the approved plan.
 lists is a decision, and you settle it now:
 
 - a test under no planned title is tagged and explained, or dropped;
+- a tagged title that stands where a comment planned to change a test is sent back to lose its
+  tag (`task-implement` § "A piece", 2), not explained: the plan already held that change;
 - a deleted test nobody planned, a product file no place names, a place taken off with nothing
   written, a planned test not written: explained, or undone;
 - a reproduction a commit edited, or a helper it rests on: explained by a paragraph that names
@@ -130,6 +133,11 @@ ask for the rest:
 - a test that asserts less than its title;
 - each deleted test against the holder the plan named;
 - what the next lot stands on.
+
+**Add a question of your own only where a doubt of the implementer, or the lot's reason, raises
+it, and say which.** `task-review` already asks the rest at the depth the diff sets. A question
+is reading the reviewer does whatever it finds: a list of them makes the review of a lot a
+survey of the code around it.
 
 It sets its own depth and returns its findings, each a **defect**, a **gap** (a behaviour nobody
 holds), a **change of the plan**, or **quality**, classed `EVIDENT-FIX` or
@@ -167,8 +175,9 @@ The plan is the only record of a decision. No callout, no list in a report.
 
 - **`Changed:`** for whatever changes a line of the plan: a deviation you accept, a fix that
   moves a clause, a test beyond the plan. One paragraph an edit, in the piece's section, in words
-  the reviewer can read without the code. Explain the approved plan, the proposed change and why,
-  following `workflow-formats.md` § "`plan.md`". Use `affects #piece:place` or
+  the reviewer can read without the code, days after they read the plan. Recall the situation, then
+  explain the approved plan, the proposed change and why, in the order
+  `workflow-formats.md` § "`plan.md`" gives. Use `affects #piece:place` or
   `affects #piece "unique fragment"` to show the concrete annotations alongside the explanation,
   including work in another piece. Update the annotation itself when its behavior changes.
   If a piece extracts responsibilities from an approved piece that remains, declare
@@ -188,6 +197,13 @@ The plan is the only record of a decision. No callout, no list in a report.
   prints it. A choice nobody builds on is no note: it is the code's, and its commit's.
   **What a reviewer says to later work is a note too, never a lead**: a lot the plan does not
   hold yet, a bug still to plan. Whoever plans next reads the plan, not the gates file.
+- **`Changed (routine):`** for an edit that moves nothing the product does and nothing a piece
+  promises (`specs/workflow-formats.md` § "`plan.md`"): the reviewer of the plan may then approve
+  without reading it. **You never mark one alone.** Write every paragraph first, then send them to
+  the lot's reviewer, resumed, and have it say for each, from the diff, routine or to review, and of
+  those to review whether the paragraph says what was planned, what changed and why to someone who
+  has only it to read
+  (`task-review` § "Confirming a routine edit"). One it does not confirm opens `Changed:`.
 - Nothing for an evident fix, a review depth, a passing check, or a regression the lot made and
   repaired.
 
@@ -214,6 +230,34 @@ reviewer goes straight to the code.
 delivery page. Read the answers with `map feedback <feature>`; act on what is not approved. The
 approval that follows is theirs, as for any plan edit, and covers the commits made before it.
 You never run it on your own judgement.
+
+## Lots built at the same time
+
+`map plan <feature>` says which lots form a group ("built at the same time, a checkout each").
+The planner marked them and the reviewer approved it: you build what the delivery says, and
+never group lots it does not.
+
+1. **A checkout each.** The first lot of the group stays where the run is. Each other gets a
+   checkout of its own, on a branch cut from the run's head once the lot before the group is
+   committed (`repository.md` § "Lots" says how, and what such a checkout cannot run). A lot
+   that turns out to need what its checkout cannot run is built in its turn, after the group.
+2. **Each lot goes through steps 1 to 5 in its checkout**, with its own implementer and its own
+   reviewer, spawned together and followed as their reports come. Every brief names the lot's
+   checkout as the only place the agent reads, runs and commits in. The lot check runs there,
+   and the `Changed:` paragraphs it asks for are written there, in the lot's own pieces. The
+   lot's gate is not run there: it runs once, on what the group comes to.
+3. **Bring the group together** once every lot of it is reviewed or parked: merge each branch
+   into the run's branch with a merge commit, in the delivery's order (`git merge --no-ff`).
+   The commits keep their hashes, so the paragraphs that name them stay true. A conflict means
+   two lots changed a file no place names: the reviewer of the lot merged second resolves it in
+   the merge commit, as a ripple, or says it is a decision, and you then abort that merge and
+   park the lot with its branch. Never rebase or cherry-pick a lot's commits.
+4. **Then, once for the group**: `map check <feature>`, the lot's gate, and step 6 for each
+   lot, in the run's checkout. The gates file is written here and only here. A red gate goes to
+   the implementer of the lot whose files fail, resumed in the run's checkout.
+5. **A parked lot keeps its branch and its checkout**, named under "Parked". The checkout of a
+   merged lot is removed once it is clean, and its branch deleted, by the commands that refuse
+   when it is not (`repository.md` § "Lots").
 
 ## A lot that will not land
 

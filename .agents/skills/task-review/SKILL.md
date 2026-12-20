@@ -24,6 +24,10 @@ as markup can be cut off on screen.
    `Piece: <feature>#<slug>` line of the lot's pieces; your brief gives the range. Read the
    statistics of the range, then each commit: a piece's commit should hold that piece. Form your
    own reading before anyone's account of the change.
+   **Read in one step what you already know you will read**: the commits of the range, then the
+   consumers and the rules once you have listed them, as several calls in one message or one
+   command that prints each. Each step reads again everything read so far, and a review is
+   mostly reading: one read at a time is for a read whose target the one before it gives.
    A commit that says `Review: in person` changed things beyond the plan that no `Changed:`
    explains: check that each is the mechanical ripple its refactoring announces. Anything else
    is a finding.
@@ -142,6 +146,21 @@ as markup can be cut off on screen.
    files staged by name, verified as `repository.md` says a
    reviewer's fix is. A fix that makes a line of the docs or of the lot's changelog entry false
    corrects that line in the same commit. Report tersely what you committed.
+
+## Confirming a routine edit
+
+The supervisor sends you the `Changed:` paragraphs the lot led to, and you say of each **routine**
+or **to review**, with the line of the diff that shows it. A routine one may be approved unread, so
+you answer from the diff and never from the paragraph's words. It is to review when a commit behind
+it changes what the product does, logs or stores, in what order, or adds state or complexity; when
+it changes what a piece states, or takes back a decision of the reviewer of the plan; when a test
+that went or was rewritten held a behaviour no test holds now, or asserts less than it did; or when
+the paragraph leaves out or misstates something of the diff, a commit it does not name included. In
+doubt, it is to review.
+
+For each one to review, say also what a reader back the next day would miss: the situation it is
+about, what was planned, what happened instead, or why the change. You know the diff, so name each
+term the paragraph uses and does not explain (`specs/workflow-formats.md` § "`plan.md`").
 
 ## The global review
 

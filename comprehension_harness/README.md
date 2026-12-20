@@ -87,6 +87,8 @@ at the actual operation, and write the test under `@titled` instead of `@planned
 against that order. Setup and teardown do not satisfy it. The render check also rejects a written
 reference that still names a planned step or has no matching recorded sequence. Planned declarations
 are always inert, even with a collector installed; promoted steps retain their stable identities.
+Once the run follows the declared order, the narrative's page and `map narrative` say so in one line.
+They list the order again where the run leaves it, or where a plan changes it.
 
 ## Planning a change of a narrative that runs
 
@@ -116,13 +118,20 @@ def test_a_server_is_reused(self):
 `steps` stays what the run crosses, and the collector holds the run to it. `planned` is read from the
 source alone. A step it adds has its `narrate.planned` declaration, a step it leaves out its
 `narrate.planned.remove`, and each such declaration links at least one place or piece: that link puts
-the change on a feature's plan. The check rejects an order the declarations do not account for, and a
-planned order that changes nothing.
+the change on a feature's plan. A step that only moves in the order is declared as a restated one is,
+under its ID at its new place, so that the move has its link. The check rejects an order the
+declarations do not account for, and a planned order that changes nothing.
 
-The plan page draws each narrative a plan changes on top, as its steps once the plan is built: new,
-reworded, moved or removed, unchanged steps away from a change folded. Each change carries the chip of
-its place or piece, and the place's line on its piece's card carries the chip of the step. A place no
-step is linked to carries none. The approval holds the sequence as it does a new narrative's.
+The plan page draws each changed step (new, reworded, moved or removed) on the card of the piece that makes
+the change, right under the line of its place. The card then lists the changed steps in their order, between
+the steps on either side: there a step drawn under its place is a line that points to it, and one linked to
+the whole piece is told. A step is drawn once, under the first of its places and on the first of its pieces'
+cards, and the others point there. The card links the narrative's own page, in a new tab,
+which draws the whole sequence, unchanged steps away from a change folded. Only a narrative the plan adds
+is drawn on top. Each change carries the chip of its place or piece, and a place carries the chip of a step it
+changes that is drawn elsewhere. A place no step is linked to carries none. The approval holds the sequence as it does a new
+narrative's, and the narrative as it ran then. The delivery page draws a narrative only where it is told
+otherwise than approved: its steps are compared by their sentences, not by their order.
 
 Built, each `narrate.planned` becomes the `narrate(…, step=…)` call it names, a removed step's `narrate`
 call goes with its mark, and `steps` takes the planned order as `planned` is taken off.

@@ -25,6 +25,11 @@ it, and that is most of what a lot costs:
   mockup again for what the brief holds.
 - Open a file when its piece starts. A long file, a test file above all, is read by the range
   around the line the brief gives; whole only when the piece rewrites it.
+- **What a piece needs is opened in one step.** The brief names its places, their callers and
+  its tests: send those reads together, as several calls in one message or one command that
+  prints each range. A read sent alone while the next is already known is a step more, and each
+  step reads again everything read so far: late in a lot, that is most of what the step costs.
+  One read at a time is for a read whose target the one before it gives.
 - Which tests cross a place: `map reach <feature>/<lot>`. A wording gone stale across the
   repository: search for the files that hold it first, then the lines in those that matter.
 - The tools' source is not where the method is learnt. What a title, a tag, a journey case or a
@@ -63,6 +68,10 @@ to do differently goes in your report.
 2. **Each planned test becomes a test under the same title**, tag and `[rule]` kept. An existing
    case extended takes the planned title. A test under an `@planned.remove` comment is deleted,
    one under an `@planned` comment changed as the comment says.
+   **A test a comment planned to change takes no tag**: it keeps its title, or takes the words
+   the comment gives it, bare. The tag marks a test the plan adds. The check counts a tagged
+   title the plan did not hold as a test added, which then asks the reviewer of the plan for an
+   answer the plan already gave.
    **An existing test whose title the piece makes false**, and that no comment plans, is retitled
    to what it now holds, under the piece's tag, and listed in your deviations with both titles:
    the check reads a new title as a test added and the old one as a test deleted.

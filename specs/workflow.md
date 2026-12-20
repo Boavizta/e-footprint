@@ -14,8 +14,8 @@ stage is for, who approves what, and what never happens without a person.
   per step, and a test crosses the steps in order. Its page is rendered from the run, so it cannot drift.
 - A feature's plan is its **pieces**, each tagged at the places it changes: a `planned` call
   where a change lands, a test title with no body, a comment where no line runs. The plan page
-  draws the narratives the plan changes, each as its steps once the plan is built, then a card a
-  piece. **A change of a narrative is declared, never inferred from where a place runs**: a step
+  draws the narratives the plan adds, then a card a piece, which holds the steps the piece changes
+  in the narratives that run. **A change of a narrative is declared, never inferred from where a place runs**: a step
   that is new, restated or removed is linked to the place or the piece that makes it, and a place
   no step is linked to changes no narrative's telling. A piece's card says which narrative's
   reference case crosses its places and near which step: where to read today's flow, and no more.
@@ -194,7 +194,8 @@ How a plan is reviewed:
 Prepares the delivery, in a fresh session. It cuts the pieces into **lots** (what one implementer
 delivers and one reviewer reads, a commit a piece), each of which compiles and stays green alone.
 It chooses implementation order in the delivery's lots and pieces; the piece sections retain
-their authored review order.
+their authored review order. It marks `parallel` a lot that waits for nothing the lot above it
+builds: the supervisor builds such lots at the same time.
 It plans the additional unit coverage of each lot: the titles to write, and the existing tests
 that change or go, each removal naming what holds the behaviour instead. Rule owners are already
 chosen during planning. Where grounding the plan shows a gap it edits the plan in place, each
@@ -207,8 +208,9 @@ session, and approves again.
 
 ## 4. Implement and review — `feature-implement`
 
-A supervisor delivers the lots one after another, in one run. It stops after one lot, for the
-reviewer, only when the user asks for that. For each lot:
+A supervisor delivers the lots one after another, in one run, and those the delivery marks
+`parallel` at the same time, a checkout each, merged back before the next lot starts. It stops
+after one lot, for the reviewer, only when the user asks for that. For each lot:
 
 1. An implementer builds the lot (`task-implement`): each planned place becomes code, with a
    `built` call left where it stood, each planned test a test under its title, a commit a piece
@@ -219,7 +221,8 @@ reviewer, only when the user asks for that. For each lot:
    is asked for what no tool holds: whether the code at each place does what its clause says.
    The supervisor triages its findings and the reviewer applies the approved fixes.
 4. **A decision is written into the plan and nowhere else**: a `Changed:` for what changes a line
-   of it, a `Note:` for a choice the next lot stands on. No callout, no judgement file, no list
+   of it (`Changed (routine):` when the lot's reviewer confirms that nothing the product does
+   moved), a `Note:` for a choice the next lot stands on. No callout, no judgement file, no list
    of routine fixes.
 5. The reviewer of the plan answers the decisions first, then reads the code, both on the
    delivery page, which lists each built piece with its places and its commits; the commits of a

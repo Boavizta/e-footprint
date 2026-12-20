@@ -207,7 +207,7 @@ export interface Neighbour {
  *  timer, a handler set as a property. Read from the source, as a neighbour is: where a function is handed on at
  *  several places, no run says which of them led to a crossing. */
 export interface Handing {
-  /** The function's name; null for an inline callback, which is handed on where it is written. */
+  /** The function's name; null for an inline callback that has none. An inline callback is handed on where it is written. */
   fn: string | null;
   /** How, in the stack's words, to read after the name: "handed to document.addEventListener('visibilitychange')",
    *  "handed as onClick to <button>", "set as beforeLoad in createRoute". */
@@ -217,8 +217,9 @@ export interface Handing {
   line: number;
   /** The named function that hands it on; none at the top level of a file. */
   by?: Neighbour;
-  /** The functions that refer to that one: where the handing is set up from. */
-  from: Neighbour[];
+  /** The functions that refer to that one, where the handing is set up from, each with the lines it does so at,
+   *  where the stack can tell them. */
+  from: Array<Neighbour & { uses?: number[] }>;
 }
 
 /** The nearest named function a site sits in, and the code next to it. Candidates, not what a run observed. */
@@ -271,6 +272,15 @@ export interface SourceReader {
    *  called, and none where the place comes after a suspension of a named function (an `await`): it was then
    *  resumed, and who called it first no frame says. A stack that gives none has no entry told. */
   handed?(at: Location): Handing[];
+  /** Optional, beside `handed`. Whether it says nothing of a place for that last reason: the function that runs
+   *  there is one other code can name, and it waited before the place. The tools then look for what started it in
+   *  the run. */
+  resumed?(at: Location): boolean;
+  /** Optional, beside `handed`. Whether code of the source calls the function that runs at a place: by its name,
+   *  or by rendering it. A trace that ends at a function nothing calls cannot have been cut under a caller of it, so
+   *  its entry can be told at the head of a longer chain. A stack that gives none has an entry told only for a
+   *  function that stood alone. */
+  called?(at: Location): boolean;
   /** Optional. The named functions of `file`, each with the line its name is on and its last line; none for a
    *  file the stack does not read. What a place of a plan is once it is code, and what a change is in: a stack
    *  that gives none has its places and its changes read by their file. With `text`, the functions of that
@@ -309,7 +319,7 @@ export interface SourceFileIndex {
     fn: string;
     sentence: string | null;
     hasWatch?: boolean;
-    planned?: { feature: string; slug: string; change: PlannedChange; signature: string | null; expect?: string; distinct?: string[] };
+    planned?: { feature: string; slug: string; place?: string; change: PlannedChange; signature: string | null; expect?: string; distinct?: string[] };
   }>;
   /** Every named function, with the line its name is on and its last line. A site, a local or a use belongs to
    *  the functions whose lines hold it, the innermost first. */

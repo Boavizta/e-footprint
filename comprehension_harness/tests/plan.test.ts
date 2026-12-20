@@ -15,8 +15,8 @@ import {
   commitBlocks, commitsNamed,
   ARRIVAL_BUDGET, BUDGET, SENTENCE_BUDGET, overArrivalBudget, overSentenceBudget,
   assemblePlans, findings, parseTag, parseTodoTitle, replaceSlugRefs, rulesOf, slugRefs, todosByTier, siteLineOf,
-  lotLeft, planDocOf, reviewItems, glanceItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, markOfComment, scanBuiltComments, stripFile, chainsToFreeze, fixedChains, changedAway,
-  type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
+  lotLeft, planDocOf, reviewItems, glanceItems, writeAcceptedAnswers, snapshotOf, approvalRefusal, builtLandings, idsToKeep, landingsToFreeze, markOf, markOfComment, scanBuiltComments, stripFile, chainsToFreeze, fixedChains, changedAway, isOpenItem, opensAChange,
+  type FeatureDocs, type FrozenLanding, type FunctionLines, type Hunk, type Plan, type PlanFeedback, type PieceCommit, type PlanBaseline, type PlanInput, type PlanSite, type PlanTodo, type StaticSite,
 } from '../plan';
 import * as plan from '../plan';
 import { LAYOUT } from './layout';
@@ -961,8 +961,8 @@ describe('the delivery', () => {
   it('reads each lot: its slug, its difficulty, its pieces in order, its screens, its reason — a #slug in the reason is a mention', () => {
     const doc = planDocOf(parseIntent(lots('- **the-reader** (hard) #cut @review-band — The reader first.\n- **the-card** #save, on what #cut left.'), 'plan.md'), 'plan.md');
     expect(doc.lots.map(({ line: _line, ...lot }) => lot)).toEqual([
-      { slug: 'the-reader', difficulty: 'hard', pieces: ['cut'], screens: ['review-band'], reason: 'The reader first.' },
-      { slug: 'the-card', difficulty: 'standard', pieces: ['save'], screens: [], reason: 'on what #cut left.' },
+      { slug: 'the-reader', difficulty: 'hard', parallel: false, pieces: ['cut'], screens: ['review-band'], reason: 'The reader first.' },
+      { slug: 'the-card', difficulty: 'standard', parallel: false, pieces: ['save'], screens: [], reason: 'on what #cut left.' },
     ]);
     // The section is the delivery's, not a decision across pieces.
     expect(doc.sections.map((s) => s.title)).toEqual(['#cut', '#save']);
@@ -974,6 +974,8 @@ describe('the delivery', () => {
     ['- **a** #cut', /names what it delivers, then says why/],
     ['- **a** the reader first', /names what it delivers, then says why/],
     ['- **a** #cut — why\n- **a** #save — why', /two lots are named "a"/],
+    ['- **a** (parallel) #cut — why', /lot "a" is the first, and "parallel" says a lot may be built beside the one above it/],
+    ['- **a** #cut — why\n- **b** (parallel, hard) #save — why', /names what it delivers, then says why/],
   ])('refuses a section that is not a list of lots: %s', (items, error) => {
     expect(() => planDocOf(parseIntent(lots(items), 'plan.md'), 'plan.md')).toThrow(error);
   });
@@ -987,6 +989,26 @@ describe('the delivery', () => {
       'planned: piece #cut is in 2 lots, and it is delivered once — "a", "b"',
       'planned: the journey cases of @review-band is in no lot of "## Delivery" (specs/features/demo/plan.md)',
     ]);
+  });
+
+  it('reads a lot marked parallel into the group of the lot above it, and keeps the mark in the approved line', () => {
+    const md = lots('- **a** #cut — first\n- **b** (parallel) #save — beside it\n- **c** (hard, parallel) #ship — beside both\n- **d** #tidy — after the three');
+    const doc = planDocOf(parseIntent(md.replace('## Delivery', '## #ship\n\nShips.\n\n## #tidy\n\nTidies.\n\n## Delivery'), 'plan.md'), 'plan.md');
+    expect(doc.lots.map((l) => [l.slug, l.difficulty, l.parallel])).toEqual([['a', 'standard', false], ['b', 'standard', true], ['c', 'hard', true], ['d', 'standard', false]]);
+    expect(plan.lotWaves(doc.lots).map((wave) => wave.map((l) => l.slug))).toEqual([['a', 'b', 'c'], ['d']]);
+    expect(doc.lots.map(plan.lotMarks)).toEqual(['', ' (parallel)', ' (hard, parallel)', '']);
+    const [assembled] = assemble({ ...input, docs: docs(lots('- **a** #cut — first\n- **b** (parallel) #save — beside it'), null) });
+    expect(approvalOf(assembled).units.find((u) => u.kind === 'delivery')!.facets.lots).toEqual(['a #cut — first', 'b (parallel) #save — beside it']);
+  });
+
+  it('holds the lots built at the same time to no file in common', () => {
+    const check = (sites: typeof input.sites) => findings(assemble({ ...input, sites, docs: docs(lots('- **a** #cut — first\n- **b** (parallel) #save — beside it'), null) })[0]).failures;
+    expect(check(input.sites)).toEqual([]);
+    expect(check([...input.sites, site('save', 'src/reader.ts', 9)])).toEqual([
+      'planned: specs/features/demo/plan.md:14 lot "b" is parallel with "a", and both change src/reader.ts — lots built at the same time share no file: one of them waits for the other, or the place moves',
+    ]);
+    // In turn, the same two lots may change one file: the second is built on what the first left.
+    expect(findings(assemble({ ...input, sites: [...input.sites, site('save', 'src/reader.ts', 9)], docs: docs(lots('- **a** #cut — first\n- **b** #save — then'), null) })[0]).failures).toEqual([]);
   });
 
   it('says what a lot still owes, and nothing once its pieces are written', () => {
@@ -1098,6 +1120,48 @@ describe('the approved plan', () => {
     expect(now({ sites: [], narratives: [{ title: 'The band', tags: [], steps: [] }] }).delta!.map((d) => d.kind)).toEqual(['piece', 'story']);
   });
 
+  describe('a narrative the plan changes', () => {
+    const planned = (steps: string[], pieces: string[][] = []) => [{ feature: 'demo', title: 'The band', steps, pieces }];
+    const runs = (...steps: string[]) => [{ title: 'The band', tags: [], steps }];
+    const approved = approvedAs({ ...base, sites: [crossedSite], narrativePlans: planned(['band:decide — decides by stamp.', 'removed band:sort', 'band:cut — cuts.']), narratives: runs('decideDue — decides.', 'sortDue — sorts.', 'latestPriors — cuts.') }, MD);
+    const told = (input: Partial<PlanInput>) => now(input, MD, approved).delta!.map((d) => [d.name, d.state, d.story, d.facets[0].added, d.facets[0].removed]);
+
+    it('is as approved once built in the approved words, whatever its labels, and while it is half built', () => {
+      expect(told({ narratives: runs('decideDue#1 — decides by stamp.', 'latestPriors#2 — cuts.') })).toEqual([]);
+      const rest = planned(['band:decide — decides by stamp.', 'removed band:sort', 'band:cut — cuts.']);
+      expect(told({ narratives: runs('decideDue — decides by stamp.', 'sortDue — sorts.', 'latestPriors — cuts.'), narrativePlans: rest })).toEqual([]);
+      expect(told({ narratives: runs('decideDue — decides.', 'latestPriors — cuts.'), narrativePlans: rest })).toEqual([]);
+    });
+
+    it('lists only the steps built in other words, kept though the plan removes them, or lost', () => {
+      const none = { planned: false, pieces: [] };
+      expect(told({ narratives: runs('decideDue — decides by date.', 'latestPriors — cuts.') })).toEqual([['The band', 'changed', none, ['decideDue — decides by date.'], ['band:decide — decides by stamp.']]]);
+      expect(told({ narratives: runs('decideDue — decides by stamp.', 'sortDue — sorts.', 'latestPriors — cuts.') })).toEqual([['The band', 'changed', none, ['sortDue — sorts.'], []]]);
+      // While the rest is still planned too: a step neither the plan nor the approval takes away is missing.
+      expect(told({ narratives: runs('decideDue — decides.'), narrativePlans: planned(['band:decide — decides by stamp.', 'removed band:sort', 'band:cut — cuts.']) })).toEqual([['The band', 'changed', none, [], ['latestPriors — cuts.']]]);
+      expect(told({ narratives: [] })).toEqual([['The band', 'gone', none, [], ['band:decide — decides by stamp.', 'band:cut — cuts.']]]);
+    });
+
+    it('names the piece whose built place stands in the step that differs', () => {
+      const delivery = `${MD}\n## Delivery\n\n- **a** #cut — why\n`;
+      const place = { file: 'src/reader.ts', fn: 'fn' };
+      const baseline = approvedAs({ ...base, sites: [crossedSite], narrativePlans: planned(['band:decide — decides by stamp.']) }, delivery);
+      const built = now({ sites: [], narratives: [{ title: 'The band', tags: [], steps: ['fn — decides by date.'], stepPlaces: [place] }] }, delivery, baseline);
+      expect(built.delta!.find((d) => d.kind === 'story')!.story).toEqual({ planned: false, pieces: ['cut'] });
+    });
+
+    it('lists what is still to build and reads otherwise than approved, with the pieces its steps link', () => {
+      const today = runs('decideDue — decides.', 'sortDue — sorts.', 'latestPriors — cuts.');
+      expect(told({ narratives: today, narrativePlans: planned(['band:decide — decides by day.', 'removed band:sort', 'band:cut — cuts.'], [['cut'], ['save'], []]) }))
+        .toEqual([['Intended narrative — The band', 'changed', { planned: true, pieces: ['cut'] }, ['band:decide — decides by day.'], ['band:decide — decides by stamp.']]]);
+      // A narrative told since the approval differs from nothing it holds: only its planned sequence is listed.
+      const other = { feature: 'demo', title: 'The card', steps: ['card:today — sends.', 'card:next — sends twice.'], pieces: [[], ['cut']] };
+      const crossing = [{ ...crossedSite, crossedBy: [...crossedSite.crossedBy, crossed('The card', 1)] }];
+      expect(told({ sites: crossing, narratives: [...today, { title: 'The card', tags: [], steps: ['send — sends.'] }], narrativePlans: [...planned(['band:decide — decides by stamp.', 'removed band:sort', 'band:cut — cuts.']), other] }))
+        .toEqual([['Intended narrative — The card', 'new', { planned: true, pieces: ['cut'] }, ['card:next — sends twice.'], []]]);
+    });
+  });
+
   it('lists a question a later stage raises, which asks for no "Changed:" beside it', () => {
     const plan = now({}, MD.replace('On stamps, before the read.\n', 'On stamps, before the read.\n\nTo confirm: **Is the cut made twice?** Once would settle a tie by id.\n'));
     expect(plan.delta).toMatchObject([{ kind: 'piece', name: '#cut', state: 'changed', reason: 'none', facets: [{ facet: 'question', added: ['Is the cut made twice? Once would settle a tie by id.'], removed: [] }] }]);
@@ -1109,20 +1173,19 @@ describe('the approved plan', () => {
     expect(findings(now({}, says(MD, 'nothing did.'), null)).failures).toEqual(['planned: specs/features/demo/plan.md:9 #cut says "Changed:" and the plan was never approved — there is nothing to have changed from']);
   });
 
-  it.each([40, 80, 81])('checks an explanation of %i words against the 80-word Changed limit, excluding its claims', (count) => {
+  it.each([['', 150, 150], ['', 151, 150], [' (routine)', 80, 80], [' (routine)', 81, 80]])('checks an explanation under "Changed%s:" of %i words against its limit of %i, excluding its claims', (mark, count, limit) => {
     const opening = '**The clause changes.**';
     const explanation = `${opening} ${Array(count - 3).fill('context').join(' ')}`;
-    const md = MD.replace('The reader cuts.', 'The reader trims.');
-    const plan = now({}, says(md, `${explanation} → statement "The reader trims."`, ''));
-    expect(findings(plan).failures).toEqual(count <= 80 ? [] : [
-      'planned: specs/features/demo/plan.md:9 #cut says what moved and why in 81 words, and the budget is 80 — one edit a paragraph: a second edit is a second "Changed:"',
+    const plan = now({ todos: [todo('cut', 'tests/narratives/x.test.ts', 9, null, 'narrative')] }, says(MD, `${explanation} → test "is tested"`, '').replace('Changed:', `Changed${mark}:`));
+    expect(findings(plan).failures).toEqual(count <= limit ? [] : [
+      `planned: specs/features/demo/plan.md:9 #cut says what moved and why in ${count} words, and the budget is ${limit} — one edit a paragraph: a second edit is a second "Changed:"`,
     ]);
   });
 
   it('reads what moved off the bold opening, and fails a reason that says no what', () => {
     const reworded = { sites: [{ ...crossedSite, sentence: 'reworded.' }] };
     expect(now(reworded, says(MD, 'No site named it.', '**The clause names `latestPriors`.** ')).doc!.sections[0].changed).toEqual([
-      { what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], affects: [], splitFrom: null, line: 9 },
+      { routine: false, what: 'The clause names `latestPriors`', why: 'No site named it.', text: '**The clause names `latestPriors`.** No site named it.', claims: [], commits: [], affects: [], splitFrom: null, line: 9 },
     ]);
     expect(findings(now(reworded, says(MD, 'no site named it.', ''))).failures).toEqual([
       'planned: specs/features/demo/plan.md:9 #cut gives a reason and does not say what moved — "Changed: **what moved.** why", one edit a paragraph, so the reviewer knows which change the reason speaks of',
@@ -1522,6 +1585,77 @@ describe('a plan being implemented', () => {
     expect(findings(plan).failures).toEqual([]);
   });
 
+  describe('a routine edit, which the approval covers without an answer of its own', () => {
+    const file = (name: string) => ({ file: name, added: 1, removed: 0, line: 1 });
+    const edit = (paragraph: string, md = MD) => md.replace('The reader cuts.\n', `The reader cuts.\n\n${paragraph}\n`);
+    const added = [...planned.todos, { ...todo('cut', 'tests/x.test.ts', 12), title: 'cut twice is tested' }];
+    const refusals = (plan: Plan) => plan.delta!.flatMap((d) => d.edits.flatMap((e) => e.notRoutine));
+
+    it('is an item that waits for no answer, and keeps the plan from being approved once refused', () => {
+      const read = (mark: string) => now({ todos: added }, [], edit(`Changed${mark}: **A test is added.** No title held it. → test "twice"`));
+      const [routine] = reviewItems(read(' (routine)'));
+      const [plain] = reviewItems(read(''));
+      expect(findings(read(' (routine)')).failures).toEqual([]);
+      expect([routine.routine, plain.routine]).toEqual([true, undefined]);
+      // The mark is no part of the key: an answer given before it still stands.
+      expect(routine.key).toBe(plain.key);
+      const answered = (verdict: 'approved' | 'refused') => ({ [plain.key]: { verdict, note: '', unit: '#cut', what: '', at: '' } }) satisfies PlanFeedback;
+      expect([{}, answered('approved'), answered('refused')].map((f) => [isOpenItem(routine, f), isOpenItem(plain, f)])).toEqual([[false, true], [false, false], [true, true]]);
+    });
+
+    it('is refused where it rewords what a piece states, or changes planned work of the product', () => {
+      const stated = now({}, [], edit('Changed (routine): **The reader trims.** Shorter.').replace('The reader cuts.', 'The reader trims.'));
+      expect(refusals(stated)).toEqual(['it holds the line "− statement: The reader cuts."', 'it holds the line "+ statement: The reader trims."']);
+      expect(findings(stated).failures).toEqual([expect.stringContaining('says "Changed (routine):", and it holds the line')]);
+      // It is then an item to answer, as any other.
+      expect(reviewItems(stated)[0].routine).toBeUndefined();
+      const reworded = now({ sites: [{ ...cut, sentence: 'cuts less.' }, save] }, [], edit('Changed (routine): **The cut is smaller.** Enough. → affects #cut:at-151'));
+      expect(refusals(reworded)).toContain('it changes the planned work #cut:at-151');
+    });
+
+    it('is refused where a commit it names fixes the product after its piece was built, and not for the commit that built it', () => {
+      const commits = [commit('1111111122', ['cut'], { files: [file('src/reader.ts')] }), commit('2222222233', ['cut'], { files: [file('src/reader.ts')] }), commit('3333333344', ['cut'], { files: [file('tests/x.test.ts')] })];
+      const naming = (hash: string) => refusals(now({ ...built, todos: [...written, { ...added[1], written: true }] }, commits, edit(`Changed (routine): **A test is added.** No title held it. → test "twice"; commit ${hash}`)));
+      expect(naming('1111111')).toEqual([]);
+      expect(naming('2222222')).toEqual(["its commit 22222222 changes the product's code after the piece was built"]);
+      expect(naming('3333333')).toEqual([]);
+    });
+
+    it('fails a mark it does not know, rather than read the paragraph as prose', () => {
+      expect(() => now({}, [], edit('Changed (minor): **A test is added.** No title held it.'))).toThrow(/plan\.md:7 — a paragraph that says what moved opens "Changed:"/);
+      expect(['Changed: **a**', 'Changed (routine): **a**', 'Changed (minor): **a**', 'Unchanged.'].map(opensAChange)).toEqual([true, true, false, false]);
+    });
+  });
+
+  it('asks nothing for a test rewritten as its comment planned, under the tag of its piece', () => {
+    const rewrittenTest = { ...todo('cut', 'tests/x.test.ts', 12), title: 'cut reads null', written: true };
+    const commits = (rewritten: string[]) => [commit('1111111122', ['cut'], { rewritten })];
+    const both = { ...built, todos: [...written, rewrittenTest] };
+    expect(now(both, commits(['tests/x.test.ts — cut reads null'])).delta).toEqual([]);
+    expect(now(both, commits([])).delta).toMatchObject([{ name: '#cut', reason: 'needed' }]);
+    // An edit of the piece may name it, and needs not: the line then reads as a test, under the key it had.
+    const md = MD.replace('The reader cuts.\n', 'The reader cuts.\n\nChanged: **The case reads null.** It read zero. → test "reads null"\n\nChanged: **One more.** No title held it. → test "one more"\n');
+    const more = { ...both, todos: [...both.todos, { ...todo('cut', 'tests/x.test.ts', 20), title: 'one more', written: true }] };
+    const [named, unsaid] = [now(more, commits(['tests/x.test.ts — cut reads null']), md), now(more, commits([]), md)];
+    expect(named.delta![0].edits[0].unmatched).toEqual([]);
+    expect(named.delta![0].edits[0].lines.map((l) => l.facet)).toEqual(['rewritten']);
+    expect(reviewItems(named).map((i) => i.key)).toEqual(reviewItems(unsaid).map((i) => i.key));
+  });
+
+  it('reads a place that a comment announced, and a call announces now in the same words, as the same planned work', () => {
+    const noted = { ...comment('cut', 'src/worker.js', 7), place: 'echo', text: 'the worker echoes.' };
+    const baseline = { ...BASELINE, ...approvalOf(assemble({ ...planned, statics: [goes, noted], docs: docs(MD, null) })[0]) };
+    const called = (over: Partial<PlanSite> = {}) => assemble({
+      ...planned, sites: [cut, save, { ...site('cut', 'src/worker.js', 9), place: 'echo', fn: 'reply', sentence: 'the worker echoes.', ...over }],
+      docs: (feature) => ({ ...docs(MD, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline }, commits: { list: [], baseKnown: true, history: [] } }),
+    })[0];
+    expect(called().delta).toEqual([]);
+    expect(findings(called()).failures).toEqual([]);
+    const piece = called().pieces.find((x) => x.slug === 'cut')!;
+    expect(piece.built.comments).toEqual([]);
+    expect(called({ sentence: 'the worker stays silent.' }).delta).toMatchObject([{ name: '#cut', reason: 'needed' }]);
+  });
+
   it('reports a generated file once under its first piece when another piece later refreshes it', () => {
     const file = { file: 'src/generated.md', added: 1, removed: 0, line: 1 };
     const plan = now({}, [
@@ -1756,7 +1890,7 @@ describe('a plan being implemented', () => {
       'file src/caller.ts — changed by 11111111', 'test tests/x.test.ts — "old_name reads" taken out by 11111111', 'test tests/x.test.ts — "new_name reads" brought in by 11111111',
     ] }] }]);
     expect(findings(plan).failures).toEqual([]);
-    expect(reviewItems(plan)).toMatchObject([{ unit: '#cut', kind: 'glance', what: 'Commit 11111111 is reviewed in person', why: 'cut lands' }]);
+    expect(reviewItems(plan)).toMatchObject([{ unit: '#cut', kind: 'glance', what: 'The refactoring this piece announced, as built in commit 11111111: glance at its diff', why: 'cut lands' }]);
     // The one "Changed:" of the piece takes none of them: they are answered with the commit's glance.
     const told = read([rename], REFACTORING.replace('The reader cuts.\n', 'The reader cuts twice.\n\nChanged: **Cuts twice.** Once was not enough. → statement cuts\n'));
     expect(told.delta![0].edits.flatMap((e) => e.lines.map((l) => l.facet))).not.toContain('in person');
@@ -2102,6 +2236,17 @@ describe('the tests a commit added and deleted', () => {
     const before = wrap(`it('saves three figures', () => {});`, `// ${TAG} demo#cut the test above, extended: no case is added`, `it.todo('demo#cut: saves four figures');`);
     const after = wrap(`it('demo#cut: saves four figures', () => {});`);
     expect(testChanges('demo', file, before, after)).toMatchObject({ planned: [], deleted: [], untagged: [] });
+  });
+
+  it('tells which tagged tests took the place of those the plan has changed, when their number says it', () => {
+    const marked = (text: string, title: string) => [`// ${TAG} demo#cut ${text}`, `it('${title}', () => {});`];
+    const rewritten = (before: string[], after: string[]) => testChanges('demo', file, wrap(...before), wrap(...after.map((t) => `it('${t}', () => {});`))).rewritten;
+    const two = [...marked('reads null', 'reads zero'), ...marked('rewritten: keeps the seed', 'drops the seed')];
+    expect(rewritten(two, ['demo#cut: reads a null', 'demo#cut: keeps the seed'])).toEqual([`${file} — keeps the seed`, `${file} — reads a null`]);
+    // Three came where two went: the one the comment words is told, and no other.
+    expect(rewritten(two, ['demo#cut: reads a null', 'demo#cut: keeps the seed', 'demo#cut: one more'])).toEqual([`${file} — keeps the seed`]);
+    // A planned title that gets written replaces nothing, and neither does a title under no tag.
+    expect(rewritten([...marked('reads null', 'reads zero'), `it.todo('demo#cut: lists two');`], ['demo#cut: lists two', 'reads null'])).toEqual([]);
   });
 
   it('tells the written tests of the feature a commit edited: their own lines, or a helper they rest on', () => {

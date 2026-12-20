@@ -66,7 +66,8 @@ describe('intended narrative sequences', () => {
     const { index, narratives } = example();
     const [plan] = derivePlans([], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [], journeyTests: [] });
     const html = renderPlanPage(plan, [], narratives, index);
-    expect(html).toContain('Narratives after this plan — 1 narrative');
+    expect(html).toContain('New narratives — 1 narrative');
+    expect(html).not.toContain('data-changed-narrative');
     expect(html).toContain('href="#change-gift-cards%23refund-to-card%3Arefund" title="Linked change place"');
     expect(html).toContain('id="change-gift-cards#refund-to-card:refund"');
     expect(plan.snapshot.units.find((u) => u.name === 'Intended narrative — The customer receives a refund')!.facets.steps).toEqual([
@@ -106,6 +107,25 @@ describe('intended narrative sequences', () => {
     expect(narrativePlanIssues(deriveNarratives([story], index), index).join('\n')).toContain('reference sequence differs');
     story.hits = [];
     expect(narrativePlanIssues(deriveNarratives([story], index), index).join('\n')).toContain('no run');
+  });
+
+  it('says in one line that the run follows its declared order, and draws the order where the run leaves it', () => {
+    const { doc, build } = example();
+    doc.narratives[0].intended!.planned = false;
+    for (const site of doc.files[FILE].sites) if (site.narration) site.narration = { ...site.narration, planned: false, changes: [] };
+    const { index } = build();
+    const story: Story = { file: TEST, test: doc.narratives[0].intended!.test, narrative: { title: doc.narratives[0].title },
+      canonical: true, order: 1, state: 'passed', durationMs: 1,
+      hits: index.namedSteps().map((site) => ({ kind: 'step', step: site.id, sentence: site.sentence!, site, watch: null, stack: [], atMs: 1 })) };
+    const page = () => {
+      const narratives = deriveNarratives([story], index);
+      return renderNarrativePage(narratives[0], [story], narratives, index, { entries: [], byKey: new Map() });
+    };
+    expect(page()).toContain('The reference run follows the order its test declares: ');
+    expect(page()).not.toContain('data-planned-narrative');
+    story.hits.reverse();
+    expect(page()).toContain('Declared reference sequence');
+    expect(page()).not.toContain('The reference run follows');
   });
 
   it('does not shift the identity of existing observed steps when planning a step in their function', () => {
@@ -177,13 +197,21 @@ describe('a plan that changes a narrative that runs', () => {
     expect(narrativePlanIssues(narratives, index)).toEqual([]);
   });
 
-  it('draws the sequence on top of the plan, each change linked both ways with the place or the piece that makes it', () => {
+  it('keeps the changed sequence on the narrative\'s own page, above the run', () => {
+    const { narratives, index, story } = changed().build();
+    const html = renderNarrativePage(narratives[0], [story], narratives, index, { entries: [], byKey: new Map() });
+    expect(html).toContain('Changed by a plan · 1 new, 1 restated, 1 removed, 5 unchanged');
+  });
+
+  it('draws each changed step under its place, one linked to the piece between its neighbours, and nothing on top', () => {
     const { narratives, index, story } = changed().build();
     const [plan] = derivePlans([story], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [], journeyTests: [] });
     const html = renderPlanPage(plan, [story], narratives, index);
-    expect(html).toContain('Narratives after this plan — 1 narrative');
-    expect(html).toContain('Changed by a plan · 1 new, 1 restated, 1 removed, 5 unchanged');
-    expect(html.indexOf('id="narratives"')).toBeLessThan(html.indexOf('id="plan"'));
+    expect(html).not.toContain('id="narratives"');
+    expect(html).not.toContain('Changed by a plan');
+    const card = html.slice(html.indexOf('id="piece-deduct-the-card"')).split('</section>')[0];
+    expect(card).toContain('Changes 3 steps of <a href="../narratives/the-customer-pays-a-basket.html#nstep-pay%3Atax" target="_blank"');
+    for (const id of ['pay:total', 'pay:tax', 'pay:deduct', 'pay:charge', 'pay:receipt']) expect(card).toContain(`data-step="${id}"`);
     expect(html).not.toContain('id="flows"');
     expect(html).not.toContain('Outside the narratives');
     const row = (id: string) => html.slice(html.indexOf(`data-step="${id}"`)).split('</div>')[0];
@@ -194,20 +222,69 @@ describe('a plan that changes a narrative that runs', () => {
     expect(row('pay:charge')).toContain('<span class="mark changed">3 · reworded</span>');
     expect(row('pay:charge')).toContain('<del>The amount <b>is charged</b>.</del><br>The amount due <b>is charged</b>.');
     expect(row('pay:charge')).toContain('href="#piece-deduct-the-card" title="Linked change piece"');
-    // The step next to a change is drawn, and the run of those that stay after it is one row.
+    // The step next to a change is drawn, and those further away are the narrative's own page's.
     expect(row('pay:receipt')).toContain('<span class="mark ">4</span>');
-    expect(html).toContain('… 3 steps unchanged');
     expect(html).not.toContain('data-step="pay:stock"');
-    // The place's line and the piece's header carry the step, and a place no step links carries none.
-    const place = html.slice(html.indexOf('id="change-gift-cards#deduct-the-card:amount-due"')).split('</div>')[0];
-    expect(place).toContain('<a class="slug nstep added" href="#nstep-pay%3Adeduct" title="The customer pays a basket — step new">+ pay:deduct</a>');
-    expect(place).toContain('<a class="slug nstep removed" href="#nstep-pay%3Atax" title="The customer pays a basket — step removed">− pay:tax</a>');
+    // The steps linked to the place stand right under its line, which then needs no chip of them.
+    const [line, ...under] = html.slice(html.indexOf('id="change-gift-cards#deduct-the-card:amount-due"')).split('</div>');
+    expect(line).not.toContain('nstep');
+    expect(under[0]).toMatch(/^<div class="nunder">.*The customer pays a basket ↗.*data-step="pay:tax"/);
+    expect(under[1]).toContain('data-step="pay:deduct"');
+    expect(under[2]).toBe('');
+    // In the order of the narrative, those two are lines that point there, and each step is drawn once.
+    const order = card.slice(card.indexOf('data-changed-narrative'));
+    for (const id of ['pay:tax', 'pay:deduct']) {
+      expect(html.match(new RegExp(`data-step="${id}"`, 'g'))).toHaveLength(1);
+      expect(order).toContain(`shown above, under <a class="slug" href="#nstep-${encodeURIComponent(id)}">:amount-due</a>`);
+    }
+    expect(order).toContain('data-step="pay:charge"');
+    // The piece's header carries the step linked to the whole piece, and a place no step links carries none.
     const header = html.slice(html.indexOf('id="piece-deduct-the-card"')).split('</header>')[0];
     expect(header).toContain('<a class="slug nstep restated" href="#nstep-pay%3Acharge" title="The customer pays a basket — step reworded">~ pay:charge</a>');
     expect(html.slice(html.indexOf('id="change-gift-cards#refund-to-card:refund"')).split('</div>')[0]).not.toContain('nstep');
     expect(plan.snapshot.units.find((u) => u.name === 'Intended narrative — The customer pays a basket')!.facets.steps.slice(0, 4)).toEqual([
       'pay:total — The basket **adds its lines** before `with_tax`.', 'removed pay:tax', 'pay:deduct — The card **pays first**.', 'pay:charge — The amount due **is charged**.',
     ]);
+  });
+
+  it('draws a step two places of a piece change under the first, and the other carries its chip', () => {
+    const { doc, build } = changed();
+    const { sites } = doc.files[FILE];
+    const place = sites.find((s) => s.planned?.place === 'amount-due')!;
+    sites.push({ ...place, line: 60, planned: { ...place.planned!, place: 'the-rest' } });
+    sites.find((s) => s.narration?.id === 'pay:deduct')!.narration!.changes.push('gift-cards#deduct-the-card:the-rest');
+    const { narratives, index, story } = build();
+    const [plan] = derivePlans([story], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [], journeyTests: [] });
+    const html = renderPlanPage(plan, [story], narratives, index);
+    expect(html.match(/data-step="pay:deduct"/g)).toHaveLength(1);
+    const line = (id: string) => html.slice(html.indexOf(`id="change-gift-cards#deduct-the-card:${id}"`)).split('</div>')[0];
+    const chip = 'href="#nstep-pay%3Adeduct"';
+    expect([line('amount-due').includes(chip), line('the-rest').includes(chip)].sort()).toEqual([false, true]);
+  });
+
+  it('draws a step two pieces change on the card of the first, where the other points', () => {
+    const { doc, build } = changed();
+    doc.files[FILE].sites.at(-1)!.narration!.changes.push('gift-cards#refund-to-card:refund');
+    const { narratives, index, story } = build();
+    const [plan] = derivePlans([story], narratives, index, { statics: [], marks: [], todos: [], journeyCases: [], journeyTests: [] });
+    const html = renderPlanPage(plan, [story], narratives, index);
+    const cards = html.split('<section class="piece"').slice(1).map((card) => card.split('</section>')[0]);
+    const [first, second] = cards.filter((card) => card.includes('data-changed-narrative'));
+    expect(html.match(/id="nstep-pay:charge"/g)).toHaveLength(1);
+    expect(first).toContain('id="nstep-pay:charge"');
+    const home = /data-piece="gift-cards#([^"]+)"/.exec(first)![1];
+    expect(second).toContain(`changed by this piece too, and shown under <a class="slug" href="#nstep-pay%3Acharge">#${home}</a>`);
+  });
+
+  it('says a restated step moved, and from where, when the planned order puts it past one that stays', () => {
+    const { doc, build } = changed();
+    doc.narratives[0].intended!.plannedSteps = ['pay:total', 'pay:deduct', 'pay:receipt', 'pay:charge', 'pay:stock', 'pay:mail', 'pay:done'];
+    const { narratives, index, story } = build();
+    expect(narrativePlanIssues(narratives, index)).toEqual([]);
+    const html = renderNarrativePage(narratives[0], [story], narratives, index, { entries: [], byKey: new Map() });
+    const row = html.slice(html.indexOf('data-step="pay:charge"')).split('</div>')[0];
+    expect(row).toContain('<span class="mark changed">4 · moved</span>');
+    expect(row).toContain('<small>from step 3</small>');
   });
 
   it('draws the same sequence on the narrative\'s page, above its recorded run, linked to the plan', () => {
@@ -224,6 +301,9 @@ describe('a plan that changes a narrative that runs', () => {
     ['a link to a piece no site names', (doc: SourceIndexDocument) => { doc.files[FILE].sites.at(-1)!.narration!.changes = ['gift-cards#nope']; }, 'pay:charge links to unknown change piece gift-cards#nope'],
     ['an added step with no declaration', (doc: SourceIndexDocument) => { doc.narratives[0].intended!.plannedSteps!.push('pay:thanks'); }, 'no declaration for intended step pay:thanks'],
     ['declarations left once the order is taken off', (doc: SourceIndexDocument) => { delete doc.narratives[0].intended!.plannedSteps; }, 'written reference still names planned step pay:charge'],
+    ['an order changed among steps no declaration touches', (doc: SourceIndexDocument) => {
+      doc.narratives[0].intended!.plannedSteps = ['pay:total', 'pay:deduct', 'pay:charge', 'pay:stock', 'pay:receipt', 'pay:mail', 'pay:done'];
+    }, 'the planned order reorders pay:stock, pay:receipt, and no planned declaration says which moves'],
     ['a planned order that changes nothing', (doc: SourceIndexDocument) => {
       doc.narratives[0].intended!.plannedSteps = [...doc.narratives[0].intended!.steps];
       for (const file of Object.values(doc.files)) file.sites = file.sites.filter((site) => !site.narration?.planned);

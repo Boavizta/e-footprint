@@ -67,6 +67,24 @@ What does not set it: the consequences of a bug, a sensitive path, the number of
 decide how deep the review goes, which the reviewer sets from the diff. "Not looked at yet" is not
 difficulty: settle the plain questions now, then classify. When in doubt, `standard`.
 
+### Lots built at the same time
+
+A lot marked `parallel` is built at the same time as the lot above it, in a checkout of its own
+(`workflow-formats.md` § "The delivery"). A run then lasts as long as its longest lot, at the
+same spend. Mark one only when both hold:
+
+- **It stands on nothing the lots of its group build**: no function, type, hook or test helper
+  one of them adds or changes, no behaviour one of them makes reachable. Sharing no file is not
+  enough: a lot that calls what another lot adds changes other files and still waits for it.
+  Read the lot's brief against theirs before marking it.
+- **It changes no file they change.** The check fails two lots of a group that name one file.
+  A file no place names (a shared fixture, a barrel file, a generated snapshot) is yours to
+  see: the check cannot.
+
+Its reason says in a clause what it does not wait for. What a second checkout cannot do in this
+project, and so which lot of a group may be marked: `repository.md` § "Lots". When in doubt, no
+mark: a lot built in its turn costs time, a lot built beside one it needed costs the lot.
+
 ## The additional unit coverage of a lot
 
 For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's sites today.
@@ -77,7 +95,11 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
   A lot can add zero tests. If the title leaves the regression unclear, name it in a comment
   above the title.
 - **A clause that states an order, a format or a wording a user sees is in a title too.** A
-  title is what a test holds; a clause alone is held by whoever reads the code.
+  title is what a test holds; a clause alone is held by whoever reads the code. So is a line of
+  the log that something counts or is read by (a soak, a recording, an alert), and what a new
+  function answers at its edges (nothing found, an empty list, the other kind). Ask of each
+  clause which test fails when it is undone: the lot's reviewer will, and an answer found then
+  is a test beyond the plan, written at review and answered by the reviewer of the plan.
 - **Crossing a branch does not assign its assertions.** Extend a narrative case only when the
   assertion helps answer its central question (`workflow.md` § "Narratives and test ownership").
   Otherwise use an ordinary test at the appropriate level. A narrative still asserts the
@@ -119,10 +141,11 @@ any site, a helper called on the line before a site. Search for those.
 No edit of an approved plan is silent: a unit that differs from the approval carries a `Changed:`
 paragraph or the check fails.
 
-- **A `Changed:` is one edit**: the proposed change in bold, then what the approved plan said,
-  what is proposed instead, and why. For a new decision, explain what was previously unspecified.
-  Include the concrete actions and consequences needed to judge it; use up to 80 words, with no
-  minimum (`workflow-formats.md` § "`plan.md`"). Link its concrete work with `affects #piece:place`,
+- **A `Changed:` is one edit**: the proposed change in bold, the situation it is about recalled for a
+  reader who has forgotten part of the plan, then what the approved plan said or left unspecified,
+  what is proposed instead, and why. Include the concrete actions and consequences needed to judge
+  it; use up to 150 words, with no minimum (`workflow-formats.md` § "`plan.md`", which gives the
+  order). Link its concrete work with `affects #piece:place`,
   or `affects #piece "unique fragment"` for an annotation without an id, after the arrow. The page
   supplies approved/proposed descriptions, pieces and lots, including work moved between pieces.
   Update the annotation when behavior changes; keep its reason and non-obvious consequences here.
@@ -144,6 +167,8 @@ paragraph or the check fails.
 - **The stage's own output is no change**: the delivery, the unit titles and the comments on
   unit tests carry no `Changed:`. A narrative case added, a read added to one, a clause reworded
   and a new piece are changes.
+- **Every edit of this stage opens `Changed:`**, never `Changed (routine):`: that mark needs a
+  reviewer who holds a diff, and no lot is built yet.
 - **A question is a `To confirm:`**, not a `Changed:`. Only what is the reviewer's to decide.
 
 ## Handing over

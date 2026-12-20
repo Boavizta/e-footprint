@@ -228,8 +228,8 @@ calls for. Plan rule owners in any appropriate tier here; additional unit covera
 
 ## The review, and the approval
 
-- The reviewer reads the page top down: the points to confirm, the narratives the plan changes,
-  each as its steps once the plan is built, then a card a piece in `plan.md` section order. They ask in this session, and answer each
+- The reviewer reads the page top down: the points to confirm, the narratives the plan adds, then
+  a card a piece in `plan.md` section order, with the steps it changes in the narratives that run. They ask in this session, and answer each
   point to confirm under it on the served page (`npm run comprehension`). Read those answers with
   `map feedback <feature>`; each answer is an edit in place and a commit.
 - A simplification of the underlying code found on the way is made in another session, and the

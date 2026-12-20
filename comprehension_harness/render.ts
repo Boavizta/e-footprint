@@ -122,7 +122,7 @@ import { loadPlanDiff, openSource, strip, titles } from './project-stack';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Declaration, Handing, Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
-import { affectedBehavior, approvalRefusal, assemblePlans, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanJourneyTests, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type JourneyTest, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
+import { affectedBehavior, approvalRefusal, assemblePlans, narrativeOfStory, isOpenItem, isRoutine, opensAChange, REWRITTEN, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, lotWaves, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanJourneyTests, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type JourneyTest, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
 
@@ -210,6 +210,8 @@ export interface IntendedStep {
   today?: SourceSite;
   /** The planned declaration: what an added or a restated step will say and where, the mark of a removed one. */
   planned?: SourceSite;
+  /** A restated step the planned order puts on the other side of a step that stays. */
+  reordered?: true;
 }
 
 /** The places and pieces a declared step's change is linked to. */
@@ -278,15 +280,29 @@ function deriveSteps(story: Story, index: SourceIndex, exclude: { has(id: string
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/** The declared steps its reference run crossed, each at its first crossing. */
+const observedOrder = (n: Narrative): string[] => [...new Set(n.canonical?.hits.filter((h) => h.kind === 'step').map((h) => h.step)
+  .filter((id): id is string => id !== undefined && n.intended!.ids.includes(id)) ?? [])];
+
+/** The reference run crosses the declared steps in their order. */
+export const ranAsDeclared = (n: Narrative): boolean => n.intended !== undefined && JSON.stringify(observedOrder(n)) === JSON.stringify(n.intended.ids);
+
 /** The steps of a declared sequence (`Narrative.intended.steps`), each with the calls that tell it. */
 function intendedSteps(declared: NonNullable<Declaration['intended']>, named: SourceSite[]): IntendedStep[] {
   const today = (id: string) => named.find((s) => s.id === id && !s.narration!.planned);
   const planned = (id: string) => named.find((s) => s.id === id && s.narration!.planned);
+  const after = declared.plannedSteps;
+  // The steps of both orders that changed sides with this one. Two restated steps that swapped, with none that
+  // stays between them, both moved; a restated step that one which moved went past did not.
+  const passed = (id: string) => declared.steps.filter((o) => o !== id && after!.includes(o)
+    && (declared.steps.indexOf(o) < declared.steps.indexOf(id)) !== (after!.indexOf(o) < after!.indexOf(id)));
+  const passedOneThatStays = (id: string) => passed(id).some((o) => !planned(o));
+  const reordered = (id: string) => after !== undefined && declared.steps.includes(id) && after.includes(id)
+    && (passedOneThatStays(id) || passed(id).some((o) => !passedOneThatStays(o)));
   const stated = (id: string): IntendedStep => {
     const [t, p] = [today(id), planned(id)];
-    return t ? (p ? { id, change: 'restated', today: t, planned: p } : { id, change: 'kept', today: t }) : { id, change: 'added', ...(p ? { planned: p } : {}) };
+    return t ? (p ? { id, change: 'restated', today: t, planned: p, ...(reordered(id) ? { reordered: true } : {}) } : { id, change: 'kept', today: t }) : { id, change: 'added', ...(p ? { planned: p } : {}) };
   };
-  const after = declared.plannedSteps;
   if (!after) return declared.steps.map(stated);
   const out: IntendedStep[] = [];
   const removed = (id: string) => { const [t, p] = [today(id), planned(id)]; out.push({ id, change: 'removed', ...(t ? { today: t } : {}), ...(p ? { planned: p } : {}) }); };
@@ -413,7 +429,7 @@ export function sharedSteps(narratives: Narrative[], index: SourceIndex): Array<
 /**
  * What is wrong with the declared sequences and the steps declared for them. Source links describe intent; only
  * a written reference run can establish the sequence. `pieces` are the pieces a comment or a test title alone
- * names, beside those the `planned` and `built` calls name: a step may link one.
+ * names, and the places a comment names, beside those of the `planned` and `built` calls: a step may link one.
  */
 export function narrativePlanIssues(narratives: Narrative[], index: SourceIndex, pieces: ReadonlySet<string> = new Set()): string[] {
   const issues: string[] = [];
@@ -441,9 +457,7 @@ export function narrativePlanIssues(narratives: Narrative[], index: SourceIndex,
       for (const step of steps) if (step.change === 'restated' || step.planned?.narration!.removes) issues.push(`${n.title}: its reference test is to write, and ${step.id} is declared as a change of a step that runs`);
       continue;
     }
-    const observed = [...new Set(n.canonical?.hits.filter((h) => h.kind === 'step').map((h) => h.step)
-      .filter((id): id is string => id !== undefined && ids.includes(id)) ?? [])];
-    if (JSON.stringify(observed) !== JSON.stringify(ids)) issues.push(`${n.title}: reference sequence differs; expected ${ids.join(' → ')}, observed ${observed.join(' → ') || 'no run'}`);
+    if (!ranAsDeclared(n)) issues.push(`${n.title}: reference sequence differs; expected ${ids.join(' → ')}, observed ${observedOrder(n).join(' → ') || 'no run'}`);
     for (const step of steps) {
       const declaration = step.planned?.narration;
       if (!after) {
@@ -454,6 +468,13 @@ export function narrativePlanIssues(narratives: Narrative[], index: SourceIndex,
       if (step.change !== 'removed' && declaration?.removes) issues.push(`${n.title}: ${step.id} is marked removed and is in the planned order`);
       // A change of a narrative that runs is on the plan of the feature it links.
       if (declaration && declaration.changes.length === 0) issues.push(`${n.title}: the planned change of ${step.id} links no place or piece of a plan`);
+    }
+    // The steps no declaration touches keep their order among themselves: one that moves is declared at its new place.
+    if (after) {
+      const stays = new Set(steps.filter((step) => step.change === 'kept').map((step) => step.id));
+      const [was, next] = [ids.filter((id) => stays.has(id)), after.filter((id) => stays.has(id))];
+      const apart = next.filter((id, i) => was.includes(id) && was[i] !== id);
+      if (apart.length) issues.push(`${n.title}: the planned order reorders ${apart.join(', ')}, and no planned declaration says which moves: declare it under its id at its new place, linked to the place or the piece that moves it`);
     }
     if (after && steps.every((step) => step.change === 'kept') && JSON.stringify(after) === JSON.stringify(ids)) issues.push(`${n.title}: the planned order is the one that runs and no step is declared changed: take planned=(…) off its reference test`);
   }
@@ -566,47 +587,93 @@ function testLineText(file: string, line: number): string {
   return testLines.get(file)![line - 1] ?? '';
 }
 
+/** A place the source hands on the code of a row, as the reference run bears it out. `seen`: the run recorded,
+ *  before the row, who called the function that hands it on, and `from` is those callers alone, each at the line
+ *  it called from. Otherwise `from` is every function the source says refers to it.
+ *  `resumed`: no place it is handed on, but the call the run saw start it, before it waited. */
+export type Entry = Handing & { seen: boolean; resumed?: true };
+
+/** The callers of the function that hands a row's code on, kept to those the run recorded up to the row. The
+ *  function has returned by then, and is on no stack of the row: it is found on the stack of an earlier hit, a
+ *  step told while a component rendered for one. Two callers recorded by then are both kept, and no run says which
+ *  of them this crossing came from. */
+function seenCalling(handing: Handing, before: StoryHit[]): Entry {
+  const { by, from } = handing;
+  const is = (f: StoryFrame, fn: { file: string; fn: string }) => f.file === fn.file && frameName(f) === fn.fn;
+  const lines = new Map<Handing['from'][number], Set<number>>();
+  for (const hit of by ? before : []) {
+    const chain = chainOf(hit);
+    for (let depth = 1; depth < chain.length; depth += 1) {
+      if (!is(chain[depth], by!)) continue;
+      const caller = from.find((f) => is(chain[depth - 1], f));
+      if (!caller) continue;
+      const at = lines.get(caller) ?? new Set<number>();
+      if (chain[depth - 1].mapped !== false) at.add(chain[depth - 1].line);
+      lines.set(caller, at);
+    }
+  }
+  if (lines.size === 0) return { ...handing, seen: false };
+  return { ...handing, seen: true, from: from.filter((f) => lines.has(f)).map((f) => (lines.get(f)!.size ? { ...f, uses: [...lines.get(f)!].sort((a, b) => a - b) } : f)) };
+}
+
+/** What started a function that waited and runs again with nothing above it: read at the earlier hits that have it
+ *  on their stack, from before it waited. Each function seen calling it, at the line it called from, and where the
+ *  source hands it on when nothing stood above it then either. A run that crosses it twice names what started
+ *  each: no hit says which of them it resumes. */
+function startedBy(fn: StoryFrame, before: StoryHit[], index: SourceIndex): Entry[] {
+  const out = new Map<string, Entry>();
+  for (const [i, hit] of before.entries()) {
+    const chain = chainOf(hit);
+    const depth = chain.findIndex((f) => sameFunction(f, fn));
+    if (depth === -1 || index.resumed(chain[depth])) continue;
+    const caller = chain[depth - 1];
+    const entries: Entry[] = !caller ? index.handed(chain[0]).map((h) => seenCalling(h, before.slice(0, i)))
+      : caller.mapped === false ? []
+        : [{ fn: frameName(fn), how: 'called before it waited', file: caller.file, line: caller.line, by: { file: caller.file, line: caller.line, fn: frameName(caller), narrated: false }, from: [], seen: true, resumed: true }];
+    for (const entry of entries) out.set(JSON.stringify([entry.file, entry.line, entry.how]), entry);
+  }
+  return [...out.values()];
+}
+
 /**
- * How the code of each step was entered, where the run shows it was from outside the source: a browser calling
- * a listener, a framework a handler, a timer its callback. Read at the step's first stop, from the functions of
- * the source that were running. The step's function alone: it was called from outside, and the source says
- * where it is handed on. One inline callback above it and nothing else: the callback was, and it is handed on
- * where it is written. Any other chain names the step's callers itself, or was cut by the limit of the stack,
- * and tells no entry.
+ * How the code of a row was entered, where the run shows it was from outside the source: a browser calling
+ * a listener, a framework a handler, a timer its callback, a runtime a function that waited for its data. Read at
+ * one hit of `story`, from the functions of the source that were running. The row's function alone: it was called
+ * from outside, and the source says where it is handed on. One inline callback above it and nothing else: the
+ * callback was, and it is handed on where it is written. A longer chain names the row's callers itself, and its
+ * outermost function was entered from outside too, unless the limit of the stack cut the chain there. No run says
+ * so, and the source does: a function it never calls has no caller to cut, and one it calls tells no entry.
  *
  * A test that calls the function by its name stands in for whoever calls it in production, a router for one,
  * and the entry is told all the same, unless code of the source calls the function too: the test is then one
  * caller among others, and where the function is handed on says nothing of this run.
  *
- * An entry is told once a narrative, at the first step that shows it. `lineOfTest` reads a line of a test file.
+ * A function that waited before the row and that other code can name is told by what started it (`startedBy`).
+ *
+ * `lineOfTest` reads a line of a test file.
  */
-export function stepEntries(n: Narrative, index: SourceIndex, lineOfTest: (file: string, line: number) => string = testLineText): Map<Step, Handing[]> {
-  const out = new Map<Step, Handing[]>();
-  const told = new Set<string>();
-  for (const step of n.steps) {
-    const [stop] = step.stops;
-    const chain = chainOf(stop);
-    const [outer] = chain;
-    if (!outer || outer.mapped === false) continue;
-    const own = (f: StoryFrame) => f.file === step.source.file && (sameFunction(f, stop.site) || frameName(f) === step.source.fn);
-    const above = chain.filter((f) => !own(f));
-    if (above.length > 1 || (above.length === 1 && (above[0] !== outer || outer.fn !== null))) continue;
-    let handed = index.handed(outer);
-    const test = above.length === 0 ? stop.stack.find((f) => layout.isTest(f.file) && f.mapped !== false) : undefined;
-    if (test) {
-      const line = lineOfTest(test.file, test.line);
-      // A method is called on a value: its own name is what the line holds, whatever it is qualified by.
-      const named = (fn: string) => new RegExp(`(?<![\\w$])${fn.split('.').at(-1)!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`).test(line);
-      const hands = (c: { file: string; fn: string }) => handed.some((h) => h.by?.file === c.file && h.by.fn === c.fn);
-      const calledToo = (index.around(step.source)?.callers ?? []).some((c) => !c.how && !hands(c));
-      handed = handed.filter((h) => h.fn === null || !(calledToo && named(h.fn)));
-    }
-    const key = JSON.stringify(handed.map((h) => [h.file, h.line, h.how]));
-    if (handed.length === 0 || told.has(key)) continue;
-    told.add(key);
-    out.set(step, handed);
+export function entryOf(hit: StoryHit, story: Story, index: SourceIndex, lineOfTest: (file: string, line: number) => string = testLineText): Entry[] {
+  const source = index.identity(hit.site);
+  const chain = chainOf(hit);
+  const [outer] = chain;
+  if (!outer || outer.mapped === false) return [];
+  const own = (f: StoryFrame) => f.file === source.file && (sameFunction(f, hit.site) || frameName(f) === source.fn);
+  const above = chain.filter((f) => !own(f));
+  const alone = above.length === 0 || (above.length === 1 && above[0] === outer && outer.fn === null);
+  if (!alone && index.called(outer)) return [];
+  const before = story.hits.slice(0, story.hits.indexOf(hit));
+  if ((above.length === 0 || !alone) && index.resumed(outer)) return startedBy(outer, before, index);
+  let handed = index.handed(outer);
+  const test = above.length === 0 ? hit.stack.find((f) => layout.isTest(f.file) && f.mapped !== false) : undefined;
+  if (test) {
+    const line = lineOfTest(test.file, test.line);
+    // A method is called on a value: its own name is what the line holds, whatever it is qualified by.
+    const named = (fn: string) => new RegExp(`(?<![\\w$])${fn.split('.').at(-1)!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`).test(line);
+    const hands = (c: { file: string; fn: string }) => handed.some((h) => h.by?.file === c.file && h.by.fn === c.fn);
+    const calledToo = (index.around(source)?.callers ?? []).some((c) => !c.how && !hands(c));
+    handed = handed.filter((h) => h.fn === null || !(calledToo && named(h.fn)));
   }
-  return out;
+  return handed.map((h) => seenCalling(h, before));
 }
 
 /** A row's leading cell, its mark (a step's number, a cause's, the sign of another kind of row) then its call
@@ -615,7 +682,7 @@ export function stepEntries(n: Narrative, index: SourceIndex, lineOfTest: (file:
 type ChainCell = { linked: string; plain: string; located: boolean };
 /** What a row counts, and from which number: a step's stops as its watch numbers them, another row's hits. */
 type Counted = { noun: string; first: number };
-type ChainColumn = (hits: StoryHit[], mark: string | number, counted?: Counted) => ChainCell;
+type ChainColumn = (hits: StoryHit[], mark: string | number, counted?: Counted, entered?: Entry[]) => ChainCell;
 
 /** How many calls a chain may repeat of the chain above, line for line, before they are folded into one line. */
 const REPEATED_CALLS_SHOWN = 2;
@@ -631,11 +698,58 @@ function countedLabel(members: number[], { noun, first }: Counted): string {
   return `${noun}${members.length > 1 ? 's' : ''} ${runs.map(([from, to]) => (from === to ? `${from}` : `${from}–${to}`)).join(', ')}`;
 }
 
-/** The call chains of one story's rows, asked row after row: a chain is compared with the one written above it. */
-function chainColumn(): ChainColumn {
+/** How many of the functions that refer to the one handing a function on are named on a line. */
+const ENTRY_FROM_SHOWN = 3;
+
+const ENTRY_TITLE = 'Read in the source, not seen by the run. No code of the source stood above this row\'s code when the run reached it: it was called from outside, and this is where it is handed on for that. Where it is at several places, no run says which one led here.';
+const STARTED_TITLE = 'Seen in the run: it called the function below, which waited for something and went on here, with nothing above it any more. Where the run saw several calls, each is named.';
+const CALLER_TITLE = 'Seen in the run: it called the function below before this row. Where several did by then, all are named.';
+
+/** How a row's code was entered, as frames above its chain: the functions that call the one handing it on, those
+ *  the run saw or else those the source names, each at the line it does, then that one, at the line it does, and how. `outer` is the chain's own first
+ *  function: the name handed on is told where it is another. */
+function entryFrames(handed: Entry[], outer: StoryFrame | undefined): { html: string; depth: number } {
+  const at = (file: string, line: number, text = `:${line}`) => srcLink(file, line, 1, text, ` title="${esc(`${file}:${line}`)}"`);
+  const frame = (depth: number, body: string, apart = false, title = ENTRY_TITLE) => `<span class="frame entry${apart ? ' apart' : ''}" style="--depth:${depth}" title="${esc(title)}"><span class="call">${body}</span></span>`;
+  const named = (fn: string) => `<span class="fn">${esc(fn).replaceAll('.', '.<wbr>')}</span>`;
+  const html = handed.map((h, i) => {
+    const from = h.from.length > ENTRY_FROM_SHOWN ? `${h.from.length} functions`
+      : h.from.map((f) => `${named(f.fn)} ${(f.uses ?? [f.line]).map((line) => at(f.file, line)).join(' ')}`).join(', ');
+    const by = h.by ? `${named(h.by.fn)} ${at(h.file, h.line)}` : at(h.file, h.line, `${basename(h.file)}:${h.line}`);
+    const what = h.fn !== null && outer && h.fn !== frameName(outer) ? `${h.fn} ` : '';
+    return (from ? frame(0, from, i > 0, h.seen ? CALLER_TITLE : ENTRY_TITLE) : '') + frame(from ? 1 : 0, `${by}<span class="how">↪ ${esc(what + h.how)}</span>`, !from && i > 0, h.resumed ? STARTED_TITLE : ENTRY_TITLE);
+  }).join('');
+  return { html, depth: handed.some((h) => h.from.length > 0) ? 2 : 1 };
+}
+
+/** An entry in one line of text, for a hover: who refers to the function that hands the code on, that one, and how. */
+const entryNames = (handed: Entry[]): string =>
+  handed.map((h) => [h.from.map((f) => f.fn).join(', '), h.by?.fn ?? `${basename(h.file)}:${h.line}`, h.how].filter(Boolean).join(' › ')).join(' · ');
+
+/** How many lines an entry takes when it is told in full (`entryFrames`). */
+const entryLength = (handed: Entry[]): number => handed.reduce((lines, h) => lines + (h.from.length ? 2 : 1), 0);
+
+/** How deep in `chain` the function is that the next row's chain comes back to: the first call the two do not share
+ *  line for line, where it is the same function at another line and `chain` went deeper from it. Infinity for none. */
+function comesBackTo(chain: StoryFrame[], next: StoryFrame[]): number {
+  const depth = chain.findIndex((f, i) => !sameFunction(f, next[i]) || chainLine(f) !== chainLine(next[i]));
+  return depth !== -1 && depth < chain.length - 1 && sameFunction(chain[depth], next[depth]) ? depth : Infinity;
+}
+
+/** The call chains of one story's rows, asked row after row: a chain is compared with the one written above it.
+ *  `entered`, how the row's code was entered, is drawn above its linked chain, which is then set in under it. Where
+ *  the row above was entered the same way, the entry and the calls repeated after it, however few, are one fold.
+ *
+ *  `rows` is the hits of every row, in the order they are asked. Where the row below comes back to a function this
+ *  one went deeper from, the fold stops short of that function: both rows then show it, each at its own line. */
+function chainColumn(rows: StoryHit[][]): ChainColumn {
   let above: StoryFrame[] = [];
-  return (hits, mark, counted = { noun: 'hit', first: 1 }) => {
+  let enteredAbove = '';
+  let asked = 0;
+  return (hits, mark, counted = { noun: 'hit', first: 1 }, entered = []) => {
     const chains = hits.map(chainOf);
+    asked += 1;
+    const returned = comesBackTo(chains.at(-1) ?? [], rows[asked]?.length ? chainOf(rows[asked][0]) : []);
     // The hits that came through the same functions took one path.
     const paths: number[][] = [];
     chains.forEach((chain, hit) => {
@@ -653,9 +767,12 @@ function chainColumn(): ChainColumn {
     const blocks = paths.length > 1 && fork === -1
       ? paths.map((members) => ({ members, heading: countedLabel(members, counted) }))
       : [{ members: chains.map((_, hit) => hit), heading: '' }].filter(({ members }) => members.length > 0);
+    const how = entered.length ? JSON.stringify(entered) : '';
+    const again = how !== '' && how === enteredAbove;
+    enteredAbove = how;
     // What a block shares with the chain above it, from the outermost call and never its fork or its own function:
     // the calls made from the same line are repeated, the others of the same functions are kept.
-    const told = blocks.map(({ members, heading }) => {
+    const told = blocks.map(({ members, heading }, block) => {
       const own = members.map((hit) => chains[hit]);
       const [first] = own;
       const end = fork === -1 ? first.length - 1 : fork;
@@ -666,9 +783,13 @@ function chainColumn(): ChainColumn {
       const kept = leading((depth) => sameFunction(first[depth], above[depth]));
       const repeated = leading((depth) => own.every((chain) => sameFunction(chain[depth], above[depth]) && chainLine(chain[depth]) === chainLine(above[depth])));
       above = own.at(-1)!;
-      return { members, heading, first, kept, folded: repeated > REPEATED_CALLS_SHOWN ? repeated : 0 };
+      const withEntry = again && block === 0;
+      const foldable = Math.min(repeated, returned);
+      return { members, heading, first, kept, withEntry, folded: withEntry || foldable > REPEATED_CALLS_SHOWN ? foldable : 0 };
     });
+    const entry = entered.length && !again ? entryFrames(entered, chains[0]?.[0]) : { html: '', depth: 0 };
     const cell = (linked: boolean) => {
+      const under = linked ? entry.depth : 0;
       // A frame the stack could not map holds the running code's line, no line of its file: it is drawn with none.
       const at = (frames: StoryFrame[]) => frames.filter((f, i, all) => all.findIndex((g) => chainLine(g) === chainLine(f)) === i)
         .map((f) => (f.mapped === false ? `<span title="${esc(`${f.file}: the line is unknown, the frame was not mapped to the source`)}">:?</span>`
@@ -676,11 +797,12 @@ function chainColumn(): ChainColumn {
       // A qualified name breaks after a dot before it breaks anywhere else.
       const call = (frame: StoryFrame, lines: string, depth: number, kind = '', taken = '') =>
         `<span class="frame${kind}" style="--depth:${depth}"><span class="call"><span class="fn">${esc(frameName(frame)).replaceAll('.', '.<wbr>')}</span> ${lines}${taken}</span></span>`;
-      const frames = told.map(({ members, heading, first, kept, folded }, block) => {
-        const shown = (depth: number) => (folded ? depth - folded + 1 : depth);
+      const frames = told.map(({ members, heading, first, kept, withEntry, folded }, block) => {
+        const lines = folded + (withEntry ? entryLength(entered) : 0);
+        const shown = (depth: number) => under + (lines ? depth - folded + 1 : depth);
         const head = heading ? `<span class="heading${block > 0 ? ' path' : ''}">${esc(heading)}</span>` : '';
-        const fold = folded
-          ? `<span class="frame fold" style="--depth:0" title="${esc(first.slice(0, folded).map((f) => `${frameName(f)} :${chainLine(f)}`).join(' › '))}"><span class="call">⋮ ${folded} calls as above</span></span>`
+        const fold = lines
+          ? `<span class="frame fold" style="--depth:${under}" title="${esc([...(withEntry ? [entryNames(entered)] : []), ...first.slice(0, folded).map((f) => `${frameName(f)} :${chainLine(f)}`)].join(' › '))}"><span class="call">⋮ ${lines} call${lines > 1 ? 's' : ''} as above</span></span>`
           : '';
         return head + fold + first.map((frame, depth) => {
           if (depth < folded) return '';
@@ -688,7 +810,7 @@ function chainColumn(): ChainColumn {
           return call(frame, at(members.map((hit) => chains[hit][depth])), shown(depth), depth < kept ? ' kept' : '');
         }).join('');
       }).join('');
-      return `<span class="chain"><b>${mark}</b><span class="frames">${frames}</span></span>`;
+      return `<span class="chain"><b>${mark}</b><span class="frames">${linked ? entry.html : ''}${frames}</span></span>`;
     };
     return { linked: cell(true), plain: cell(false), located: told.some(({ first }) => first.length > 0) };
   };
@@ -909,8 +1031,6 @@ interface RenderContext {
   backlinks: BacklinkIndex;
   /** Which steps already carry their anchor (a step shown in two segments gets one); null in a variant, which anchors nothing. */
   anchored: Set<string> | null;
-  /** How the code of a step was entered from outside the source (`stepEntries`), for the steps that tell one. */
-  entries: ReadonlyMap<Step, Handing[]>;
 }
 
 /** The arrivals the steps of one story need, by step. */
@@ -929,22 +1049,6 @@ function afterHtml(step: Step, links: ArrivalLink[], ctx: RenderContext): string
     return `${name} <small>+${link.hit.atMs} ms${came.length > 1 && link === came.at(-1) ? ', the last to come in this run' : ''}</small>`;
   };
   return `<span class="after" data-after="${esc(step.source.after.arrivals.join(' '))}">↳ after ${links.map(one).join(', ')}<span class="via">${sentenceHtml(step.source.after.via, step.source, ctx.index, narrativeStories(ctx.narrative), ctx.narrative.steps.map((s) => s.source)).html}</span></span>`;
-}
-
-/** How many of the functions that refer to the one handing a function on are named on a line. */
-const ENTRY_FROM_SHOWN = 3;
-
-/** A step's "entered" line: the run found no code of the source above the step's code, and the source hands it
- *  on here. Each place it does, with who hands it on and who refers to that one. */
-function entryHtml(step: Step, ctx: RenderContext): string {
-  const handed = ctx.entries.get(step);
-  if (!handed) return '';
-  const fn = (n: { file: string; line: number; fn: string }) => srcLink(n.file, n.line, 1, n.fn, ` title="${esc(`${n.file}:${n.line}`)}"`);
-  const one = (h: Handing) => {
-    const from = h.from.length > ENTRY_FROM_SHOWN ? `, which ${h.from.length} functions refer to` : h.from.length ? `, which ${h.from.map(fn).join(', ')} ${h.from.length > 1 ? 'refer' : 'refers'} to` : '';
-    return `${h.fn === null ? 'an inline callback' : `<code>${esc(h.fn)}</code>`} is ${esc(h.how)} ${h.by ? `by ${fn(h.by)} ` : ''}at ${srcLink(h.file, h.line, 1, `${basename(h.file)}:${h.line}`, ` title="${esc(`${h.file}:${h.line}`)}"`)}${from}`;
-  };
-  return `<span class="entry" data-entry title="No code of the source stood above this step's code when the run first reached it: it was called from outside. The source hands it on here; where it does at several places, no run says which one led here.">↪ entered from outside the code: ${handed.map(one).join('; ')}</span>`;
 }
 
 /** One crossing of an arrival some step of the story needs: which answer of its run it is, and whether a step is
@@ -1002,7 +1106,7 @@ function stepHtml(step: Step, chain: ChainCell, variants: Story[], ctx: RenderCo
     also.length ? `<span data-also-in title="No ride is declared between these narratives: each tells this step as its own">also in ${also.join(', ')}</span>` : '',
   ].filter(Boolean);
   const body = `
-    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? entryHtml(step, ctx) + afterHtml(step, links, ctx) : ''}${facts.length ? `
+    <div>${hasWatch ? '' : markers}${layer}${sentence.html}${first === 1 ? afterHtml(step, links, ctx) : ''}${facts.length ? `
       <span class="test">${facts.join(' · ')}</span>` : ''}</div>
     ${hasWatch ? `<div class="watch">${markers}Stop at ${srcLink(site.file, site.line, site.column, 'the call', ' data-watch')}.${shown}${folded}</div>` : ''}`;
   if (first === 1) {
@@ -1141,15 +1245,19 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
   return items;
 }
 
+/** The hits of each row of a segment that tells a chain, in order. */
+const rowsOf = (items: Item[]): StoryHit[][] =>
+  items.flatMap((item) => (item.kind === 'rides' ? [] : [item.kind === 'arrival' ? [item.crossing.hit] : item.kind === 'planned' ? item.hits : item.stops]));
+
 /** The rows of one segment, each led by its call chain; a ridden narrative's row tells the chains on its own page. */
 function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], chain: ChainColumn, ctx: RenderContext): string {
   return deriveItems(segment, steps, needed, story, ctx).map((item) => {
     if (item.kind === 'rides') return ridesHtml(item.ridden, item.hits, ctx);
-    if (item.kind === 'arrival') return arrivalHtml(item.crossing, chain([item.crossing.hit], '◆'), ctx);
-    if (item.kind === 'planned') return plannedRowHtml(item.site, item.hits, chain(item.hits, '⋯'), ctx);
+    if (item.kind === 'arrival') return arrivalHtml(item.crossing, chain([item.crossing.hit], '◆', undefined, entryOf(item.crossing.hit, story, ctx.index)), ctx);
+    if (item.kind === 'planned') return plannedRowHtml(item.site, item.hits, chain(item.hits, '⋯', undefined, entryOf(item.hits[0], story, ctx.index)), ctx);
     // A step's stops are numbered as its watch numbers them: over the whole story.
     const stops = { noun: 'stop', first: item.step.stops.indexOf(item.stops[0]) + 1 };
-    return stepHtml(item.step, chain(item.stops, item.step.n, stops), variants, ctx, item.stops, needed.get(item.step) ?? []);
+    return stepHtml(item.step, chain(item.stops, item.step.n, stops, entryOf(item.stops[0], story, ctx.index)), variants, ctx, item.stops, needed.get(item.step) ?? []);
   }).join('');
 }
 
@@ -1190,7 +1298,7 @@ function eventHtml(segment: Segment, chain: ChainColumn, ctx: RenderContext, n: 
 function stepsHtml(story: Story, steps: Step[], variants: Story[], ctx: RenderContext): string {
   const segments = deriveSegments(story);
   const needed: Needed = new Map(steps.map((step) => [step, arrivalLinks(story, step, ctx.index)]));
-  const chain = chainColumn();
+  const chain = chainColumn(segments.flatMap((segment) => [segment.event ? [segment.event] : [], ...rowsOf(deriveItems(segment, steps, needed, story, ctx))]));
   let n = 0;
   return segments.map((segment) => {
     if (segment.event) n += 1;
@@ -1271,25 +1379,24 @@ function elsewhereHtml(narrative: Narrative, stories: Story[], index: SourceInde
 /** The anchor of a declared step's row, on the narrative's page and on a plan's. */
 const stepAnchor = (id: string) => `nstep-${id}`;
 
-/** What a plan makes of a step, in a word: a restated step that stands in another function moved. */
+/** A restated step that will stand in another function. */
+const changesPlace = (step: IntendedStep) => step.change === 'restated' && (step.today!.file !== step.planned!.file || step.today!.fn !== step.planned!.fn);
+
+/** What a plan makes of a step, in a word: a restated step moved when it will stand in another function or at
+ *  another place in the order. */
 function stepWord(step: IntendedStep): string {
   if (step.change === 'added') return 'new';
   if (step.change === 'removed') return 'removed';
   if (step.change !== 'restated') return '';
-  return step.today!.file !== step.planned!.file || step.today!.fn !== step.planned!.fn ? 'moved' : 'reworded';
+  return changesPlace(step) || step.reordered ? 'moved' : 'reworded';
 }
 
 const STEP_MARK: Record<StepChange, string> = { kept: '', added: 'added', restated: 'changed', removed: 'removed' };
 
-/**
- * A declared sequence, a row a step: the steps as the narrative will tell them, each change marked and linked to
- * the places and pieces that make it. A removed step is struck where it stood, a reworded one above its new
- * sentence. Where a plan changes a narrative that runs, the unchanged steps away from a change are folded into
- * one row. `feature` is the plan the sequence is drawn on: its own changes are links within the page.
- */
-function intendedNarrativeHtml(n: Narrative, index: SourceIndex, feature?: string): string {
-  if (!n.intended) return '';
-  const { planned, after, steps } = n.intended;
+/** A step of a declared sequence as a row: its number once the plan is built, what becomes of it, where it
+ *  stands, what it says, and the places and pieces that make the change. `feature` is the plan the row is drawn
+ *  on: its own changes are links within the page. */
+function intendedStepRow(n: Narrative, step: IntendedStep, index: SourceIndex, feature?: string): string {
   const chip = (tag: string) => {
     const [ofFeature, rest] = tag.split('#');
     const place = rest.includes(':');
@@ -1298,18 +1405,37 @@ function intendedNarrativeHtml(n: Narrative, index: SourceIndex, feature?: strin
     return `<a class="slug" href="${esc(href)}" title="Linked change ${place ? 'place' : 'piece'}">${esc(tag)}</a>`;
   };
   const sentence = (site: SourceSite) => sentenceHtml(site.sentence!, site, index).html;
-  let k = 0;
-  const rows = steps.map((step) => {
-    const number = step.change === 'removed' ? '' : `${++k}`;
-    const at = step.change === 'added' || step.change === 'restated' ? step.planned : step.today ?? step.planned;
-    if (!at) return `<div class="pline"><span class="mark removed">missing</span><span>${esc(step.id)}</span></div>`;
-    const word = stepWord(step);
-    const reworded = step.change === 'restated' && step.today!.sentence !== step.planned!.sentence;
-    const said = step.change === 'removed' ? (step.today ? `<del>${sentence(step.today)}</del>` : esc(step.id))
-      : `${reworded ? `<del>${sentence(step.today!)}</del><br>` : ''}${sentence(at)}`;
-    const links = stepChanges(step).map(chip).join(' ');
-    return `<div class="pline nstep ${step.change}" id="${esc(stepAnchor(step.id))}" data-step="${esc(step.id)}"><span class="mark ${STEP_MARK[step.change]}">${[number, word].filter(Boolean).join(' · ')}</span><span class="where">${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code>${word === 'moved' ? ` <small>from <code>${esc(step.today!.fn)}</code></small>` : ''}</span><span class="clause">${said}${links ? `<br>${links}` : ''}</span></div>`;
-  });
+  const at = intendedSiteOf(step);
+  if (!at) return `<div class="pline"><span class="mark removed">missing</span><span>${esc(step.id)}</span></div>`;
+  const reworded = step.change === 'restated' && step.today!.sentence !== step.planned!.sentence;
+  const said = step.change === 'removed' ? (step.today ? `<del>${sentence(step.today)}</del>` : esc(step.id))
+    : `${reworded ? `<del>${sentence(step.today!)}</del><br>` : ''}${sentence(at)}`;
+  const links = stepChanges(step).map(chip).join(' ');
+  const from = [...(changesPlace(step) ? [`<code>${esc(step.today!.fn)}</code>`] : []), ...(step.reordered ? [`step ${n.intended!.ids.indexOf(step.id) + 1}`] : [])].join(', ');
+  return `<div class="pline nstep ${step.change}" id="${esc(stepAnchor(step.id))}" data-step="${esc(step.id)}">${intendedMark(n, step)}<span class="where">${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code>${from ? ` <small>from ${from}</small>` : ''}</span><span class="clause">${said}${links ? `<br>${links}` : ''}</span></div>`;
+}
+
+/** Where a declared step is read: what a plan adds or restates at its planned place, any other where it runs. */
+const intendedSiteOf = (step: IntendedStep) => (step.change === 'added' || step.change === 'restated' ? step.planned : step.today ?? step.planned);
+
+/** A declared step's number in the order its narrative will have, none for a removed one, and what becomes of it. */
+function intendedMark(n: Narrative, step: IntendedStep): string {
+  const number = step.change === 'removed' ? '' : `${(n.intended!.after ?? n.intended!.ids).indexOf(step.id) + 1}`;
+  return `<span class="mark ${STEP_MARK[step.change]}">${[number, stepWord(step)].filter(Boolean).join(' · ')}</span>`;
+}
+
+const foldedSteps = (count: number, what: string) => `<div class="pline nstep fold"><span class="mark"></span><span class="where"></span><span class="clause"><small>… ${plural(count, 'step')}${what}</small></span></div>`;
+
+/**
+ * A declared sequence, a row a step: the steps as the narrative will tell them, each change marked and linked to
+ * the places and pieces that make it. A removed step is struck where it stood, a reworded one above its new
+ * sentence. Where a plan changes a narrative that runs, the unchanged steps away from a change are folded into
+ * one row. `feature` is the plan the sequence is drawn on.
+ */
+function intendedNarrativeHtml(n: Narrative, index: SourceIndex, feature?: string): string {
+  if (!n.intended) return '';
+  const { planned, after, steps } = n.intended;
+  const rows = steps.map((step) => intendedStepRow(n, step, index, feature));
   // Away from a change, a run of steps that stay says nothing of the plan.
   const near = (i: number) => [i - 1, i, i + 1].some((j) => steps[j] !== undefined && steps[j].change !== 'kept');
   const drawn: string[] = [];
@@ -1317,7 +1443,7 @@ function intendedNarrativeHtml(n: Narrative, index: SourceIndex, feature?: strin
     let run = i;
     while (after && run < rows.length && !near(run)) run += 1;
     if (run - i < 2) { drawn.push(rows[i]); continue; }
-    drawn.push(`<div class="pline nstep fold"><span class="mark"></span><span class="where"></span><span class="clause"><small>… ${run - i} steps unchanged</small></span></div>`);
+    drawn.push(foldedSteps(run - i, ' unchanged'));
     i = run - 1;
   }
   const count = (change: StepChange) => steps.filter((step) => step.change === change).length;
@@ -1335,8 +1461,12 @@ function narrativeHtml(narrative: Narrative, stories: Story[], narratives: Narra
     if (narrative.intended) return intendedNarrativeHtml(narrative, index);
     return `<section class="narr" id="${esc(narrative.slug)}"><header><strong>${esc(narrative.title)}</strong><small>no story yet for its canonical case${narrative.canonicalTest ? ` "${esc(narrative.canonicalTest)}"` : ''} — run <code>npm run comprehension</code> or <code>${esc(typed(config.commands.tests, narrative.file))}</code></small></header></section>`;
   }
-  const ctx: RenderContext = { index, narrative, narratives, links, backlinks, anchored: new Set(), entries: stepEntries(narrative, index) };
-  return `${intendedNarrativeHtml(narrative, index)}
+  const ctx: RenderContext = { index, narrative, narratives, links, backlinks, anchored: new Set() };
+  // A declared order that no plan changes and the run follows would be the same steps drawn twice.
+  const declared = narrative.intended && !narrative.intended.after && ranAsDeclared(narrative)
+    ? `<p class="legend">The reference run follows the order its test declares: ${srcLink(narrative.file, narrative.declaredAt, 1, plural(narrative.intended.ids.length, 'step'))}.</p>`
+    : intendedNarrativeHtml(narrative, index);
+  return `${declared}
 <section class="narr" id="${esc(narrative.slug)}" data-narrative>
   <header>
     <strong>Main narrative test: ${testLink(canonical, ' data-narrative-test', readableTestTitle(canonical, index))}</strong>
@@ -1629,7 +1759,8 @@ export function saveFeedback(feature: string, answer: { key: string; unit: strin
   writeFileSync(feedbackPath(feature), `${JSON.stringify(all, null, 2)}\n`);
 }
 
-/** The approval given from the page: every edit of the plan as it stands was answered "approved". Then it is
+/** The approval given from the page: every edit of the plan as it stands was answered "approved", and no routine
+ *  one, which the approval covers, was refused (`isOpenItem`). Then it is
  *  `approve`, which refuses while a `To confirm:` stands in `plan.md`: a question answered there is still one
  *  until the agent has written the answer as a statement. */
 export function approveFromPage(feature: string, source: SourceReader = openSource()): { file: string; units: number; cleared: number } {
@@ -1638,7 +1769,7 @@ export function approveFromPage(feature: string, source: SourceReader = openSour
   index.realign(stories);
   const plan = derivePlans(stories, deriveNarratives(stories, index), index).find((p) => p.feature === feature);
   if (!plan) throw new Error(`no plan for "${feature}"`);
-  const open = reviewItems(plan).filter((i) => plan.feedback[i.key]?.verdict !== 'approved');
+  const open = reviewItems(plan).filter((i) => isOpenItem(i, plan.feedback));
   if (open.length) throw new Error(`${open.length} item${open.length === 1 ? ' is' : 's are'} not approved: ${open.map((i) => `${i.unit} — ${i.what}`).join('; ')}`);
   return approve(feature, source);
 }
@@ -1673,7 +1804,7 @@ export function approve(feature: string, source: SourceReader = openSource()): {
   const kept: string[] = [];
   let cleared = 0;
   for (let i = 0; i < lines.length; i += 1) {
-    if (!lines[i].startsWith('Changed:')) {
+    if (!opensAChange(lines[i])) {
       kept.push(lines[i]);
       continue;
     }
@@ -1785,6 +1916,7 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
       if (n.canonicalTest?.includes('#')) features.add(n.canonicalTest.split('#')[0]);
       // The sequence as the plan leaves it: a step by what it will say, a removed one by its id.
       return [...features].map((feature) => ({ feature, title: n.title,
+        pieces: n.intended!.steps.map((step) => stepChanges(step).map(pieceOfChange).filter((piece) => piece.startsWith(`${feature}#`)).map((piece) => piece.slice(feature.length + 1))),
         steps: n.intended!.steps.map((step) => (step.change === 'removed' ? `removed ${step.id}` : `${step.id} — ${(step.planned ?? step.today)?.sentence ?? 'MISSING DECLARATION'}`)),
       }));
     }),
@@ -1867,11 +1999,12 @@ export async function planDbDiffs(sources: PlanSources = readPlanSources()): Pro
 }
 
 // ── The plan page ──────────────────────────────────────────────────────────────
-// Read top down: the points the reviewer must answer; the narratives the plan declares a change of, each as its
-// steps once the plan is built; then a card per piece of the plan (its statement and reason from plan.md, one
-// line per place in the code, one per test); then the rules' owners and the decisions across pieces. A declared
-// step is linked both ways with the places and pieces that make its change: a place no step is linked to carries
-// no chip, and its card's header says which narrative's reference case crosses it, near which step.
+// Read top down: the points the reviewer must answer; the narratives the plan adds, each as its steps; then a card
+// per piece of the plan (its statement and reason from plan.md, one line per place in the code with the steps it
+// changes in the narratives that run right under it, one line per test); then the rules' owners and the decisions
+// across pieces.
+// A declared step is linked both ways with the places and pieces that make its change: a place no step is linked
+// to carries no chip, and its card's header says which narrative's reference case crosses it, near which step.
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -1884,6 +2017,9 @@ interface PlanContext {
   lineCommits: LineCommits;
   /** The declared steps linked to a place (`<feature>#<piece>:<place>`) or to a piece (`<feature>#<piece>`). */
   stepLinks: Map<string, Array<{ narrative: Narrative; step: IntendedStep }>>;
+  /** The piece whose card draws a changed step of a narrative that runs, by the step's id: the first, as the page
+   *  reads, of those it is linked to. The others point at it. */
+  stepHome: Map<string, string>;
 }
 
 /** The narratives a plan declares a sequence of: one whose reference test is the feature's, or a step of which
@@ -1891,14 +2027,86 @@ interface PlanContext {
 const narrativesOfPlan = (narratives: Narrative[], feature: string): Narrative[] => narratives.filter((n) => n.intended
   && (n.canonicalTest?.startsWith(`${feature}#`) || n.intended.steps.some((step) => stepChanges(step).some((tag) => tag.startsWith(`${feature}#`)))));
 
-/** The chips of the declared steps a place or a piece is linked to: each opens the step's row at the top of the
- *  page. Nothing for one no step is linked to. */
-function stepChips(tag: string, ctx: PlanContext): string {
+/** The piece a change link names, whether it names a place of it or the whole. */
+const pieceOfChange = (tag: string) => tag.split(':')[0];
+
+/**
+ * Where the steps a piece changes stand in the narratives that run, on its card: each in its order, with the steps
+ * on either side. A step drawn under its place (`placeSteps`) is a line that points there; one linked to the whole
+ * piece is told here. A step several pieces change has one new sentence, which no piece has a part of: the first of
+ * them draws it and the others point there, as does a step beside it that another piece changes.
+ */
+function pieceNarrativesHtml(piece: PlanPiece, ctx: PlanContext, underPlaces: PlaceSteps['drawn']): string {
+  const tag = `${ctx.plan.feature}#${piece.slug}`;
+  return narrativesOfPlan(ctx.narratives, ctx.plan.feature).filter(changesOneThatRuns).map((n) => {
+    const steps = n.intended!.steps;
+    const changed = steps.filter((step) => stepChanges(step).some((change) => pieceOfChange(change) === tag));
+    if (changed.length === 0) return '';
+    const homeOf = (step: IntendedStep) => ctx.stepHome.get(step.id);
+    const own = new Set(changed.flatMap((step) => (homeOf(step) === piece.slug ? [steps.indexOf(step)] : [])));
+    const drawn: string[] = [];
+    let last = -1;
+    steps.forEach((step, i) => {
+      if (!changed.includes(step) && !own.has(i - 1) && !own.has(i + 1)) return;
+      if (last >= 0 && i - last > 1) drawn.push(foldedSteps(i - last - 1, ''));
+      last = i;
+      const home = homeOf(step);
+      const at = intendedSiteOf(step);
+      const place = underPlaces.get(step.id);
+      drawn.push(step.change === 'kept' || (home === piece.slug && !place) || !at ? intendedStepRow(n, step, ctx.index, ctx.plan.feature)
+        : `<div class="pline nstep ${step.change}">${intendedMark(n, step)}<span class="where">${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code></span><span class="clause"><small>${place ? `shown above, under <a class="slug" href="#${encodeURIComponent(stepAnchor(step.id))}">:${esc(place)}</a>` : home
+          ? `${changed.includes(step) ? 'changed by this piece too, and shown' : 'shown'} under <a class="slug" href="#${encodeURIComponent(stepAnchor(step.id))}">#${home}</a>`
+          : 'changed by another plan'}</small></span></div>`);
+    });
+    return `<div class="nchange" data-changed-narrative="${esc(n.slug)}"><p class="also">Changes ${plural(changed.length, 'step')} of ${narrativeAtStep(n, changed[0])}${tagBadges(n.tags)}</p><div class="plines">${drawn.join('')}</div></div>`;
+  }).join('');
+}
+
+/** A narrative that runs and that a plan changes, told on the cards of the pieces that change it. Any other a plan
+ *  declares is new, and told whole at the top of the page. */
+const changesOneThatRuns = (n: Narrative): boolean => n.intended?.after !== undefined;
+
+/** The chips of the declared steps a place or a piece is linked to: each opens the step's row, on the card that
+ *  draws it or in the new narrative at the top. Nothing for one no step is linked to, nor for the steps of `but`. */
+function stepChips(tag: string, ctx: PlanContext, but: ReadonlySet<string> = new Set()): string {
   const sign: Record<StepChange, string> = { added: '+', removed: '−', restated: '~', kept: '' };
-  return (ctx.stepLinks.get(tag) ?? []).map(({ narrative, step }) => ` <a class="slug nstep ${step.change}" href="#${encodeURIComponent(stepAnchor(step.id))}" title="${esc(narrative.title)} — step ${stepWord(step)}">${sign[step.change]} ${esc(step.id)}</a>`).join('');
+  return (ctx.stepLinks.get(tag) ?? []).filter(({ step }) => !but.has(step.id)).map(({ narrative, step }) => ` <a class="slug nstep ${step.change}" href="#${encodeURIComponent(stepAnchor(step.id))}" title="${esc(narrative.title)} — step ${stepWord(step)}">${sign[step.change]} ${esc(step.id)}</a>`).join('');
+}
+
+/** The steps a card draws under its places, and where: by the step's id, the place it is drawn under. */
+interface PlaceSteps {
+  drawn: Map<string, string>;
+  /** What a place's line says of the steps it is linked to: `chips` on the line, `rows` right under it. */
+  of(place: string | undefined): { chips: string; rows: string };
+}
+
+/**
+ * The change a place makes to the narratives that run, right under its line: each step it is linked to, as it will
+ * read. A step is drawn once, under the first of its places the card draws; another place of it, and a step another
+ * piece's card draws, keep a chip that opens it. Asked in the order the card is read.
+ */
+function placeSteps(piece: PlanPiece, ctx: PlanContext): PlaceSteps {
+  const drawn: PlaceSteps['drawn'] = new Map();
+  return {
+    drawn,
+    of(place) {
+      if (place === undefined) return { chips: '', rows: '' };
+      const tag = `${ctx.plan.feature}#${piece.slug}:${place}`;
+      const here = (ctx.stepLinks.get(tag) ?? []).filter(({ narrative, step }) => changesOneThatRuns(narrative) && ctx.stepHome.get(step.id) === piece.slug && !drawn.has(step.id));
+      for (const { step } of here) drawn.set(step.id, place);
+      const rows = [...new Set(here.map((link) => link.narrative))].map((n) => {
+        const steps = here.filter((link) => link.narrative === n).map((link) => link.step);
+        return `<div class="nunder"><p class="also">Changes ${narrativeAtStep(n, steps[0])}</p>${steps.map((step) => intendedStepRow(n, step, ctx.index, ctx.plan.feature)).join('')}</div>`;
+      }).join('');
+      return { chips: stepChips(tag, ctx, new Set(here.map(({ step }) => step.id))), rows };
+    },
+  };
 }
 
 const narrativeHref = (n: Narrative) => PLAN_LINKS.narrative(n);
+
+/** A narrative's title, opening its own page at a step, in a new tab. */
+const narrativeAtStep = (n: Narrative, step: IntendedStep) => `<a href="${esc(`${narrativeHref(n)}#${encodeURIComponent(stepAnchor(step.id))}`)}" target="_blank" rel="noopener" title="Open the whole narrative in a new tab, at the change">${esc(n.title)} ↗</a>`;
 
 /** `plan.md`'s markdown-lite, plus its own two links: `[text](url)` and `#slug`, a piece of this plan. */
 function planInline(text: string, plan: Plan): string {
@@ -2066,30 +2274,33 @@ function builtCommitsHtml(place: BuiltPlace, of: PlanPiece, plan: Plan, index: S
 
 // ── The cards ──
 
-/** What kind of place a `@planned` comment marks, by where its file stands. */
+/** The mark of a `@planned` comment outside the tests: what its file is, or, in the code, a change like a `planned`
+ *  call's, drawn apart because no run crosses a comment. */
 function staticMark(site: StaticSite): string {
-  if (site.file.endsWith('.sql')) return 'sql';
-  if (layout.isTest(site.file)) return 'test';
-  if (/\.(?:md|html)$/.test(site.file)) return 'doc';
-  return 'comment';
+  if (site.removes) return '<span class="mark removed">deleted</span>';
+  if (site.file.endsWith('.sql')) return '<span class="mark">sql</span>';
+  if (/\.(?:md|html)$/.test(site.file)) return '<span class="mark">doc</span>';
+  return '<span class="mark changed uncrossed" title="A change announced by a comment, as for a type: nothing runs at a comment, so the page cannot check whether a test or a narrative reaches this place">changed</span>';
 }
 
-function siteLine(site: PlanSite, ctx: PlanContext, ofABug = false): string {
+function siteLine(site: PlanSite, ctx: PlanContext, steps: PlaceSteps, ofABug = false): string {
+  const told = steps.of(site.place);
   const name = site.change === 'added' && site.signature ? site.signature.replace(/^export\s+(?:default\s+)?(?:async\s+)?(?:function\s+|const\s+)?/, '') : site.fn;
   // What a reproduction saw is in no narrative: a bug is in no told flow, or it would not be one.
   const flag = site.change === 'added' || site.change === 'evidence' || ofABug ? ''
     : site.crossedBy.length === 0 ? ' <small class="pending" title="no narrative\'s reference case crosses this call">no narrative crosses it</small>'
       : '';
   const untested = site.change !== 'added' && site.reachedBy.length === 0 ? ' <small class="pending">no test reaches it</small>' : '';
-  return `<div class="pline" data-planned="${esc(site.id)}"${changeRow(site)}${site.change === 'added' ? declarationRow(site.file, site.fn) : ''}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(name)}</code>${placeId(site.place)}</span><span class="clause">${siteClause(site, ctx)}${flag}${untested}${site.place ? stepChips(`${site.feature}#${site.slug}:${site.place}`, ctx) : ''}</span></div>`;
+  return `<div class="pline" data-planned="${esc(site.id)}"${changeRow(site)}${site.change === 'added' ? declarationRow(site.file, site.fn) : ''}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(name)}</code>${placeId(site.place)}</span><span class="clause">${siteClause(site, ctx)}${flag}${untested}${told.chips}</span></div>${told.rows}`;
 }
 
-/** A comment on a test says what becomes of the test under it: deleted, or changed. Elsewhere it says what the
- *  file is. The colours are the code's: red goes, amber changes, green is new. */
-function staticLine(site: StaticSite, plan: Plan, chips = ''): string {
+/** A comment on a test says what becomes of the test under it: deleted, or changed. Elsewhere its mark is
+ *  `staticMark`'s. The colours are the code's: red goes, amber changes, green is new. */
+function staticLine(site: StaticSite, plan: Plan, steps: PlaceSteps): string {
+  const told = steps.of(site.place);
   const onTest = layout.isTest(site.file);
-  const mark = onTest ? (site.removes ? '<span class="mark removed">deleted</span>' : '<span class="mark changed">changed</span>') : `<span class="mark${site.removes ? ' removed' : ''}">${site.removes ? 'deleted' : staticMark(site)}</span>`;
-  return `<div class="pline"${changeRow(site)}>${mark}<span class="where">${placeLink(site.file, site.line)}${site.on ? ` on <code>${esc(site.on)}</code>` : ''}${placeId(site.place)}</span><span class="clause">${site.text ? planInline(site.text, plan) : '<small class="flag">no text after the tag</small>'}${chips}</span></div>`;
+  const mark = onTest ? (site.removes ? '<span class="mark removed">deleted</span>' : '<span class="mark changed">changed</span>') : staticMark(site);
+  return `<div class="pline"${changeRow(site)}>${mark}<span class="where">${placeLink(site.file, site.line)}${site.on ? ` on <code>${esc(site.on)}</code>` : ''}${placeId(site.place)}</span><span class="clause">${site.text ? planInline(site.text, plan) : '<small class="flag">no text after the tag</small>'}${told.chips}</span></div>${told.rows}`;
 }
 
 /** A comment on a planned test belongs with its title on both review pages. */
@@ -2268,7 +2479,7 @@ function noRunHtml(file: string): string {
  * debugger from here. Evidence no reproduction crossed is listed last: it shows nothing yet. `shown` is the
  * places the block draws, which the piece's own list then leaves out.
  */
-function bugHtml(piece: PlanPiece, ctx: PlanContext): { html: string; shown: Set<PlanSite> } {
+function bugHtml(piece: PlanPiece, ctx: PlanContext, steps: PlaceSteps): { html: string; shown: Set<PlanSite> } {
   const reproductions = piece.todos.filter((t) => t.reproduction);
   const evidence = piece.sites.filter((s) => s.change === 'evidence');
   const shown = new Set<PlanSite>();
@@ -2276,7 +2487,7 @@ function bugHtml(piece: PlanPiece, ctx: PlanContext): { html: string; shown: Set
   const told = reproductions.map((t) => {
     const crossed = placesCrossed(piece, t);
     for (const { site } of crossed) shown.add(site);
-    const rows = crossed.map(({ site, seen }) => `<div class="pline"${changeRow(site)}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(site.fn)}</code>${seen.crossings.length > 1 ? ` <small>crossed ×${seen.crossings.length}</small>` : ''}</span><span class="clause">${siteClause(site, ctx)}${seenValuesHtml(site, seen.crossings)}</span></div>`).join('');
+    const rows = crossed.map(({ site, seen }) => ({ site, seen, told: steps.of(site.place) })).map(({ site, seen, told }) => `<div class="pline"${changeRow(site)}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(site.fn)}</code>${seen.crossings.length > 1 ? ` <small>crossed ×${seen.crossings.length}</small>` : ''}</span><span class="clause">${siteClause(site, ctx)}${told.chips}${seenValuesHtml(site, seen.crossings)}</span></div>${told.rows}`).join('');
     const failure = t.run?.failure;
     const failed = failure ? `<div class="failure"><small>it fails at ${failure.file ? placeLink(failure.file, failure.line) : `line ${failure.line}`}:</small><pre>${esc(failure.message)}</pre></div>`
       : t.run ? `<p class="also"><span class="flag">Its last run did not fail (${esc(t.run.state ?? 'no state')}):</span> a reproduction that passes is a test like another, declared as one.</p>`
@@ -2329,12 +2540,13 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   const moved = (plan.delta ?? []).find((d) => d.kind === 'piece' && d.name === `#${piece.slug}`);
   // A bug's piece says each thing once: a place its reproductions crossed and the reproductions themselves are
   // in the block above, and the lists under it hold the rest.
-  const bug = bugHtml(piece, ctx);
+  const steps = placeSteps(piece, ctx);
+  const bug = bugHtml(piece, ctx, steps);
   const ofABug = bug.html !== '';
   const uncrossed = piece.sites.filter((s) => !bug.shown.has(s));
   const todos = piece.todos.filter((t) => !t.reproduction);
   const { notes, attached } = plannedTestNotes(todos, piece.statics);
-  const places = [...uncrossed.map((s) => siteLine(s, ctx, ofABug)), ...piece.statics.filter((s) => !attached.has(s)).map((s) => staticLine(s, plan, s.place ? stepChips(`${s.feature}#${s.slug}:${s.place}`, ctx) : '')), builtLinesHtml(piece, plan, ctx.index, ctx.lineCommits, true, (tag) => stepChips(tag, ctx))].filter(Boolean);
+  const places = [...uncrossed.map((s) => siteLine(s, ctx, steps, ofABug)), ...piece.statics.filter((s) => !attached.has(s)).map((s) => staticLine(s, plan, steps)), builtLinesHtml(piece, plan, ctx.index, ctx.lineCommits, true, steps)].filter(Boolean);
   const tests = todos.map((t) => todoLine(t, plan, piece.reproduced.includes(reproductionKeyOf(t)), notes.get(t) ?? []));
   const placesHead = ofABug && uncrossed.length ? `<p class="also">${plural(uncrossed.length, 'place')} of the piece no reproduction crosses:</p>` : '';
   const noPlace = '<div class="pline"><span class="mark"></span><span class="where"></span><span class="clause"><small>no place in the code: planned tests only</small></span></div>';
@@ -2355,6 +2567,7 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   ${fixedBugHtml(piece, plan)}
   ${placesHead}
   ${places.length ? `<div class="plines">${places.join('')}</div>` : ofABug ? '' : `<div class="plines">${noPlace}</div>`}
+  ${pieceNarrativesHtml(piece, ctx, steps.drawn)}
   ${tests.length ? `<div class="plines tests">${tests.join('')}</div>` : ofABug ? '' : '<p class="also">No planned test yet.</p>'}
   ${piece.sql.map((file) => dbDiffHtml(file, ctx)).join('')}
   ${moved ? sinceApprovalHtml(moved, plan, ctx.index) : ''}
@@ -2393,7 +2606,9 @@ export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrati
   const intended = narrativesOfPlan(narratives, plan.feature);
   const stepLinks: PlanContext['stepLinks'] = new Map();
   for (const narrative of intended) for (const step of narrative.intended!.steps) for (const tag of stepChanges(step)) stepLinks.set(tag, [...(stepLinks.get(tag) ?? []), { narrative, step }]);
-  const ctx: PlanContext = { plan, index, narratives, diffs, lineCommits: new Map(), stepLinks };
+  const added = intended.filter((n) => !changesOneThatRuns(n));
+  const stepHome: PlanContext['stepHome'] = new Map();
+  const ctx: PlanContext = { plan, index, narratives, diffs, lineCommits: new Map(), stepLinks, stepHome };
   const folder = `${featureFolder(plan.feature)}/`;
   const doc = plan.doc;
   const lede = doc
@@ -2435,6 +2650,12 @@ export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrati
     ...pieces.filter((s) => s.bug === null).map(piece),
     ...bugs.flatMap((bug) => { const its = fixing(bug).filter((s) => pieces.includes(s)); return its.length ? [head(bug), ...its.map(piece)] : []; }),
   ];
+  for (const slug of byBug<string | null>(cards, (s) => s.slug, () => null)) {
+    if (slug === null) continue;
+    for (const n of intended.filter(changesOneThatRuns)) for (const step of n.intended!.steps) {
+      if (!stepHome.has(step.id) && stepChanges(step).some((tag) => pieceOfChange(tag) === `${plan.feature}#${slug}`)) stepHome.set(step.id, slug);
+    }
+  }
   // A drawn diff brings the database view's stylesheet, scoped to the element the fragment sits in (CSS nesting);
   // its `:root` variables are set on that element.
   const drawn = plan.pieces.flatMap((s) => s.sql).map((f) => diffs.get(f)).find((d) => d?.drawn);
@@ -2451,10 +2672,10 @@ ${plan.pointers.length ? `
 <h2 id="elsewhere">Planned elsewhere — ${plural(plan.pointers.length, 'piece')}</h2>
 <div class="pbox outside">${plan.pointers.map((p) => pointerHtml(p, plan)).join('')}</div>
 <p class="legend">Each is planned, built and approved in its own repository, under this feature's name. This plan relies on it and holds none of it.</p>` : ''}
-${intended.length ? `
-<h2 id="narratives">Narratives after this plan — ${plural(intended.length, 'narrative')}</h2>
-${intended.map((n) => intendedNarrativeHtml(n, index, plan.feature)).join('\n')}
-<p class="legend">Each narrative as its reference test declares it once the plan is built: a step that is new, restated or removed, with the place or the piece that makes the change. Nothing here is inferred, and a piece no step is linked to changes no narrative's telling.</p>` : ''}
+${added.length ? `
+<h2 id="narratives">New narratives — ${plural(added.length, 'narrative')}</h2>
+${added.map((n) => intendedNarrativeHtml(n, index, plan.feature)).join('\n')}
+<p class="legend">Each as its reference test declares it, a step with the place or the piece it explains. A change of a narrative that already runs is on the card of the piece that makes it.</p>` : ''}
 
 <h2 id="plan">The ${bugs.length ? `${plural(bugs.length, 'bug')}, ` : ''}${plural(plan.pieces.length, 'piece')} — ${plural(places, 'place')} in the code, ${plural(toWrite, 'test')} to write${builtPlaces ? `, ${plural(builtPlaces, 'place')} built` : ''}</h2>
 ${byBug(cards, (s) => planPieceHtml(s, ctx), bugHead).join('\n')}
@@ -2467,7 +2688,7 @@ ${undrawn.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}
 ${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
-  return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, the narratives after the plan from the sequences their reference tests declare, the step a place runs near from the reference case of each narrative`, dbCss, plan.beforePlan);
+  return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, the narratives it adds or changes from the sequences their reference tests declare, the step a place runs near from the reference case of each narrative`, dbCss, plan.beforePlan);
 }
 
 
@@ -2514,7 +2735,7 @@ const filesOf = (piece: PlanPiece | undefined) => [
 ].filter((x) => layout.isApp(x.file));
 
 /** What a line of the delta is, in the reader's words: the facet says how the plan stores it, this says what it is. */
-const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan', [IN_PERSON]: 'in person' };
+const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [REWRITTEN]: 'test rewritten as planned', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan', [IN_PERSON]: 'in person' };
 const DELTA_LABEL_HELP: Record<string, string> = {
   'taken back': 'An edit withdraws a place previously marked as built.',
   'at no place': 'Review this change if an edit refers to it.',
@@ -2566,7 +2787,7 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
       const back = sign === '−' && (piece?.takenBack.comments.includes(line) ?? false);
       return { sign, kind: back ? 'taken back' : commentKind(comment[2], comment[1] === 'removes'), at: `comments ${comment[2]}`, html: `${where} — ${inline(comment[3])}` };
     }
-    const test = /^(narrative|server|unit) (\S+) — (.*)$/.exec(facet === 'tests' ? line : '');
+    const test = /^(narrative|server|unit) (\S+) — (.*)$/.exec(facet === 'tests' || facet === REWRITTEN ? line : '');
     if (test) {
       const t = sign === '+' ? piece?.todos.find((o) => `${o.tier} ${o.file} — ${o.title}${o.rule ? ` [${o.rule}]` : ''}` === line) : undefined;
       return { sign, kind: t?.written ? 'test written' : 'test to write', at: `tests ${test[2]}`, html: `${t ? placeLink(t.file, t.line, t.column) : file(test[2])} <small>${test[1]}</small> — ${inline(test[3])}` };
@@ -2695,7 +2916,7 @@ function pieceAskHtml(piece: PlanPiece, plan: Plan): string {
 }
 
 /**
- * What of a unit is not as approved, an edit at a time: marked "changed" as a question is marked "to confirm",
+ * What of a unit is not as approved, an edit at a time, those marked routine folded after the others: marked "changed" as a question is marked "to confirm",
  * then what moved, in bold, then why, then the lines that
  * edit comes to, then the commits it names, then the reviewer's answer. A question the unit raises is no line of it: it is drawn on the
  * piece's card. The lines no edit names follow — every line of a unit that says no `Changed:`; under several
@@ -2708,14 +2929,14 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
   const piece = plan.pieces.find((x) => `#${x.slug}` === d.name);
   const files = filesOf(piece);
   const items = editItems(d);
-  const said = (c: PlanChange) => `<p class="chg"><span class="askmark">changed</span> ${c.what ? `<b>${codeInline(c.what, plan, files, index)}.</b> ` : ''}${codeInline(c.why, plan, files, index)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`;
+  const said = (c: PlanChange, routine: boolean) => `<p class="chg"><span class="askmark">${routine ? 'routine' : 'changed'}</span> ${c.what ? `<b>${codeInline(c.what, plan, files, index)}.</b> ` : ''}${codeInline(c.why, plan, files, index)} <small>${srcLink(plan.doc!.file, c.line, 1, 'plan.md')}</small></p>`;
   // The journey cases have no section: a case added or removed is explained where a `Changed:` names it.
   const unitRef = (name: string) => (name.startsWith('#') ? `<a class="slug" href="#piece-${esc(name.slice(1))}">${esc(name)}</a>` : `<a href="#unit-${anchorFor(name)}">${esc(name)}</a>`);
   const need = d.reason !== 'needed' ? ''
     : d.kind === 'journey' ? `<p class="note red">A journey case of the spec was added or removed, and no <code>Changed:</code> of plan.md names it (<code>→ affects @screen "a fragment of its title"</code>, in the section of the piece that answers for it) — <code>--check</code> fails on it.</p>`
     : `<p class="note red">Not as approved, and its section of plan.md says no <code>Changed:</code> — <code>--check</code> fails on it.</p>`;
   const elsewhere = d.explainedIn?.length ? `<p class="note">Explained, and answered, under ${d.explainedIn.map(unitRef).join(', ')}.</p>` : '';
-  const edits = d.edits.map((e, n) => {
+  const drawn = d.edits.map((e, n) => {
     const own = e.lines.filter((l) => !shown(l, true));
     const renderAffected = (a: typeof e.affected[number]) => {
       const v = a.after ?? a.before!;
@@ -2741,17 +2962,22 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
     const plines = (ls: DeltaLine[]) => (ls.length ? `<div class="plines">${deltaLinesHtml(ls, d, plan, index)}</div>` : '');
     const named = plines(lines.filter((l) => namesLine(e.change, l, piece)));
     const other = plines(lines.filter((l) => !namesLine(e.change, l, piece)));
-    return `<div class="edit">${said(e.change)}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(own, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${named}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
-  }).join('');
+    const marked = e.notRoutine.length ? `<p class="note red">Marked routine, and it is not: ${e.notRoutine.map(esc).join('; ')} — <code>--check</code> fails on it.</p>` : '';
+    return `<div class="edit" id="${itemAnchor(items[n])}">${said(e.change, isRoutine(e))}${marked}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(own, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${named}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
+  });
+  // What the reviewer reads stands open; what their approval covers is folded under it.
+  const routine = drawn.filter((_, n) => isRoutine(d.edits[n]));
+  const edits = `${drawn.filter((_, n) => !isRoutine(d.edits[n])).join('')}${routine.length ? `<details class="pfold routine"><summary><b>${plural(routine.length, 'routine change')}</b> <span>covered by your approval</span></summary>${routine.join('')}</details>` : ''}`;
   // A commit reviewed in person: its lines beyond the plan under it, its diff, one answer.
   const glances = glanceItems(plan).filter((item) => item.unit === d.name).map((item) => {
     const commit = plan.commits.find((c) => item.what.includes(c.sha.slice(0, 8)))!;
     const by = ` by ${commit.sha.slice(0, 8)}`;
     const own = d.unclaimed.filter((l) => l.facet === IN_PERSON && l.text.endsWith(by));
-    return `<div class="edit"><p class="chg"><span class="askmark">in person</span> <b>${esc(item.what)}.</b> ${esc(item.why)} — a mechanical change its piece announces; glance at its diff.</p>${own.length ? `<div class="plines">${deltaLinesHtml(own, d, plan, index)}</div>` : ''}${namedCommitsHtml([commit.sha], plan, piece?.slug ?? null)}${verdictHtml(item)}</div>`;
+    return `<div class="edit" id="${itemAnchor(item)}"><p class="chg"><span class="askmark">in person</span> <b>${esc(item.what)}.</b> ${esc(item.why)} — you approved this refactoring with the plan, which did not list every file it touches: the diff is the one place to see them, and there is no decision in it.</p>${own.length ? `<div class="plines">${deltaLinesHtml(own, d, plan, index)}</div>` : ''}${namedCommitsHtml([commit.sha], plan, piece?.slug ?? null)}${verdictHtml(item)}</div>`;
   }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
-  const unclaimed = d.unclaimed.filter((l) => !isOwnNotice(l.facet) && l.facet !== IN_PERSON);
+  // Nor is a test rewritten as planned: the piece's tests list it.
+  const unclaimed = d.unclaimed.filter((l) => !isOwnNotice(l.facet) && l.facet !== IN_PERSON && l.facet !== REWRITTEN);
   // A line no edit has to name is listed with no flag: what the lot changed at no place of the plan.
   const owed = d.edits.length > 1 && unclaimed.some((l) => !asksNoEdit(l.facet));
   const lines = owed ? unclaimed : unclaimed.filter((l) => !shown(l, false));
@@ -2764,19 +2990,37 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
  *  waits for its approval. */
 const deliveryToApprove = (plan: Plan) => plan.approved !== null && !plan.implementing && (plan.doc?.lots.length ?? 0) > 0;
 
+/** Where an item is drawn on the delivery page: an edit and a glance by their key, a question where it stands. */
+const itemAnchor = (item: ReviewItem) => (item.kind !== 'question' ? `edit-${item.key}` : item.unit.startsWith('#') ? `ask-${item.unit.slice(1)}` : `ask-rule-${item.unit.replace('no test for ', '')}`);
+
+/** What there is to read, on top of the delivery page: each item to review as a link to where it is answered,
+ *  with where its answer stands, then the routine edits, folded. */
+function reviewListHtml(plan: Plan): string {
+  // A piece is linked to its card, any other unit to the item itself.
+  const unit = (i: ReviewItem) => (i.unit.startsWith('#') ? `<a class="slug" href="#piece-${esc(i.unit.slice(1))}">${esc(i.unit)}</a>` : `<a href="#${itemAnchor(i)}">${esc(i.unit)}</a>`);
+  const row = (i: ReviewItem) => `<div class="rrow"><span class="mark" data-answer="${i.key}" data-none="${i.routine ? 'covered' : 'to answer'}" data-at="#${itemAnchor(i)}"></span>${unit(i)}<a class="rwhat" href="#${itemAnchor(i)}">${clauseInline(i.what)}</a></div>`;
+  const items = reviewItems(plan);
+  const [read, routine] = [items.filter((i) => !i.routine), items.filter((i) => i.routine)];
+  return `${read.length ? `<h3>To review — ${read.length}</h3><div class="pbox">${read.map(row).join('')}</div>` : ''}${routine.length ? `<h3>Routine — ${routine.length}</h3><details class="pfold routine"><summary><b>${plural(routine.length, 'routine change')}</b> <span>covered by your approval: tests, docs and wording, nothing the product does</span></summary>${routine.map(row).join('')}</details>` : ''}`;
+}
+
 /** Where the review stands, and the one button that approves the plan once every item is approved: both drawn by
  *  the page's script, from the items named here. A question answered "Yes, as proposed" is approved: the approval
  *  writes it into `plan.md` itself (`writeAcceptedAnswers`). Present while there is something to answer, for a
  *  plan never approved, and for a delivery not approved yet. */
 function reviewBarHtml(plan: Plan): string {
-  const items = reviewItems(plan);
+  const all = reviewItems(plan);
+  const items = all.filter((i) => !i.routine);
+  const routine = all.filter((i) => i.routine);
   const delivery = deliveryToApprove(plan);
-  if (items.length === 0 && plan.approved !== null && !delivery) return '';
+  if (all.length === 0 && plan.approved !== null && !delivery) return '';
   const asks = items.filter((i) => i.kind === 'question').length;
-  const blocked = ' Every item is approved first.' + (asks ? ` The approval writes a question answered "Yes, as proposed" into plan.md as a \`Confirmed:\` paragraph; any other answer is written in by the agent first.` : '');
+  const blocked = (routine.length ? ' Every item to review is approved first, and no routine one refused.' : ' Every item is approved first.') + (asks ? ` The approval writes a question answered "Yes, as proposed" into plan.md as a \`Confirmed:\` paragraph; any other answer is written in by the agent first.` : '');
   const standing = items.length === 0 ? `<b>Nothing to answer.</b>${delivery ? ' The delivery is not approved yet.' : ''} `
-    : `<b>${plural(items.length, 'item')} to answer</b> — <span id="review-count"></span>. Your answers go to <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>; the agent reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>. `;
-  return `<div class="pbox review" id="review-bar" data-keys="${items.map((i) => i.key).join(' ')}">${standing}`
+    : `<b>${plural(items.length, 'item')} to answer</b> — <span id="review-count"></span>. <a id="review-next" hidden>Go to the next one ↓</a> `;
+  const covered = routine.length ? `<b>${plural(routine.length, 'routine change')}</b> need${routine.length === 1 ? 's' : ''} no answer: your approval covers ${routine.length === 1 ? 'it' : 'them'}, and you can refuse any. ` : '';
+  const where = all.length === 0 ? '' : `Your answers go to <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>; the agent reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>. `;
+  return `<div class="pbox review" id="review-bar" data-keys="${items.map((i) => i.key).join(' ')}" data-routine="${routine.map((i) => i.key).join(' ')}">${standing}${covered}${where}`
     + `<button type="button" id="approve-plan" disabled>Approve the ${delivery ? 'delivery' : 'plan'}</button> <span id="review-blocked">${blocked}</span><span id="approve-state"></span></div>`;
 }
 
@@ -2806,13 +3050,16 @@ function pieceState(piece: PlanPiece): { left: number; toWrite: number; built: n
 /**
  * What the approval held of a piece and is code now, a row a line: the file and the function where the change
  * stands today, then the clause as approved, the commits of the piece that changed that function and, from
- * `chips`, the declared steps the place is linked to. A comment on a test is read in the piece's tests, beside
+ * `steps`, the declared steps the place is linked to. A comment on a test is read in the piece's tests, beside
  * the other tests, and is left out when `tests` is false.
  */
-function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits, tests = true, chips: (tag: string) => string = () => ''): string {
+function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits, tests = true, steps?: PlaceSteps): string {
   const inline = (t: string) => codeInline(t, plan, filesOf(piece), index);
   const file = (f: string) => (existsSync(join(ROOT, f)) ? srcLink(f, 1, 1, basename(f), ` title="${esc(f)}"`) : `<span title="${esc(f)} is deleted">${esc(basename(f))}</span>`);
-  const row = (mark: string, where: string, clause: string, declaration = '') => `<div class="pline built"${declaration}><span class="mark done">${mark}</span><span class="where">${where}</span><span class="clause">${clause}</span></div>`;
+  const row = (mark: string, where: string, clause: string, declaration = '', place?: string) => {
+    const told = steps?.of(place);
+    return `<div class="pline built"${declaration}><span class="mark done">${mark}</span><span class="where">${where}</span><span class="clause">${clause}${told?.chips ?? ''}</span></div>${told?.rows ?? ''}`;
+  };
   const rows: string[] = [];
   for (const line of piece.built.sites) {
     const m = builtPlaceOf(line);
@@ -2820,7 +3067,7 @@ function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCo
     const at = markOf(piece, line) ?? functionPlace(index, m.file, m.fn);
     const place = Object.keys(piece.ids).find((id) => piece.ids[id] === line);
     const anchor = changeRow({ feature: plan.feature, slug: piece.slug, place });
-    rows.push(row('built', `${at ? placeLink(at.file, at.line, at.column) : file(m.file)} <code>${esc(m.fn)}</code>${placeId(Object.keys(piece.ids).find((place) => piece.ids[place] === line))}${m.change === 'added' ? ' <span class="badge">new function</span>' : ''}`, `${inline(m.clause)}${builtCommitsHtml({ ...m, line }, piece, plan, index, lineCommits)}${place ? chips(`${plan.feature}#${piece.slug}:${place}`) : ''}`, (m.change === 'added' ? declarationRow(m.file, m.fn) : '') + anchor));
+    rows.push(row('built', `${at ? placeLink(at.file, at.line, at.column) : file(m.file)} <code>${esc(m.fn)}</code>${placeId(Object.keys(piece.ids).find((place) => piece.ids[place] === line))}${m.change === 'added' ? ' <span class="badge">new function</span>' : ''}`, `${inline(m.clause)}${builtCommitsHtml({ ...m, line }, piece, plan, index, lineCommits)}`, (m.change === 'added' ? declarationRow(m.file, m.fn) : '') + anchor, place));
   }
   for (const line of piece.built.comments) {
     const m = /^(changes|removes) (\S+) — (.*)$/.exec(line);
@@ -2831,7 +3078,7 @@ function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCo
     // The place a comment named opens where its `built` call stands, in the function the call is in.
     const at = markOf(piece, line);
     const where = at ? `${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code>${placeId(at.place)}` : `${file(m[2])}${titles.length ? ` <small>${titles.map(esc).join(' · ')}</small>` : ''}`;
-    rows.push(row(m[1] === 'removes' ? 'deleted' : onTest ? 'changed' : 'built', where, inline(m[3]), at ? changeRow({ feature: plan.feature, slug: piece.slug, place: at.place }) : ''));
+    rows.push(row(m[1] === 'removes' ? 'deleted' : onTest ? 'changed' : 'built', where, inline(m[3]), at ? changeRow({ feature: plan.feature, slug: piece.slug, place: at.place }) : '', at?.place));
   }
   return rows.join('');
 }
@@ -2974,6 +3221,15 @@ function lotCasesHtml(plan: Plan, lot: PlanLot): string {
 
 const ledgerKey = (slug: string, facet: string, line: string) => `${slug} ${facet} ${line}`;
 
+/** What a narrative tells that the approval does not hold, or no longer tells: only the steps that differ. */
+function departedStoryHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string {
+  const candidates = d.story!.pieces.length > 1 ? ` · the pieces that land there: ${d.story!.pieces.map((slug) => `<a class="slug" href="#piece-${slug}">#${slug}</a>`).join(' ')}` : '';
+  return `<div class="departed" id="unit-${anchorFor(d.name)}"><p class="note"><b>${esc(d.name)}</b> — ${d.state === 'gone' ? 'a narrative the approval holds, told no more' : 'told otherwise than approved'}${candidates}</p>${unitDeltaHtml(d, plan, index)}</div>`;
+}
+
+/** The narratives not told as approved that one piece alone answers for: they are drawn on its card. */
+const departedStoriesOf = (slug: string, plan: Plan): UnitDelta[] => (plan.delta ?? []).filter((d) => d.story && !d.story.planned && d.story.pieces.length === 1 && d.story.pieces[0] === slug);
+
 /** A piece on the delivery page: its statement, a link to its card on the plan page, what of it is not as
  *  approved, what is built, its tests and its commits. A new piece's delta repeats neither its statement nor the
  *  tests the card lists (`drawn`), but for the lines an edit names: they stand beside its answer. */
@@ -2985,16 +3241,18 @@ function deliveryPieceHtml(piece: PlanPiece | undefined, slug: string, plan: Pla
   const state = done ? `<b class="ok">built</b>${piece.commits.length ? `, in ${plural(piece.commits.length, 'commit')}` : ' · <span class="flag">no commit names it</span>'}`
     : `${plural(left, 'place')} and ${plural(toWrite, 'test')} to go${started ? ` · ${plural(built, 'place')} built` : ''}`;
   const builtLines = builtLinesHtml(piece, plan, index, lineCommits, false);
+  const stories = departedStoriesOf(slug, plan);
   const tests = pieceTestsHtml(plan, piece, index);
   const shown = (l: DeltaLine, claimed: boolean) => d?.state === 'new' && !claimed && (l.facet === 'statement' || tests.drawn.has(ledgerKey(slug, l.facet, l.text)));
   return `
-<section class="piece${d ? ' moved' : ''}${done ? ' built' : ''}" id="piece-${slug}">
-  <header>${card}${pieceKindHtml(piece)}<small>${state}${d ? ` · <b>${d.state === 'new' ? 'new' : 'modified'} since your approval</b>` : ' · as approved'}</small></header>
+<section class="piece${d || stories.length ? ' moved' : ''}${done ? ' built' : ''}" id="piece-${slug}">
+  <header>${card}${pieceKindHtml(piece)}<small>${state}${d ? ` · <b>${d.state === 'new' ? 'new' : 'modified'} since your approval</b>` : stories.length ? '' : ' · as approved'}${stories.length ? ' · <b>a narrative not told as approved</b>' : ''}</small></header>
   ${piece.doc ? `<p class="what">${codeInline(piece.doc.what, plan, filesOf(piece), index)}</p>` : ''}
   ${notesHtml(piece, plan, (t) => codeInline(t, plan, filesOf(piece), index))}
   ${pieceAskHtml(piece, plan)}
   ${relocationsHtml(piece, plan)}
   ${d ? unitDeltaHtml(d, plan, index, shown) : ''}
+  ${stories.map((story) => departedStoryHtml(story, plan, index)).join('')}
   ${fixedBugHtml(piece, plan)}
   ${builtLines ? `<div class="plines">${builtLines}</div>` : ''}
   ${tests.html}
@@ -3004,7 +3262,9 @@ function deliveryPieceHtml(piece: PlanPiece | undefined, slug: string, plan: Pla
 
 /**
  * The delivery page of a plan: what the reviewer reads to approve again, then the lots in order. On top, every
- * unit that is not as approved — the pieces as links to their place in a lot, the rest in full. Then a lot a
+ * unit that is not as approved — the pieces as links to their place in a lot, the rest in full, but for the
+ * narratives: one still planned is a line that links its pieces on the plan page, and one not told as approved is
+ * on the card of the piece that answers for it, or in full on top when none does alone. Then a lot a
  * section: its reason, what it still owes, its journey cases, and its pieces, each with what moved in it and its
  * tests (to write, to change, to delete beside what holds each). Drawn once the plan is approved or has a delivery.
  */
@@ -3023,9 +3283,15 @@ export function renderDeliveryPage(plan: Plan, stories: Story[], index: SourceIn
   };
   const unitLink = (d: UnitDelta) => (d.kind === 'piece' ? `<a class="slug${d.reason === 'needed' ? ' ask' : ''}" href="#piece-${d.name.slice(1)}">${esc(d.name)}</a>` : `<a href="#unit-${anchorFor(d.name)}">${esc(d.name)}</a>`);
   const count = (d: UnitDelta) => d.facets.map((f) => `${esc(f.facet === 'sites' ? 'code' : f.facet === 'comments' ? 'tests and types' : f.facet === 'tests' ? 'tests to write' : LINE_KIND[f.facet] ?? f.facet)}${f.added.length ? ` +${f.added.length}` : ''}${f.removed.length ? ` −${f.removed.length}` : ''}`).join(', ');
-  const others = delta.filter((d) => d.kind !== 'piece');
+  // Without lots no card is drawn, so a narrative a piece answers for is drawn on top.
+  const onACard = (d: UnitDelta) => d.story?.pieces.length === 1 && lots.length > 0;
+  const others = delta.filter((d) => d.kind !== 'piece' && !d.story?.planned && !onACard(d));
+  const plannedStoryRow = (d: UnitDelta) => {
+    const cards = d.story!.pieces.map((slug) => `<a class="slug" href="${esc(plan.feature)}.html#piece-${slug}" title="its card on the plan page">#${slug}</a>`).join(' ');
+    return `<div class="pline"><span class="mark">planned</span><span class="where">${esc(narrativeOfStory(d.name))}</span><span class="clause">steps still to build, ${d.state === 'new' ? 'planned' : 'planned otherwise'} since your approval — read them on ${cards ? `the plan page: ${cards}` : `<a href="${esc(plan.feature)}.html">the plan page</a>`}</span></div>`;
+  };
   // The rules are drawn on the plan page: a waiver to confirm is answered here too, under the bar.
-  const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, `ask-rule-${w.rule}`)).join('')}`;
+  const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, `ask-rule-${w.rule}`)).join('')}${reviewListHtml(plan)}`;
   const terminalApproval = !plan.approved || delta.length || deliveryToApprove(plan)
     ? `<details><summary>Approve from the terminal</summary><code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code></details>`
     : '';
@@ -3036,13 +3302,18 @@ export function renderDeliveryPage(plan: Plan, stories: Story[], index: SourceIn
 <p class="legend">Approved on ${esc(plan.approved.approvedOn)} at <code>${esc(plan.approved.base.slice(0, 8))}</code>.</p>
 ${answers}
 ${terminalApproval}
-${delta.length ? `<div class="pbox">${delta.map((d) => `<div class="pline"><span class="mark">${d.state === 'changed' ? 'modified' : d.state}</span><span class="where">${unitLink(d)}</span><span class="clause">${count(d)}${d.reason === 'needed' ? ' <span class="flag">no "Changed:"</span>' : ''}</span></div>`).join('')}</div>` : ''}
+${delta.length ? `<div class="pbox">${delta.map((d) => d.story?.planned ? plannedStoryRow(d) : `<div class="pline"><span class="mark">${d.state === 'changed' ? 'modified' : d.state}</span><span class="where">${unitLink(d)}</span><span class="clause">${count(d)}${d.reason === 'needed' ? ' <span class="flag">no "Changed:"</span>' : ''}</span></div>`).join('')}</div>` : ''}
 ${movesHtml(plan, index)}
-${others.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}"><header><b>${esc(d.name)}</b><small>${d.kind} · ${d.state === 'changed' ? 'modified' : d.state} since your approval</small></header>${unitDeltaHtml(d, plan, index)}</section>`).join('')}`;
+${others.map((d) => d.story ? `<section class="piece moved">${departedStoryHtml(d, plan, index)}</section>` : `<section class="piece moved" id="unit-${anchorFor(d.name)}"><header><b>${esc(d.name)}</b><small>${d.kind} · ${d.state === 'changed' ? 'modified' : d.state} since your approval</small></header>${unitDeltaHtml(d, plan, index)}</section>`).join('')}`;
   const lineCommits: LineCommits = new Map();
   const piecesHtml = (lot: PlanLot | null, slugs: string[]) => `${lot ? lotCasesHtml(plan, lot) : ''}\n${slugs.map((slug) => deliveryPieceHtml(plan.pieces.find((x) => x.slug === slug), slug, plan, index, lineCommits)).join('\n')}`;
+  // A lot built at the same time as others says which: the reviewer approves that they wait for nothing of each other.
+  const besideOf = (lot: PlanLot) => {
+    const others = (lotWaves(lots).find((wave) => wave.includes(lot)) ?? []).filter((l) => l !== lot);
+    return others.length ? ` · built at the same time as ${others.map((l) => esc(l.slug)).join(', ')}` : '';
+  };
   const lotHtml = (lot: PlanLot, n: number) => `
-<h2 id="lot-${lot.slug}">Lot ${n} — ${esc(lot.slug)} <small>${lot.difficulty} · ${owes(lot)}</small></h2>
+<h2 id="lot-${lot.slug}">Lot ${n} — ${esc(lot.slug)} <small>${lot.difficulty}${besideOf(lot)} · ${owes(lot)}</small></h2>
 <p class="lede">${planInline(lot.reason, plan)}</p>
 ${piecesHtml(lot, lot.pieces)}`;
   const body = `
@@ -3320,7 +3591,7 @@ const overBudgetLines = (site: SourceSite): string[] => (site.sentence === null 
  *  (`SourceIndex.unplaced`), two calls of a file that say the same, a declared order or a planned step out of
  *  place, an arrival's name or budget, a ride. The map keeps them beside each narrative's own. */
 export function narrativeIssues(narratives: Narrative[], index: SourceIndex, sources: PlanSources): string[] {
-  const pieces = new Set([...sources.statics, ...sources.todos].map((x) => `${x.feature}#${x.slug}`));
+  const pieces = new Set([...sources.statics.flatMap((x) => (x.place ? [`${x.feature}#${x.slug}:${x.place}`] : [])), ...[...sources.statics, ...sources.todos].map((x) => `${x.feature}#${x.slug}`)]);
   return [...index.unplaced(), ...index.sameSayings(), ...narrativePlanIssues(narratives, index, pieces), ...arrivalIssues(index), ...rideIssues(narratives)];
 }
 
@@ -3418,7 +3689,7 @@ export function check(source: SourceReader = openSource(), archive: string | nul
     for (const r of plan.rules) if (r.waiver) console.log(`  rule [${r.slug}] — held by no test, waived at ${plan.doc!.file}:${r.waiver.line}${r.waiver.toConfirm ? ' · to confirm' : ''}`);
     for (const lot of plan.doc?.lots ?? []) {
       const left = lotLeft(plan, lot);
-      console.log(`  lot "${lot.slug}" (${lot.difficulty}) — ${left.sites + left.tests + left.cases === 0 ? 'delivered' : `${plural(left.sites, 'site')}, ${plural(left.tests, 'test')} and ${plural(left.cases, 'journey case')} to go`}: ${[...lot.pieces.map((x) => `#${x}`), ...lot.screens.map((x) => `@${x}`)].join(' ')}`);
+      console.log(`  lot "${lot.slug}" (${lot.difficulty}${lot.parallel ? ', parallel' : ''}) — ${left.sites + left.tests + left.cases === 0 ? 'delivered' : `${plural(left.sites, 'site')}, ${plural(left.tests, 'test')} and ${plural(left.cases, 'journey case')} to go`}: ${[...lot.pieces.map((x) => `#${x}`), ...lot.screens.map((x) => `@${x}`)].join(' ')}`);
     }
     for (const c of plan.commits) console.log(`  commit ${c.sha.slice(0, 8)} — ${c.pieces.map((x) => `#${x}`).join(' ')}${c.sinceApproval ? ', since the approval' : ''}: ${plural(c.files.length, 'file')}${c.planned.length ? `, ${plural(c.planned.length, 'test')} deleted or changed as planned` : ''}${c.deleted.length ? `, ${c.deleted.length} deleted beyond the plan` : ''}${c.untagged.length ? `, ${c.untagged.length} added under no planned title` : ''}`);
     if (plan.delta === null) console.log(plan.doc ? `  never approved — on the reviewer's word: ${typed(config.commands.tool, SELF)} --approve ${plan.feature}` : '');

@@ -138,25 +138,42 @@ A named arrival takes no ordinal: adding one changes no step's identity.
 
 Optional: a stack whose reader does not say where a function is handed on has no entry told. A
 run records the functions that were running at a hit (`stack`), so it shows when no code of the
-source stood above a step's code: a browser called a listener, a framework a handler, a timer its
-callback. The run cannot say who that was. The source can say where the function was handed on for
+source stood above a step's or an arrival's code: a browser called a listener, a framework a
+handler, a timer its callback, a runtime a function whose data came. The run cannot say who that was. The source can say where the function was handed on for
 it to be called: § 2, "Where a function is handed on".
 
-The tools read the first stop of each step of the reference case, and tell an entry:
+The tools read the first hit of each row, a step's or an arrival's, and tell an entry:
 
-- when the step's function is the only function of the source in the chain: the entry is where
+- when the row's function is the only function of the source in the chain: the entry is where
   that function is handed on;
 - when one inline callback stands above it and nothing else: the entry is where that callback is
   written;
-- and for no other chain. One that holds a named function above the step tells the step's callers
-  itself, or was cut by the limit of the stack's trace, and its outermost frame is then no entry.
+- when the chain is longer, and nothing in the source calls its outermost function (`called`): the
+  entry is where that one is handed on. The chain tells the row's callers itself, and the limit of
+  the stack's trace may have cut it. A function the source calls may have lost its caller there, and
+  tells no entry; one that is only ever handed on has none to lose.
 
 A test that calls the function by its name stands in for whoever calls it in production, and the
 entry is told all the same, unless code of the source calls the function too: the test is then one
 caller among others. **The run says the code was entered from outside, and the source alone says
 where it is handed on**: where it is at several places, every one is listed, and none is said to
-be the one this run took. An entry is told once a narrative, at the first step that shows it: on
-its page under the step's sentence, and by `map narrative` and `map step` as a `↪` line.
+be the one this run took.
+
+**Who called the function that hands it on, the run can often say.** That function returned before
+the row, but an earlier hit may have it on its stack: a step told while a component rendered. The
+callers recorded by then are kept, and the others the source names are left out. Two recorded by
+then are both kept: no run says which of them the crossing came from. With none recorded, every
+function the source says refers to it is told.
+
+**A function that waited before the row, and that other code can name, is told by what started it**,
+where the stack says it waited (`resumed`). The earlier hits have it on their stack from before: the
+function seen calling it, at the line it called from, or where it is handed on when nothing stood
+above it then either. Where the run saw it started several times, each is told.
+
+The page tells an entry at the head of the call chain of each row that has one, a planned row's too,
+and folds it, with the calls repeated after it, into "N calls as above" where the row above was
+entered the same way. A fold stops short of a function the row below comes back to, so that both rows
+show it. `map narrative` tells it as a `↪` line, once, at the first row that shows it, and `map step` for the step it is asked.
 
 ### Intended narrative sequences
 
@@ -218,7 +235,7 @@ derived by the tools from the first row.
 | What a declared name is shaped like | A pattern: a token of a sentence, or of a page of rules, that has that shape and resolves to nothing is flagged | The language's own styles |
 | The functions of a file | Each with the line its name is on and its last line. Optional: without it a place of a plan, and a change a lot made, are read by their file, not by their function. Asked too of a text that is not the checkout's, the file as the commit of an approval held it: a line a lot took off is read into the function that held it then | From `functions` |
 | The function around a site | The nearest named function, its first and last line, who refers to it and what it calls, each marked as holding a `narrate` or not (`map step`, `map around`) | Candidates in both |
-| Where a function is handed on | For the innermost function that holds a place, an inline callback included: each place the source hands it on and does not call it, with how (an argument of which call, which property, which attribute), the function that does, and who refers to that one. Nothing for a function only ever called, for a call that takes a function back, and past a suspension of a named function, which was resumed there. Optional: without it no entry of a step is told (§ 1, "The entry of a step") | Candidates: every place, not the one a run took |
+| Where a function is handed on | For the innermost function that holds a place, an inline callback included: each place the source hands it on and does not call it, with how (an argument of which call, which property, which attribute), the function that does, and who refers to that one, with the lines it does so at where the stack can tell them. Nothing for a function only ever called, for a call that takes a function back, and past a suspension of a named function, which was resumed there, unless it is written inline where it is handed on. Beside it, whether a place is past such a suspension, and whether the source calls the function. Optional: without it no entry of a step is told (§ 1, "The entry of a step") | Candidates: every place, not the one a run took |
 
 Symbol resolution and the static "Open call" lookup accept a source context (`SymbolContext`:
 `file`, `line`, `column`, `fn`). Test descriptions use the test's declaration as that context, sharing the

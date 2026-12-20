@@ -92,7 +92,8 @@ A plan that changes a narrative that already runs declares the change, with the 
 
 - **A step the plan adds** is planned narration under a new ID, where the step will stand.
 - **A step it restates** is planned narration under the ID of the step that runs: what it will
-  say, written where it will stand. A step the plan touches is given an ID first when it has none.
+  say, written where it will stand. A step that only moves in the order is declared the same way, its
+  sentence unchanged. A step the plan touches is given an ID first when it has none.
 - **A step it takes off** carries the removing form of planned narration, beside the call that goes.
 - **The reference test keeps the order that runs and names beside it the whole order the plan
   leaves.** The run is held to the first, the reviewer approves the second.
@@ -248,21 +249,46 @@ optional: its reason says why it belongs in the delivery and whether the feature
 Adding or removing the marker changes the approved piece. Behavior corrections remain separate
 pieces.
 
-Four paragraphs have a prefix:
+Five paragraphs have a prefix:
 
 | Prefix | Is | Written when |
 |---|---|---|
 | `To confirm: **the proposal.** the alternative → its commits` | A point to decide, one per piece at most: the proposal stated as the plan would state it | Only the reviewer can decide. Answered as proposed on the page, the approval command makes it a `Confirmed:` paragraph; another answer is the agent's to write in. Either way the paragraph goes |
 | `Confirmed: **the proposal.**` | A point the reviewer decided, as it was put to them. A decision and no reason: it stands beside the piece's reason, outside its budget | The approval command writes it for a "Yes, as proposed"; the agent writes it for another answer that is a decision of the same kind |
 | `Changed: **what moved.** why → its lines; its commits` | One edit of an approved plan | A unit no longer reads as approved |
+| `Changed (routine): **what moved.** why → its lines; its commits` | The same, where nothing the product does and nothing a piece promises moved: a test added or rewritten, a doc, the wording of a reason | Once the lot's reviewer confirmed it. The approval of the plan covers it without an answer of its own |
 | `Note: **the point.** what follows from it` | Something to know, asking no answer | A piece was built with a choice no line of the plan says and a later lot stands on |
 
-**Write each `Changed:` for a reviewer who has not read the code.** Start with the proposed
-change in bold, then explain what the approved plan said, what is proposed instead, and why.
-For a newly added decision, explain what the approved plan left unspecified. Name concrete actions,
-functions or tests rather than relying on workflow terms such as "expanding one owner". Include
-any consequence needed to judge the change. Use up to 80 words, with no minimum; keep simple edits
-short and use the space when context is needed. One paragraph still explains one edit.
+**Write each `Changed:`, and each `To confirm:`, for a reviewer who has not read the code and has
+forgotten part of the plan**: the review comes days after the approval, and the paragraph is read
+on its own. In this order:
+
+1. the change, in bold, as what the user or the code now does;
+2. **the situation, recalled**: which screen or mechanism this is about, and what the piece is for.
+   A name the plan gave (a hook, a moment, a window) is said again in plain words;
+3. what the approved plan said, or left unspecified;
+4. what happened instead, as a concrete case in the order it happens;
+5. what is proposed, and what it costs or leaves as it was: what there is to judge.
+
+Name concrete actions, functions or tests rather than workflow terms such as "expanding one
+owner". Up to 150 words, with no minimum: the room is for points 2 and 4, and a simple edit stays
+short. One paragraph still explains one edit. A routine edit has 80 words: it says what moved and
+why nothing the product does did.
+
+Reread it as someone back the next day: every name in it is either explained there or something a
+user sees. "The cursor is now called after `useAudioElement`, as it asks" fails that. "Two hooks
+share a player: one loads the clip, one listens to it. As first built the loading came first, so a
+clip could load before anything listened. Both players now listen first" passes it.
+
+**To review is the default, and routine is proved.** The reviewer may approve without reading a
+routine edit, so one marked wrongly is the costly mistake: in doubt, it opens `Changed:`. An edit
+that changes what the product does, logs or stores, adds state or complexity, takes back a decision
+or leaves a behaviour with no test is never routine. The check refuses the mark on an edit that
+holds a line of the plan other than a test, a doc or a reason, that changes planned work of the
+product, extracts work or takes a built place back, or that names a commit which changed the
+product's code after its piece was built. It reads what the paragraph names and not what it leaves
+out: that is the lot's reviewer's to confirm, from the diff. The page folds the routine edits under
+those to review; each can still be opened and refused, and a refused one blocks the approval.
 
 **A written plan update follows its Changed box directly, only when present.** Added or revised
 statements, reasons and decision paragraphs are readable prose under "Plan update", not `+ text`
@@ -360,7 +386,8 @@ Each fact has one home, and each home a budget in words, which the check enforce
 | Why, and what was refused | The rest of the section | 60 |
 | A waiver | Its item | 60 |
 | What is wrong, for whoever meets a bug | The bug's section | 60 |
-| A point to confirm, a point confirmed, an edit | Its `To confirm:`, `Confirmed:` or `Changed:` paragraph | 80 |
+| A point to confirm, a point confirmed, an edit | Its `To confirm:`, `Confirmed:` or `Changed:` paragraph | 150 |
+| A routine edit | Its `Changed (routine):` paragraph | 80 |
 | A note, a lot's reason | Its paragraph, its item | 40 |
 
 A word is a run of characters between spaces. The tag, the `[rule]` suffix, the prefixes and a
@@ -499,13 +526,22 @@ What asks nothing:
   loss and a gain, each with its reason: so a line that moves keeps its words.
 - **The tasks stage's own output**, until a delivery is approved: the delivery, the unit-tier
   titles and the comments on unit tests.
+- **A test rewritten as its comment planned**: the `@planned` comment on it said it changes, and the
+  commit that took the comment off gave it a title under the piece's tag. Where more tagged tests
+  came than such tests went, which one is the rewrite cannot be told: it takes a `Changed:`.
+- **A place a comment announced and a `planned` call announces now**, under the same id, in the same
+  file and in the same words.
 - **A site that became code**, once the approval holds a delivery: the piece keeps its line, as
   approved, and reads as built, until a `Changed:` takes it back (§ "`plan.md`").
 - **A lot edited once the approval holds the delivery**: its reason, its pieces, its place in the
   order. It is listed, and drawn as it was and as it is: its own reason says why.
+- **A narrative**. Built in the words approved, it is as approved, and is not listed. Told in other
+  words, or with a step more or less, the steps that differ are drawn on the delivery page, on the
+  card of the piece that answers for them, or on top when no piece does alone. One still to build
+  that is planned otherwise than approved is a line that links its pieces on the plan page.
 
 The reviewer answers on the served pages: under each edit and each question, approve, or say what
-should change. A question is answered where it is stated, on the plan page and the delivery page,
+should change. A routine edit needs no answer, and can be given one. A question is answered where it is stated, on the plan page and the delivery page,
 from the first draft on: it needs no approval to have moved from. A plan never approved is approved
 from its page too. The answers are read with the map's `feedback` verb.
 
@@ -513,12 +549,20 @@ from its page too. The answers are read with the map's `feedback` verb.
 
 `## Delivery` is a list and nothing else. An item is a lot:
 
-`- **the-lot** (hard) #piece #piece @screen — why these together, and why here`
+`- **the-lot** (hard, parallel) #piece #piece @screen — why these together, and why here`
 
 The slug; the difficulty when it is not `standard`; the pieces in commit order; the screens whose
 journey cases the lot writes last; the reason. Every piece, and every screen with a case to
 write, is in one lot. A lot's state is not written: it is delivered when its pieces hold no site
 and no planned test, and its screens no case.
+
+**`parallel` says the lot may be built at the same time as the lot above it**: it stands on
+nothing that lot builds, and changes no file it changes. A lot so marked joins the group of the
+lot above; a lot with no mark opens a group, and the groups are built in order. The first lot
+takes no mark. With a difficulty the two share the bracket, the difficulty first. The planner
+says it and the reviewer approves it with the delivery; the check holds the half a tool can:
+two lots of one group name no file in common, among their places, their planned tests and their
+journey cases.
 
 There is no task list and no hand-written brief. The map's `brief <feature>/<lot>` prints what an
 implementer is handed.

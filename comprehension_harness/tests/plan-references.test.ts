@@ -29,7 +29,7 @@ function example(samePiece = false, refactoring = false) {
     sites, statics: [], todos: [], narratives: [], layout: LAYOUT,
     docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(`# Gift cards\n\n## #deduct-the-card\n\n${refactoring ? 'Kind: refactoring\n\n' : ''}Deduct the balance.\n\n## #refund-to-card\n\nReturn the amount.\n`, 'plan.md') } }),
   });
-  plan.doc!.lots = [{ slug: 'renderers', difficulty: 'standard', pieces: plan.pieces.map((p) => p.slug), screens: [], reason: 'Shared reference rendering.', line: 12 }];
+  plan.doc!.lots = [{ slug: 'renderers', difficulty: 'standard', parallel: false, pieces: plan.pieces.map((p) => p.slug), screens: [], reason: 'Shared reference rendering.', line: 12 }];
   return { index, plan };
 }
 
@@ -255,6 +255,39 @@ describe('a journey case of the spec that went', () => {
     for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
       expect(html).toContain('no <code>Changed:</code> of plan.md names it');
       expect(html).not.toContain('Explained, and answered, under');
+    }
+  });
+});
+
+describe('a narrative not as approved, on the delivery page', () => {
+  const page = (story: { planned: boolean; pieces: string[] }) => {
+    const { plan, index } = example();
+    const facets = [{ facet: 'steps', added: ['pay — The amount is deducted twice.'], removed: [] }];
+    plan.approved = { file: 'specs/features/gift-cards/plan.approved.json', base: 'abc12345', approvedOn: '2026-01-01' };
+    plan.delta = [{ kind: 'story', name: story.planned ? 'Intended narrative — The basket' : 'The basket', state: 'changed', facets, reason: 'none', edits: [],
+      unclaimed: [{ facet: 'steps', sign: '+', text: facets[0].added[0] }], story }];
+    const html = renderDeliveryPage(plan, [], index);
+    const lot = html.indexOf('id="lot-renderers"');
+    return { top: html.slice(html.indexOf('id="since"'), lot), card: html.slice(html.indexOf('id="piece-deduct-the-card"')).split('</section>')[0], cards: html.slice(lot) };
+  };
+
+  it('is one line that links the plan page while it is still planned', () => {
+    const { top, cards } = page({ planned: true, pieces: ['deduct-the-card'] });
+    expect(top).toContain('href="gift-cards.html#piece-deduct-the-card"');
+    expect(`${top}${cards}`).not.toContain('The amount is deducted twice.');
+  });
+
+  it('shows the steps that differ on the card of the one piece that answers for it, else on top', () => {
+    const owned = page({ planned: false, pieces: ['deduct-the-card'] });
+    expect(owned.card).toContain('The amount is deducted twice.');
+    expect(owned.card).toContain('a narrative not told as approved');
+    expect(owned.card).not.toContain('· as approved');
+    expect(owned.top).not.toContain('The amount is deducted twice.');
+    for (const pieces of [[], ['deduct-the-card', 'refund-to-card']]) {
+      const { top, cards } = page({ planned: false, pieces });
+      expect(top).toContain('The amount is deducted twice.');
+      expect(cards).not.toContain('The amount is deducted twice.');
+      for (const slug of pieces) expect(top).toContain(`href="#piece-${slug}"`);
     }
   });
 });
@@ -629,7 +662,7 @@ describe('references to declarations introduced by a plan', () => {
     const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
     const hook: StaticSite = { feature: 'gift-cards', slug: piece.slug, place: 'spent-card', file: FILE, line: 20, column: 7, text: 'A hook refuses a spent card.', removes: false, on: null };
     piece.statics = [hook];
-    expect(renderPlanPage(plan, [], [], index)).toMatch(/<div class="pline" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark">comment<\/span><span class="where"><a [^>]*>checkout.py:20<\/a> <small [^>]*>:spent-card<\/small><\/span>/);
+    expect(renderPlanPage(plan, [], [], index)).toMatch(/<div class="pline" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark changed uncrossed" title="[^"]*nothing runs at a comment[^"]*">changed<\/span><span class="where"><a [^>]*>checkout.py:20<\/a> <small [^>]*>:spent-card<\/small><\/span>/);
     // Built: the comment is gone, and its line as approved finds the call by the id the approval kept.
     const HOOK = `changes ${FILE} — A hook refuses a spent card.`;
     piece.statics = [];

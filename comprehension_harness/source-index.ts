@@ -225,6 +225,13 @@ export class SourceIndex {
   /** Where the source hands on the function running at a place; none where the stack gives none. */
   handed(at: Location): Handing[] { return this.reader.handed?.(at) ?? []; }
 
+  /** Whether the function that runs at a place waited before it; false for a stack that does not say. */
+  resumed(at: Location): boolean { return this.reader.resumed?.(at) ?? false; }
+
+  /** Whether code of the source calls the function that runs at a place; true for a stack that does not say, since
+   *  a trace that ends there may then have been cut. */
+  called(at: Location): boolean { return this.reader.called?.(at) ?? true; }
+
   /** Whether `file` is one the stack reads calls in: a place built there takes a `built` call, not a comment. */
   reads(file: string): boolean {
     return (this.read ??= new Set(this.reader.sourceFiles())).has(file);

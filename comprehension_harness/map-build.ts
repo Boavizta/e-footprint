@@ -21,10 +21,10 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { dirname, join, relative } from 'node:path';
 import { MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
-import type { After, Handing, NarrativeTag, Neighbour } from './stack';
+import type { After, NarrativeTag, Neighbour, StoryHit } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativeFindings, narrativeIssues, readPlanSources, readStories, sharedSteps, stepChanges, stepEntries, type StepChange } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativeFindings, narrativeIssues, ranAsDeclared, readPlanSources, readStories, sharedSteps, stepChanges, entryOf, type Entry, type StepChange } from './render';
 import type { Narrative } from './render';
 
 export { MAP_DIR };
@@ -43,8 +43,8 @@ export interface MapStep {
   /** The arrivals the step needs, by name, in the order they came; how they lead to it. */
   after?: After;
   /** Where the source hands on the code of the step, when the reference case entered it from outside the source
-   *  (`stepEntries`): on the first step of the narrative that shows that entry, and on no other. */
-  entry?: Handing[];
+   *  (`entryOf`), read at the step's first stop. */
+  entry?: Entry[];
   stops: number;
   /** First and last line of the function the site sits in. */
   range: [number, number] | null;
@@ -68,13 +68,16 @@ export interface MapArrival {
   sentence: string;
   /** The first step the reference case crosses after it. */
   before: number;
+  /** As a step's. */
+  entry?: Entry[];
 }
 
 export interface MapNarrative {
   /** The sequence its reference test declares. `planned`: the test is to write. `changed`: a plan changes a
    *  narrative that runs, and the steps are the order it leaves. A step is where it will stand and what it will
-   *  say, a removed one (`n` 0) where it stands and what it says; `planned` is false for a step that stays. */
-  intended?: { planned: boolean; changed: boolean; steps: Array<{ id: string; n: number; change: StepChange; file: string; line: number; fn: string; sentence: string; changes: string[]; planned: boolean }> };
+   *  say, a removed one (`n` 0) where it stands and what it says; `planned` is false for a step that stays.
+   *  `ranAsDeclared`: the reference run crosses the declared steps in their order. */
+  intended?: { planned: boolean; changed: boolean; ranAsDeclared: boolean; steps: Array<{ id: string; n: number; change: StepChange; file: string; line: number; fn: string; sentence: string; changes: string[]; planned: boolean }> };
   slug: string;
   tags: NarrativeTag[];
   title: string;
@@ -185,13 +188,13 @@ function build(): NarrativeMap {
       if (m) rides.set(m, (rides.get(m) ?? 0) + 1);
     }
     const links = new Map(n.steps.map((s) => [s, arrivalLinks(n.canonical!, s, index)]));
-    const entries = stepEntries(n, index);
+    const entered = (hit: StoryHit) => { const entry = entryOf(hit, n.canonical!, index); return entry.length ? { entry } : {}; };
     const hits = n.canonical?.hits ?? [];
     const arrivals = hits.flatMap((hit, at): MapArrival[] => {
       const link = hit.kind === 'arrival' ? [...links.values()].flat().find((l) => l.hit === hit) : undefined;
       if (!link) return [];
       const { file, line, fn } = index.identity(hit.site);
-      return [{ name: link.name, file, line, fn, sentence: hit.sentence, before: n.steps.find((s) => hits.indexOf(s.stops[0]) > at)!.n }];
+      return [{ name: link.name, file, line, fn, sentence: hit.sentence, before: n.steps.find((s) => hits.indexOf(s.stops[0]) > at)!.n, ...entered(hit) }];
     });
     const branches: MapNarrative['branches'] = [];
     const seen = new Set<string>();
@@ -203,7 +206,7 @@ function build(): NarrativeMap {
       branches.push({ file: site.file, line: site.line, fn: site.fn, sentence: hit.sentence, toldBy: story.test });
     }
     return {
-      ...(n.intended ? { intended: { planned: n.intended.planned, changed: n.intended.after !== undefined, steps: n.intended.steps.flatMap((step) => {
+      ...(n.intended ? { intended: { planned: n.intended.planned, changed: n.intended.after !== undefined, ranAsDeclared: ranAsDeclared(n), steps: n.intended.steps.flatMap((step) => {
         const order = n.intended!.after ?? n.intended!.ids;
         const at = step.change === 'added' || step.change === 'restated' ? step.planned : step.today ?? step.planned;
         return at ? [{ id: step.id, n: order.indexOf(step.id) + 1, change: step.change, file: at.file, line: at.line, fn: at.fn,
@@ -230,7 +233,7 @@ function build(): NarrativeMap {
           sentence: s.sentence,
           cause: causes.get(s.id) ?? null,
           ...(s.source.after ? { after: { arrivals: links.get(s)!.map((l) => l.name), via: s.source.after.via } } : {}),
-          ...(entries.has(s) ? { entry: entries.get(s) } : {}),
+          ...entered(s.stops[0]),
           stops: s.stops.length,
           range: around?.range ?? null,
           reachedBy: { tests: [...files.values()].reduce((a, t) => a + t.size, 0), files: [...files.keys()].sort() },
@@ -258,7 +261,7 @@ function build(): NarrativeMap {
   const add = (file: string) => { const abs = join(ROOT, file); if (existsSync(abs)) inputs[file] = statSync(abs).mtimeMs; };
   if (existsSync(STORIES_DIR)) for (const f of readdirSync(STORIES_DIR)) add(rel(join(STORIES_DIR, f)));
   for (const file of index.siteFiles()) add(file);
-  for (const n of out) for (const s of n.steps) for (const x of [...s.callers, ...s.callees, ...(s.entry ?? []).flatMap((h) => [h, ...h.from])]) add(x.file);
+  for (const n of out) for (const s of n.steps) for (const x of [...n.arrivals.flatMap((a) => (a.entry ?? []).flatMap((h) => [h, ...h.from])), ...s.callers, ...s.callees, ...(s.entry ?? []).flatMap((h) => [h, ...h.from])]) add(x.file);
   for (const f of index.narrativeTestFiles()) add(f);
   for (const p of PAGES) add(p.page);
   for (const f of [...toolSources(), '.git/logs/HEAD']) add(f);

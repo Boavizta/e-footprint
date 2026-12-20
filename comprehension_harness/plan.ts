@@ -286,6 +286,12 @@ const placeLineOf = (x: PlanSite | StaticSite) => ('sentence' in x ? siteLineOf(
 const fileOfComment = (line: string) => /^\S+ (\S+) — /.exec(line)?.[1] ?? '';
 
 /** Whether a line the approval holds is code now: a call's, or a comment's. */
+/** The line the approval holds of a place it announced in a comment and that a `planned` call announces now, under
+ *  the same id, in the same file and in the same words; null for any other place. Nothing planned moved. */
+const commentMadeACall = (site: PlanSite, ids: Record<string, string>): string | null => {
+  const line = `changes ${site.file} — ${site.sentence}`;
+  return site.change === 'changed' && site.place !== undefined && ids[site.place] === line && siteLineOf(site) === `changed ${site.file} in ${site.fn} — ${site.sentence}` ? line : null;
+};
 const isBuilt = (piece: Pick<PlanPiece, 'built'>, line: string) => piece.built.sites.includes(line) || piece.built.comments.includes(line);
 
 /** What an approval keeps of a piece's place ids: those the planned places give themselves, calls and comments,
@@ -414,8 +420,11 @@ export interface PlanSection extends MdSection {
  *  The claims after the arrow name the lines of the delta the edit comes to, a kind and a fragment the line
  *  holds; a section with one paragraph needs none, every line is its. A `commit` claim names no line: it names
  *  a commit that made the edit, whose changes the pages list under the paragraph. `affects` references concrete
- *  annotations across pieces and shows their approved/proposed behavior and delivery with the explanation. */
+ *  annotations across pieces and shows their approved/proposed behavior and delivery with the explanation.
+ *  `Changed (routine):` says that nothing the product does, and nothing a piece promises, moved: the approval of
+ *  the plan covers it without an answer of its own. `routineRefusals` holds what of that can be read. */
 export interface PlanChange {
+  routine: boolean;
   what: string | null;
   why: string;
   /** What and why, the claims left out: what the budget counts. */
@@ -444,11 +453,15 @@ export const COMMIT = 'commit';
 export type Difficulty = 'easy' | 'standard' | 'hard';
 
 /** One item of `plan.md` § "Delivery": the pieces one implementer delivers and one reviewer reads, a commit a
- *  piece. `- **the-slug** (hard) #piece #piece @screen — why these together, and why here`. */
+ *  piece. `- **the-slug** (hard, parallel) #piece #piece @screen — why these together, and why here`. */
 export interface PlanLot {
   slug: string;
   /** What is left for the implementer, which picks its model; `standard` when the item says nothing. */
   difficulty: Difficulty;
+  /** The lot waits for nothing the lot above it builds, and may be built at the same time (`lotWaves`): the
+   *  item says `(parallel)`. The planner says it, since two lots that share no file can still depend on each
+   *  other; the check holds what a tool can, that they share none (`findings`). */
+  parallel: boolean;
   /** The pieces, in the order they are committed. */
   pieces: string[];
   /** The screens whose journey cases the lot writes last, `@screen`: the lot completes the pieces behind them. */
@@ -489,11 +502,12 @@ export interface PlanNote {
 }
 
 /** What a paragraph the reviewer answers may hold, in words: a point to confirm, the point once confirmed, an
- *  edit of an approved plan. One number, so that the three move together. */
-const ANSWERED = 80;
+ *  edit of an approved plan. One number, so that the three move together. It leaves room to recall the
+ *  situation: the answer comes well after the plan was read. A routine edit is not answered, and stays short. */
+const ANSWERED = 150;
 
 /** Words at most. A piece over its budget fails `--check`: the page is read, so it stays short. */
-export const BUDGET = { clause: 25, title: 20, what: 30, why: 60, ask: ANSWERED, bug: 60, changed: ANSWERED, lot: 40, note: 40, pointer: 40 } as const;
+export const BUDGET = { clause: 25, title: 20, what: 30, why: 60, ask: ANSWERED, bug: 60, changed: ANSWERED, routine: 80, lot: 40, note: 40, pointer: 40 } as const;
 
 export const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
@@ -654,6 +668,9 @@ export interface PieceCommit {
   deleted: Array<{ file: string; title: string }>;
   /** Tests it deleted or changed as a comment of the plan said: the test, and the comment's words. */
   planned: Array<{ file: string; title: string; removes: boolean; text: string }>;
+  /** Tests it retitled under a piece's tag where a comment of the plan said the test changes, each by its key
+   *  (`reproductionKeyOf`): the approved comment announced them (`REWRITTEN`). */
+  rewritten?: string[];
   /** The written tests of the feature it edited (`testsEdited`), a line a thing it changed: the test by its
    *  piece and its key (`reproductionKeyOf`), and the helper whose lines moved, null for the test's own. What a
    *  `Changed:` answers for, a commit at a time, where the approval holds the test as a reproduction. */
@@ -848,6 +865,9 @@ export interface UnitDelta {
    *  and the cases none names, which the check fails on. */
   explainedIn?: string[];
   unexplained?: string[];
+  /** For a story (`storyDeltas`): whether it is a sequence still planned or one that is told, and the pieces that
+   *  answer for its lines — those its planned steps link, or those whose built places land in its steps. */
+  story?: { planned: boolean; pieces: string[] };
 }
 
 /** A line that moved from a piece to another, unchanged: `from` and `to` are `#slug`s. */
@@ -881,7 +901,12 @@ export interface UnitEdit {
   invalidAffects: string[];
   split: PlanSplit | null;
   invalidSplit: string | null;
+  /** Why an edit marked routine is none (`routineRefusals`): it is then reviewed as any other. */
+  notRoutine: string[];
 }
+
+/** An edit the approval covers without an answer of its own: marked routine, and nothing read says otherwise. */
+export const isRoutine = (e: Pick<UnitEdit, 'change' | 'notRoutine'>) => e.change.routine && e.notRoutine.length === 0;
 
 export interface SplitScope {
   piece: string;
@@ -933,7 +958,12 @@ export interface ReviewItem {
   kind: 'edit' | 'question' | 'glance';
   what: string;
   why: string;
+  /** A routine edit (`isRoutine`): the approval covers it, unless the reviewer refuses it. */
+  routine?: true;
 }
+
+/** Whether an item keeps the plan from being approved on its page: one not approved yet, a routine one refused. */
+export const isOpenItem = (item: ReviewItem, feedback: PlanFeedback) => (item.routine ? feedback[item.key]?.verdict === 'refused' : feedback[item.key]?.verdict !== 'approved');
 
 /** `specs/features/<feature>/plan-feedback.json`: the reviewer's answers, by item key, written from the pages by
  *  the local app and read by the agent (`npm run map -- feedback <feature>`). An approval empties it. */
@@ -947,21 +977,22 @@ function hash(text: string): string {
 }
 
 /** The edits of one unit that is not as approved, in the order its section says them. A unit that says no
- *  `Changed:` holds nothing to answer yet — `--check` fails on it. */
+ *  `Changed:` holds nothing to answer yet — `--check` fails on it. Whether an edit is routine is no part of its
+ *  key, nor is it that a test is a planned rewrite: an answer is to the words and the lines. */
 export const editItems = (d: UnitDelta): ReviewItem[] => d.edits.map((e) => ({
-  key: hash([d.name, e.change.text, ...e.lines.map((l) => `${l.sign} ${l.facet} ${l.text}`),
+  key: hash([d.name, e.change.text, ...e.lines.map((l) => `${l.sign} ${l.facet === REWRITTEN ? 'tests' : l.facet} ${l.text}`),
     ...e.affected.map((a) => JSON.stringify([a.reference, ...[a.before, a.after].map((v) => v && [v.piece, v.facet, v.text, v.lot])])),
     ...e.invalidAffects,
     ...(e.split ? [JSON.stringify(e.split)] : []),
     ...(e.invalidSplit ? [e.invalidSplit] : []),
   ].join('\n')),
-  unit: d.name, kind: 'edit', what: e.change.what ?? e.change.why, why: e.change.what ? e.change.why : '',
+  unit: d.name, kind: 'edit', what: e.change.what ?? e.change.why, why: e.change.what ? e.change.why : '', ...(isRoutine(e) ? { routine: true as const } : {}),
 }));
 
 /** Each commit made since the approval that is reviewed in person, as an item to answer under its first piece. */
 export const glanceItems = (plan: Pick<Plan, 'pieces'> & Partial<Pick<Plan, 'commits'>>): ReviewItem[] => (plan.commits ?? [])
   .filter((c) => c.sinceApproval && reviewedInPerson(c, plan.pieces))
-  .map((c) => ({ key: hash(`${c.sha}\nin person`), unit: `#${c.pieces[0]}`, kind: 'glance', what: `Commit ${c.sha.slice(0, 8)} is reviewed in person`, why: c.subject }));
+  .map((c) => ({ key: hash(`${c.sha}\nin person`), unit: `#${c.pieces[0]}`, kind: 'glance', what: `The refactoring this piece announced, as built in commit ${c.sha.slice(0, 8)}: glance at its diff`, why: c.subject }));
 
 const questionItem = (unit: string, what: string): ReviewItem => ({ key: hash(`${unit}\nquestion\n${what}`), unit, kind: 'question', what, why: '' });
 
@@ -1314,10 +1345,14 @@ function completedJourneyTitles(feature: string, before: TestFile, after: TestFi
  *    planned, it was a todo; not planned, it is a line of the piece's delta. A written journey case keeps
  *    its approved title without a piece tag.
  *
+ * `rewritten` is the tagged titles that took the place of a test a comment planned to change: the one the comment
+ * words, else those of a piece that came in as many as such tests lost their title. Where more came than went,
+ * which of them is the rewrite cannot be told, and none is said to be.
+ *
  * `came` and `gone` are every title that arrived and left, with no judgement: which commit moved a title.
  * `edited` is every written test of the feature it left under its title and edited (`testsEdited`).
  */
-export function testChanges(feature: string, file: string, before: string, after: string, titles: TitleReader): { untagged: string[]; deleted: string[]; planned: Array<{ title: string; removes: boolean; text: string }>; came: string[]; gone: string[]; edited: NonNullable<PieceCommit['edited']> } {
+export function testChanges(feature: string, file: string, before: string, after: string, titles: TitleReader): { untagged: string[]; deleted: string[]; planned: Array<{ title: string; removes: boolean; text: string }>; rewritten: string[]; came: string[]; gone: string[]; edited: NonNullable<PieceCommit['edited']> } {
   const beforeFile = titles.read(file, before);
   const afterFile = titles.read(file, after);
   const writtenTitles = (read: TestFile) => read.tests.filter((t) => !t.planned).map((t) => t.title);
@@ -1330,15 +1365,24 @@ export function testChanges(feature: string, file: string, before: string, after
   const done = plannedComments(file, before, titles).filter((c) => c.site.feature === feature && !still.includes(key(c.site)));
   const onTest = done.flatMap(({ site, stand }) => {
     const title = stand?.test ?? null;
-    return title !== null && was.includes(title) ? [{ title, removes: site.removes, text: site.text }] : [];
+    return title !== null && was.includes(title) ? [{ title, removes: site.removes, text: site.text, slug: site.slug }] : [];
   });
   // A planned title an existing test was extended into, and that is written now.
   const extended = done.filter(({ site, stand }) => !site.removes && /\bno case is added\b/.test(site.text) && came.includes(stand?.test ?? '')).length;
   const retitled = onTest.filter((c) => !c.removes && gone.includes(c.title)).length;
   const deleted = linesOver(gone, onTest.map((c) => c.title));
+  const todos = beforeFile.tests.filter((t) => t.planned).map((t) => t.title);
+  const arrived = came.filter((title) => TODO_TAG.test(title) && !todos.includes(title)).map((title) => parseTodoTitle(title, file)!).filter((t) => t.feature === feature);
+  const rewritten = [...new Set(arrived.map((t) => t.slug))].flatMap((slug) => {
+    const of = arrived.filter((t) => t.slug === slug);
+    const changed = onTest.filter((c) => c.slug === slug && !c.removes && gone.includes(c.title)).map((c) => c.text.replace(/^rewritten:\s*/, ''));
+    const worded = of.filter((t) => changed.includes(t.title));
+    const rest = of.filter((t) => !worded.includes(t));
+    return [...worded, ...(rest.length === changed.length - worded.length ? rest : [])];
+  }).map((t) => reproductionKeyOf({ file, ...t }));
   const untagged = linesOver(came, completedJourneyTitles(feature, beforeFile, afterFile))
     .filter((title) => !TODO_TAG.test(title));
-  return { planned: onTest, deleted: deleted.length <= extended ? [] : deleted, untagged: untagged.length <= retitled ? [] : untagged, came, gone, edited: testsEdited(feature, file, before, after, titles) };
+  return { planned: onTest.map(({ slug: _slug, ...c }) => c), rewritten, deleted: deleted.length <= extended ? [] : deleted, untagged: untagged.length <= retitled ? [] : untagged, came, gone, edited: testsEdited(feature, file, before, after, titles) };
 }
 
 /**
@@ -1374,7 +1418,9 @@ export function replaceSlugRefs(text: string, link: (slug: string) => string): s
 
 const ASK = /^To confirm:\s*/;
 const CONFIRMED = /^Confirmed:\s*/;
-const CHANGED = /^Changed:\s*/;
+const CHANGED = /^Changed(?: (\(routine\)))?:\s*/;
+/** Whether a paragraph of `plan.md`, or its first line, is a `Changed:` one, routine or not. */
+export const opensAChange = (text: string) => CHANGED.test(text);
 const NOTE = /^Note:\s*/;
 const PIECE_KIND = /^Kind:/;
 
@@ -1383,7 +1429,7 @@ export const NOTES = 'notes';
 /** The facets whose lines are their own notice: listed, drawn as what they are, named by no edit. */
 export const isOwnNotice = (facet: string) => facet === 'question' || facet === NOTES;
 /** The facets an edit may name and need not: a line of one that no edit names is listed, and no failure. */
-export const asksNoEdit = (facet: string) => isOwnNotice(facet) || facet === BESIDE || facet === IN_PERSON;
+export const asksNoEdit = (facet: string) => isOwnNotice(facet) || facet === BESIDE || facet === IN_PERSON || facet === REWRITTEN;
 
 /** A clause names a function when it holds it in backticks, alone or opening a call. */
 export const names = (sentence: string, fn: string) => sentence.includes(`\`${fn}\``) || sentence.includes(`\`${fn}(`);
@@ -1414,22 +1460,43 @@ function waiversOf(section: MdSection | undefined, file: string): PlanWaiver[] {
 
 export const DELIVERY_SECTION = 'Delivery';
 
-const LOT_DIFFICULTY = /^\((easy|standard|hard)\)\s*/;
+/** The lots in the groups they are built in: a lot marked `parallel` joins the group of the lot above it, any
+ *  other opens one. The groups are built in order, and the lots of one at the same time. */
+export function lotWaves<L extends Pick<PlanLot, 'parallel'>>(lots: readonly L[]): L[][] {
+  const waves: L[][] = [];
+  for (const lot of lots) {
+    if (lot.parallel && waves.length) waves[waves.length - 1].push(lot);
+    else waves.push([lot]);
+  }
+  return waves;
+}
+
+/** What stands in brackets after a lot's slug, wherever a lot is printed: nothing for a `standard` lot built
+ *  in its turn, which is what an item with no bracket says. */
+export function lotMarks(lot: Pick<PlanLot, 'difficulty' | 'parallel'>): string {
+  const marks = [...(lot.difficulty === 'standard' ? [] : [lot.difficulty]), ...(lot.parallel ? ['parallel'] : [])];
+  return marks.length ? ` (${marks.join(', ')})` : '';
+}
+
+/** What stands in brackets after a lot's slug: its difficulty, `parallel`, or both in that order. */
+const LOT_MARKS = /^\((?:(easy|standard|hard)(?:,\s*(parallel))?|(parallel))\)\s*/;
 const LOT_MEMBER = new RegExp(`^([#@])(${KEBAB})(?![a-z0-9-])[\\s,]*`);
 
 /** The items of "## Delivery": a list and nothing else. An item opens with the lot's slug in bold, then its
- *  difficulty when it is not `standard`, then its pieces and screens, then the reason. A `#slug` in the reason
- *  is a mention, not a member. */
+ *  difficulty when it is not `standard` and `parallel` when it may be built beside the lot above, then its
+ *  pieces and screens, then the reason. A `#slug` in the reason is a mention, not a member. */
 function lotsOf(section: MdSection | undefined, file: string): PlanLot[] {
   if (!section) return [];
-  const form = '"- **the-lot** (hard) #piece #piece @screen — why these together, and why here"';
+  const form = '"- **the-lot** (hard, parallel) #piece #piece @screen — why these together, and why here"';
   const stray = section.blocks.find((b) => b.kind === 'p');
   if (stray) throw new Error(`comprehension-plan: ${file}:${stray.line} — "## ${DELIVERY_SECTION}" holds a list and nothing else: ${form}`);
   const lots = section.blocks.flatMap((b) => (b.kind === 'ul' ? b.items : [])).map((item): PlanLot => {
     if (item.slug === null) throw new Error(`comprehension-plan: ${file}:${item.line} — a lot opens with its bold kebab-case slug: ${form}`);
     let rest = item.text;
-    const difficulty = (LOT_DIFFICULTY.exec(rest)?.[1] ?? 'standard') as Difficulty;
-    rest = rest.replace(LOT_DIFFICULTY, '');
+    const marks = LOT_MARKS.exec(rest);
+    const difficulty = (marks?.[1] ?? 'standard') as Difficulty;
+    const parallel = Boolean(marks?.[2] ?? marks?.[3]);
+    rest = rest.replace(LOT_MARKS, '');
     const pieces: string[] = [];
     const screens: string[] = [];
     for (let m = LOT_MEMBER.exec(rest); m; m = LOT_MEMBER.exec(rest)) {
@@ -1438,10 +1505,11 @@ function lotsOf(section: MdSection | undefined, file: string): PlanLot[] {
     }
     const reason = rest.replace(/^[—–:-]\s*/, '').trim();
     if (pieces.length + screens.length === 0 || reason === '') throw new Error(`comprehension-plan: ${file}:${item.line} — lot "${item.slug}" names what it delivers, then says why: ${form}`);
-    return { slug: item.slug, difficulty, pieces, screens, reason, line: item.line };
+    return { slug: item.slug, difficulty, parallel, pieces, screens, reason, line: item.line };
   });
   const twice = lots.find((l, i) => lots.findIndex((o) => o.slug === l.slug) !== i);
   if (twice) throw new Error(`comprehension-plan: ${file}:${twice.line} — two lots are named "${twice.slug}"`);
+  if (lots[0]?.parallel) throw new Error(`comprehension-plan: ${file}:${lots[0].line} — lot "${lots[0].slug}" is the first, and "parallel" says a lot may be built beside the one above it`);
   return lots;
 }
 
@@ -1532,10 +1600,16 @@ export function planDocOf(intent: Intent, file: string): PlanDoc {
     if (bug) under = anchor;
     if (piece === null && s.title.startsWith('#')) throw new Error(`comprehension-plan: ${file}:${s.line} — "## ${s.title}": a piece's section is titled with its tag alone, "## #the-slug"`);
     const changed = s.blocks.flatMap((b) => {
-      if (b.kind !== 'p' || !CHANGED.test(b.text)) return [];
+      if (b.kind !== 'p') return [];
+      const opening = CHANGED.exec(b.text);
+      if (!opening) {
+        // Read as prose, a misspelt mark would leave the edit out of the review.
+        if (/^Changed\s*\(/i.test(b.text)) throw new Error(`comprehension-plan: ${file}:${b.line} — a paragraph that says what moved opens "Changed:", or "Changed (routine):" when nothing the product does and nothing a piece promises moved`);
+        return [];
+      }
       const { text, claims, commits, affects, splitFrom } = claimsOf(b.text.replace(CHANGED, ''), file, b.line);
       const bold = /^\*\*(.+?)\*\*\s*/.exec(text);
-      return [{ what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, affects, splitFrom, line: b.line }];
+      return [{ routine: opening[1] !== undefined, what: bold ? bold[1].replace(/\.$/, '') : null, why: bold ? text.slice(bold[0].length) : text, text, claims, commits, affects, splitFrom, line: b.line }];
     });
     return { ...s, title, anchor, piece, bug: bug !== null, under: piece === null ? null : under, slugs: slugRefs(texts.join('\n')), changed };
   });
@@ -1604,6 +1678,11 @@ export const commentLineOf = (x: StaticSite) => `${x.removes ? 'removes' : 'chan
 export const testLineOf = (t: PlanTodo) => `${t.tier} ${t.file} — ${t.title}${t.rule ? ` [${t.rule}]` : ''}`;
 const caseLineOf = (c: JourneyCase) => `${c.journey} · ${c.screen} — ${c.title}`;
 
+/** The facet of a piece's delta that holds the tests the plan had changed and that were retitled on the way, under
+ *  the piece's tag (`PieceCommit.rewritten`). The approved comment said it: an edit may name one and need not,
+ *  and a piece that moved in nothing else is as approved. No snapshot holds the facet. */
+export const REWRITTEN = 'rewritten';
+
 /** The facet of a piece that holds its reproductions as written: a line a test, its body's hash last. */
 export const REPRODUCTIONS = 'reproductions';
 /** A reproduction by what does not move when it is fixed: its file and its title. */
@@ -1660,7 +1739,7 @@ export function snapshotOf(plan: Pick<Plan, 'pieces' | 'doc' | 'journeyCases'> &
     if (doc.waivers.length) units.push({ kind: 'waivers', name: WAIVERS_SECTION, facets: { waivers: doc.waivers.map((w) => `${w.rule} — ${w.toConfirm ? 'To confirm: ' : ''}${w.reason}`) } });
     // A pointer carries its reason, as a waiver and a lot do: one that moves is listed, and asks nothing more.
     if (doc.pointers.length) units.push({ kind: 'elsewhere', name: ELSEWHERE_SECTION, facets: { pointers: doc.pointers.map((p) => `${p.repository} #${p.slug} — ${p.reason}`) } });
-    if (doc.lots.length) units.push({ kind: 'delivery', name: DELIVERY_SECTION, facets: { lots: doc.lots.map((l) => `${l.slug}${l.difficulty === 'standard' ? '' : ` (${l.difficulty})`} ${[...l.pieces.map((x) => `#${x}`), ...l.screens.map((x) => `@${x}`)].join(' ')} — ${l.reason}`) } });
+    if (doc.lots.length) units.push({ kind: 'delivery', name: DELIVERY_SECTION, facets: { lots: doc.lots.map((l) => `${l.slug}${lotMarks(l)} ${[...l.pieces.map((x) => `#${x}`), ...l.screens.map((x) => `@${x}`)].join(' ')} — ${l.reason}`) } });
   }
   const cases = [...plan.journeyCases.map(caseLineOf), ...(plan.builtCases ?? [])];
   if (cases.length) units.push({ kind: 'journey', name: 'Journey cases', facets: { cases } });
@@ -1668,12 +1747,18 @@ export function snapshotOf(plan: Pick<Plan, 'pieces' | 'doc' | 'journeyCases'> &
   return { units };
 }
 
+/** What a snapshot names the sequence a plan declares for a narrative, beside the narrative as it runs. */
+const INTENDED = 'Intended narrative — ';
+const intendedName = (title: string) => `${INTENDED}${title}`;
+/** The title of the narrative a story unit is of, whether it holds the planned sequence or the one that runs. */
+export const narrativeOfStory = (name: string) => (name.startsWith(INTENDED) ? name.slice(INTENDED.length) : name);
+
 /** The facets of a piece whose lost line is a change of the plan. A site or a comment that went was
  *  implemented, or dropped: the delta lists it and asks nothing. */
 const LOSS_IS_A_CHANGE = ['statement', 'reason', 'kind', 'tests'];
 /** A question is its own notice: it is listed, and answered, and asks for no `Changed:` beside it. So is a
  *  note: it is listed, and read. */
-const ASKS_NOTHING = ['question', NOTES];
+const ASKS_NOTHING = ['question', NOTES, REWRITTEN];
 
 /** A line of the unit tier: a unit title to write, or a comment on a test file that is neither a narrative's nor
  *  a journey's. It touches neither the product's code nor what a narrative tells. */
@@ -1696,13 +1781,14 @@ const linesOver = (now: string[], was: string[]) => {
  * gone. A reason is needed for a piece that gained a line of any facet or lost one of its statement, its reason
  * or its tests, and for a decision that is new or reads differently. A new piece under a new bug (`bugOf`, the
  * name of the bug's unit) asks nothing of its own: the bug's paragraph says why both are there. The waivers, the lots, the journey cases
- * and the stories are listed and ask nothing: a waiver and a lot carry their reason, a story moves because the
- * plan is being implemented. A `To confirm:` a later stage adds is listed too, and is its own notice. While no
+ * and the stories are listed and ask nothing: a waiver and a lot carry their reason, and a story is listed only
+ * where it is not told as approved, or is planned otherwise (`storyDeltas`). A `To confirm:` a later stage adds is listed too, and is its own notice. While no
  * delivery is approved, the delivery and the unit tier (`isUnitTestLine`) are the tasks stage's output: they are
  * read on the delivery page, lot by lot, and are no line of the delta. A line one piece lost and another gained,
- * word for word, is a move: it leaves both deltas and is returned apart, of second order. `explained` says whether the unit's section holds a `Changed:`.
+ * word for word, is a move: it leaves both deltas and is returned apart, of second order. `rewritten` names the
+ * planned rewrites, each by its test's key. `explained` says whether the unit's section holds a `Changed:`.
  */
-export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explained: (kind: UnitKind, name: string) => boolean, bugOf: (piece: string) => string | null, layout: Layout): { delta: UnitDelta[]; moves: PlanMove[] } {
+export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explained: (kind: UnitKind, name: string) => boolean, bugOf: (piece: string) => string | null, layout: Layout, rewritten: ReadonlySet<string> = new Set()): { delta: UnitDelta[]; moves: PlanMove[] } {
   const key = (u: SnapshotUnit) => `${u.kind} ${u.name}`;
   const was = new Map(approved.units.map((u) => [key(u), u]));
   // Until a delivery is approved, what the tasks stage writes is its output and no change of the plan: the
@@ -1711,8 +1797,8 @@ export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explain
   const tasksOpen = !approved.units.some((u) => u.kind === 'delivery');
   const still = new Set(now.units.map(key));
   const raw = [
-    ...now.units.map((u) => ({ kind: u.kind, name: u.name, state: (was.has(key(u)) ? 'changed' : 'new') as UnitDelta['state'], before: was.get(key(u)), after: u as SnapshotUnit | undefined })),
-    ...approved.units.filter((u) => !still.has(key(u))).map((u) => ({ kind: u.kind, name: u.name, state: 'gone' as UnitDelta['state'], before: u as SnapshotUnit | undefined, after: undefined as SnapshotUnit | undefined })),
+    ...now.units.filter((u) => u.kind !== 'story').map((u) => ({ kind: u.kind, name: u.name, state: (was.has(key(u)) ? 'changed' : 'new') as UnitDelta['state'], before: was.get(key(u)), after: u as SnapshotUnit | undefined })),
+    ...approved.units.filter((u) => u.kind !== 'story' && !still.has(key(u))).map((u) => ({ kind: u.kind, name: u.name, state: 'gone' as UnitDelta['state'], before: u as SnapshotUnit | undefined, after: undefined as SnapshotUnit | undefined })),
   ].filter((u) => !(tasksOpen && u.kind === 'delivery')).map((u) => ({
     ...u,
     facets: [...new Set([...Object.keys(u.after?.facets ?? {}), ...Object.keys(u.before?.facets ?? {})])]
@@ -1741,6 +1827,11 @@ export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explain
   for (const u of raw) {
     const facets = u.facets
       .map((f) => ({ ...f, added: f.added.filter((line) => !(tasksOpen && isUnitTestLine(f.facet, line, layout))) }))
+      .flatMap((f) => {
+        if (f.facet !== 'tests') return [f];
+        const isRewrite = (line: string) => rewritten.has(line.slice(line.indexOf(' ') + 1));
+        return [{ ...f, added: f.added.filter((line) => !isRewrite(line)) }, { facet: REWRITTEN, added: f.added.filter(isRewrite), removed: [] }];
+      })
       .filter((f) => f.added.length + f.removed.length > 0);
     if (facets.length === 0 && u.state === 'changed') continue;
     const bug = u.kind === 'piece' && u.state === 'new' ? bugOf(u.name) : null;
@@ -1748,7 +1839,48 @@ export function diffSnapshots(approved: PlanSnapshot, now: PlanSnapshot, explain
     const asks = u.state !== 'gone' && !joinsWithItsBug && (u.kind === 'decision' || (u.kind === 'piece' && facets.some((f) => !ASKS_NOTHING.includes(f.facet) && (f.added.length > 0 || (f.removed.length > 0 && LOSS_IS_A_CHANGE.includes(f.facet))))));
     delta.push({ kind: u.kind, name: u.name, state: u.state, facets, reason: explained(u.kind, u.name) ? 'given' : asks ? 'needed' : 'none', edits: [], unclaimed: facets.flatMap(linesOf) });
   }
-  return { delta, moves };
+  return { delta: [...delta, ...storyDeltas(approved, now)], moves };
+}
+
+/**
+ * The narratives that are not as approved. The approval holds a narrative twice when the plan changes it: as it
+ * ran then, and as the plan leaves it. Building the plan turns the first into the second, which is no difference:
+ *
+ *  - the narrative that runs is listed for the sentences neither of the two holds, and for those it should still
+ *    tell and does not. Once its planned sequence is gone, the plan as approved is all it may tell;
+ *  - a planned sequence is listed for what is still to build and reads otherwise than approved;
+ *  - a narrative the approval does not hold differs from nothing: it is listed only for its planned sequence.
+ *
+ * Steps are compared by their sentences: a step's label numbers the calls of its function, so it moves when
+ * another step is added there, and a planned step is named by its id.
+ */
+function storyDeltas(approved: PlanSnapshot, now: PlanSnapshot): UnitDelta[] {
+  const stepsOf = (snapshot: PlanSnapshot) => new Map(snapshot.units.filter((u) => u.kind === 'story').map((u) => [u.name, u.facets.steps]));
+  const [was, is] = [stepsOf(approved), stepsOf(now)];
+  // A step the plan removes is a line with no sentence: it tells nothing.
+  const told = (lines: string[]) => lines.filter((line) => line.includes(STEP_SEP));
+  const without = (lines: string[], others: string[]) => {
+    const sentences = new Set(told(others).map(sentenceOfStep));
+    return told(lines).filter((line) => !sentences.has(sentenceOfStep(line)));
+  };
+  const unit = (name: string, state: UnitDelta['state'], planned: boolean, added: string[], removed: string[]): UnitDelta[] => {
+    if (added.length + removed.length === 0) return [];
+    const facets = [{ facet: 'steps', added, removed }];
+    return [{ kind: 'story', name, state, facets, reason: 'none', edits: [], unclaimed: facets.flatMap(linesOf), story: { planned, pieces: [] } }];
+  };
+  return [...new Set([...is.keys(), ...was.keys()].map(narrativeOfStory))].flatMap((title) => {
+    const [ranThen, runs] = [was.get(title), is.get(title)];
+    const [plannedThen, planned] = [was.get(intendedName(title)), is.get(intendedName(title))];
+    const due = planned ? ranThen : plannedThen ?? ranThen;
+    const departed = due === undefined ? [] : unit(title, runs ? 'changed' : 'gone', false,
+      without(runs ?? [], [...due, ...(plannedThen ?? [])]),
+      // While the plan is being built, a sentence it takes away may be told still, or be gone already.
+      without(planned && plannedThen ? due.filter((line) => without([line], plannedThen).length === 0) : due, runs ?? []));
+    const pending = planned === undefined ? [] : unit(intendedName(title), plannedThen ? 'changed' : 'new', true,
+      without(without(planned, plannedThen ?? []), runs ?? []),
+      without(without(plannedThen ?? [], planned), runs ?? []));
+    return [...departed, ...pending];
+  });
 }
 
 const linesOf = (f: UnitDelta['facets'][number]): DeltaLine[] => [...f.removed.map((text) => ({ facet: f.facet, sign: '−' as const, text })), ...f.added.map((text) => ({ facet: f.facet, sign: '+' as const, text }))];
@@ -1769,7 +1901,7 @@ export function placeOfLine(line: DeltaLine): string {
 /** The kind a claim names a line by. */
 export function kindOfLine(line: DeltaLine): string {
   if (line.facet === 'sites') return 'code';
-  if (line.facet === 'tests' || line.facet === REPRODUCTIONS || line.facet === HELPERS) return 'test';
+  if (line.facet === 'tests' || line.facet === REWRITTEN || line.facet === REPRODUCTIONS || line.facet === HELPERS) return 'test';
   if (line.facet === 'comments') return /^\S+ tests\//.test(line.text) ? 'test' : 'code';
   if (line.facet === UNPLANNED) return line.text.startsWith('test ') ? 'test' : 'code';
   if (line.facet === BESIDE) return 'code';
@@ -2060,7 +2192,7 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
   const claimable = lines.filter((l) => !isOwnNotice(l.facet) && l.facet !== IN_PERSON);
   const owner = new Map<DeltaLine, PlanChange>();
   // One edit: every line is its, but one it need not name and does not (what changed at no place of the plan).
-  if (changes.length === 1) for (const l of claimable) { if (l.facet !== BESIDE || changes[0].claims.some((claim) => claims(claim, l, piece))) owner.set(l, changes[0]); }
+  if (changes.length === 1) for (const l of claimable) { if ((l.facet !== BESIDE && l.facet !== REWRITTEN) || changes[0].claims.some((claim) => claims(claim, l, piece))) owner.set(l, changes[0]); }
   else {
     for (const l of claimable) {
       const by = changes.find((c, i) => c.claims.some((claim) => claims(claim, l, piece)) || (effects[i]?.affected ?? []).some((a) =>
@@ -2082,8 +2214,40 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
     invalidAffects: effects[i]?.invalidAffects ?? [],
     split: null,
     invalidSplit: null,
+    notRoutine: [],
   }));
   delta.unclaimed = lines.filter((l) => !owner.has(l));
+}
+
+/**
+ * What says that an edit marked routine is none: a line that is no test, no doc and no reason of a piece, planned
+ * work that changes what the product is to do, a built place taken back, an extraction, or a commit that fixes
+ * the product's code after its piece was built. A commit that builds its piece is what was approved, and is no
+ * such fix: it is the first, of one of the pieces it names, to touch the product's code.
+ *
+ * It reads what an edit names, and never its words: a paragraph that says nothing of a commit that changed the
+ * code passes here. That is why the mark is written only once the lot's reviewer, who holds the diff, confirms it.
+ */
+function routineRefusals(e: UnitEdit, commits: PieceCommit[], layout: Layout): string[] {
+  if (!e.change.routine) return [];
+  const isWording = (file: string) => !layout.isProduct(file) && (layout.isTest(file) || /\.(?:md|html)$/.test(file));
+  const commentedFile = (text: string) => /^\S+ (\S+) — /.exec(text)?.[1] ?? '';
+  const isMinor = (l: DeltaLine) => l.facet === 'tests' || l.facet === REWRITTEN || l.facet === 'reason'
+    || (l.facet === 'comments' && isWording(commentedFile(l.text))) || (l.facet === UNPLANNED && l.text.startsWith('test '));
+  const out = e.lines.filter((l) => !isMinor(l)).map((l) => `it holds the line "${l.sign} ${l.facet}: ${l.text}"`);
+  for (const a of e.affected) {
+    const v = a.after ?? a.before!;
+    const reworded = !a.before || !a.after || affectedBehavior(a.before) !== affectedBehavior(a.after);
+    if (reworded && v.facet !== 'tests' && !(v.facet === 'comments' && isWording(v.file))) out.push(`it changes the planned work ${a.reference}`);
+  }
+  if (e.change.claims.some((c) => c.kind === UNBUILT)) out.push('it takes a built place back');
+  if (e.change.splitFrom !== null) out.push(`it extracts work from #${e.change.splitFrom}`);
+  const touchesProduct = (c: PieceCommit) => c.files.some((f) => layout.isProduct(f.file));
+  for (const c of e.change.commits.flatMap((hash) => commitsNamed(commits, hash))) {
+    const earlier = commits.slice(0, commits.indexOf(c)).filter(touchesProduct);
+    if (touchesProduct(c) && c.pieces.every((slug) => earlier.some((o) => o.pieces.includes(slug)))) out.push(`its commit ${c.sha.slice(0, 8)} changes the product's code after the piece was built`);
+  }
+  return out;
 }
 
 /** The annotations a decision can name. The approval's ids distinguish several planned calls in one function. */
@@ -2245,7 +2409,7 @@ export interface FeatureDocs {
 
 export interface PlanInput {
   /** Intended sequences belong to the approval, without claiming an observed run or landing. */
-  narrativePlans?: Array<{ feature: string; title: string; steps: string[] }>;
+  narrativePlans?: Array<{ feature: string; title: string; steps: string[]; /** By step, the pieces of the feature it links. */ pieces?: string[][] }>;
   sites: PlanSite[];
   statics: StaticSite[];
   todos: PlanTodo[];
@@ -2338,7 +2502,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
         const unmatched = piece.sites.filter((s) => s.place === undefined || piece.ids[s.place] === undefined);
         piece.built = {
           sites: went('sites', unmatched.map(siteLineOf), linesOver(unit.facets.sites ?? [], heldById)),
-          comments: went('comments', piece.statics.map(commentLineOf)),
+          comments: linesOver(went('comments', piece.statics.map(commentLineOf)), piece.sites.flatMap((s) => commentMadeACall(s, piece.ids) ?? [])),
         };
         piece.lands = builtLandings(piece, narratives);
       }
@@ -2392,13 +2556,13 @@ export function assemblePlans(input: PlanInput): Plan[] {
     const named = (slug: string) => known(slug) || pointers.some((p) => p.slug === slug);
     // The stories the plan is read against: of every narrative a site lands in, and of every one the approved
     // plan landed in, so that a story is still compared once the sites that crossed it are code.
-    const landed = new Set([...pieces.flatMap((x) => x.sites.flatMap((s) => s.crossedBy.map((c) => c.narrative))), ...(approved?.baseline.units ?? []).filter((u) => u.kind === 'story').map((u) => u.name)]);
+    const landed = new Set([...pieces.flatMap((x) => x.sites.flatMap((s) => s.crossedBy.map((c) => c.narrative))), ...(approved?.baseline.units ?? []).filter((u) => u.kind === 'story').map((u) => narrativeOfStory(u.name))]);
     const sectionOf = (kind: UnitKind, name: string) => (kind === 'piece' ? doc?.sections.find((x) => x.piece === name.slice(1)) : kind === 'decision' ? doc?.sections.find((x) => x.piece === null && unitNameOf(x) === name) : undefined);
     const explained = (kind: UnitKind, name: string) => (sectionOf(kind, name)?.changed.length ?? 0) > 0;
     // A built place a `Changed:` says is unbuilt is taken back before the plan is read: it is then a line the
     // piece lost, which the edit stands on.
     for (const piece of pieces) takeBack(piece, sectionOf('piece', `#${piece.slug}`)?.changed ?? []);
-    const snapshot = snapshotOf({ pieces, doc, journeyCases, builtCases }, [...narratives.flatMap((n) => (landed.has(n.title) && n.steps ? [{ title: n.title, steps: n.steps }] : [])), ...(input.narrativePlans ?? []).filter((n) => n.feature === feature).map((n) => ({ title: `Intended narrative — ${n.title}`, steps: n.steps }))]);
+    const snapshot = snapshotOf({ pieces, doc, journeyCases, builtCases }, [...narratives.flatMap((n) => (landed.has(n.title) && n.steps ? [{ title: n.title, steps: n.steps }] : [])), ...(input.narrativePlans ?? []).filter((n) => n.feature === feature).map((n) => ({ title: intendedName(n.title), steps: n.steps }))]);
     const bugOf = (name: string) => {
       const under = sectionOf('piece', name)?.under;
       const bug = under ? doc?.sections.find((x) => x.bug && x.anchor === under) : undefined;
@@ -2421,9 +2585,26 @@ export function assemblePlans(input: PlanInput): Plan[] {
         const at = remaining.findIndex((r) => r.after === line);
         return at < 0 ? line : remaining.splice(at, 1)[0].before;
       });
-      return { ...unit, facets: { ...unit.facets, sites } };
+      // A place a comment announced and a call announces now is read as the comment it was.
+      const piece = bySlug.get(unit.name.slice(1));
+      const made = (piece?.sites ?? []).flatMap((site) => { const line = commentMadeACall(site, piece!.ids); return line ? [{ site: siteLineOf(site), line }] : []; });
+      return { ...unit, facets: { ...unit.facets, sites: linesOver(sites, made.map((m) => m.site)), comments: [...(unit.facets.comments ?? []), ...made.map((m) => m.line)] } };
     }) };
-    const diffed = approved ? diffSnapshots(approved.baseline, comparison, explained, bugOf, input.layout) : null;
+    const diffed = approved ? diffSnapshots(approved.baseline, comparison, explained, bugOf, input.layout, new Set(commits.filter((c) => c.sinceApproval).flatMap((c) => c.rewritten ?? []))) : null;
+    for (const d of diffed?.delta ?? []) {
+      if (!d.story) continue;
+      const title = narrativeOfStory(d.name);
+      const added = new Set(d.facets.flatMap((f) => f.added));
+      if (d.story.planned) {
+        const sequence = (input.narrativePlans ?? []).find((n) => n.feature === feature && n.title === title);
+        const linked = (sequence?.pieces ?? []).filter((_, step) => added.size === 0 || added.has(sequence!.steps[step]));
+        d.story.pieces = [...new Set(linked.flat())];
+      } else {
+        // A piece answers for a step one of its built places stands in or is called from, where that is certain.
+        const steps = narratives.find((n) => n.title === title)?.steps ?? [];
+        d.story.pieces = pieces.filter((x) => x.lands.some((l) => l.narrative === title && l.how !== 'after' && l.among === 1 && added.has(steps[l.step]))).map((x) => x.slug);
+      }
+    }
     // What the commits made since the approval did beyond the plan joins the delta of the piece each names.
     if (diffed && implementing) {
       for (const [slug, lines] of unplannedLines(commits, new Set([...filesNamed(approved!.baseline), ...filesNamed(snapshot)]), input.layout, [...bySlug.values()], docs.gained)) {
@@ -2453,6 +2634,8 @@ export function assemblePlans(input: PlanInput): Plan[] {
         if (glanced.has(slug)) d.facets.push({ facet: IN_PERSON, added: glanced.get(slug)!, removed: [] });
       }
     }
+    // A piece whose tests were rewritten as planned, and nothing else of which moved, is as approved.
+    if (diffed) diffed.delta = diffed.delta.filter((d) => d.state !== 'changed' || d.facets.length === 0 || d.facets.some((f) => f.facet !== REWRITTEN));
     const result: Plan = {
       feature,
       folderExists: docs.folderExists,
@@ -2499,7 +2682,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
     for (const d of result.delta ?? []) {
       const changes = sectionOf(d.kind, d.name)?.changed ?? [];
       groupEdits(d, changes, d.kind === 'piece' ? bySlug.get(d.name.slice(1)) : undefined, affectedChanges(changes, before, after));
-      for (const edit of d.edits) Object.assign(edit, splitOf(edit.change, d.kind, d.name, approved?.baseline ?? null, snapshot));
+      for (const edit of d.edits) Object.assign(edit, splitOf(edit.change, d.kind, d.name, approved?.baseline ?? null, snapshot), { notRoutine: routineRefusals(edit, commits, input.layout) });
     }
     // The journey cases are the spec's criteria and have no section of `plan.md`: a case added or removed is
     // explained by a `Changed:` that names it, `affects @screen "fragment"`, in the section of the piece that
@@ -2644,6 +2827,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
     const where = d.kind === 'piece' ? d.name : `"${d.name}"`;
     for (const e of d.edits) for (const problem of e.invalidAffects) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} ${problem}`);
     for (const e of d.edits) if (e.invalidSplit) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} ${e.invalidSplit}`);
+    for (const e of d.edits) if (e.notRoutine.length) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} says "Changed (routine):", and ${e.notRoutine.join('; ')} — what the product does or a piece promises is the reviewer's to read: the paragraph opens "Changed:"`);
     for (const e of d.edits) for (const claim of e.unmatched) failures.push(`planned: ${plan.doc!.file}:${e.change.line} ${where} claims ${claim}, and no line of its delta is of that kind and holds that fragment`);
     const loose = d.edits.length > 1 ? d.unclaimed.filter((l) => !asksNoEdit(l.facet)) : [];
     if (loose.length) failures.push(`planned: ${where} holds ${d.edits.length} "Changed:" and ${loose.length} line${loose.length === 1 ? '' : 's'} of its delta that none of them names — an edit ends ' → kind "fragment"; …' naming its lines:${loose.map((l) => `\n      ${l.sign} ${kindOfLine(l)}: ${l.text}`).join('')}`);
@@ -2703,7 +2887,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
   for (const section of plan.doc?.sections ?? []) {
     for (const c of section.changed) {
       const where = `${plan.doc!.file}:${c.line} ${unitOf(section)}`;
-      over(words(c.text), BUDGET.changed, where, 'says what moved and why', 'one edit a paragraph: a second edit is a second "Changed:"');
+      over(words(c.text), c.routine ? BUDGET.routine : BUDGET.changed, where, 'says what moved and why', 'one edit a paragraph: a second edit is a second "Changed:"');
       namesCommits(where, c.commits);
       if (c.what === null) failures.push(`planned: ${where} gives a reason and does not say what moved — "Changed: **what moved.** why", one edit a paragraph, so the reviewer knows which change the reason speaks of`);
       // A claim that takes a place back names one: checked whatever the number of edits, since nothing else would say.
@@ -2724,6 +2908,18 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
       if (inLots.length > 1) failures.push(`planned: ${what} ${name} is in ${inLots.length} lots, and it is delivered once — ${inLots.map((l) => `"${l.slug}"`).join(', ')}`);
     };
     for (const s of plan.pieces) held(`#${s.slug}`, 'piece', lots.filter((l) => l.pieces.includes(s.slug)));
+    // Lots built at the same time are built in a checkout each, and brought together afterwards: a file two of
+    // them change is a conflict then, or a change one of them never saw.
+    const filesOf = (l: PlanLot) => new Set([
+      ...plan.pieces.filter((x) => l.pieces.includes(x.slug)).flatMap((x) => [...x.sites, ...x.statics, ...x.todos.filter(isOpenTest)].map((at) => at.file)),
+      ...plan.journeyCases.filter((c) => l.screens.includes(c.screen)).map((c) => c.file),
+    ]);
+    for (const wave of lotWaves(lots)) {
+      wave.forEach((l, i) => wave.slice(0, i).forEach((other) => {
+        const shared = [...filesOf(l)].filter((f) => filesOf(other).has(f)).sort();
+        if (shared.length) failures.push(`planned: ${where(l)} is parallel with "${other.slug}", and both change ${shared.join(', ')} — lots built at the same time share no file: one of them waits for the other, or the place moves`);
+      }));
+    }
     for (const screen of [...new Set(plan.journeyCases.map((c) => c.screen))]) held(`@${screen}`, 'the journey cases of', lots.filter((l) => l.screens.includes(screen)));
   }
   // The lots as delivered: what a commit did that the plan cannot hold as a line, and a piece no commit names.

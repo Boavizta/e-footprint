@@ -50,6 +50,28 @@ describe('map narrative, step and where', () => {
     expect(ask('where', 'readRows')).toContain('arrival the-rows of the-list-opens, needed by step 2  src/read.ts:5  in readRows');
   });
 
+  it('list a declared order beside the run where the run leaves it or a plan changes it, and say the rest in one line', () => {
+    const { root, put } = repository();
+    const at = { file: 'src/list.ts', line: 3, fn: 'List', sentence: 'It is empty.' };
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    const ask = (declared: { changed: boolean; ranAsDeclared: boolean }) => {
+      put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [{
+        slug: 'the-list-opens', tags: [], title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'opens', variants: [],
+        intended: { planned: false, ...declared, steps: [{ ...at, id: 'list:empty', n: 1, change: 'kept', changes: [], planned: false }] },
+        steps: [{ ...at, n: 1, stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], alsoIn: [], cause: null }],
+        arrivals: [], branches: [], ridesOn: [], riddenBy: [], editedSince: [],
+      }] }));
+      const asked = spawnSync(process.execPath, ['map.mjs', 'narrative', 'the-list-opens'], { cwd: root, encoding: 'utf8' });
+      expect(asked.status, asked.stderr).toBe(0);
+      return asked.stdout;
+    };
+    const followed = ask({ changed: false, ranAsDeclared: true });
+    expect(followed).toContain('The reference run follows the order its test declares, 1 step.');
+    expect(followed.split('It is empty.')).toHaveLength(2);
+    expect(ask({ changed: false, ranAsDeclared: false })).toContain('Declared reference sequence:');
+    expect(ask({ changed: true, ranAsDeclared: true })).toContain('CHANGED BY A PLAN');
+  });
+
   it('print how a step\'s code was entered above the step: where the source hands it on, by whom, set up from where', () => {
     const { root, put } = repository();
     const site = { file: 'src/list.ts', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], alsoIn: [], cause: 'The buyer comes back to the list.' };
@@ -59,7 +81,7 @@ describe('map narrative, step and where', () => {
       slug: 'the-list-refreshes', tags: [], title: 'The list refreshes', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'refreshes', variants: [],
       steps: [
         { ...site, n: 1, line: 3, fn: 'onVisible', sentence: 'The page is visible again.', entry: [
-          { fn: 'onVisible', how: "handed to document.addEventListener('visibilitychange')", file: 'src/list.ts', line: 20, by: fn('useRefresh', 'src/list.ts', 12), from: [fn('App', 'src/app.ts', 4)] },
+          { fn: 'onVisible', how: "handed to document.addEventListener('visibilitychange')", file: 'src/list.ts', line: 20, by: fn('useRefresh', 'src/list.ts', 12), from: [{ ...fn('App', 'src/app.ts', 4), uses: [6] }] },
           { fn: null, how: 'handed to setTimeout', file: 'src/timer.ts', line: 7, from: [] },
         ] },
         { ...site, n: 2, line: 9, fn: 'refresh', sentence: 'It asks for the rows.' },
@@ -73,12 +95,12 @@ describe('map narrative, step and where', () => {
     };
     expect(ask('narrative', 'the-list-refreshes')).toContain(['▸ The buyer comes back to the list.',
       "  ↪ entered from outside the code: onVisible is handed to document.addEventListener('visibilitychange') by useRefresh  src/list.ts:20",
-      '     useRefresh is referred to by App  src/app.ts:4',
+      '     useRefresh is referred to by App  src/app.ts:6',
       '  ↪ entered from outside the code: an inline callback is handed to setTimeout  src/timer.ts:7',
       '  1. The page is visible again.', '     src/list.ts:3  in onVisible', '  2. It asks for the rows.'].join('\n'));
     expect(ask('step', 'the-list-refreshes#1')).toContain(['cause: The buyer comes back to the list.',
       "↪ entered from outside the code: onVisible is handed to document.addEventListener('visibilitychange') by useRefresh  src/list.ts:20",
-      '   useRefresh is referred to by App  src/app.ts:4'].join('\n'));
+      '   useRefresh is referred to by App  src/app.ts:6'].join('\n'));
     expect(ask('step', 'the-list-refreshes#2')).not.toContain('↪');
   });
 });
@@ -386,6 +408,19 @@ describe('map plan and its delivery', () => {
     });
     expect(ask('plan', 'example')).toContain(['  lot rows (easy) — delivered: #read #draw #sort', '    One screen.',
       '  Files the commits of two pieces or more changed — 2:', '    CHANGELOG.md — #sort #wrap', '    src/rows.ts — #read #draw #sort', ''].join('\n'));
+  });
+
+  it('says which lots are built at the same time, on the plan and in the brief of each', () => {
+    const lot = (slug: string, parallel: boolean) => ({ slug, difficulty: 'standard', parallel, pieces: [], screens: [], reason: `Why ${slug}.` });
+    const left = { sites: 1, tests: 0, cases: 0 };
+    const { ask } = planned({
+      doc: { file: 'docs/features/example/plan.md', title: 'Example', lead: [], sections: [], lots: [lot('rows', false), lot('columns', true), lot('totals', false)] },
+      lotsLeft: { rows: left, columns: left, totals: left },
+    });
+    expect(ask('plan', 'example')).toContain(['  lot columns (standard, parallel) — 1 site, 0 tests, 0 journey cases to go: ', '    Why columns.',
+      '  lot totals (standard) — 1 site, 0 tests, 0 journey cases to go: ', '    Why totals.', '  built at the same time, a checkout each: rows + columns', ''].join('\n'));
+    expect(ask('brief', 'example/rows')).toContain('  Built at the same time as columns, in a checkout of its own: it shares no file with it and stands on nothing it builds.');
+    expect(ask('brief', 'example/totals')).not.toContain('Built at the same time');
   });
 });
 

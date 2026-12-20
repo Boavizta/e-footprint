@@ -50,13 +50,28 @@ const REVIEW_SCRIPT = `<script>
         : !given ? '' : given.verdict === 'approved' ? 'approved' : 'not approved: ' + given.note;
       box.querySelectorAll('button').forEach(function (b) { b.disabled = !served || !!saving[key]; });
     });
+    // A refused item is shown, wherever it is folded.
+    boxes.forEach(function (box) { var fold = box.closest('details'); if (fold && box.dataset.state === 'refused') fold.open = true; });
+    document.querySelectorAll('[data-answer]').forEach(function (at) {
+      var given = answers[at.dataset.answer];
+      at.textContent = !given ? at.dataset.none : given.verdict === 'approved' ? 'approved' : 'not approved';
+      at.dataset.state = given ? given.verdict : '';
+    });
     if (!bar) return;
     var keys = bar.dataset.keys ? bar.dataset.keys.split(' ') : [];
+    var routine = bar.dataset.routine ? bar.dataset.routine.split(' ') : [];
     var count = function (verdict) { return keys.filter(function (k) { return answers[k] && answers[k].verdict === verdict; }).length; };
     var yes = count('approved'), no = count('refused');
-    var ready = yes === keys.length;
+    var ready = yes === keys.length && !routine.some(function (k) { return answers[k] && answers[k].verdict === 'refused'; });
     if (keys.length) document.getElementById('review-count').textContent = yes + ' approved, ' + no + ' not approved, ' + (keys.length - yes - no) + ' not read';
     document.getElementById('review-blocked').hidden = ready;
+    // The first item that still keeps the plan from being approved.
+    var next = document.getElementById('review-next');
+    var open = Array.from(document.querySelectorAll('[data-answer]')).find(function (at) {
+      var given = answers[at.dataset.answer];
+      return keys.indexOf(at.dataset.answer) >= 0 ? !given || given.verdict !== 'approved' : !!given && given.verdict === 'refused';
+    });
+    if (next) { next.hidden = !open; if (open) next.href = open.dataset.at; }
     go.disabled = !served || !ready || approving || Object.keys(saving).length > 0;
   }
   function take(answer) {
@@ -101,6 +116,13 @@ const REVIEW_SCRIPT = `<script>
       });
     });
   }
+  // A link to a folded item opens what folds it.
+  document.addEventListener('click', function (ev) {
+    var link = ev.target.closest && ev.target.closest('a[href^="#"]');
+    var to = link && document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    var fold = to && to.closest('details');
+    if (fold) fold.open = true;
+  });
   // An answer saved from another open page of this plan.
   document.addEventListener('${ANSWER_EVENT}', function (ev) { if (ev.detail.feature === feature) take(ev.detail); });
   draw();

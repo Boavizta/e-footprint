@@ -5,8 +5,12 @@ description: Write or rework a narrative of what the code does, or clean up the 
 
 # narrative-write
 
-A narrative replaces explanations, it does not add one. It is done when a reader can follow it
-without opening the code, and when what it tells is told nowhere else.
+A narrative is for a person who is discovering this code. Reading the page once, from top to
+bottom, they understand what happens, in what order and why, without opening the code or asking its
+author.
+
+It replaces explanations, it does not add one: it is done when that person can follow it, and when
+what it tells is told nowhere else.
 
 This skill is the method. Whether a flow deserves a narrative is `specs/workflow.md`
 § "Narratives and test ownership"; how a sentence is written, `specs/workflow-formats.md`
@@ -60,9 +64,24 @@ every plan's reproductions first. Render its page **only once its tests pass**: 
 leave a story cut short, which the check does not refuse. Then run the whole check once, and see
 whether other narratives changed.
 
-Then read its steps as text, in order, with the values they recorded. Each must stand without
-the code, with no word only its author would know. If a plan's place is drawn at a step that
-misleads, report it: do not move it.
+Then read the page as text from its top: the introduction, then the steps in order with the values
+they recorded, then the other cases. Each step must stand without the code. If a plan's place is
+drawn at a step that misleads, report it: do not move it.
+
+**Every term is explained where the page first needs it**, and only explained terms are used after.
+The author does not notice the words they coined, so look for them:
+
+- List each word the project coined or uses in a sense of its own, the introduction's included, and
+  beside it the sentence that explains it. One explained later, or only by the code, fails.
+- For a word that fails, write what it means in plain words instead. Keep the term only where later
+  steps need it, and explain it at its first use. One the whole flow rests on belongs in the
+  introduction.
+- A thing has one name on the page: two words for it read as two things.
+- Planned sentences are a reading of their own: a page that shows the planned sequence shows it
+  first, and it must hold without the sentences it replaces.
+
+**Last, answer the narrative's one question from the page alone**, in two or three plain sentences.
+Where you need something the page does not say, or had to read a step twice, rewrite that step.
 
 ## 4. Take off what it replaces
 

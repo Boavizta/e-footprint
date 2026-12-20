@@ -36,7 +36,8 @@ Run it in a fresh session once `bug-fixes` has closed the batch; refine a plan i
   run order. Read the narratives the fix lands in first, when there are any; an existing
   narrative may cross the faulty code without testing the behaviour that failed.
 - **The tests are written already.** A reproduction is the piece's test: you plan no other,
-  unless a check the diagnostic lists beyond it is worth one.
+  unless a check the diagnostic lists beyond it is worth one, or a clause of the piece is held
+  by none ("Then make the reproductions tell it").
 - **There is no tasks stage.** The reproductions are the unit tests and the diagnosis is the
   grounding, so this skill writes the lots too, and one approval holds the plan and its
   delivery.
@@ -118,9 +119,20 @@ Then make the reproductions tell it:
 - **One reproduction a piece**, under the piece's tag. Split one that spans two pieces, each half
   failing for its own reason; rewrite one that stops at its first assertion, or that runs a case
   at a time, to observe, then assert once. The body you leave is the one the approval holds.
-- **A clause that states an order, a format or a wording a user sees is held by a case of the
-  reproduction**, which fails when the clause is undone. A clause no test holds is held by
-  whoever reads the code.
+- **Ask of each clause which test fails when it is undone.** The lot's reviewer asks it
+  (`task-review`), and an answer found then is a test beyond the plan: written at review, and
+  one more edit for the reviewer of the plan to answer. A clause that states an order, a format
+  or a wording a user sees is held by a case of the reproduction. Three more that a reproduction
+  seldom reaches, each a planned test under the piece where it does not:
+  - a line of the log that something counts or is read by (a soak, a recording, an alert): its
+    message, its level and what it names;
+  - a place the reproduction's input does not exercise: a second caller of a shared lookup, a
+    breach on an input it never sends, what the piece's reason decides beside the bug;
+  - what a function the piece adds answers at its edges: nothing found, an empty list, the other
+    kind.
+
+  A clause no test holds is held by whoever reads the code: leave one so on purpose, never by
+  not asking.
 - **Run the check and read the chain** on the plan page: each reproduction, the places it crossed
   in run order with the values it saw, then how it failed. The check fails on a place whose
   reproductions saw only what it expects: the bug does not show there, and the diagnosis or the
@@ -152,6 +164,10 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
   reproduction of the lot that makes it reachable (`spec-tasks` § "Cutting the lots").
 - **The order of the lots is the order of the bugs**: what loses data first, refactors last
   (a behaviour-preserving extraction only after every lot editing those files).
+- **The bugs of a batch are often independent, and their lots can be built at the same time**:
+  mark `parallel` a lot that stands on nothing the lot above it fixes and changes no file it
+  changes (`spec-tasks` § "Lots built at the same time"). Two fixes on one surface share its
+  files and are one lot or two in turn.
 - **A gate only the user can pass** is named in the reason of the lot it follows, with what
   waits on it: a reading on a device, a paid check, a reproduction the tools do not run. Each
   gate says which of three it is, since the next lot may start before anyone reads the last:

@@ -22,8 +22,10 @@ describe('the answers a page is served with', () => {
 
 describe('what the page draws of them', () => {
   /** The elements the script reads, of a page with an item per key, and the requests it sent. */
-  function open(keys: string[], answers: PlanFeedback = {}, { protocol = 'http:' } = {}) {
-    const boxes = keys.map((key) => {
+  function open(keys: string[], answers: PlanFeedback = {}, { protocol = 'http:', routine = [] as string[] } = {}) {
+    const fold = { open: false };
+    const listed = [...keys, ...routine].map((key) => ({ dataset: { answer: key, none: routine.includes(key) ? 'covered' : 'to answer', at: `#edit-${key}`, state: '' }, textContent: '' }));
+    const boxes = [...keys, ...routine].map((key) => {
       const button = (act: string) => ({ dataset: { act }, disabled: false, closest() { return this; } });
       const buttons = { approve: button('approve'), open: button('open'), send: button('send') };
       const area = { value: '', focus: vi.fn() };
@@ -31,6 +33,7 @@ describe('what the page draws of them', () => {
       let click: (ev: unknown) => void = () => {};
       return {
         dataset: { key, unit: '#cut', what: 'The cap', state: '' }, buttons, area,
+        closest: () => (routine.includes(key) ? fold : null),
         querySelector: (selector: string) => parts[selector],
         querySelectorAll: () => Object.values(buttons),
         addEventListener: (_: string, handler: typeof click) => { click = handler; },
@@ -41,9 +44,10 @@ describe('what the page draws of them', () => {
     let approve = () => {};
     const byId = {
       'review-answers': { dataset: { feature: 'gift-cards' }, textContent: JSON.stringify(answers) },
-      'review-bar': { dataset: { keys: keys.join(' ') } },
+      'review-bar': { dataset: { keys: keys.join(' '), routine: routine.join(' ') } },
       'review-count': { textContent: '' },
       'review-blocked': { hidden: false },
+      'review-next': { hidden: true, href: '' },
       'approve-plan': { disabled: true, addEventListener: (_: string, handler: () => void) => { approve = handler; } },
       'approve-state': { textContent: '' },
     };
@@ -55,7 +59,7 @@ describe('what the page draws of them', () => {
       location: { protocol },
       document: {
         getElementById: (id: keyof typeof byId) => byId[id],
-        querySelectorAll: () => boxes,
+        querySelectorAll: (selector: string) => (selector === '[data-answer]' ? listed : boxes),
         addEventListener: (event: string, handler: typeof told) => { if (event === ANSWER_EVENT) told = handler; },
       },
       fetch: (path: string, init: { body: string }) => new Promise((resolve, reject) => {
@@ -66,7 +70,7 @@ describe('what the page draws of them', () => {
         });
       }),
     });
-    return { boxes, byId, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
+    return { boxes, byId, fold, listed, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
   }
 
   it('says it is saving at once, sends one request however often it is clicked, and says "approved" once it is saved', async () => {
@@ -132,6 +136,27 @@ describe('what the page draws of them', () => {
 
     const file = open(['aa'], answers, { protocol: 'file:' });
     expect([file.boxes[0].shown(), file.boxes[0].buttons.approve.disabled, file.byId['approve-plan'].disabled]).toEqual(['approved', true, true]);
+  });
+
+  it('waits for no answer on a routine item, and for a refused one to be settled', async () => {
+    const { boxes: [, routine], byId, fold, listed, requests } = open(['aa'], { aa: given('approved') }, { routine: ['rr'] });
+    expect([byId['review-count'].textContent, byId['approve-plan'].disabled, fold.open]).toEqual(['1 approved, 0 not approved, 0 not read', false, false]);
+
+    routine.area.value = 'This changes what a reader sees.';
+    routine.press('send');
+    await requests[0].reply(true, 'saved');
+    expect([byId['approve-plan'].disabled, byId['review-blocked'].hidden, fold.open]).toEqual([true, false, true]);
+    expect(listed.map((l) => l.textContent)).toEqual(['approved', 'not approved']);
+  });
+
+  it('lists where each answer stands, and links to the first item that still keeps the plan from being approved', async () => {
+    const { boxes: [, second], byId, listed, requests } = open(['aa', 'bb'], { aa: given('approved') }, { routine: ['rr'] });
+    expect(listed.map((l) => l.textContent)).toEqual(['approved', 'to answer', 'covered']);
+    expect(byId['review-next']).toEqual({ hidden: false, href: '#edit-bb' });
+    second.press('approve');
+    await requests[0].reply(true, 'saved');
+    expect(byId['review-next'].hidden).toBe(true);
+    expect(open(['aa'], { aa: given('approved'), rr: given('refused', 'No.') }, { routine: ['rr'] }).byId['review-next']).toEqual({ hidden: false, href: '#edit-rr' });
   });
 
   it('says the plan is being approved, and why when it is not', async () => {
