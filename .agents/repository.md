@@ -141,6 +141,27 @@ What belongs in one lot here:
 
 Nothing else is particular to this project: the rules of `spec-tasks` apply.
 
+**A lot marked `parallel`** is built in a worktree that stands next to this checkout
+(§ "Branches and checkouts"), on a branch of its own cut from the run's head. From the run's
+checkout:
+
+```bash
+LOT=<feature>-<lot>; WT=../e-footprint-$LOT
+git worktree add -b lot/$LOT $WT HEAD
+"$(poetry run python -c 'import sys; print(sys._base_executable)')" -m venv $WT/.venv
+(cd $WT && poetry install --with dev --all-extras && npm --prefix comprehension_harness ci)
+mkdir -p $WT/node_modules/.cache && cp -R node_modules/.cache/comprehension_harness $WT/node_modules/.cache/
+```
+
+The virtualenv is made first because Poetry otherwise asks for a `python` the new folder may not
+have; it goes with the worktree. It is never the run's: that one imports `efootprint` from the
+run's checkout, and the lot's tests would read the wrong code. The copied cache holds the stories
+the lot check reads.
+
+Such a lot holds no change of the JSON schema and no new `ModelingObject` class: both edit a file
+every lot of the kind edits. Nor is it one judged on the performance baselines, which a suite
+running beside it would skew.
+
 ## Review surfaces
 
 - **FULL**: `efootprint/abstract_modeling_classes/`, `efootprint/api_utils/`, footprint, unit
@@ -156,9 +177,14 @@ Nothing else is particular to this project: the rules of `spec-tasks` apply.
 
 Granted to a run with nobody there: everything local. The suite, local commits.
 
+Granted too, in a run whose delivery marks lots `parallel`, for a branch `lot/<feature>-<lot>` the
+supervisor cut in that run and for nothing else: its merge into the run's own branch, then
+`git worktree remove` and `git branch -d` once it is merged, never `--force` nor `-D`. Both commands
+refuse when something would be lost; what they refuse is left, and named under "Parked".
+
 Never without the user's word for that instance: a release (a version bump, a tag, a
-publication to PyPI or of the documentation), a force push, a branch deletion or a hard reset
-(constitution §3.3).
+publication to PyPI or of the documentation), a force push, any other branch deletion or a hard
+reset (constitution §3.3).
 
 ## Sub-agents and the ledger
 

@@ -9,6 +9,7 @@ lib
 .ipynb_checkpoints
 dist
 *.egg-info
+.venv/
 *.json
 docs
 !docs_sources/*
