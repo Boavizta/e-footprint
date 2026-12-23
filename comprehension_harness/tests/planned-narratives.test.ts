@@ -1,11 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { SourceIndex } from '../source-index';
 import { deriveNarratives, derivePlans, narrativePlanIssues, renderNarrativePage, renderPlanPage } from '../render';
 import type { SourceIndexDocument, Story } from '../stack';
+
+// The pages drawn here are of an example: the glossary and the controls of the project this runs in are not its own.
+vi.mock('../config', async (original) => {
+  const real = await original<typeof import('../config')>();
+  return { ...real, config: { ...real.config, review: undefined } };
+});
 
 const SHOP = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/shop');
 const FILE = 'shop/checkout.py';

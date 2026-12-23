@@ -1,6 +1,6 @@
 # Plan decision callouts
 
-Use this presentation for every `PLAN-UPDATE` and `IMPL-DECISION` in `plan.html`. It serves the plans that carry callouts: a bug batch's `plan.html`, and a feature planned before pieces. A feature planned in pieces records a decision as a `Changed:` paragraph of its `plan.md` instead (`specs/workflow-formats.md`). When an implementation decision is recorded, its status and its required explanation are in [the last section](#when-an-implementation-decision-is-recorded).
+Use this presentation for every `PLAN-UPDATE` and `IMPL-DECISION` in `plan.html`. It serves the plans that carry callouts: a bug batch's `plan.html`, and a feature planned before pieces. A feature planned in pieces records a decision as a `Changed:` paragraph of its `plan.md` instead (`comprehension_harness/workflow-formats.md`). When an implementation decision is recorded, its status and its required explanation are in [the last section](#when-an-implementation-decision-is-recorded).
 
 Put a compact, linked index just after the plan header, only when that decision type exists. Give each decision its own row with the full searchable tag, a short specific title and current status. Use `id="plan-updates"` or `id="impl-decisions"`:
 

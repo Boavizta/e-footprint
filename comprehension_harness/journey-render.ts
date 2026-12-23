@@ -62,7 +62,7 @@ import { blocksHtml, parseIntent } from './intent-md';
 import { renderStamp } from './render-stamp';
 import { FEATURES as FEATURES_FOLDER, JOURNEYS, MAP_DIR, PAGES, ROOT, config, featureFolder, typed } from './config';
 import { openSource } from './project-stack';
-import { PLANS_DIR, INDEX_PAGE, NO_STORIES, SourceIndex, deriveNarratives, generatedPages, homeLink, readPlanSources, readStories, renderIndexPage, specsAwaited, type Narrative } from './render';
+import { PLANS_DIR, INDEX_PAGE, NO_STORIES, SourceIndex, captureId, deriveNarratives, generatedPages, homeLink, readPlanSources, readStories, storiesOn, renderIndexPage, specsAwaited, type Narrative } from './render';
 
 const OUT = join(ROOT, JOURNEYS);
 /** This script, from the root: an input of what it writes. */
@@ -88,10 +88,10 @@ interface StepLink { narrative: Narrative; n: number | null; branch: string | nu
 const isMechanism = (narrative: Narrative): boolean => narrative.tags.includes('mechanism');
 
 function narrativeIndex(): { linkOf: (site: StorySite, sentence: string) => StepLink | null; stories: number } {
-  const stories = readStories();
-  if (stories.length === 0) return { linkOf: () => null, stories: 0 };
+  const recorded = readStories();
+  if (recorded.length === 0) return { linkOf: () => null, stories: 0 };
   const index = new SourceIndex(openSource());
-  index.realign(stories);
+  const { stories } = storiesOn(index, recorded);
   const narratives = deriveNarratives(stories, index);
   const byId = new Map<string, StepLink>();
   const pageOf = (narrative: (typeof narratives)[number]) => `${TO_PAGES}/narratives/${narrative.slug}.html`;
@@ -438,7 +438,7 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
         const at = from && firstVisit.has(from.id) ? from.id : from ? from.id : spine.screens[0].id;
         attach(at, `<div class="variant action" id="${esc(s.id)}"><h4>Action branch — ${esc(v.title)}</h4>
           <div class="segment"><h3 class="step">${esc(s.id)}</h3>${s.before.filter((c) => c.kind === 'action' || k === 0).map((c) => causeHtml(c, from, s.url)).join('')}</div>
-          <div class="screen-body">${frame(J.html(v, s), slug, s.id)}<div class="side"><p class="why">${esc(s.why)}</p>${facts(v, s)}${controlsHtml(s)}</div></div></div>`);
+          <div class="screen-body" id="${esc(captureId(s.id))}">${frame(J.html(v, s), slug, s.id)}<div class="side"><p class="why">${esc(s.why)}</p>${facts(v, s)}${controlsHtml(s)}</div></div></div>`);
       }
     });
   }
@@ -490,7 +490,7 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
     const plans = plansAt(s.id, true);
     const text = `<div class="side"><p class="why">${esc(s.why)}</p>${facts(spine, s)}${controlsHtml(s)}</div>`;
     return `<section class="screen${plans ? ' planning' : ''}" id="${esc(s.id)}"${plans ? scaled(meta, plans.width + 1) : ''}><div class="segment"><h3 class="step"><span class="n">${k + 1}</span> ${esc(s.id)}</h3>${led}</div>
-        <div class="screen-body">${plans
+        <div class="screen-body" id="${esc(captureId(s.id))}">${plans
           ? `<div class="now"><h4>Today</h4>${frame(J.html(spine, s), slug, s.id)}${text}</div><div class="plans">${plans.html}</div>`
           : `${frame(J.html(spine, s), slug, s.id)}
           ${text}`}

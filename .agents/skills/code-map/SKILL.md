@@ -11,7 +11,7 @@ before opening files: it gives the `file:line` of what matters, so you read rang
 
 Narratives are a small, curated set of guides through meaningful flows. Each answers one coherent
 question; ordinary tests can own other behaviour. Selection follows
-[`workflow.md` § "Narratives and test ownership"](../../../specs/workflow.md#narratives-and-test-ownership).
+[`workflow.md` § "Narratives"](../../../comprehension_harness/workflow.md#narratives).
 
 Call it as `node comprehension_harness/map.mjs <verb> …` (or `npm run map -- <verb> …`).
 
@@ -22,12 +22,13 @@ Call it as `node comprehension_harness/map.mjs <verb> …` (or `npm run map -- <
 | One narrative, step by step, under its causes; branches; the narratives it rides on and those that ride on it; the steps it shares with another, no ride being declared | `narrative <slug>` |
 | One step: its function's source, who refers to it, what it calls, the tests reaching it, the debts and rules naming it | `step <slug>#<n>` |
 | The functions next to a narrative that hold no `narrate` (handlers, helpers, the page that renders it) | `around <slug>` |
+| The screen journeys: who walks each and why, its screens with their `file:line`, their address for `[[screen:<journey>#<screen>]]` in a plan, and whether a run drew them | `journeys`, `journeys <slug>` |
 | Whether a file or a function is part of a narrative | `where <file \| function>` |
 | A feature's plan: the pieces in run order, each with its statement, its reason, its places in the code and its planned tests; each rule's owner | `plan <feature>` |
 | One piece of a plan with the code at each of its sites, who will call each new function, the decisions that bind it | `brief <feature>#<piece>` |
 | A lot of the plan's delivery — what an implementer is handed: its pieces in commit order with their code, the decisions across pieces in full, the journey cases it writes last. A piece that is built reads as the approval holds it: each place that became code with its clause, each test written under its title, which is what a reviewer sets the code against | `brief <feature>/<lot>` |
 | A plan's check in a screen: what fails, what is not as approved, what each lot owes — run this while editing a plan, not the whole `comprehension-render --check` | `check <feature>` |
-| A narrative's check for the price of its test: it runs the narrative's test file, then says what the whole check fails on in it (a sentence over its budget, a symbol that did not link, a cause no step answers, an arrival out of order) — run this while wording a narrative, and the whole `comprehension-render --check` once it passes. A plan's `check` holds the narratives the plan changes the same way | `check-narrative <slug>` |
+| A narrative's check for the price of its test: it runs the narrative's test file, then says what the whole check fails on in it (a sentence over its budget, a symbol that did not link, a cause no step answers, an arrival out of order) — run this while wording a narrative, and the whole `comprehension-render --check` once it passes. A narrative a journey tells is recorded by a browser run, which the map does not start: it prints the command. A plan's `check` holds the narratives the plan changes the same way | `check-narrative <slug>` |
 | The reviewer's answers given from the plan's pages: what is not approved and why, each question's answer, what is not read yet | `feedback <feature>` |
 | The tests that reach a piece's or a lot's sites today, by file, with their titles — read before a unit test is planned, kept or deleted | `reach <feature>#<piece>`, `reach <feature>/<lot>` |
 

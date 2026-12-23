@@ -28,7 +28,7 @@ stage is for, who approves what, and what never happens without a person.
 - **No edit of an approved plan is silent.** The approval is a committed file; whatever differs
   from it afterwards carries its reason, and the reviewer answers it.
 
-## Narratives and test ownership
+## Narratives
 
 Narratives help developers navigate the code through a small, carefully curated set of meaningful
 flows. Each answers one coherent question through a representative reference case. Keep only
@@ -36,16 +36,10 @@ variants that materially change the reader's understanding of that answer. Add a
 when its value as a guide justifies another page to maintain and read. A feature requirement or
 an additional code path alone does not justify a narrative, a step or a variant.
 
-The spec's optional **Behavioral requirements** section records agreed feature outcomes that the
-explanation leaves ambiguous and that hold independently of implementation choices. Possible
-regression risks, unchanged existing guarantees and another component's responsibilities are not
-new feature requirements; `workflow-formats.md` § "`spec.md`" gives the selection criteria. Each
-rule has an appropriate existing or new test owner, or an explicit justified waiver; it does not
-demand a new test by itself.
-Use a narrative case when it helps explain the flow; otherwise use an ordinary test at the
-appropriate level. Narrative tests remain real, asserted examples. A narrative crossing a branch
-does not oblige it to own every assertion about that branch. Preserve necessary coverage when
-moving a case out of a narrative.
+Use a narrative case when it helps explain the flow; otherwise use an ordinary test, at the layer
+["Test ownership"](#test-ownership) gives. Narrative tests remain real, asserted examples. A
+narrative crossing a branch does not oblige it to own every assertion about that branch. Preserve
+necessary coverage when moving a case out of a narrative.
 
 Read the existing narratives a feature lands in before planning, and correct misleading steps
 before relying on them. Assess whether an untold flow would benefit from a narrative; planning
@@ -60,27 +54,137 @@ ride when the flow goes through one already told, and write no step twice. With 
 two narratives cross is told by both and each row names the other: read that as a ride to
 declare, a step that belongs to a narrative of its own, or two flows that only meet there.
 
+**A flow a user lives through is told by the journey that walks it**, where the project has
+journeys. The case that walks the whole path is its reference case, so no integration test walks it
+again to tell it. An integration test tells the rest: work no user sets off, a path no browser
+crosses, the shared machinery other narratives ride on. A journey runs the whole app, so what it
+rides on is read off its run and never declared. An integration narrative never rides on a
+journey's.
+
+**A long chain can be cut into sections**: a few headlines, written by hand beside the step each one
+heads. A headline says where the flow has got to, and is no cause and no step. A narrative that
+reads well without one has none.
+
 A useful new flow can be declared as an intended narrative during planning, with its ordered steps
 and change links visible before a reference run exists ([the declarations](workflow-formats.md#a-site)).
 A plan that changes a narrative that runs declares that the same way: the steps it adds, restates
 or removes, and the whole order it leaves.
 
+## Test ownership
+
+This section is the one rule on which test holds what; the skills link to it. What the layers of a
+project are, and what runs each, is its testing page.
+
+**Each promise is held once, at the lowest layer that can state it.** A promise is a behaviour the
+user observes, a contract between layers, an invariant, or a rule whose edge cases are not obvious.
+Two tests that go red on the same break are one too many.
+
+- **A function's own rule** is held by that function's test, its edge cases as rows of one table. It
+  is not replayed through a hook, a page or a browser.
+- **A larger surface holds its own wiring**, once: that the value it shows or sends is the right
+  one. The assertion must fail when the wiring is wrong; one that passes whichever source the value
+  comes from crosses the wiring and does not hold it.
+- **A browser holds only what needs one**: a screen is reachable, visible and laid out, what is
+  stored survives a reload. What a component or a function does that only a browser computes (a
+  measure, a frame, an image re-encoded) is a **browser check**, in a folder of its own: it is no
+  end-to-end test, which is a story a user lives through.
+
+**Extend before adding.** Name the regression a new test would catch. If a test that exists can
+catch it clearly, it is extended; if one already does, nothing is written. A change can add no test.
+
+**A journey shows; it proves only what needs a browser.** Its cases say what a screen reads, and
+the logic behind the screen is asserted lower. A state worth seeing stays walked even when no case
+is left on it. Where a screen goes:
+
+- **An existing journey is extended** when the same user pursues the same goal: a state, a branch
+  or a screen on the way.
+- **A new journey** is for another goal, or for a user who comes from elsewhere with a reason of
+  their own.
+- **Neither** when the screen reads the same to the user: a lower test holds what changed.
+
+**A test goes only when another holds what it asserts.** Compare the assertions by value, not the
+titles or the paths crossed, and name the holder. Two can hold it together: a function's table and
+the one case that holds the wiring. A journey case is no holder for a lower test, with one exception:
+where a journey tells a narrative, its reference case holds that path, and what a lower test
+asserted of the path alone goes. What no screen shows (a stored row, a value another part of the app
+is served, an edge of a range) stays in a lower test.
+
+**Pruning is part of each delivery**, a feature's or a bug batch's: around what it changes when its
+lots are planned, and once more when it is archived. Bringing a whole suite down is a pass of its own.
+
+The spec's optional **Behavioral requirements** section records agreed feature outcomes that the
+explanation leaves ambiguous and that hold independently of implementation choices. Possible
+regression risks, unchanged existing guarantees and another component's responsibilities are not
+new feature requirements; `workflow-formats.md` § "`spec.md`" gives the selection criteria. Each
+rule has an appropriate existing or new test owner, or an explicit justified waiver; it does not
+demand a new test by itself.
+
 ## Documentation ownership
 
-Narratives explain execution flows and recurring implementation patterns through representative,
-tested examples. Architecture pages explain system structure, responsibilities, ownership,
-boundaries and consequential decisions across flows. Local semantics and rationale stay beside
-the code they describe. Each fact has one authoritative home; other surfaces link to it.
+This section is the one rule on documentation; the skills and a project's own files link to it.
+Which documents a project has is `.agents/repository.md` § "Documents".
+
+### Where a fact goes
+
+Each fact has one authoritative home; other surfaces link to it.
+
+- **What runs, step by step**, and a recurring implementation pattern: a narrative, told through a
+  representative, tested example.
+- **What the user sees and does**, screen by screen: the cases of a screen journey, where journeys
+  are configured, in one that exists or a new one ([which](#test-ownership)); a design page kept by
+  hand otherwise.
+  Why one screen is as it is goes with that screen, in its journey.
+- **The system seen from above** (its parts, what each is responsible for, the boundaries between
+  them) and its **structuring decisions**: an architecture page, as below. A design decision that
+  spans several screens is one too, and stands in the design hub.
+- **Local semantics and their reason**: beside the code they describe.
+- **A rule every contributor follows**: the project's conventions. Its reason is also made clear at
+  the steps it shapes.
+
+**These two hubs are the only explanation of the product and its code kept by hand, so they hold
+little.** A decision is structuring, and has its place in one, when all of this is true:
+
+- it shapes several parts of the system, or several screens, and no single file or journey owns it;
+- someone reading the code cold could plausibly undo it, because the opposite looks simpler;
+- nothing would stop them: no test, no type, no check. A test that can hold it is written instead.
+
+It is written in the present tense, in about 80 words: what holds, why, and what was refused. It
+has no date, status or history, and it is rewritten or deleted when the decision changes. Most
+features add none. A rule one file owns is a comment there; an inventory (a file tree, a list of
+callers) is generated, or not kept.
+
 Keep content lean: a feature does not automatically require another explanation or documentation
 section. When a recurring kind of change needs a pattern to follow, consider a narrative and its
-linked example. Make deliberate conventions and their reasons clear at the relevant steps.
-A narrative's tag describes its subject, `doc` for documentation generation and authoring flows,
-`mechanism` for the inner workings other flows stand on: it introduces no other kind of narrative
-and no contributor category.
+linked example. A narrative's tag describes its subject, `doc` for documentation generation and
+authoring flows, `mechanism` for the inner workings other flows stand on: it introduces no other
+kind of narrative and no contributor category.
+
+### When a change makes a document stale
+
+A change that alters nothing a document says, as most bug fixes and local refactors, edits none.
+Otherwise, by what the stale text is:
+
+- **A narrative, a test or the code already says it**: the text goes, and a link stands in its place.
+- **It tells a flow by hand**: it is not extended. Its port is proposed, as below.
+- **It is a decision, a rule or a fact with no other home**: it is rewritten in the commit that
+  makes it stale, without asking first, and the user is told what was updated and why.
+
+Rewrite the text that exists rather than add a section, and state what holds now, not what it
+replaced.
+
+### Text the change did not make stale
+
+It is never mixed into the change. When what you read for the work repeats a narrative, the code
+or another document, or is wrong, propose the cleanup without waiting to be asked: a commit of its
+own, or in a plan a piece marked `Kind: refactoring`. No wholesale rewrite of the documentation is
+required. Archiving a feature is the exception: checking the documents that describe it is part of
+that stage.
 
 In a brownfield project, retain useful handwritten explanations until a narrative replaces them.
 Then remove the overlapping prose and leave a link; retain structuring decisions the flow does not
-express. Consolidate material as it is touched, without requiring a wholesale documentation rewrite.
+express.
+
+### The port of a flow told by hand
 
 **A change that would make a hand-maintained telling of a flow stale proposes its port.** Where a
 plan would edit by hand a page that tells a flow (a drawn screen of a journey, the steps of a flow
@@ -203,8 +307,8 @@ edit under a `Changed:` paragraph.
 
 There is no task list and no hand-written brief: the map prints a lot's brief from the plan.
 
-**Gate:** the reviewer reads what moved on the delivery page, answers each edit there or in the
-session, and approves again.
+**Gate:** the reviewer reads what moved on the plan page, whose cards now stand by lot, answers each
+edit there or in the session, and approves again.
 
 ## 4. Implement and review — `feature-implement`
 
@@ -225,12 +329,13 @@ after one lot, for the reviewer, only when the user asks for that. For each lot:
    moved), a `Note:` for a choice the next lot stands on. No callout, no judgement file, no list
    of routine fixes.
 5. The reviewer of the plan answers the decisions first, then reads the code, both on the
-   delivery page, which lists each built piece with its places and its commits; the commits of a
+   plan page, which lists each built piece with its places and its commits; the commits of a
    piece open as the one diff they come to. The approval that follows is theirs.
 
 A lot that cannot land is parked and the independent lots go on. What only the user can do (a
 check on a device, a production operation, a reading that decides later work) goes to the
-feature's **gates file**, never into a pause. Once the last lot is reviewed, a **global review**
+feature's **gates file**, never into a pause; what a later agent needs of the run goes to its
+**run notes**. Once the last lot is reviewed, a **global review**
 reads the whole delivery for the seams between lots, the full gate runs, and the run's cost is
 measured.
 

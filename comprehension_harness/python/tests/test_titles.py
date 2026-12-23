@@ -194,12 +194,12 @@ def test_a_stand_is_the_line_that_opens_a_test_a_class_or_a_declaration():
 
 
 def test_a_batch_is_answered_in_order_and_a_file_that_is_not_python_holds_nothing():
-    page, script = ("specs/workflow.md", "# A page\n"), ("theme/x.js", "test('a', () => {})")
+    page, script = ("specs/mission.md", "# A page\n"), ("theme/x.js", "test('a', () => {})")
     answers = read(page, ("tests/test_pay.py", TEST_FILE), script)
 
-    assert [answer["file"] for answer in answers] == ["specs/workflow.md", "tests/test_pay.py", "theme/x.js"]
+    assert [answer["file"] for answer in answers] == ["specs/mission.md", "tests/test_pay.py", "theme/x.js"]
     assert [len(answer["tests"]) for answer in answers] == [0, 4, 0]
-    assert answers[0] == {"file": "specs/workflow.md", "tests": [], "stands": [], "journeyCases": []}
+    assert answers[0] == {"file": "specs/mission.md", "tests": [], "stands": [], "journeyCases": [], "journeys": []}
 
 
 @pytest.mark.parametrize("source, said", [
@@ -280,6 +280,54 @@ def test_a_journey_case_is_a_planned_case_of_a_journey_class_and_no_test_until_w
      '    def check_x(self):\n        pass\n', "t.py:3 — @planned_case stands on a test function"),
 ])
 def test_a_planned_case_that_does_not_have_the_shape_is_refused_with_its_line(source, said):
+    done = run_stack("titles", stdin=json.dumps([{"file": "t.py", "text": source}]))
+
+    assert done.returncode == 1 and done.stdout == ""
+    assert f"comprehension-titles: {said}" in done.stderr
+
+
+def test_a_journey_is_listed_with_the_screens_its_cases_reach_and_those_a_feature_adds():
+    source = textwrap.dedent('''
+        FEATURE = "gift-cards"
+        BASKET = "basket"
+
+
+        @journey("Fill a basket!", who="A customer", wants="Their "
+                 "articles", now="2026-01-15T10:00:00Z")
+        @planned_screen(FEATURE, "card", from_screen="basket", by="…", what="…", mockup="…")
+        @planned_screen("loyalty", "receipt", from_screen="card", by="…", what="…", mockup="…")
+        class TestFillABasket:
+            def test_adds_an_article(self, page):
+                screen(page, BASKET, why="The basket opens empty.")
+                screen(page, "receipt", why="The basket is paid.")
+                page.screen("no screen of a journey")
+
+            def test_empties_it(self, page):
+                screen(page, "basket", why="Nothing is left.")
+    ''').lstrip("\n")
+
+    [answer, plain] = read(("tests/test_basket.py", source), ("tests/test_plain.py", "def test_x():\n    screen()\n"))
+
+    assert answer["journeys"] == [{
+        "name": "Fill a basket!", "slug": "fill-a-basket", "who": "A customer", "wants": "Their articles",
+        "file": "tests/test_basket.py", "line": 5, "column": 2,
+        "screens": [{"id": "card", "line": 7, "visits": 0, "plannedBy": "gift-cards"},
+                    # Once a case reaches a planned screen, the journey has it.
+                    {"id": "receipt", "line": 12, "visits": 1},
+                    {"id": "basket", "line": 11, "visits": 2}]}]
+    # `screen` is anybody's name in a file that declares no journey.
+    assert plain["journeys"] == []
+
+
+JOURNEY = '@journey("J", who="a", wants="b", now="c")\nclass TestJ:\n    def test_x(self, page):\n        '
+
+
+@pytest.mark.parametrize("source, said", [
+    (f"{JOURNEY}screen(page, name(), why=\"d\")\n", "t.py:4 — screen(…) names its screen by a string"),
+    (f"{JOURNEY}pass\n\ndef reach(page):\n    screen(page, \"d\", why=\"e\")\n",
+     't.py:7 — screen(…) stands in a class under @journey("<name>", …)'),
+])
+def test_a_screen_missing_from_its_journey_is_refused_with_its_line(source, said):
     done = run_stack("titles", stdin=json.dumps([{"file": "t.py", "text": source}]))
 
     assert done.returncode == 1 and done.stdout == ""

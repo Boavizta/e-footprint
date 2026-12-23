@@ -2,7 +2,8 @@
 
     python3 -m comprehension_harness.python.titles < files.json
 
-Reads ``[{file, text}]`` on its input and prints ``[{file, tests, stands, journeyCases}]`` in the same order.
+Reads ``[{file, text}]`` on its input and prints ``[{file, tests, stands, journeyCases, journeys}]`` in the same
+order.
 It is asked for a file's text and not for the checkout: the lot check reads a test file on both sides of a
 commit.
 
@@ -20,6 +21,9 @@ commit.
   class under ``@journey("<name>", …)`` (``journey.py``): a case a feature will add to that journey. It is no
   test of the file until it is written. A written case carries the journey's name in ``journey``.
   The feature is a string, or a constant of the file holding one.
+- A journey is a class under ``@journey("<name>", who="…", wants="…", …)``. Its screens are those its cases reach,
+  ``screen(page, "<id>", …)``, and those a feature will add, ``@planned_screen("<feature>", "<id>", …)`` on the
+  class, whether or not it has run. An id is a string, or a constant of the file holding one.
 
 A file that is not Python has no test and no stand. A Python file the parser refuses, or a title that is not
 one string, stops the command with the file and the line.
@@ -175,14 +179,82 @@ def rests_on(test, top: dict, lines: list[str]) -> list[dict]:
             for name in sorted(found)]
 
 
-def journey_name(node) -> str | None:
-    """The journey a class walks, as ``@journey("<name>", …)`` above it says."""
+def slug(text: str) -> str:
+    """A journey's or a case's name as its folder and its page are named: what ``journey.py`` writes under, and what
+    a screen is addressed by."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:70]
+
+
+def string_said(node, constants: dict[str, str]) -> str | None:
+    """The string an expression is: a literal, or a constant of the file holding one."""
+    if isinstance(node, ast.Name):
+        return constants.get(node.id)
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def journey_declared(node) -> tuple[str, ast.Call] | None:
+    """The journey a class walks and the decorator that says it, ``@journey("<name>", …)``."""
     for decorator in node.decorator_list:
         if decorator_name(decorator) == "journey" and isinstance(decorator, ast.Call) and decorator.args:
             name = decorator.args[0]
             if isinstance(name, ast.Constant) and isinstance(name.value, str):
-                return name.value
+                return name.value, decorator
     return None
+
+
+def journey_name(node) -> str | None:
+    found = journey_declared(node)
+    return found[0] if found else None
+
+
+def journeys(file: str, tree: ast.Module, constants: dict[str, str]) -> list[dict]:
+    """The journeys of a file, each with its screens in the order the file first names them. In a file that
+    declares one, a call no journey holds or whose names are not strings is refused: its screen would be missing
+    from the list in silence."""
+    if not any(isinstance(node, ast.ClassDef) and journey_name(node) for node in ast.walk(tree)):
+        return []
+    found = []
+
+    def name_screen(node: ast.Call, called: str, journey: dict | None) -> None:
+        is_planned = called == "planned_screen"
+        where = f"{file}:{node.lineno}"
+        said = [string_said(argument, constants) for argument in node.args[:2]]
+        screen_id, feature = said[1] if len(said) == 2 else None, said[0] if said and is_planned else None
+        if screen_id is None or (is_planned and feature is None):
+            raise Refusal(f"{where} — {called}(…) names its screen{' and its feature' if is_planned else ''} by a "
+                          f"string, or a constant of the file holding one")
+        if journey is None:
+            raise Refusal(f'{where} — {called}(…) stands in a class under @journey("<name>", …)')
+        known = next((screen for screen in journey["screens"] if screen["id"] == screen_id), None)
+        if known is None:
+            journey["screens"].append({"id": screen_id, "line": node.lineno, "visits": 0 if is_planned else 1,
+                                       **({"plannedBy": feature} if is_planned else {})})
+        elif not is_planned:
+            # A planned screen a case reaches is one the journey has.
+            if known["visits"] == 0:
+                known["line"] = node.lineno
+            known["visits"] += 1
+            known.pop("plannedBy", None)
+
+    def visit(node, journey: dict | None) -> None:
+        declared = journey_declared(node) if isinstance(node, ast.ClassDef) else None
+        if declared:
+            name, decorator = declared
+            intent = {keyword.arg: string_said(keyword.value, constants) for keyword in decorator.keywords}
+            journey = {"name": name, "slug": slug(name),
+                       **{key: intent[key] for key in ("who", "wants") if intent.get(key)}, "screens": [],
+                       "file": file, "line": decorator.lineno, "column": decorator.col_offset + 1}
+            found.append(journey)
+        called = node.func.id if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) else None
+        if called in ("screen", "planned_screen"):
+            name_screen(node, called, journey)
+        # The decorators of a definition stand above its body.
+        above = getattr(node, "decorator_list", [])
+        for child in [*above, *(child for child in ast.iter_child_nodes(node) if child not in above)]:
+            visit(child, journey)
+
+    visit(tree, None)
+    return found
 
 
 def planned_case(function, file: str, journey: str | None, constants: dict[str, str]) -> dict | None:
@@ -193,15 +265,9 @@ def planned_case(function, file: str, journey: str | None, constants: dict[str, 
         return None
     decorator = found[0]
     where = f"{file}:{decorator.lineno}"
-
-    def string(node) -> str | None:
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            return node.value
-        return None
-
     arguments = decorator.args if isinstance(decorator, ast.Call) and not decorator.keywords else []
-    feature = constants.get(arguments[0].id) if arguments and isinstance(arguments[0], ast.Name) else None
-    said = [feature or string(arguments[0]), string(arguments[1]), string(arguments[2])] if len(arguments) == 3 else []
+    said = [string_said(arguments[0], constants), string_said(arguments[1], {}), string_said(arguments[2], {})] \
+        if len(arguments) == 3 else []
     if len(found) > 1 or len(said) != 3 or not all(said):
         raise Refusal(f"{where} — @planned_case(feature, screen, title) takes three strings, the feature a string "
                       f"or a constant of the file holding one")
@@ -219,7 +285,7 @@ def planned_case(function, file: str, journey: str | None, constants: dict[str, 
 
 def read(file: str, text: str) -> dict:
     """What one file's text holds: its tests, in file order, and what each of its lines opens."""
-    answer = {"file": file, "tests": [], "stands": [], "journeyCases": []}
+    answer = {"file": file, "tests": [], "stands": [], "journeyCases": [], "journeys": []}
     if not file.endswith(".py"):
         return answer
     lines = text.split("\n")
@@ -259,6 +325,7 @@ def read(file: str, text: str) -> dict:
                     answer["stands"].append({"line": node.lineno, "label": target.id, "test": None})
 
     visit(tree.body, True, None)
+    answer["journeys"] = journeys(file, tree, constants)
     return answer
 
 

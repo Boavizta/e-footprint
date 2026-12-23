@@ -38,6 +38,12 @@ describe('commandTitles', () => {
     expect(runs()).toBe(2);
   });
 
+  it('keeps the journeys of a stack that reads them, and asks them of none', () => {
+    const answered = (journeys: string) => commandTitles(command(`files.map(({ file }) => ({ file, tests: [], stands: [], journeyCases: []${journeys} }))`), dir).read('a.py', 'x').journeys;
+    expect(answered(', journeys: [{ slug: "buy" }]')).toEqual([{ slug: 'buy' }]);
+    expect(answered('')).toBeUndefined();
+  });
+
   it('refuses an answer that is not a list of as many files, or not of the shape', () => {
     expect(() => commandTitles(command('[]'), dir).read('a.py', 'x')).toThrow(/was asked for 1 file and did not answer a list of as many/);
     expect(() => commandTitles(command('files.map(({ file }) => ({ file, tests: [] }))'), dir).read('a.py', 'x')).toThrow(/answer 1 is not \{ file: "a\.py", tests, stands, journeyCases \}/);

@@ -18,11 +18,13 @@
   fixes: it asserts what should be. A run expects its failure, strictly: the fix cannot land without the
   declaration becoming ``@titled``, under the same title. Its story is the bug's evidence, so it observes
   everything it has to and asserts once, at its end: a story stops where its test fails. It is one test, not
-  one a case: it reads its cases itself (``titles.py`` refuses a parametrized one).
+  one a case: it reads its cases itself (``titles.py`` refuses a parametrized one). Where it reads several, it
+  names them (``observed_cases``), so the page says in which of them the bug shows.
 
-All five are pytest markers. ``collector.py`` reads them when it writes a test's story; ``source_index.py``
+The declarations are pytest markers. ``collector.py`` reads them when it writes a test's story; ``source_index.py``
 and ``titles.py`` read them from the source.
 """
+import contextlib
 import dis
 
 import pytest
@@ -83,3 +85,75 @@ def planned_test(title: str):
         return pytest.mark.skip(reason=f"planned: {title}")(pytest.mark.planned_test(title)(function))
 
     return declare
+
+
+class _Run:
+    """The cases a test has seen, and the name of the one its body is in."""
+
+    def __init__(self):
+        self.cases: list[dict] = []
+        self.current: str | None = None
+
+
+_run = _Run()
+
+
+def cases_of_the_run() -> _Run:
+    """The cases of the test being run: read by the collector."""
+    return _run
+
+
+def forget_cases() -> None:
+    global _run
+    _run = _Run()
+
+
+class _ObservedCases:
+    def __init__(self, run: _Run):
+        self._run = run
+
+    @contextlib.contextmanager
+    def see(self, name: str, should: dict):
+        """One case: its body fills the dict it is given with what it saw, a key each of ``should``, and asserts
+        nothing."""
+        run = self._run
+        if run.current is not None:
+            raise RuntimeError(f'observed_cases: "{name}" is seen inside "{run.current}": cases are seen one after '
+                               f'the other')
+        if any(case["name"] == name for case in run.cases):
+            raise RuntimeError(f'observed_cases: two cases are named "{name}"')
+        run.current, seen = name, {}
+        try:
+            yield seen
+            run.cases.append({"name": name, "watch": seen, "expect": should})
+        finally:
+            run.current = None
+
+    def hold(self) -> None:
+        """The test's last line: asserts every case at once."""
+        __tracebackhide__ = True  # The failure is the test's, at the line that calls this.
+        cases = self._run.cases
+        if not cases:
+            raise RuntimeError("observed_cases: no case was seen")
+        wrong = []
+        for case in cases:
+            seen = case["watch"]
+            said = [f"{key} {repr(seen[key]) if key in seen else 'not seen'}, should be {right!r}"
+                    for key, right in case["expect"].items() if key not in seen or seen[key] != right]
+            if said:
+                wrong.append(f'{case["name"]}: {"; ".join(said)}')
+        if wrong:
+            raise AssertionError("\n".join([f"{len(wrong)} of {len(cases)} cases went wrong", *wrong]))
+
+
+def observed_cases() -> _ObservedCases:
+    """The cases of a test that reads several, each named, so that the bug's page says which of them go wrong and
+    which hold today, and in which one each place was crossed. The body is the same once the test is ``@titled``.
+
+        cases = observed_cases()
+        with cases.see("a card with nothing left", {"charged": 0}) as seen:
+            seen["charged"] = pay(empty)
+        cases.hold()
+    """
+    forget_cases()
+    return _ObservedCases(_run)

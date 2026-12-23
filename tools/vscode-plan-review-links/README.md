@@ -49,7 +49,7 @@ That diff is the sum of what the commits did, and nothing more, only while no ot
 
 On a JavaScript or TypeScript file, `debug-test` reads the `it(` / `test(` / `describe(` / `reproduction(` call at the linked line, or one of the two lines after it, and runs `vitest run <file> -t <name>`; with no case there it runs the whole file. A file under `tests/db/` or `tests/migrations/` runs with `vitest.db.config.ts` or `vitest.migrations.config.ts`. The run sets `REPRO_UNMASK=1`, so a bug-batch reproduction still masked as an expected failure runs plainly and ends on its real assertion or stack. A narrative's **debug this narrative** link is the same route on the narrative's test.
 
-Playwright specs (`tests/e2e/`) have no route: the Node debugger would attach to the Playwright runner, not to the browser the app code runs in. The page offers no debug link on them, and the route refuses one with the terminal command instead.
+Playwright specs (`tests/e2e/`, `tests/browser/`) have no route: the Node debugger would attach to the Playwright runner, not to the browser the app code runs in. The page offers no debug link on them, and the route refuses one with the terminal command instead.
 
 The case-finding and the arguments are in `vitest-run.js`, which needs no VS Code: a repository's plan-link converter can import it to refuse a button this route could not run.
 

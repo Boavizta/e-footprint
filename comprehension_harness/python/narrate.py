@@ -23,7 +23,9 @@
   what the reproduction saw: a literal dict, or a lambda where the right value depends on the crossing (a line
   crossed for many rows, each with its own). ``distinct`` names the keys of the watch that each crossing
   should see a value of its own for: the bug shows where two crossings of a test saw the same. It is read from
-  the source alone, and a run does nothing with it. ``planned`` takes both too.
+  the source alone, and a run does nothing with it. ``planned`` takes both too, and alone takes ``today``: what
+  the place does now, where the change replaces, removes or moves something its clause does not say. No run reads
+  that one either.
 
 A template makes the same calls through ``template_call``, which the tag library of the project's web
 framework calls with the template's file and the line of the tag: no frame of Python says where a tag is written.
@@ -31,9 +33,9 @@ framework calls with the template's file and the line of the tag: no frame of Py
 None of them does anything unless a collector is installed, which only a test run of this project does
 (``comprehension_harness/python/collector.py``). Python computes a call's arguments before the call, so the
 source index refuses any that is not inert: the sentence is a literal string, the watch a lambda the
-collector calls, which nothing calls outside a test, ``expect`` a literal dict or another such lambda, and
-``distinct`` a literal string or a literal tuple of them. The sentence is markdown-lite: ``**bold**`` for the rule
-the step enacts, backticks for a symbol of the code.
+collector calls, which nothing calls outside a test, ``expect`` a literal dict or another such lambda,
+``distinct`` a literal string or a literal tuple of them, and ``today`` a literal string. The sentence is
+markdown-lite: ``**bold**`` for the rule the step enacts, backticks for a symbol of the code.
 
 Every project keeps this file inside its own package and imports the calls from there, so that its code
 imports nothing of the harness, in production or from a published package, and so that a test run of one
@@ -135,8 +137,9 @@ def _record_planned(tag, change: str, sentence, watch, frame, expect=None) -> No
 
 class _Planned:
     def __call__(self, tag: str, sentence: str, watch: Optional[Watch] = None, expect: Expect = None,
-                 distinct: Distinct = None) -> None:
-        """What this place will do once the piece ``tag`` of a feature's plan is built."""
+                 distinct: Distinct = None, today: Optional[str] = None) -> None:
+        """What this place will do once the piece ``tag`` of a feature's plan is built, and what it does ``today``
+        where the sentence does not say what goes."""
         if _collector is not None:
             _record_planned(tag, "changed", sentence, watch, sys._getframe(1), expect)
 

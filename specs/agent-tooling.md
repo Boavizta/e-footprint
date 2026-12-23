@@ -12,8 +12,8 @@ its runtime adapters (`.claude/agents/`, `.codex/agents/`). Skills point at
 `.agents/repository.md` for architecture, validation and review-risk details. Both architecture
 entry points are `specs/architecture/index.html`.
 
-The method is [`workflow.md`](workflow.md); the forms of a feature's files are
-[`workflow-formats.md`](workflow-formats.md); the tools, and how a project installs them, are
+The method is [`workflow.md`](../comprehension_harness/workflow.md); the forms of a feature's files are
+[`workflow-formats.md`](../comprehension_harness/workflow-formats.md); the tools, and how a project installs them, are
 [`comprehension_harness/README.md`](../comprehension_harness/README.md).
 
 ## Synchronization
@@ -101,10 +101,10 @@ ledger the feature and the role.
 ## Implementation review
 
 An authorized `feature-implement` run delivers one lot, then stops for the reviewer
-([`workflow.md`](workflow.md) § 4). A decision is written into the plan and nowhere else: a
-`Changed:` paragraph for what changes a line of it, a `Note:` for a choice the next lot stands
-on. What only the user can do goes to the feature's gates file. A bug batch is delivered the
-same way.
+([`workflow.md`](../comprehension_harness/workflow.md) § 4). A decision is written into the plan
+and nowhere else: a `Changed:` paragraph for what changes a line of it, a `Note:` for a choice the
+next lot stands on. What only the user can do or decide goes to the feature's gates file, and what
+a later agent needs of the run to its run notes. A bug batch is delivered the same way.
 Routine fixes and successful test results are omitted from review artifacts and reports; required
 checks still run, and unresolved failures remain visible. No separate judgement or gate journals.
 

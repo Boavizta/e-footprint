@@ -5,12 +5,14 @@ code tells itself, the plan of a feature read at the places it changes, the page
 both. This package builds and maintains that layer. It is copied into a project and stays editable
 there; nothing is installed from a registry.
 
-The method it serves is `specs/workflow.md`; the forms it holds a feature's files to are
-`specs/workflow-formats.md`; what a stack must give it is [`stack.md`](stack.md), and as types
-`stack.ts`.
+The method it serves is [`workflow.md`](workflow.md); the forms it holds a feature's files to are
+[`workflow-formats.md`](workflow-formats.md). The skills and the roles that apply the method are part
+of the package too, and stay under `.agents/`, where the agents look for them. What a stack must give
+it is [`stack.md`](stack.md), and as types `stack.ts`.
 
-Narratives are a small, curated set of guides through meaningful code flows. Their selection and
-test ownership follow [`workflow.md` § "Narratives and test ownership"](../specs/workflow.md#narratives-and-test-ownership).
+Narratives are a small, curated set of guides through meaningful code flows. Their selection
+follows [`workflow.md` § "Narratives"](workflow.md#narratives), and which test holds what is its
+§ ["Test ownership"](workflow.md#test-ownership).
 Ordinary tests can own behaviour without adding a page or a variant.
 
 A narrative says which narratives it stands on, and may carry a tag:
@@ -40,14 +42,14 @@ Detailed plan cards follow the authored piece-section order in `plan.md`; narrat
 execution order. Authors introduce concepts before pieces rely on them. The tasks stage chooses
 implementation order separately in the delivery's lots and pieces.
 
-On plan and delivery pages, resolved references to declarations introduced by the feature carry a
+On a plan's page, resolved references to declarations introduced by the feature carry a
 small **NEW** button, derived from its added places (including those already built). Clicking it briefly
 highlights the declaration row, scrolling it into view only when needed; the symbol still opens its source.
 
 A piece marked `Kind: refactoring` before its statement in `plan.md` carries a **Refactoring** badge
-on plan and delivery cards and a label in the map and implementation briefs. Its reason explains why
+on its card and a label in the map and implementation briefs. Its reason explains why
 it belongs in the delivery and whether the feature depends on it; classification alone does not mean
-optional work. Approval holds the marker too. The syntax is in `specs/workflow-formats.md`.
+optional work. Approval holds the marker too. The syntax is in `comprehension_harness/workflow-formats.md`.
 
 ## Planning a narrative before its first run
 
@@ -130,27 +132,43 @@ cards, and the others point there. The card links the narrative's own page, in a
 which draws the whole sequence, unchanged steps away from a change folded. Only a narrative the plan adds
 is drawn on top. Each change carries the chip of its place or piece, and a place carries the chip of a step it
 changes that is drawn elsewhere. A place no step is linked to carries none. The approval holds the sequence as it does a new
-narrative's, and the narrative as it ran then. The delivery page draws a narrative only where it is told
-otherwise than approved: its steps are compared by their sentences, not by their order.
+narrative's, and the narrative as it ran then. A narrative that runs otherwise than approved is
+drawn where it differs: its steps are compared by their sentences, not by their order.
 
 Built, each `narrate.planned` becomes the `narrate(…, step=…)` call it names, a removed step's `narrate`
 call goes with its mark, and `steps` takes the planned order as `planned` is taken off.
 
 ## Review references
 
-The optional `review` section in `comprehension.config.json` supplies the plan and delivery pages.
+The optional `review` section in `comprehension.config.json` supplies the plans' pages.
 All paths are relative to the project root.
 
 - `glossary` names a Markdown file. Under `## Language`, write one `**Term**: definition` per line.
   Definitions may name other terms in bold. Context and separate `_Avoid_` lines stay in the file.
-  Matching uses whole terms, longest first, once per paragraph or list item. For an ambiguous term,
-  `after` maps its lowercase name to the preceding words that identify the intended sense. No term is
+  An `_Also_: shelves, book shelf` line under a definition lists the other words linked to it, such
+  as a plural: nothing else is matched but the term as written. A `_Code_: <file>` or
+  `_Code_: <file>#<name>` line links the definition to the part of the code the term names, at the
+  line that defines the name; the checks flag one that is not there.
+  Matching uses whole terms, longest first, once per paragraph, list item or change stated at a place (its "Today" and its "Proposed change" each count). For an ambiguous term,
+  `after` maps its lowercase name to the preceding words that identify the intended sense; it does not hold the words of `_Also_`. No term is
   linked in the harness's own words (legends, notes, the approval bar).
-- `controls` maps `ui:<id>` or `action:<data-action>` to an object with `templates` mapping surface
-  names to HTML paths. A single control uses its exact label. Give a shared action one `name`.
-  Use `[[ui:…]]` or `[[action:…]]` in plan prose. Each template must contain one match with static
-  text. The renderer reads nested text and the opening tag's location without executing templates
-  or evaluating CSS. Both the map and render checks flag missing or ambiguous targets.
+- `[[ui:<id>]]` in plan prose shows a control by its label, linked to its source. It needs no
+  configuration: the element with that id is looked for in the HTML and JSX files of `source.app`.
+  In a JSX file, which the TypeScript stack reads, the id is an `id` or a `data-testid`, and an
+  icon's label is its `aria-label`. Nested text is read without executing templates or evaluating CSS.
+- `controls` holds only what the source does not settle. `"ui:<id>": { "name": "Send" }` names a
+  control whose label varies (`Send`, then `Sending…`), by one of the texts its source writes, or
+  one whose source writes none. `"templates": { "<surface>": "<path>" }` picks the file of an id that
+  stands in several. The check asks for either when a plan names a control that needs it.
+- `action:<data-action>` maps to one `name` and its `templates`, each surface's name with its path,
+  for an action several controls share. `[[action:…]]` lists each one's label.
+- `[[screen:<journey>#<screen>]]` links a screen to its place on its journey's page. It needs no
+  configuration beyond the journeys: `map journeys` lists the addresses, read from the journey
+  tests. The page shows the screen's id in plain words ("review band"), so a screen is named by
+  itself and is no glossary term. Where no run on this checkout has drawn it, the page says so in
+  place of the link, and the local app links it once the journeys are drawn.
+- Both the map and render checks flag a reference that is unknown, ambiguous or without a label,
+  and any configured template that no longer resolves.
 - Click a term or action, or focus it and press Enter or Space. Escape closes the panel. Control
   labels open the template in VS Code. Restart the local app after changing the configuration.
 
@@ -158,13 +176,12 @@ All paths are relative to the project root.
 
 | Files | What |
 |---|---|
-| `comprehension_harness/` | The tools (the renderers, the plan model, the map, the local app) and their tests |
+| `comprehension_harness/` | The tools (the renderers, the plan model, the map, the local app) and their tests, with the method and its forms (`workflow.md`, `workflow-formats.md`) |
 | `comprehension_harness/package.json`, its lockfile, `tsconfig.json` | What the tools need of Node, and the program their typecheck reads. Their own list, `node`: a project with a Node toolchain of its own leaves it |
 | `comprehension_harness/python/` | The stack of a Python project and its tests. Its own list, `python`: a project in another language leaves it |
 | `comprehension_harness/typescript/` | The stack of a TypeScript project and its tests. Its own list, `typescript`, and `typescript-journeys` for its journey helper: a project in another language leaves both |
 | `specs/comprehension_harness/comprehension_harness.css` | The pages' stylesheet |
 | `specs/review-links.js` | The script the pages load: it points each source link at this checkout and adds the right-click menu |
-| `specs/workflow.md`, `specs/workflow-formats.md` | The method and its forms |
 | `.agents/skills/` | `code-map`, `spec-specify`, `spec-plan`, `spec-tasks`, `feature-implement`, `task-implement`, `task-review`, `feature-archive`, `update-constitution` |
 | `.agents/roles/` | `implementer`, `implementer-easy`, `implementer-hard`, `reviewer`, `reviewer-global`, `light` |
 | `tools/vscode-plan-review-links/` | The editor extension behind the pages' right-click menu and their debug links |
@@ -327,12 +344,12 @@ plugin and the declarations, which are pytest's.
 
 | File | Gives |
 |---|---|
-| `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package. It has no `arrival` yet, which is optional ([`stack.md`](stack.md) § "Arrivals") |
-| `declare.py` | What a test declares: `@narrative`, `@canonical`, `@titled`, `@planned_test`, `@reproduces` |
+| `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package. It has no `section` and no `arrival` yet, which are optional ([`stack.md`](stack.md) § "Sections", § "Arrivals") |
+| `declare.py` | What a test declares: `@narrative`, `@canonical`, `@titled`, `@planned_test`, `@reproduces`, and the cases a reproduction reads, each named, with `observed_cases` |
 | `collector.py` | The pytest plugin that writes the stories |
 | `source_index.py`, `titles.py` | The two commands of the configuration |
 | `strip.py` | The strip of an archive, a fourth command: a feature's `built` calls and tags, its tests' title tags and its planned screens, taken off one file |
-| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `@planned_screen`, `seeded`, `pause_clock`, `elapse` |
+| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `@planned_screen`, `seeded`, `pause_clock`, `elapse`. A journey tells no narrative yet, and no story says which functions ran, both optional ([`stack.md`](stack.md) § "A narrative a journey tells") |
 
 What the project writes to use it, the same in every project:
 
@@ -391,14 +408,15 @@ project's `tsconfig.json`.
 
 | File | Gives |
 |---|---|
-| `narrate.ts` | The calls (`narrate`, `event`, `arrival`, `planned`, `built`, `canonical`), as the reference a project copies into its own code |
+| `narrate.ts` | The calls (`narrate`, `event`, `section`, `arrival`, `planned`, `built`, `canonical`), as the reference a project copies into its own code |
 | `declare.ts` | What a test declares: `narrative`, with what it rides on and its tags, and `reproduction` |
 | `collector.ts`, `story.ts` | The setup file of the integration tests that writes the stories, and what it holds a story to |
-| `source.ts`, `titles.ts`, `strip.ts` | The source index, the title reader and the strip of an archive; `index.ts` hands them to the tools |
+| `entered.ts`, `complexity.ts` | The plugin of that same run, and of the dev server journeys walk, that marks the app's functions, as they are compiled and never on disk, so that a story says which ones its test entered; and how complex each is |
+| `source.ts`, `titles.ts`, `strip.ts`, `controls.ts` | The source index, the title reader, the strip of an archive and the controls of a JSX screen; `index.ts` hands them to the tools |
 | `project.ts` | What the stack reads of the project, in one place: where its calls are, the folders a call can stand in, the viewport of its journeys |
 | `server-steps.ts`, `server-fetch.ts` | A step the server takes in a flow, declared once with the test that pins the real server, and answered from a fixture in a test that stops at the network: here to a narrative test's `fetch`, in a journey to the browser's request |
 | `arrivals.md` | When a narrative on this stack marks an arrival, and how |
-| `journey.ts`, `journey-page.ts` | The journey helper over Playwright's tests, and what it runs in the page: `journey`, `screen`, `todo`, `seeded`, `serverStep`, `pauseClock`, `elapse` |
+| `journey.ts`, `journey-page.ts` | The journey helper over Playwright's tests, and what it runs in the page: `journey`, `narrative`, `screen`, `todo`, `seeded`, `serverStep`, `pauseClock`, `elapse` |
 
 What the project writes to use it, the same in every project:
 
@@ -410,6 +428,10 @@ What the project writes to use it, the same in every project:
 - In `comprehension.config.json`, `"stack": { "module": "comprehension_harness/typescript/index.ts",
   "calls": "<its code>/narrate.ts" }`, and the command of its unit and integration tests under `commands.tests`.
 - `comprehension_harness/typescript/collector.ts` among the `setupFiles` of that same test run.
+- Optionally `enteredFunctions()`, of `comprehension_harness/typescript/entered.ts`, among the `plugins` of
+  that run (of the project, where vitest runs several): each narrative's page then lists what runs untold.
+  It costs a run about two seconds for five hundred files when vitest has compiled none of them, and nothing
+  one could measure when it kept them (`fsModuleCache`).
 - A test file that declares a narrative imports `narrative` from `declare.ts` by a relative path.
   That import is how the source index finds the file, named `*.test.ts` or `*.test.tsx`, under
   the folders of `source.app` and `tests.roots`.
@@ -427,6 +449,8 @@ What a project writes to draw journeys, on top of that:
   The page installs its collector by importing the calls' file by its URL, which is then the
   instance the app's own imports get, and a call's site is read through its module's source map.
   The app mounts in `#root`: a collector that went in after its first child is refused.
+- Optionally `enteredFunctions()` among the `plugins` of that dev server, and of no build: the page of a
+  narrative a journey tells then lists what runs untold. The marks do nothing in a page no journey records.
 - Where a case's page reaches the server, a declared step for each call it makes, in a folder
   `tests.server.namedIn` names; a step names as its truth a test under `tests.server.roots`.
 

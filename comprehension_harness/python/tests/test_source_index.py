@@ -133,6 +133,7 @@ def test_an_evidence_site_says_what_the_place_should_see_as_it_is_written(projec
             distinct="row")
     planned.evidence("gift-cards#deduct-the-card", "Two cards share **one row**.", lambda: {{"row": 1, "of": card}},
                      distinct=("row", "of"))
+    planned("gift-cards#deduct-the-card", "The due amount **is the card's too**.", today="The total is **returned alone**.")
     return total
 '''})
 
@@ -145,7 +146,8 @@ def test_an_evidence_site_says_what_the_place_should_see_as_it_is_written(projec
         {**piece, "change": "changed", "expect": "{'due': 6}"},
         {**piece, "change": "evidence"},
         {**piece, "change": "changed", "distinct": ["row"]},
-        {**piece, "change": "evidence", "distinct": ["row", "of"]}]
+        {**piece, "change": "evidence", "distinct": ["row", "of"]},
+        {**piece, "change": "changed", "today": "The total is **returned alone**."}]
 
 
 def test_a_place_that_becomes_code_names_itself_and_a_built_call_stands_for_it_once_it_is(project):
@@ -179,7 +181,7 @@ def refund(amount):
 TEMPLATE = '''<ul>
   {% for row in rows %}
     {% narrate "A row is **drawn**." kind=row.kind %}
-    {% if row.card %}{% planned "gift-cards#card-row:balance" "The row shows the card\'s balance." %}{% endif %}
+    {% if row.card %}{% planned "gift-cards#card-row:balance" "The row shows the card\'s balance." today "It shows \\"card\\" alone." %}{% endif %}
     {% evidence "gift-cards#card-row" "A card is drawn **as a plain row**." drawn_as="row" expect drawn_as=row.kind|lower %}
     {% planned "gift-cards#card-row" "The row\'s id is the card\'s." id=row.kind of=row.card distinct id %}
     {% built "gift-cards#card-row:row-class" %}
@@ -202,7 +204,7 @@ def test_a_template_makes_the_calls_as_tags_and_each_is_a_site_of_it_in_no_funct
     assert rows["sites"] == [
         {"kind": "step", "line": 3, "column": 5, "fn": "(template)", "hasWatch": True, "sentence": "A row is **drawn**."},
         {"kind": "planned", "line": 4, "column": 22, "fn": "(template)", "sentence": "The row shows the card's balance.",
-         "planned": {**piece, "place": "balance", "change": "changed"}},
+         "planned": {**piece, "place": "balance", "change": "changed", "today": 'It shows "card" alone.'}},
         {"kind": "planned", "line": 5, "column": 5, "fn": "(template)", "hasWatch": True, "sentence": "A card is drawn **as a plain row**.",
          "planned": {**piece, "change": "evidence", "expect": "drawn_as=row.kind|lower"}},
         {"kind": "planned", "line": 6, "column": 5, "fn": "(template)", "hasWatch": True, "sentence": "The row's id is the card's.",
@@ -232,6 +234,8 @@ def test_a_template_makes_the_calls_as_tags_and_each_is_a_site_of_it_in_no_funct
     ('{% planned "a#b" "A change." id=row.id distinct %}', "app/t.html:1 — after the word distinct a tag names keys"),
     ('{% planned "a#b" "A change." id=row.id distinct kind %}', "app/t.html:1 — after the word distinct a tag names "
                                                                "keys of its watch"),
+    ('{% planned "a#b" "A change." today row.id %}', "app/t.html:1 — after the word today a planned tag says what"),
+    ('{% evidence "a#b" "A bug." today "A row." %}', "app/t.html:1 — after the word today a planned tag says what"),
 ])
 def test_a_tag_that_does_not_have_the_shape_is_refused_with_its_file_and_line(project, tag, said):
     done = source_index(project({"app/x.py": "LIMIT = 3\n", "app/t.html": f"{tag}\n"}))
@@ -370,6 +374,12 @@ def test_a_source_that_does_not_have_the_shape_is_refused_with_its_file_and_line
     ('planned("a#b", "A change.", distinct=n)', "app/x.py:3 — distinct names keys of the watch, as a literal string"),
     ('planned("a#b", "A change.", distinct=())', "app/x.py:3 — distinct names keys of the watch"),
     ('narrate("A step.", distinct="count")', "app/x.py:3 — the watch is a lambda"),
+    ('planned("a#b", "A change.", today=str(n))', "app/x.py:3 — today is a literal string"),
+    ('planned("a#b", "A change.", today="")', "app/x.py:3 — today is a literal string"),
+    ('planned.evidence("a#b", "A bug shows.", today="A row.")', "app/x.py:3 — today is said of a change of existing "
+                                                                "code: evidence is what is seen there today"),
+    ('planned("a#b", "A shell.", today="Nothing."); raise NotImplementedError("planned: a#b")',
+     "app/x.py:3 — today is said of a change of existing code: a new function does nothing today"),
 ])
 def test_an_argument_python_would_compute_in_production_is_refused(project, call, said):
     """A call does nothing in production, and Python computes its arguments before it all the same."""

@@ -1,11 +1,38 @@
-/** Delivery-only navigation. Review identity and ownership remain those of the approved plan. */
-import { commitsNamed, editItems, glanceItems, namesLine, pieceQuestion, type DeltaLine, type PieceCommit, type Plan, type PlanPiece, type ReviewItem, type UnitDelta } from './plan';
+/** The links between a piece's decisions, its rows and its commits. Review identity and ownership remain those of
+ *  the approved plan. */
+import { commitsNamed, editItems, glanceItems, namesLine, pieceQuestion, placeOfLine, type DeltaLine, type PieceCommit, type Plan, type PlanPiece, type ReviewItem, type UnitDelta } from './plan';
 
 export interface Decision {
   item: ReviewItem;
   commits: PieceCommit[];
   unresolved: string[];
   namesArtifacts: boolean;
+}
+
+/** The facets that hold prose of `plan.md`: a paragraph or an item a line. */
+const PROSE = new Set(['statement', 'reason', 'text']);
+
+/**
+ * The lines of a unit that is not as approved, read as what became of each: `replaced` gives a line of the plan the
+ * approved line it stands in place of, and `gone` holds the approved lines nothing stands in place of. A planned
+ * place is followed by its id where a decision names it. Else one line out and one in at the same place are one
+ * rewording (`placeOfLine`), and the paragraphs of a prose are taken in their order.
+ */
+export function revisionOf(delta?: UnitDelta) {
+  const lines = [...(delta?.edits.flatMap((e) => e.lines) ?? []), ...(delta?.unclaimed ?? [])];
+  const affected = (delta?.edits ?? []).flatMap((e) => e.affected);
+  const [added, removed] = [lines.filter((l) => l.sign === '+'), lines.filter((l) => l.sign === '−')];
+  const replaced = new Map<DeltaLine, DeltaLine>();
+  for (const line of added) {
+    const own = affected.find(({ before, after }) => before && after && [before, after].every((v) => v.piece === delta!.name && v.facet === line.facet) && after.text === line.text);
+    const there = (all: DeltaLine[]) => all.filter((l) => placeOfLine(l) === placeOfLine(line));
+    const was = own ? removed.find((l) => l.facet === line.facet && l.text === own.before!.text)
+      : PROSE.has(line.facet) ? there(removed)[there(added).indexOf(line)]
+        : there(added).length === 1 && there(removed).length === 1 ? there(removed)[0] : undefined;
+    if (was && ![...replaced.values()].includes(was)) replaced.set(line, was);
+  }
+  const kept = new Set(replaced.values());
+  return { lines, replaced, gone: removed.filter((l) => !kept.has(l)) };
 }
 
 export function deliveryDecisions(plan: Plan, piece: PlanPiece, delta?: UnitDelta) {
@@ -30,7 +57,7 @@ export function deliveryDecisions(plan: Plan, piece: PlanPiece, delta?: UnitDelt
   }
   const included = new Set([...piece.commits, ...decisions.flatMap((d) => d.commits)].map((c) => c.sha));
   const history = plan.commits.filter((c) => included.has(c.sha));
-  const lines = [...(delta?.edits.flatMap((e) => e.lines) ?? []), ...(delta?.unclaimed ?? [])];
+  const { lines } = revisionOf(delta);
 
   // Match exact annotations, never just a shared file. One paragraph can hold unclaimed lines
   // automatically, so that grouping alone isn't evidence. A traced commit can disambiguate a row
@@ -62,7 +89,7 @@ export function deliveryDecisions(plan: Plan, piece: PlanPiece, delta?: UnitDelt
 
 // A source row can point to several decisions, and a decision can have several origins.
 // Ordinary fragment links remain usable without scripting, including the original review URLs.
-export const DELIVERY_NAVIGATION = `<script>
+export const REVIEW_NAVIGATION = `<script>
 (function () {
   document.addEventListener('click', function (event) {
     const link = event.target.closest('a.decision-link');

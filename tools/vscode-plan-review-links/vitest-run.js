@@ -4,7 +4,8 @@
 // run) share one answer.
 
 /** Playwright's specs: not vitest files, and no route of this extension debugs them. */
-const PLAYWRIGHT_DIR = "tests/e2e/";
+const PLAYWRIGHT_DIRS = ["tests/e2e/", "tests/browser/"];
+const isPlaywright = (repoPath) => PLAYWRIGHT_DIRS.some((dir) => repoPath.startsWith(dir));
 
 /** `it(` / `test(` / `describe(`, modifiers allowed, or a reproduction declared to fail today
  *  (`reproduction(`), then the case name (group 2). */
@@ -28,7 +29,7 @@ function testNameAt(source, line) {
  *  `relativePath` — the db and migrations suites have their own configs. Throws for a
  *  Playwright spec, which vitest cannot run. */
 function vitestArgs(relativePath, name) {
-  if (relativePath.startsWith(PLAYWRIGHT_DIR)) {
+  if (isPlaywright(relativePath)) {
     throw new Error(
       `${relativePath} is a Playwright spec, which no debug route runs; run it in a terminal: `
       + `REPRO_UNMASK=1 npx playwright test ${relativePath}`,
@@ -42,4 +43,4 @@ function vitestArgs(relativePath, name) {
   return args;
 }
 
-module.exports = { PLAYWRIGHT_DIR, testNameAt, vitestArgs };
+module.exports = { isPlaywright, testNameAt, vitestArgs };

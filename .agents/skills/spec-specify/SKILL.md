@@ -12,7 +12,7 @@ product code.
 
 Read `.agents/repository.md` first: how this project shapes a feature, how its stack
 spells a journey, a planned screen and a case, and its commands. The forms are in
-[`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "`spec.md`"; this skill does
+[`comprehension_harness/workflow-formats.md`](../../../comprehension_harness/workflow-formats.md) § "`spec.md`"; this skill does
 not restate them. `map …` below is the map's command (`code-map` skill).
 
 Read `commands.journeys` in `comprehension.config.json` for screen-journey support: an empty list
@@ -22,7 +22,7 @@ test tiers come from repository settings, never from assumptions in this shared 
 Reuse the project's glossary first. Before the user reads the spec, briefly propose a name
 and plain meaning in discussion for any new or ambiguous recurring concept. Skip this if
 none arise. Let the user agree or revise before recording a term, following
-[Review references](../../../specs/workflow-formats.md#review-references).
+[Review references](../../../comprehension_harness/workflow-formats.md#review-references).
 
 ## What the reviewer reads
 
@@ -70,7 +70,7 @@ extensions, and then starts from a shipped core. Name which interactions stay an
 why, and ask. If the user prefers one spec, write one.
 
 Where no part is the core, the origin becomes an umbrella and each part a feature
-([`workflow.md` § "Several features for one aim"](../../../specs/workflow.md#several-features-for-one-aim)).
+([`workflow.md` § "Several features for one aim"](../../../comprehension_harness/workflow.md#several-features-for-one-aim)).
 With the cut, propose the order: which features wait for which, and which can be built side by
 side. Cut only what is committed to, six features in flight at most; a later idea is a line of
 the umbrella's brief.
@@ -115,7 +115,8 @@ the umbrella's brief.
    - A rule's slug is how a test will claim it: short, and true whatever the plan decides.
 6. **Declare criteria best demonstrated visually**, where screen journeys are configured:
    - **The screens the feature changes are walked by a journey first.** A screen no journey
-     reaches gets its journey before the spec, on today's behaviour, in a commit of its own.
+     reaches is added to one, or gets its own (`workflow.md` § "Test ownership" says which), before
+     the spec, on today's behaviour, in a commit of its own.
    - Mark each changed screen as planned, with a mockup: a full edited copy of today's capture.
      What only shows once the user has acted is no change of the screen they acted on: declare it
      as a new screen, with the screen it is reached from and that action, and plan its cases there.
@@ -128,9 +129,8 @@ the umbrella's brief.
    - **Choose verification for the behavior.** Plan a case for a screen, or a state of one,
      worth seeing. Other behavior uses appropriate tests; record it as a rule only when it
      meets the Behavioral requirements criteria above. Narrative membership depends on whether
-     the case helps explain the flow (`workflow.md`
-     § "Narratives and test ownership"). Written as a screen case too, the reviewer reads the
-     same behaviour twice.
+     the case helps explain the flow (`workflow.md` § "Narratives"). Written as a screen case
+     too, the reviewer reads the same behaviour twice.
 
    Without configured journeys, the spec stands alone. Describe relevant visible changes in
    its prose and link an existing design page when useful; require no browser run or captures.

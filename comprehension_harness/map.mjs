@@ -8,6 +8,7 @@
  *   npm run map -- where <file | function>       the steps a file or a function carries, or "unmapped"
  *   npm run map -- around <slug>                 the functions next to a narrative that hold no `narrate`
  *   npm run map -- spec <feature>                a feature's spec; configured screen journeys add cases and recorded crossings
+ *   npm run map -- journeys [<slug>]             the screen journeys: who walks each, its screens with their address, and whether a run drew them
  *   npm run map -- plan <feature>                a feature's plan: plan.md, its pieces in run order with their sites and planned tests, the rules' owners
  *   npm run map -- brief <feature>#<piece>         one piece of a plan, with the code at each of its sites
  *   npm run map -- brief <feature>/<lot>           a lot of the plan's delivery: its pieces with their code, the decisions that bind them, its journey cases, what the spec plans at its screens
@@ -35,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { logMapEvent } from './map-log.mjs';
 import { readProject } from './project.mjs';
 
-const { root: ROOT, config, tools: TOOLS, mapDir: MAP_DIR, stories: STORIES_FOLDER, features: FEATURES } = readProject();
+const { root: ROOT, config, tools: TOOLS, mapDir: MAP_DIR, stories: STORIES_FOLDER, features: FEATURES, journeys: JOURNEY_PAGES } = readProject();
 const SNAPSHOT = join(MAP_DIR, 'narratives.json');
 const STORIES = join(ROOT, STORIES_FOLDER);
 /** The commands of the configuration: a tool of this folder, the narrative tests, the journeys. */
@@ -43,6 +44,8 @@ const tool = (name) => [...config.commands.tool, `${TOOLS}/${name}`];
 const typed = (command, ...rest) => [...command, ...rest].join(' ');
 const TESTS = config.commands.tests;
 const JOURNEYS = typed(config.commands.journeys);
+/** What records the stories of a test file no command of the map runs: a journey's are its browser run's. */
+const byHand = (file) => (new RegExp(config.tests.journeys).test(file) ? `a browser runs it: ${JOURNEYS}, then ask again` : 'no tool runs it: run it, then ask again');
 
 const args = process.argv.slice(2);
 const staleOk = args.includes('--stale-ok');
@@ -126,8 +129,8 @@ function fresh(map) {
     if (!run(tool('map-build.ts'))) fail(`${TOOLS}/map-build.ts failed (above)`);
     map = read(SNAPSHOT);
   }
-  for (const s of map.stale ?? []) note(`${s.file} crossed a call that is gone, and its stories are left out — ${s.command ? `its run did not record it again: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
-  for (const s of map.unrecorded ?? []) note(`${s.file} declares a narrative no story tells, and the map leaves it out — ${s.command ? `its run recorded none: ${typed(s.command, s.file)}` : 'no tool runs it: run it, then ask again'}`);
+  for (const s of map.stale ?? []) note(`${s.file} crossed a call that is gone, and its stories are left out — ${s.command ? `its run did not record it again: ${typed(s.command, s.file)}` : byHand(s.file)}`);
+  for (const s of map.unrecorded ?? []) note(`${s.file} declares a narrative no story tells, and the map leaves it out — ${s.command ? `its run recorded none: ${typed(s.command, s.file)}` : byHand(s.file)}`);
   for (const u of map.unplaced ?? []) note(`${u} — the map leaves that hit out of its story`);
   return map;
 }
@@ -213,11 +216,13 @@ function narrative(map, name) {
     if (n.steps.length) say('', 'Observed steps:');
   }
   let cause;
+  let headline;
   // An entry is said once here, at the first row that shows it; `map step` says each step's own.
   const said = new Set();
   const entered = (row) => { const lines = entryLines(row); const key = lines.join('\n'); if (said.has(key)) return []; said.add(key); return lines; };
   for (const s of n.steps) {
-    if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); }
+    if (s.cause !== cause) { cause = s.cause; say(cause ? `▸ ${cause}` : '▸ (before any cause)'); headline = undefined; }
+    if (s.section !== headline) { headline = s.section; if (headline) say(`  — ${headline} —`); }
     for (const a of n.arrivals) if (a.before === s.n) say(...entered(a), `  ◆ ${a.name}: ${a.sentence}`, `     ${at(a)}  in ${a.fn}`);
     say(...entered(s), `  ${s.n}. ${s.sentence}`, `     ${at(s)}  in ${s.fn}${s.stops > 1 ? `  · ${s.stops} stops` : ''}${s.named.length ? `  · named by ${plural(s.named.length, 'debt/rule')}` : ''}`, ...afterLines(s), ...sharedLines(s));
   }
@@ -463,6 +468,7 @@ function pieceText(plan, piece, code, whole = false, printed = new Map()) {
         `    goes with the fix${should(x)}${seen.length ? `  · a reproduction saw ${seen.slice(0, 3).join(' | ')}${seen.length > 3 ? ` … (${seen.length} values)` : ''}` : '  · crossed by no reproduction yet'}`];
     }
     return [`  ${x.change}  ${at(x)}  in ${x.fn}${x.place ? `  :${x.place}` : ''} — ${x.sentence}${should(x)}`,
+      ...(x.today ? [`    today: ${x.today}`] : []),
       ...onceCode(x),
       ...(x.change === 'added' ? [`    called from: ${(plan.calledFrom?.[x.id] ?? []).map((c) => `${at(c)} (#${c.slug})`).join(', ') || 'NOWHERE — no site names it'}`] : []),
       // A bug sits in no told flow: a place of its piece no test reaches is said so, with no narrative to run.
@@ -714,7 +720,7 @@ function checkNarrative(name) {
   // The snapshot as it stands names the test file, when it knows the narrative: one build then follows the run, not two.
   const known = (read(SNAPSHOT)?.narratives ?? []).filter((n) => n.command !== undefined && n.slug.includes(name));
   const asked = known.find((n) => n.slug === name) ?? (known.length === 1 ? known[0] : pick(snapshot(), name));
-  if (!asked.command) fail(`no tool runs ${asked.file}: run it, then ask again for the narrative, which ends with what fails the check`);
+  if (!asked.command) fail(`${asked.file} — ${byHand(asked.file)} for the narrative, which ends with what fails the check`);
   note(`running ${typed(asked.command, asked.file)}`);
   usage.refreshed.push('narrative-run');
   if (!run(asked.command, asked.file)) fail(`the narrative's tests fail, and a failing narrative has no steps to check (${typed(asked.command, asked.file)})`);
@@ -810,6 +816,26 @@ function reach(map, name) {
   if (failing.length) say(`Failing today, the reproductions — ${failing.length}`, ...failing.map((t) => `    ${at(t)}  ${t.tier} — ${t.title}`));
 }
 
+/** The journeys as their tests declare them, and which screens the last run drew. */
+function journeys(map, name) {
+  if (config.commands.journeys.length === 0) { say('Screen journeys are not configured in this repository.'); return; }
+  const listed = map.journeys.filter((j) => j.slug.includes(name));
+  if (listed.length === 0) fail(`${name ? `"${name}" names no journey. ` : ''}The journeys: ${map.journeys.map((j) => j.slug).join(', ') || 'none is declared, or the stack does not read them'}`);
+  say(`${plural(listed.length, 'journey')}, ${plural(listed.reduce((n, j) => n + j.screens.length, 0), 'screen')} — a plan links one with [[screen:<journey>#<screen>]].`);
+  let undrawn = false;
+  for (const j of listed) {
+    const page = join(ROOT, JOURNEY_PAGES, `${j.slug}.html`);
+    const drawn = existsSync(page) ? readFileSync(page, 'utf8') : '';
+    say('', `${j.slug} — ${j.name}  ${at(j)}`, ...(j.who ? [`  who:   ${j.who}`] : []), ...(j.wants ? [`  wants: ${j.wants}`] : []),
+      ...j.screens.map((s) => {
+        const missing = !s.plannedBy && !drawn.includes(` id="${s.id}"`);
+        undrawn ||= missing;
+        return `    #${s.id}  :${s.line}${s.visits > 1 ? `  ×${s.visits}` : ''}${s.plannedBy ? `  · planned by ${s.plannedBy}` : missing ? '  · not drawn' : ''}`;
+      }));
+  }
+  if (undrawn) say('', `Not drawn: no run on this checkout has reached it — ${JOURNEYS}, then npm run journey:render`);
+}
+
 const VERBS = {
   narratives: () => narratives(snapshot()),
   narrative: () => (arg ? narrative(snapshot(), arg) : narratives(snapshot())),
@@ -817,13 +843,14 @@ const VERBS = {
   around: () => (arg ? around(snapshot(), arg) : fail('around <slug>')),
   where: () => where(snapshot(), arg),
   spec: () => specText(arg),
+  journeys: () => journeys(snapshot(), arg),
   plan: () => plan(snapshot(), arg),
   brief: () => brief(snapshot(), arg),
   reach: () => reach(snapshot(), arg),
   check: () => check(snapshot(), arg),
   'check-narrative': () => checkNarrative(arg),
   feedback: () => feedback(snapshot(), arg),
-  help: () => say(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^ \* ?/, '')).join('\n')),
+  help: () => say(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 20).map((l) => l.replace(/^ \* ?/, '')).join('\n')),
 };
 
 if (!VERBS[verb]) fail(`no verb "${verb}". Verbs: ${Object.keys(VERBS).join(', ')} — npm run map -- help`);

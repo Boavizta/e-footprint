@@ -24,7 +24,7 @@ test planned here.
 
 **Run it in a fresh session**, from the approved spec. A spec that cannot stand alone fails here,
 as a question to the user. Read `.agents/repository.md` (the stack's spellings, the commands, the
-gates, § "Planning checks") and [`specs/workflow-formats.md`](../../../specs/workflow-formats.md)
+gates, § "Planning checks") and [`comprehension_harness/workflow-formats.md`](../../../comprehension_harness/workflow-formats.md)
 § "A site" and § "`plan.md`": the form is stated there and its budgets are checked. Do not read
 the tools' source to learn it. `map …` below is the map's command (`code-map` skill).
 
@@ -35,7 +35,7 @@ Reuse the project's glossary and the spec's agreed terms. Before the user reads 
 briefly propose a name and plain meaning in discussion for any new or ambiguous recurring
 concept the plan introduces. Skip this if none arise. Let the user agree or revise before
 recording a term. Use configured UI references in `plan.md`. See
-[Review references](../../../specs/workflow-formats.md#review-references).
+[Review references](../../../comprehension_harness/workflow-formats.md#review-references).
 
 ## Before writing
 
@@ -45,7 +45,7 @@ recording a term. Use configured UI references in `plan.md`. See
   project's rules and the architecture pages that own what the change touches.
 - **Read the narratives the change lands in and assess untold flows.** From the spec's rules,
   name the actions the change enters and set them against the map. Follow `workflow.md`
-  § "Narratives and test ownership": untold code alone is no gap. Consider recurring kinds of
+  § "Narratives": untold code alone is no gap. Consider recurring kinds of
   change too: when another developer will need a pattern to follow, choose a representative
   example and assess whether a narrative would make that pattern clear. Give its question,
   reference case, useful variants and step functions, and the narratives it rides on. Tag a
@@ -55,14 +55,11 @@ recording a term. Use configured UI references in `plan.md`. See
   with `narrative-write` and have it read first, in its own commit and preferably its own
   session. A new flow can be planned with intended narration when the stack supports it.
   Planning can proceed with direct code links and ordinary tests when a narrative adds little.
-- **Keep documentation in its owning form.** Apply `workflow.md` § "Documentation ownership":
-  patterns and execution belong in narratives, structuring decisions in architecture, local
-  semantics beside code. State deliberate conventions and their reasons at the relevant steps.
-  Link the representative example; remove prose the narrative replaces when it is delivered.
-  Add only information needed to understand or evolve the change, once in its canonical home.
-  A hand-maintained page the change would make stale (a drawn screen of a journey, a flow's steps
-  on an architecture page) is not tagged for a hand edit by default: propose its port, as that
-  section says.
+- **Decide what happens to each document the change touches**, as `workflow.md`
+  § "Documentation ownership" says: where a new fact goes, what becomes a link, what is rewritten.
+  A hand-maintained page that tells a flow (a drawn screen of a journey, a flow's steps on an
+  architecture page) is not tagged for a hand edit by default: propose its port. One already
+  tagged for a hand edit is asked the same question.
 - **Trace the real code and tests** along every path the feature touches: success, error,
   cancellation, retry, rendering, persistence. A document is no evidence of what a function does
   today.
@@ -70,7 +67,7 @@ recording a term. Use configured UI references in `plan.md`. See
   and not merged is a result the plan cannot be written against: say so and stop. Then look, in
   the code the change lands in, for another feature's `planned` sites. That is shared ground:
   put it to the user with the order you would give the two, and the later one takes the next
-  number ([`workflow.md` § "Several features for one aim"](../../../specs/workflow.md#several-features-for-one-aim)).
+  number ([`workflow.md` § "Several features for one aim"](../../../comprehension_harness/workflow.md#several-features-for-one-aim)).
 - **Look for the existing mechanism** before proposing a new one. For each interaction, make the
   checks of `repository.md` § "Planning checks" and say which it touches.
 - A feature that lands in no code that runs today has shells that never run, so its pieces have no
@@ -95,6 +92,9 @@ a smaller extension of what exists. Remove what has no demonstrated need.
 - Put adjacent cleanup in its own piece, marked `Kind: refactoring`. Its reason states why it
   belongs in this delivery and whether the feature depends on it. Separate behavior corrections
   from changes that only reorganize existing code or documentation.
+- **Read the comments of each function and declaration the plan touches.** One that repeats a
+  narrative, the code or another comment is cleanup to propose, as such a piece or as a commit of
+  its own. Never plan an addition to a docblock without that look.
 - No recovery for a failure inside a failure handler by reflex: each adds branches of its own.
 - A confirmed bug found on the way is reported with its evidence, and a deferred concern parked
   where the repository parks them. Nothing is fixed during planning.
@@ -123,6 +123,10 @@ This audits your reasoning. It is no section of `plan.md`.
   refuse without refusing the rest.
 - **A clause states the change at its place**, not what the code does today: one clause, no
   reason, no list of cases. The reason is the piece's, in `plan.md`.
+- **Say what a place does today only where the clause leaves it out**: the change replaces, removes
+  or moves something, and a reader who does not know the code cannot tell what stops being true.
+  It is the call's `today`, never words of the clause. A change that only adds has none, nor has a
+  clause that already names what goes ("X becomes Y").
 - **A new function is a shell, and the clause of the site that will call it names it in
   backticks.** This connects the new function to its caller; it does not require a narrative.
   An entry point nothing in the repository calls is named by the title of a planned test that
@@ -176,8 +180,8 @@ do not invent tests to restate them. A regression risk introduced by a plan choi
 with that choice, not promoted into a spec rule; unchanged guarantees stay with their existing
 coverage. Each rule has an appropriate existing or new test owner,
 or an explicit justified waiver. Use a narrative case when it helps explain
-the flow; use an ordinary test for other behaviour, at the level the project's testing guidance
-calls for. Plan rule owners in any appropriate tier here; additional unit coverage is
+the flow; use an ordinary test for other behaviour, at the layer `workflow.md` § "Test ownership"
+gives. Plan rule owners in any appropriate tier here; additional unit coverage is
 `spec-tasks`' to plan.
 
 - **Each rule of the spec has one owner**: the test whose title ends `[<rule-slug>]`.

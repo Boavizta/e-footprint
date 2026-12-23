@@ -23,7 +23,7 @@ This file orients agents and contributors. It is intentionally short. Substance 
 | Parked work | `specs/backlog/`, a folder a topic |
 | Modeling-method questions needing scientific grounding (ship honest fallback, avoid false precision) | `specs/modeling_logic_roadmap.md` |
 | Lifecycle-phase and "embodied" definitions (sourced, digital/ICT scope) | `docs_sources/mkdocs_sourcefiles/environmental_footprint_definitions.md` |
-| The spec-driven workflow (specify → plan → tasks → implement → archive) and the forms of a feature's files | `specs/workflow.md`, `specs/workflow-formats.md` |
+| The spec-driven workflow (specify → plan → tasks → implement → archive) and the forms of a feature's files | `comprehension_harness/workflow.md`, `comprehension_harness/workflow-formats.md` |
 | The comprehension tools (the narrative and plan pages, the map), how they are installed, and what this project gives them | [`comprehension_harness/README.md`](comprehension_harness/README.md), `comprehension.config.json`, `.agents/repository.md` § "The stack" |
 | Active feature work | `specs/features/<feature-name>/` |
 | A bug batch's `plan.html`: source links, one-click reproduction debugging, decision indexes and callouts | `.agents/skills/spec-plan/references/plan-review-links.md` and `.agents/skills/spec-plan/references/plan-decision-callouts.md` |
@@ -49,7 +49,7 @@ For full setup, see [`INSTALL.md`](INSTALL.md). For release, see [`RELEASE_PROCE
 
 ## Spec-driven workflow at a glance
 
-Feature work follows five stages, with a person approving between them. `specs/workflow.md` says
+Feature work follows five stages, with a person approving between them. `comprehension_harness/workflow.md` says
 what each is for and who approves what.
 
 1. **Specify** — `specs/features/<name>/spec.md`: the problem, the change, the rules no test shows by itself. Skill: `spec-specify`.
@@ -71,7 +71,7 @@ Conversational bug batches use `bug-fixes` (diagnostics plus `tasks.md`), then `
 
 ## Documentation upkeep
 
-Keep explanations in their canonical homes, following `specs/workflow.md` § "Documentation ownership":
+Keep explanations in their canonical homes, following `comprehension_harness/workflow.md` § "Documentation ownership":
 execution and recurring patterns in narratives, structuring decisions in architecture, local semantics
 beside code. Update the owning explanation when it changes, removing duplication as material is touched.
 

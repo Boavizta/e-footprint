@@ -14,11 +14,11 @@ page is generated from them with what each reproduction saw.
 This is `spec-plan` for bugs. Follow [`spec-plan`](../spec-plan/SKILL.md) for how a piece, a
 clause, a point to confirm and `plan.md` are written, for the audit of complexity, and for the
 review and the approval. This skill says what a plan of bugs adds and what it leaves out. The
-form is [`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "A bug", § "A site"
+form is [`comprehension_harness/workflow-formats.md`](../../../comprehension_harness/workflow-formats.md) § "A bug", § "A site"
 and § "`plan.md`": its budgets are checked.
 
 Use the project's glossary and configured UI references when describing how to encounter
-a bug. See [Review references](../../../specs/workflow-formats.md#review-references).
+a bug. See [Review references](../../../comprehension_harness/workflow-formats.md#review-references).
 
 Input: the working set `bug-fixes` left under `specs/features/bug-fixes-<YYYY-MM>/`, its
 `diagnostics/*.md` and its reproductions, failing, and `smell-sweep.md` when there is one.
@@ -83,7 +83,8 @@ carries. Its section says what changes, then why and what was refused: the diagn
 alternatives, in a clause each.
 
 - **Each place the fix changes is a `planned` call** with its clause, on the line the change
-  lands at. In a template it is a tag; where no line runs, a comment. Its tag names the place,
+  lands at, and its `today` where the clause does not say what goes (`spec-plan` § "Writing the
+  pieces"). In a template it is a tag; where no line runs, a comment. Its tag names the place,
   `<feature>#<slug>:<place>`, a short name of its own within the piece
   (`workflow-formats.md` § "A site"): the fix leaves a `built` call of that tag there. An
   evidence call names none. New code that cannot be a shell, because the product would reach it
@@ -101,6 +102,7 @@ alternatives, in a clause each.
   spells both.
 - **Watch what is wrong, not what led to it.** "Should be" is read as a claim about the watched
   value: a value that is right and only reaches the wrong branch is context, with no `expect`.
+  The page calls it so: what is wrong must then be said by the reproduction, its cases named.
 - **Evidence is a piece's own.** A reproduction that also crosses another piece's places draws
   nothing under the first.
 - **A place is written or it is not.** A plan leaves nothing "optional" to the implementer: what
@@ -115,7 +117,7 @@ alternatives, in a clause each.
 - **A ripple needs a place in each file it changes**: the lot check refuses a file of the
   product's code no place names.
 - **A page the fix makes stale** (a mockup to redraw, a flow told by hand) is no hand edit by
-  default: `spec-plan` § "Before writing" has its port proposed first, as a refactoring piece.
+  default: propose its port first (`workflow.md` § "Documentation ownership"), as a refactoring piece.
 
 Then make the reproductions tell it:
 
@@ -136,7 +138,7 @@ Then make the reproductions tell it:
 
   A clause no test holds is held by whoever reads the code: leave one so on purpose, never by
   not asking.
-- **Run the check and read the chain** on the plan page: each reproduction, the places it crossed
+- **Run the check and read the chain** on the plan page: each reproduction, the evidence it crossed
   in run order with the values it saw, then how it failed. The check fails on a place whose
   reproductions saw only what it expects: the bug does not show there, and the diagnosis or the
   expectation is corrected. A reproduction the tools do not run (a browser's, one their test
@@ -160,6 +162,7 @@ Write `## Delivery` as `spec-tasks` cuts lots
 ([§ "Cutting the lots"](../spec-tasks/SKILL.md#cutting-the-lots), and its difficulty, set on
 what is left once the cause is known: a diagnosed fix is often `easy`).
 
+- **The fix of a bug is one lot**: every piece under it, but for what waits on a reading (above).
 - **A lot is one subject for one reviewer**: the bugs of one surface, the pieces that share a
   file or a test file. A piece that another piece's fix makes show something goes after it, in
   the same lot or a later one; the reason says so.
@@ -171,6 +174,10 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
   mark `parallel` a lot that stands on nothing the lot above it fixes and changes no file it
   changes (`spec-tasks` § "Lots built at the same time"). Two fixes on one surface share its
   files and are one lot or two in turn.
+- **Each lot prunes around what it fixes**, as `spec-tasks` § "The additional unit coverage of a
+  lot" says: read `map reach <feature>/<lot>`, and mark for removal each test whose assertions a
+  reproduction or another test holds. The removals are a piece of their own, under no bug, in the
+  lot that lands the holder and after it. A lot can have none.
 - **A gate only the user can pass** is named in the reason of the lot it follows, with what
   waits on it: a reading on a device, a paid check, a reproduction the tools do not run. Each
   gate says which of three it is, since the next lot may start before anyone reads the last:
@@ -209,5 +216,5 @@ what is left once the cause is known: a diagnosed fix is often `easy`).
 ## Maintaining this skill
 
 What a plan of bugs shares with a feature's lives in
-`spec-plan`, `spec-tasks` and `specs/workflow-formats.md`: change it there. Keep here only what a
+`spec-plan`, `spec-tasks` and `comprehension_harness/workflow-formats.md`: change it there. Keep here only what a
 batch of bugs adds.

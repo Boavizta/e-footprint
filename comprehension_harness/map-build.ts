@@ -22,10 +22,10 @@ import { dirname, join, relative } from 'node:path';
 import { reviewFiles } from './review-references';
 import { config, MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
-import type { After, NarrativeTag, Neighbour, StoryHit } from './stack';
+import type { After, JourneyDeclaration, NarrativeTag, Neighbour, StoryHit } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
 import { callersOf as sitesNaming, findings, lotLeft, reviewItems, type Plan, type ReviewItem } from './plan';
-import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativeFindings, narrativeIssues, ranAsDeclared, readPlanSources, readStories, sharedSteps, stepChanges, entryOf, type Entry, type StepChange } from './render';
+import { ROOT, SourceIndex, arrivalLinks, deriveNarratives, derivePlans, narrativeFindings, narrativeIssues, ranAsDeclared, readJourneys, readPlanSources, readStories, sharedSteps, stepChanges, entryOf, type Entry, type StepChange } from './render';
 import type { Narrative } from './render';
 
 export { MAP_DIR };
@@ -41,6 +41,8 @@ export interface MapStep {
   sentence: string;
   /** The cause (`event`) the step answers in the canonical case, when one preceded it. */
   cause: string | null;
+  /** The headline (`section`) it stands under in the canonical case, when one was crossed since its cause. */
+  section?: string;
   /** The arrivals the step needs, by name, in the order they came; how they lead to it. */
   after?: After;
   /** Where the source hands on the code of the step, when the reference case entered it from outside the source
@@ -114,6 +116,8 @@ export interface NarrativeMap {
   /** Each input's modification time; null for a file that was not there, so that writing it rebuilds the map. */
   inputs: Record<string, number | null>;
   narratives: MapNarrative[];
+  /** The journeys the tests declare, with their screens (`readJourneys`). */
+  journeys: JourneyDeclaration[];
   /** Every feature with a `planned` call, an `@planned` comment or a tagged test to write, as `derivePlans` gives
    *  it (groups hold slugs here: the steps are in `steps`), with what `--check` would say of it. */
   plans: Array<Omit<Plan, 'groups' | 'snapshot'> & {
@@ -179,12 +183,15 @@ function build(): NarrativeMap {
   const out: MapNarrative[] = narratives.map((n) => {
     const causes = new Map<string, string | null>();
     let cause: string | null = null;
+    const headlines = new Map<string, string>();
+    let headline: string | null = null;
     const rides = new Map<Narrative, number>();
     for (const hit of n.canonical?.hits ?? []) {
-      if (hit.kind === 'event') { cause = hit.sentence; continue; }
+      if (hit.kind === 'event') { cause = hit.sentence; headline = null; continue; }
+      if (hit.kind === 'section') { headline = hit.sentence; continue; }
       if (hit.kind !== 'step') continue;
       const id = index.identity(hit.site).id;
-      if (!causes.has(id)) causes.set(id, cause);
+      if (!causes.has(id)) { causes.set(id, cause); if (headline !== null) headlines.set(id, headline); }
       const m = n.folded.get(id);
       if (m) rides.set(m, (rides.get(m) ?? 0) + 1);
     }
@@ -233,6 +240,7 @@ function build(): NarrativeMap {
           fn: s.source.fn,
           sentence: s.sentence,
           cause: causes.get(s.id) ?? null,
+          ...(headlines.has(s.id) ? { section: headlines.get(s.id) } : {}),
           ...(s.source.after ? { after: { arrivals: links.get(s)!.map((l) => l.name), via: s.source.after.via } } : {}),
           ...entered(s.stops[0]),
           stops: s.stops.length,
@@ -270,9 +278,14 @@ function build(): NarrativeMap {
   }
   for (const f of [...toolSources(), '.git/logs/HEAD']) add(f);
 
+  // A journey's test, and its folder, which moves when a journey is added there.
+  const journeys = readJourneys();
+  for (const j of journeys) { add(j.file); add(dirname(j.file)); }
+
   // The plans: every file a site, a comment or a todo sits in is an input, and so are the feature's two markdown files.
   const plans = derivePlans(stories, narratives, index, sources).map((plan) => {
-    const { groups, snapshot: _snapshot, ...rest } = plan;
+    const { groups, snapshot: _snapshot, referenceFiles, ...rest } = plan;
+    for (const file of referenceFiles ?? []) add(file);
     for (const piece of plan.pieces) for (const x of [...piece.sites, ...piece.statics, ...piece.todos]) add(x.file);
     for (const c of plan.journeyCases) add(c.file);
     // A file of the folder that is not there yet is an input too: the day it is written, the map is rebuilt.
@@ -293,7 +306,7 @@ function build(): NarrativeMap {
     };
   });
 
-  return { builtAt: new Date().toISOString(), inputs, narratives: out, plans, stale: stale.map((file) => ({ file, command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), unplaced: index.unplaced(), narrativeIssues: narrativeIssues(narratives, index, sources) };
+  return { builtAt: new Date().toISOString(), inputs, narratives: out, journeys, plans, stale: stale.map((file) => ({ file, command: testCommandOf(file) })), unrecorded: unrecorded.map((file) => ({ file, command: testCommandOf(file) })), unplaced: index.unplaced(), narrativeIssues: narrativeIssues(narratives, index, sources) };
 }
 
 // A failure the tooling words itself (a story older than its source, a malformed tag) is one line: its message

@@ -5,7 +5,8 @@
  *
  *  - a step's identity is derived, `<file>#<function>#<ordinal>`: the ordinal counts the `narrate` and `event`
  *    sites of one function in source order, so a story's hit is matched to a step by its call site alone;
- *  - an arrival is known by its name, `arrival:<name>`, and is not counted among them;
+ *  - an arrival is known by its name, `arrival:<name>`, a section by its function and its headline: neither is
+ *    counted among them;
  *  - a site a run recorded at a line that has since moved is found again by its sentence (`siteNow`, `realign`);
  *  - a site the stack could not map to a line of the source is the one call of its file that says what the hit
  *    said (`saying`), or an issue (`realign`, `unplaced`).
@@ -37,9 +38,10 @@ function siteSaying(site: RawSite): string | null {
 
 export interface SourceSite extends RawSite {
   /** Among the `narrate`/`event` sites of the function; 0 for a planned site, which its piece's slug names, and
-   *  for an arrival. */
+   *  for an arrival or a section. */
   ordinal: number;
   /** `<file>#<function>#<ordinal>`; `arrival:<name>` for an arrival;
+   *  `section:<file>#<function>:<headline>` for a section;
    *  `planned:<feature>#<slug>@<file>:<line>` for a planned site (a piece has several). */
   id: string;
 }
@@ -72,6 +74,8 @@ export class SourceIndex {
         sites.set(s.line, { ...s, ordinal: 0, id: `planned:${planned.feature}#${planned.slug}@${s.file}:${s.line}` });
       } else if (s.kind === 'arrival') {
         sites.set(s.line, { ...s, ordinal: 0, id: `arrival:${s.arrival}` });
+      } else if (s.kind === 'section') {
+        sites.set(s.line, { ...s, ordinal: 0, id: `section:${s.file}#${s.fn}:${s.sentence}` });
       } else {
         byFn.set(s.fn, [...(byFn.get(s.fn) ?? []), s]);
       }
@@ -193,7 +197,7 @@ export class SourceIndex {
   /** The derived identity of a story's call site. Loud when the story is stale. */
   identity(site: StoryFrame): SourceSite {
     const found = this.sites(site.file).get(site.line);
-    if (!found) throw new Error(`comprehension-render: no narrate/event/arrival call at ${site.file}:${site.line} — the story is older than the source; re-run its test`);
+    if (!found) throw new Error(`comprehension-render: no narrate/event/section/arrival call at ${site.file}:${site.line} — the story is older than the source; re-run its test`);
     return found;
   }
 

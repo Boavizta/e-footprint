@@ -11,7 +11,8 @@ makes is a hit at its tag, under the frames that rendered the template. Each hit
 hits are its story; a test file's stories are one JSON
 array at ``<cache>/stories/<the file, "/" written "__">.json``, deleted when the file's run starts and written
 when it ends. A test that crosses no call has no story, but for a reproduction (``@reproduces`` of
-``declare.py``): its story is the bug's evidence, and holds how the test fails whatever it crossed.
+``declare.py``): its story is the bug's evidence, and holds how the test fails whatever it crossed. The cases it
+names (``observed_cases``) are in its story too, and a hit made in one says which.
 
 A hit carries no identity: the tools derive ``<file>#<function>#<ordinal>`` from the source index. A frame's
 function is its ``__qualname__``, as the index names it; its line and column are where the call expression
@@ -40,6 +41,7 @@ from pathlib import Path
 
 import pytest
 
+from comprehension_harness.python.declare import cases_of_the_run, forget_cases
 from comprehension_harness.python.source_index import TEMPLATE_FN, TEMPLATE_TAG
 
 CONFIG_FILE = "comprehension.config.json"
@@ -209,6 +211,9 @@ class StoryRecorder:
                "atMs": round((time.perf_counter() - test["started"]) * 1000, 1)}
         if step is not None:
             hit["step"] = step
+        in_case = cases_of_the_run().current
+        if in_case is not None:
+            hit["case"] = in_case
         if planned_as is not None:
             feature, slug, change, expect, place = planned_as
             hit["planned"] = {"feature": feature, "slug": slug, **({} if place is None else {"place": place}),
@@ -266,6 +271,7 @@ class StoryRecorder:
             # A file's run rewrites its stories from nothing: a run that dies leaves none to be read as fresh.
             self.started.add(file)
             self.story_file(file).unlink(missing_ok=True)
+        forget_cases()
         self.current = {"hits": [], "tallies": {}, "phase": "setup", "started": time.perf_counter(), "reports": []}
         try:
             yield
@@ -341,6 +347,9 @@ class StoryRecorder:
         }
         if item.get_closest_marker("reproduces"):
             story["reproduction"] = True
+            cases = cases_of_the_run().cases
+            if cases:
+                story["cases"] = [{key: plain(said) for key, said in case.items()} for case in cases]
         failed = self.failure(unexpected) if unexpected else None
         if failed:
             story["failure"] = failed

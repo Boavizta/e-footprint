@@ -20,7 +20,7 @@ const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const TABLES = ['sites', 'functions', 'declarations', 'imports', 'locals', 'uses'] as const;
 /** A name is ambient when this many files use it (a logger, a helper everything calls): not a neighbour worth listing. */
 const AMBIENT_FILES = 12;
-const THE_CALLS = ['narrate', 'event', 'arrival', 'planned', 'canonical'];
+const THE_CALLS = ['narrate', 'event', 'section', 'arrival', 'planned', 'canonical'];
 
 type Fn = SourceFileIndex['functions'][number] & { file: string };
 const same = (a: Location, b: Location) => a.file === b.file && a.line === b.line && a.column === b.column;
@@ -46,6 +46,7 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
   }
   for (const n of doc.narratives) {
     if (n.tags !== undefined && !(Array.isArray(n.tags) && n.tags.every((tag) => NARRATIVE_TAGS.includes(tag)))) fail(`invalid narrative tags for ${n.title}: ${JSON.stringify(n.tags)}`);
+    if (n.journey !== undefined && (typeof n.journey?.name !== 'string' || typeof n.journey.slug !== 'string' || n.ridesOn !== undefined)) fail(`the journey that tells ${n.title} is { name, slug }, and such a narrative declares no ride`);
     if (n.ridesOn !== undefined && !(Array.isArray(n.ridesOn) && n.ridesOn.every((title) => typeof title === 'string'))) fail(`invalid narrative rides for ${n.title}: ${JSON.stringify(n.ridesOn)}`);
   }
   if (doc.files === null || typeof doc.files !== 'object' || Array.isArray(doc.files)) return fail('"files" is not an object, a file each');
@@ -59,6 +60,7 @@ export function checkSourceIndex(document: unknown, from: string): SourceIndexDo
       if (site.kind === 'planned' && (site.sentence === null || typeof site.planned?.feature !== 'string' || typeof site.planned.slug !== 'string' || !PLANNED_CHANGES.includes(site.planned.change))) {
         fail(`the planned call at ${file}:${site.line} needs a literal sentence and "planned": { feature, slug, change, signature }`);
       }
+      if (site.planned?.today !== undefined && (site.planned.change !== 'changed' || typeof site.planned.today !== 'string')) fail(`"today" at ${file}:${site.line} is a changed site's, a string: what the place does now`);
     }
     for (const fn of tables.functions) if (typeof fn.fn !== 'string' || typeof fn.line !== 'number' || typeof fn.endLine !== 'number') fail(`a function of ${file} is not { fn, line, column, endLine }: ${JSON.stringify(fn)}`);
   }
@@ -135,7 +137,7 @@ export class JsonSource implements SourceReader {
   declaration(file: string, title: string): Declaration {
     const found = this.document.narratives.find((n) => n.file === file && n.title === title);
     if (!found) throw new Error(`comprehension-source: ${file} declares no narrative titled "${title}" — a story is older than the source; re-run its test`);
-    return { summary: found.summary, firstTest: found.firstTest, line: found.line, ...(found.tags ? { tags: found.tags } : {}), ...(found.ridesOn ? { ridesOn: found.ridesOn } : {}), ...(found.intended ? { intended: found.intended } : {}) };
+    return { summary: found.summary, firstTest: found.firstTest, line: found.line, ...(found.tags ? { tags: found.tags } : {}), ...(found.ridesOn ? { ridesOn: found.ridesOn } : {}), ...(found.journey ? { journey: found.journey } : {}), ...(found.intended ? { intended: found.intended } : {}) };
   }
 
   /** The functions of a file whose lines hold `line`, the innermost first. */

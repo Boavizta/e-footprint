@@ -19,7 +19,7 @@ There is no task list, no hand-written brief and no callout: `map brief <feature
 what an implementer is handed, from the plan itself.
 
 **Run it in a fresh session**, from the approved plan. Read `.agents/repository.md` (commands,
-gates, § "Lots") and [`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "The
+gates, § "Lots") and [`comprehension_harness/workflow-formats.md`](../../../comprehension_harness/workflow-formats.md) § "The
 approval, and what moved since" and § "The delivery". `map …` is the map's command (`code-map`
 skill). The stage's two commands are **`map brief <feature>/<lot>`** and **`map check
 <feature>`**: the first prints each piece with the code at its sites, the second says in a screen
@@ -27,7 +27,7 @@ what fails, what is not as approved and what each lot owes. Run the whole check 
 commit.
 
 Use the project's glossary in lot descriptions and follow
-[Review references](../../../specs/workflow-formats.md#review-references) for plan edits.
+[Review references](../../../comprehension_harness/workflow-formats.md#review-references) for plan edits.
 
 ## Cutting the lots
 
@@ -38,6 +38,8 @@ Use the project's glossary in lot descriptions and follow
   shape changes in a scratch copy and run the type check. For a type that gains a required
   field, every literal of it is a site of the same lot, and the tests asserting the whole value
   change with it.
+- **The fix of a bug is one lot**, but for what waits on a reading (`workflow-formats.md`
+  § "The delivery").
 - **Choose implementation order here; `plan.md` piece sections keep their review order.**
   Order lots and their pieces by what must be built first.
 - **Pieces in the order their commits can be made**: each commit passes a piece's gate
@@ -91,6 +93,7 @@ mark: a lot built in its turn costs time, a lot built beside one it needed costs
 ## The additional unit coverage of a lot
 
 For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's sites today.
+Which test holds what, and when one goes, is `workflow.md` § "Test ownership".
 
 - **Name the concrete regression each new test would catch.** Start with the plan's rule owners
   and check what the retained suite already asserts. Add a test only if the retained suite would
@@ -104,21 +107,12 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
   clause which test fails when it is undone: the lot's reviewer will, and an answer found then
   is a test beyond the plan, written at review and answered by the reviewer of the plan.
 - **Crossing a branch does not assign its assertions.** Extend a narrative case only when the
-  assertion helps answer its central question (`workflow.md` § "Narratives and test ownership").
-  Otherwise use an ordinary test at the appropriate level. A narrative still asserts the
-  behaviour it claims to explain.
-- **Remove an existing test only when another holds its necessary assertions.** Compare the
-  bodies, not just the paths they cross. Mark a deletion with an `@planned.remove` comment naming
-  the holder; move a case out of a narrative when it alone holds necessary coverage. An existing
-  test that changes gets an `@planned` comment, unless it only follows a refactoring's rename or
+  assertion helps answer its central question (`workflow.md` § "Narratives"), and use an ordinary
+  test otherwise. A narrative still asserts the behaviour it claims to explain.
+- **Mark a deletion with an `@planned.remove` comment naming the holder**, or both when two hold it
+  together. Plan the missing assertion into the appropriate test when no holder has it, and move a
+  case out of a narrative when it alone holds necessary coverage. An existing test that changes gets an `@planned` comment, unless it only follows a refactoring's rename or
   move, which its commit's review in person covers. The reviewer approves the changes.
-- **Two holders together remove a test.** A test that replays a pure function through a screen
-  checks the combination, which the function's own table holds, and the wiring, which one
-  narrative or ordinary integration case holds. The comment names both. A journey case is never
-  a holder.
-- **The assertion that holds a wiring would fail if the wiring were wrong.** One that passes
-  whichever source the value comes from crosses the wiring and does not hold it. Check each
-  holder you name; plan the missing assertion into the appropriate test.
 - **A removal that rests on a planned assertion says "planned"** in its comment.
 - **The prune is a piece of its own, heading the first lot that would break a test it deletes.**
   Its sites are the removal comments and the comments of the reads that hold the removed tests,
@@ -127,7 +121,6 @@ For each lot, read `map reach <feature>/<lot>`: the tests that cross the lot's s
 - **A reorganisation of tests is a piece of its own** (cases merged into a table, moved, rebuilt
   on one fixture), within the tests the lot's sites reach. A wider one is not written into the
   plan: report it at the end, for the user to make a lot of or to park.
-- **Prune around the feature only.** Bringing the whole suite down is a pass of its own.
 - **No mechanical duplicate finder.** Tests that cross the same sites are mostly distinct cases.
   The listing is the map's; the judgement is a reading of the bodies.
 - **Check each journey case against the behaviour's test owners** the same way: a case that
@@ -178,10 +171,10 @@ paragraph or the check fails.
 
 1. `map check <feature>` is clean but for what awaits the reviewer. Run the gate of a plan edit
    (`repository.md` § "Gates"), then commit the stage's files by name.
-2. **Hand over only what the delivery page does not hold**: where it is, what blocks the check or
+2. **Hand over only what the plan page does not hold**: where it is, what blocks the check or
    the commit, and any wider reorganisation worth a lot or a parking place. The reviewer reads the
    lots, their tests, the edits of the plan and the questions on the page; do not restate them.
-3. The reviewer reads the delta on the delivery page and answers there or in the session. Read
+3. The reviewer reads the delta on the plan page and answers there or in the session. Read
    the answers with `map feedback <feature>`, act on what is not approved, and turn each answered
    question into a statement.
 4. **The delivery is approved by the reviewer**, as the plan was: on their word, run the approval

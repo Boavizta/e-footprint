@@ -13,7 +13,7 @@
  *
  * Rules the four share:
  *  - a path is relative to the repository root, with `/`; lines and columns start at 1;
- *  - a site is a file and a line: one `narrate`, `event` or `planned` call per line. A hit whose line the stack
+ *  - a site is a file and a line: one call per line, whichever it is. A hit whose line the stack
  *    could not map (`StoryFrame.mapped`) is placed on the one call of its file that says what it said;
  *  - a function has one name, the one the stack's own frames print: a story's frame and an indexed function are
  *    matched by `file` and `fn`;
@@ -50,10 +50,11 @@ export interface StoryFrame extends Location {
   mapped?: false;
 }
 
-/** What a call is: a narrative step (`narrate`), the cause the steps that follow answer (`event`), data that has
- *  come and that later steps name as needed (`arrival`), a site of a plan (`planned`, `built`). */
-export type SiteKind = 'step' | 'event' | 'arrival' | 'planned';
-export const SITE_KINDS: readonly SiteKind[] = ['step', 'event', 'arrival', 'planned'];
+/** What a call is: a narrative step (`narrate`), the cause the steps that follow answer (`event`), the headline
+ *  the steps that follow stand under (`section`), data that has come and that later steps name as needed
+ *  (`arrival`), a site of a plan (`planned`, `built`). */
+export type SiteKind = 'step' | 'event' | 'section' | 'arrival' | 'planned';
+export const SITE_KINDS: readonly SiteKind[] = ['step', 'event', 'section', 'arrival', 'planned'];
 
 export type TestPhase = 'setup' | 'call' | 'teardown';
 
@@ -76,6 +77,15 @@ export interface StoryHit {
   atMs: number;
   /** For a planned hit whose site says what it should see: that, at this crossing, a key of the watch each. */
   expect?: unknown;
+  /** The case of the test the hit was made in, by its name (`Story.cases`); omitted outside one. */
+  case?: string;
+}
+
+/** One case a reproduction observed: what it saw, and what it should have seen, a key each. */
+export interface ObservedCase {
+  name: string;
+  watch: unknown;
+  expect: unknown;
 }
 
 /** A site that fired more often in one test than a story keeps. */
@@ -87,6 +97,18 @@ export interface CappedSite {
   kept: number;
   /** Hits counted and not recorded. */
   omitted: number;
+}
+
+/** A function of the source a test ran. */
+export interface EnteredFunction {
+  file: string;
+  /** Its name, unique in its file. */
+  fn: string;
+  line: number;
+  /** Its cognitive complexity, an inline callback's counted in the function it stands in. */
+  complexity: number;
+  /** One of the story's calls, a `planned` one and a `section` aside, stands in it. */
+  tells?: true;
 }
 
 /** What one test crossed. A test that crosses no site has no story. */
@@ -103,10 +125,17 @@ export interface Story {
   durationMs: number | null;
   hits: StoryHit[];
   capped?: CappedSite[];
+  /** The functions the test's body entered between its first call and its last, in the order it entered them, and
+   *  those its calls stand in; one whose complexity is 0 is left out, and so is, in a journey, one that ran for the
+   *  app's start alone. A stack that gives none has no page say what
+   *  runs untold. */
+  entered?: EnteredFunction[];
   /** The test is declared to fail today, for a bug its piece fixes: it has a story whatever it crossed. */
   reproduction?: boolean;
   /** How the test failed, of a failure the run expected too: the message, and where. */
   failure?: StoryFailure;
+  /** The cases a reproduction named, in run order: those the bug shows in, and those that hold today. */
+  cases?: ObservedCase[];
 }
 
 export interface StoryFailure {
@@ -143,6 +172,9 @@ export interface PlannedSite {
   /** The keys of the watch each crossing should see a value of its own for: the bug shows where two crossings
    *  of a test saw the same. */
   distinct?: string[];
+  /** On a `changed` site alone: what the place does now, where the change replaces, removes or moves something
+   *  its clause does not say. */
+  today?: string;
 }
 
 /** The arrivals a step needs, by name, and how they lead to it, in one sentence: what no run records. */
@@ -151,7 +183,7 @@ export interface After {
   via: string;
 }
 
-/** A `narrate`, `event`, `arrival` or `planned` call, as the source holds it. */
+/** A `narrate`, `event`, `section`, `arrival` or `planned` call, as the source holds it. */
 export interface RawSite extends Location {
   /** Intended steps are source declarations only; promoted steps keep the same id. `removes` marks the
    *  declaration that takes a step off its narrative: it has no sentence. A change is a place of a plan
@@ -184,6 +216,9 @@ export interface Declaration {
   /** The titles of the narratives it declares it rides on: their steps, where it crosses them, are told on their
    *  pages and folded on its own. */
   ridesOn?: string[];
+  /** The journey whose cases tell it. They run the whole app: what it rides on is read off what they crossed
+   *  (`deriveNarratives`), and it declares no ride. */
+  journey?: { name: string; slug: string };
   /** The order its reference test declares; `plannedSteps`, on a written test, the whole order a plan leaves. */
   intended?: { steps: string[]; planned: boolean; test: string; plannedSteps?: string[] };
   summary: string;
@@ -307,7 +342,7 @@ export interface SourceIndexDocument {
 }
 
 export interface SourceFileIndex {
-  /** The `narrate`, `event`, `arrival` and `planned` calls, in source order. A `planned` one says its piece and
+  /** The `narrate`, `event`, `section`, `arrival` and `planned` calls, in source order. A `planned` one says its piece and
    *  its change, an `arrival` its name. */
   sites: Array<{
     narration?: RawSite['narration'];
@@ -319,7 +354,7 @@ export interface SourceFileIndex {
     fn: string;
     sentence: string | null;
     hasWatch?: boolean;
-    planned?: { feature: string; slug: string; place?: string; change: PlannedChange; signature: string | null; expect?: string; distinct?: string[] };
+    planned?: { feature: string; slug: string; place?: string; change: PlannedChange; signature: string | null; expect?: string; distinct?: string[]; today?: string };
   }>;
   /** Every named function, with the line its name is on and its last line. A site, a local or a use belongs to
    *  the functions whose lines hold it, the innermost first. */
@@ -347,6 +382,24 @@ export interface Stack {
    *  the stack does not read comes back as it is. It refuses, with the file and the line, a `built` call that
    *  cannot go without changing the code around it. A stack that gives none has them taken off by hand. */
   strip?(file: string, text: string, feature: string): Stripped;
+  /** Optional. The elements of a screen's source that carry an address a plan can name (`review.controls` of the
+   *  configuration); null for a file that is not the stack's to read, which is then read as HTML. */
+  controls?(file: string, text: string): ScreenControl[] | null;
+}
+
+/** An element of a screen, as its source writes it. */
+export interface ScreenControl {
+  /** What `ui:<id>` can name it by. */
+  ids: string[];
+  /** What `action:<name>` can name it by. */
+  action?: string;
+  /** The one label it always shows; null when it shows none, or one the source does not settle. */
+  label: string | null;
+  /** Every text the source writes in it, for a label that varies: the configuration's `name` picks one. */
+  texts: string[];
+  /** Where its opening tag starts, from 1. */
+  line: number;
+  column: number;
 }
 
 /** A file as the archive leaves it, and what was taken off, by the line it stood at. */
@@ -392,6 +445,28 @@ export interface JourneyCaseDeclaration extends Location {
   title: string;
 }
 
+/** A screen a journey test declares: one its cases reach, or one a feature will add. */
+export interface JourneyScreen {
+  id: string;
+  /** Where the first case that reaches it says so, or where the feature declares it. */
+  line: number;
+  /** How many cases' calls name it; 0 for a screen still planned. */
+  visits: number;
+  /** The feature that will add it, while no case reaches it. */
+  plannedBy?: string;
+}
+
+/** A journey as its test declares it, whether or not it has run. */
+export interface JourneyDeclaration extends Location {
+  name: string;
+  /** The name of its folder and of its page: a screen's address is `<slug>#<id>`. */
+  slug: string;
+  who?: string;
+  wants?: string;
+  /** In the order the file first names them. */
+  screens: JourneyScreen[];
+}
+
 /** What a declaration opens: a test, a group of tests or another declaration. */
 export interface Stand {
   line: number;
@@ -409,6 +484,9 @@ export interface TestFile {
   tests: TestTitle[];
   stands: Stand[];
   journeyCases: JourneyCaseDeclaration[];
+  /** The journeys the file declares, with their screens. Optional: without it `map journeys` lists none, and a plan
+   *  cannot link a screen. */
+  journeys?: JourneyDeclaration[];
 }
 
 /** Asked for a file's text, not for the checkout: the lot check reads a test file on both sides of a commit. */

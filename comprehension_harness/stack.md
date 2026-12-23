@@ -8,7 +8,7 @@ gives the tools four things. This page is the contract a stack is written to. As
 | What | Written or answered by |
 |---|---|
 | **Stories**: what each test crossed, in order, with the call stack | A hook of the test runner, one JSON file per test file |
-| **The source index**: every `narrate`, `event`, `arrival` and `planned` call with its function, where a named symbol is declared, each narrative's declaration, who calls what | A reader of the source: a compiler's API, or a script on the language's own parser |
+| **The source index**: every `narrate`, `event`, `section`, `arrival` and `planned` call with its function, where a named symbol is declared, each narrative's declaration, who calls what | A reader of the source: a compiler's API, or a script on the language's own parser |
 | **Test titles**: planned and written, with the piece and the rule each names | A reader of a test file's text |
 | **A journey run**: screens, captures, planned cases. Optional | A helper over the browser tests |
 
@@ -34,7 +34,7 @@ every stack.
 ## Rules the four share
 
 - A path is relative to the repository root, with `/`. Lines and columns start at 1.
-- **A site is a file and a line.** One `narrate`, `event`, `arrival`, `planned` or `built` call per line. A template makes the
+- **A site is a file and a line.** One `narrate`, `event`, `section`, `arrival`, `planned` or `built` call per line. A template makes the
   calls too, where the stack reads them: there a site is a tag, in no function.
 - **A function has one name**: the one the stack's own frames print (V8's in JavaScript,
   `__qualname__` in Python). A story's frame and an indexed function are matched by `file` and
@@ -68,16 +68,19 @@ crossed by the narrative. A collector that records the test body alone omits the
 | `hits` | The calls crossed, in order |
 | `reproduction` | Optional. The test is declared to fail today, for a bug its piece fixes: it has a story whatever it crossed |
 | `failure` | Optional. How the test failed, of a failure the run expected too: `{ message, file, line }`. The message is text for a page: none of the colours a run gives its terminal |
+| `cases` | Optional, for a reproduction that names the cases it reads: `[{ name, watch, expect }]` in run order, what each saw and what it should have, a key each. A case whose body threw is not there |
 | `capped` | Optional. `[{ file, line, phase?, kept, omitted }]`: a site keeps its first hits per phase, up to a cap the stack sets, and counts the rest. A `built` call keeps its first hit per phase and counts nothing: one crossing tells where the place lands. Without phases, the limits apply to the test |
+| `entered` | Optional, for a test of a declared narrative. `[{ file, fn, line, complexity, tells? }]`: the functions its body entered between its first call and its last, and those its calls stand in (`tells: true`; a `planned` call and a `section` do not count). `fn` is unique in its file. `complexity` is the cognitive complexity of the function, an inline callback's points counted in the function it stands in; one of 0 is left out, and so is what a watch alone enters. A case of a journey also leaves out what the page ran before its seed was done, unless it runs again once the user has acted or time has passed: that is the app starting, the same in every journey. A narrative's page lists under "Runs untold" what its reference case entered and no step stands in; a stack that gives none has no such list |
 
 A hit:
 
 | Field | Holds |
 |---|---|
-| `kind` | `step`, `event`, `arrival` or `planned`. An `arrival` hit holds no name: its site does |
+| `kind` | `step`, `event`, `section`, `arrival` or `planned`. An `arrival` hit holds no name: its site does |
 | `phase` | Optional. `setup`, `call` (the test body), or `teardown`; omitted when the collector records the test body alone |
 | `planned` | For a `planned` hit: `{ feature, slug, change }`, with `place` where the call's tag names one. A `built` call is a `planned` hit whose change is `built` |
 | `expect` | Optional, for a `planned` hit whose site says what it should see: that, at this crossing, a key of the watch each. `{ "error": "…" }` when computing it threw |
+| `case` | Optional. The name of the case of its story the hit was made in |
 | `sentence` | As passed to the call |
 | `watch` | The watch's value as plain JSON, or `null`. `{ "error": "…" }` when computing it threw, which never fails the test |
 | `site` | The frame of the call: `{ file, line, column, fn }`, `fn` `null` for a function with no name. `mapped: false` on a frame a stack that maps the running code back to the source could not map: its line and column are then where the running code was, no line of the file |
@@ -108,6 +111,22 @@ The calls are inert in production: none does anything unless a collector is inst
 which only a test run does. The watch is passed as a function the collector calls, so nothing
 is computed for it outside a test. A call crossed while a watch or an expectation is computed is no
 hit: the collector made it, and the app does not.
+
+### Sections
+
+Optional. A **section** (`section(headline)`) opens a chapter of a chain: the steps that follow stand
+under its headline, until the next section or the next cause. It is no step and answers no cause; it
+takes no ordinal, so adding one changes no step's identity. A page leaves out a headline no step of
+its narrative follows. The check fails on one over eight words, or with a bold or a symbol in it.
+
+### A narrative a journey tells
+
+Optional, for a stack with a journey helper. The helper writes the story of each case the journey
+declares under a narrative, in the same form and the same folder as the test collector's, and the
+source index names the journey (`"journey": { "name", "slug" }`) in place of `ridesOn`: the tools
+read what it rides on off the run, which is every narrative no journey tells whose steps its cases
+cross. No gate starts a browser, so `--check` says when a checkout has no run of it and then does not
+judge it. The runs of the unit tests leave its story alone.
 
 ### Arrivals
 
@@ -228,8 +247,8 @@ derived by the tools from the first row.
 
 | Asked | Answered with | How sure |
 |---|---|---|
-| The sites of a file | Each call: `kind`, `line`, `column`, `fn`, its sentence when it is a literal, and `hasWatch: true` when it declares a watch (omitted otherwise); for a `planned` call its tag, the place it names in it, whether it changes, removes or adds, and a shell's signature; a `built` call is a `planned` site whose change is `built`, with its tag, its place and an empty sentence; an `arrival` call its name; a step the arrivals it needs, and how they lead to it | Exact |
-| A narrative's declaration | In its test file: the line, the first paragraph of the comment above it, the title of its first test. Also: which test files declare one | Exact |
+| The sites of a file | Each call: `kind`, `line`, `column`, `fn`, its sentence when it is a literal, and `hasWatch: true` when it declares a watch (omitted otherwise); for a `planned` call its tag, the place it names in it, whether it changes, removes or adds, and a shell's signature; a `built` call is a `planned` site whose change is `built`, with its tag, its place and an empty sentence; a `section` call its headline; an `arrival` call its name; a step the arrivals it needs, and how they lead to it | Exact |
+| A narrative's declaration | In its test file: the line, the first paragraph of the comment above it, the title of its first test, the journey it stands in if it does. Also: which test files declare one | Exact |
 | Where a name of a sentence is declared, seen from a site | In order: an import of the file, a local of the functions around the call (nearest first), a top-level declaration of the file, one unique across the source. Otherwise the reason, for `--check` | Identities with a type checker, names without |
 | The same with no site | For a name `plan.md`, a test title or a page of rules gives: in the files named beside it, else unique across the source, else nearest to the piece's places | Same |
 | Where a function uses a symbol | The first line of a function (by `file` and `fn`) referring to the symbol declared at a place: "Open call" | Same |
@@ -245,7 +264,8 @@ sentence renderer's links and resolving names through the test's imports and loc
 The stack's reader refuses, with the file and the line: a `planned` call whose tag or sentence is
 not a literal, a tag that is not `<feature>#<slug>` or `<feature>#<slug>:<place>`, a place named
 on a removing or an evidence call, a `built` call that is not one literal naming its place, an
-arrival whose name is not one kebab-case literal or whose sentence is no literal, a step that says
+arrival whose name is not one kebab-case literal or whose sentence is no literal, a section whose
+headline is no literal, a step that says
 `after` or `via` alone or not as literals, a shell that throws anything but `planned: <feature>#<slug>`.
 
 The JSON form, for a stack that does not run in Node. The command prints it; it is asked for at
@@ -287,9 +307,10 @@ source by the test.
   story's, a crossing at a time. Either may add `"distinct"`: the keys of its watch each crossing
   should see a value of its own for, a list of names. It is the source's alone: a bug shows there
   where two crossings of a test saw the same values for them, which the tools tell from the
-  watches, and no story holds it.
+  watches, and no story holds it. A changed site alone may add `"today"`, a string: what the place
+  does now, where its clause does not say what goes. It is the source's alone too.
   A pending place's identity is its feature, piece and place id. Moving it to another file or
-  enclosing function leaves it pending. When its change kind, sentence, expectations and distinct
+  enclosing function leaves it pending. No approval holds or compares `today`. When its change kind, sentence, expectations and distinct
   keys are unchanged, the tools show a relocation without asking for a plan-change explanation.
   The next approval records its current location; the existing approval is never rewritten.
 - An `arrival` site adds `"arrival"`, its name, and its sentence is a literal. A `step` site may
@@ -304,7 +325,7 @@ source by the test.
   inner function, a method, a field).
 - `imports` and `uses` give the declaration a name refers to, as far as the stack can tell; a
   reference it cannot place is left out, and so is what stands inside a `narrate`, `event`,
-  `arrival` or `planned` call. Callers and callees are read from `uses`.
+  `section`, `arrival` or `planned` call. Callers and callees are read from `uses`.
 - The project's configuration names the two commands in place of a module
   (`"stack": { "module": "<its path>" }`), and optionally a third, `strip` ("The strip of an
   archive" below): `"stack": { "sourceIndex": ["python3", "…"], "titles": ["python3", "…"] }`.
@@ -319,6 +340,7 @@ a commit. The answer:
 | `tests` | Every test in file order: `{ title, line, column, planned }`. `planned` is a test declared with no body: `it.todo` in vitest, a function under a marker that carries the title in pytest. `reproduction: true` is added for a written test declared to fail today, for a bug to fix. `body` is optional: a short hash of a written test's own lines, its declaration left out, so that it is the same once a reproduction is declared a test like another. An approval holds it for each reproduction, and the check lists one edited since. `helpers` is optional too: what such a test rests on in its own file, `[{ name, hash }]`, a fixture it asks for, a function it calls or a constant it reads, each with a short hash of its lines. The approval holds them beside `body`, and the check lists a helper edited under a test whose own lines did not move |
 | `stands` | For each declaration that opens a test, a group of tests or another declaration: `{ line, label, test }`. `line` is its opening line; optional `definitionLine` ends its decorator header. A `@planned` comment binds across blank/comment lines and from within that header, stopping at intervening statements. `label` is what the pages print; `test` is the title when the declaration opens one test |
 | `journeyCases` | The cases a feature will add to a journey, declared in a journey test: `{ feature, journey, screen, title, line, column }` |
+| `journeys` | Optional. The journeys the file declares, whether or not they have run: `{ name, slug, who, wants, screens, file, line, column }`, `slug` being the name of its folder and page. A screen is `{ id, line, visits }`, `line` where a case first reaches it and `visits` how many calls name it, with `plannedBy`, the feature, for one no case reaches yet. `map journeys` lists them, and `[[screen:<journey>#<screen>]]` in a plan is checked against them |
 
 A test of a plan carries its piece in its title, planned or written:
 `<feature>#<slug>: <title> [<rule-slug>]`, the rule optional. The tools take the title apart
@@ -333,7 +355,8 @@ test record. The lot check matches it to a planned case of the same feature, jou
 that left the same file.
 
 The JSON form: the command reads `[{ file, text }]` on its input and prints
-`[{ file, tests, stands, journeyCases }]` in the same order, one process for the whole batch
+`[{ file, tests, stands, journeyCases }]`, with `journeys` where it reads them, in the same order,
+one process for the whole batch
 ([`json-titles.ts`](json-titles.ts): a render says at once which files it will ask for).
 
 Which files are test files, and which tier a test file is (narrative, server, unit), is
@@ -410,6 +433,14 @@ A stack that does not run in Node gives its strip as a command, `"strip": [comma
 `{ "text", "taken": [{ "line", "kind", "was" }] }`, `kind` being `built`, `title` or `screen`:
 one process a file. It refuses by failing, the file and the line on its error output, which
 the tools say as it is.
+
+## Beside the four: the controls of a screen
+
+Optional. `controls(file, text)` of a Node stack gives the elements of a screen's source that a plan
+can name (`review.controls` of the configuration), each with its ids, its action, its label, the
+texts the source writes in it, and where its opening tag starts. The type is `ScreenControl` of
+`stack.ts`. The label is null when the source does not settle one. It answers null for a file it
+does not read, which the tools then read as HTML, as they do every file of a stack that gives none.
 
 ## Beside the four: the tests the local app runs
 

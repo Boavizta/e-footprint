@@ -19,12 +19,12 @@ type Site = keyof typeof SITES;
 
 /** Narratives of the shop, each with what it rides on and the sites its cases cross, the reference case first. A
  *  narrative given no case has no run yet. `refund` is what the place of that name says of its change. */
-function shop(declared: Array<{ title: string; ridesOn?: string[]; cases?: Site[][] }>, refund: PlannedChange = 'added') {
+function shop(declared: Array<{ title: string; ridesOn?: string[]; journey?: { name: string; slug: string }; cases?: Site[][] }>, refund: PlannedChange = 'added') {
   const doc = JSON.parse(readFileSync(join(SHOP, 'source-index.json'), 'utf8')) as SourceIndexDocument;
   doc.files['shop/checkout.py'].sites.find((s) => s.fn === 'refund')!.planned!.change = refund;
   const file = (title: string) => `tests/test_${declared.findIndex((d) => d.title === title)}.py`;
-  doc.narratives = declared.map(({ title, ridesOn, cases }) => ({ file: file(title), title, line: 1, summary: '', firstTest: 'case 1',
-    ...(ridesOn ? { ridesOn } : {}), ...(cases ? {} : { intended: { steps: ['shop:planned'], planned: true, test: 'case 1' } }) }));
+  doc.narratives = declared.map(({ title, ridesOn, journey, cases }) => ({ file: file(title), title, line: 1, summary: '', firstTest: 'case 1',
+    ...(ridesOn ? { ridesOn } : {}), ...(journey ? { journey } : {}), ...(cases ? {} : { intended: { steps: ['shop:planned'], planned: true, test: 'case 1' } }) }));
   const source = new JsonSource(checkSourceIndex(doc, 'the example'), (f) => !f.startsWith('tests/'));
   const index = new SourceIndex(source);
   const hit = (name: Site, atMs: number): StoryHit => {
@@ -86,6 +86,26 @@ describe('a ride a narrative declares', () => {
   it('is shown before any run, on the page of a narrative that has none', () => {
     const { page } = shop([{ title: PAYS, ridesOn: [BASKET] }, basket]);
     expect(page(PAYS)).toContain('<li><a href="a-basket-is-assembled.html">A basket is assembled</a> <small>declared; no run yet</small></li>');
+  });
+});
+
+describe('a ride read off the run of a journey', () => {
+  const shopping = { name: 'Buy a basket', slug: 'buy-a-basket' };
+  const journey = { ...pays, journey: shopping };
+
+  it('is every narrative another test tells whose steps its cases cross, folded and listed as a declared one', () => {
+    const { steps, of, page } = shop([journey, { ...basket, ridesOn: [TAX] }, { title: TAX, cases: [['tax']] }, { title: CHARGE, cases: [['refund']] }]);
+    expect(of(PAYS).rides.map((n) => n.title).sort()).toEqual([BASKET, TAX]);
+    expect(steps(PAYS)).toEqual(['charge']);
+    expect(page(PAYS)).toContain('data-rides-on="a-basket-is-assembled"');
+    expect(page(BASKET)).toContain('Ridden by');
+  });
+
+  it('is never of another journey: what both cross is told by both', () => {
+    const { steps, of, narratives } = shop([journey, { ...basket, journey: shopping }]);
+    expect(of(PAYS).rides).toEqual([]);
+    expect(steps(PAYS)).toEqual(['Basket.total', 'with_tax', 'charge']);
+    expect(rideIssues(narratives)).toEqual([]);
   });
 });
 
@@ -169,6 +189,11 @@ describe('what the check refuses of a ride', () => {
       `${BASKET}: it rides on "${PAYS}", which rides on it — a ride goes one way`,
       `${PAYS}: it rides on "${BASKET}", which rides on it — a ride goes one way`,
     ]);
+  });
+
+  it('a ride on a narrative a journey tells', () => {
+    expect(issues({ ...pays, ridesOn: [BASKET] }, { ...basket, journey: { name: 'Fill a basket', slug: 'fill-a-basket' } })).toEqual([
+      `${PAYS}: it rides on "${BASKET}", which a journey tells — a narrative a journey rides on cannot stand on one`]);
   });
 
   it('a ride no case exercises, unless one of the two has no run yet', () => {

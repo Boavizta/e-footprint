@@ -1,7 +1,7 @@
 /**
  * json-titles.ts — `TitleReader` (`stack.ts`) for a stack that does not run in Node: its command reads
- * `[{ file, text }]` on its input and prints `[{ file, tests, stands, journeyCases }]` in the same order, one
- * process for the whole batch.
+ * `[{ file, text }]` on its input and prints `[{ file, tests, stands, journeyCases }]`, with `journeys` when it
+ * reads them, in the same order, one process for the whole batch.
  *
  * A render says at once which files it will ask for (`prime`), so it costs one process; a file asked for alone
  * (the lot check reads a test file on both sides of a commit) costs one more. An answer is kept by the file's
@@ -28,7 +28,7 @@ export function commandTitles(command: readonly string[], cwd: string): TitleRea
       if (a === null || typeof a !== 'object' || a.file !== files[i].file || !isList(a.tests) || !isList(a.stands) || !isList(a.journeyCases)) {
         throw new Error(`comprehension-titles: \`${named}\` — answer ${i + 1} is not { file: "${files[i].file}", tests, stands, journeyCases }`);
       }
-      known.set(key(files[i].file, files[i].text), { tests: a.tests, stands: a.stands, journeyCases: a.journeyCases });
+      known.set(key(files[i].file, files[i].text), { tests: a.tests, stands: a.stands, journeyCases: a.journeyCases, ...(isList(a.journeys) ? { journeys: a.journeys } : {}) });
     });
   }
 

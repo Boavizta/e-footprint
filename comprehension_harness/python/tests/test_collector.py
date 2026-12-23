@@ -297,6 +297,56 @@ def test_a_reproduction_has_a_story_that_says_how_it_fails_whatever_it_crossed(p
     assert (refunds["hits"], refunds["state"], refunds["failure"]["line"]) == ([], "xfailed", 19)
 
 
+def test_a_reproduction_says_the_cases_it_saw_and_each_hit_the_case_it_was_made_in(project):
+    around = {file: text for file, text in PROJECT.items() if not file.startswith("checks/")}
+    root = project({**around, "checks/test_checkout.py": '''
+        from shop.narrate import planned
+        from comprehension_harness.python.declare import observed_cases, reproduces, titled
+
+
+        def due(total, card):
+            planned.evidence("gift-cards#deduct-the-card", "The card is **not deducted**.")
+            return total
+
+
+        @reproduces("gift-cards#deduct-the-card: the amount due loses the card's balance")
+        def test_deducts():
+            cases = observed_cases()
+            for name, card, should in (("a card of 4", 4, 6), ("an empty card", 0, 10)):
+                with cases.see(name, {"due": should}) as seen:
+                    seen["due"] = due(10, card)
+            due(1, 0)
+            cases.hold()
+
+
+        @titled("gift-cards#deduct-the-card: names no case")
+        def test_names_none():
+            due(1, 0)
+
+
+        @reproduces("gift-cards#deduct-the-card: a case is named once")
+        def test_names_one_twice():
+            cases = observed_cases()
+            for _ in range(2):
+                with cases.see("a card", {"due": 1}):
+                    pass
+    '''})
+
+    done = run_tests(root)
+
+    assert done.returncode == 0 and "2 xfailed" in done.stdout, done.stdout + done.stderr
+    deducts, names_none, names_one_twice = stories_of(root)
+    assert deducts["cases"] == [{"name": "a card of 4", "watch": {"due": 10}, "expect": {"due": 6}},
+                                {"name": "an empty card", "watch": {"due": 10}, "expect": {"due": 10}}]
+    assert [hit.get("case") for hit in deducts["hits"]] == ["a card of 4", "an empty card", None]
+    # The failure is the test's, at the line that holds its cases, and names those that went wrong alone.
+    assert deducts["failure"] == {"message": "AssertionError: 1 of 2 cases went wrong\na card of 4: due 10, should be 6",
+                                  "file": TEST_FILE, "line": 17}
+    # A test starts from no case: the one before it left two.
+    assert "cases" not in names_none and "case" not in names_none["hits"][0]
+    assert 'two cases are named "a card"' in names_one_twice["failure"]["message"]
+
+
 def test_a_failure_is_recorded_without_the_colours_of_the_run(project):
     """pytest colours the two sides of a comparison for a terminal: a story is read on a page."""
     around = {file: text for file, text in PROJECT.items() if not file.startswith("checks/")}

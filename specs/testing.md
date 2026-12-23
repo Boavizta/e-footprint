@@ -34,7 +34,8 @@ outside a test run of this repository. The test declares the narrative with
 `comprehension_harness/python/declare.py`.
 
 Select narratives and variants for their value as guides through the code, following
-[`workflow.md` § "Narratives and test ownership"](workflow.md#narratives-and-test-ownership).
+[`workflow.md` § "Narratives"](../comprehension_harness/workflow.md#narratives); which test holds
+what is its § ["Test ownership"](../comprehension_harness/workflow.md#test-ownership).
 An ordinary unit or integration test can own a complete behaviour. Keep it outside
 `tests/narratives/` when it does not belong to a narrative's question. Crossing the same branch
 does not make two tests redundant: compare their assertions before deleting either. When removing

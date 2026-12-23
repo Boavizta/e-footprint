@@ -43,7 +43,7 @@ with the discipline of `task-implement`, instead of opening a working set.
 3. **A batch that crosses repositories has one working set**, in the repository that drives it
    (`repository.md` § "Diagnosis"): every diagnostic is there and names the repository that owns
    each change. Load the other one's constitution and the relevant architecture pages. The plan
-   is then local to each repository (`specs/workflow-formats.md` § "A feature that changes two
+   is then local to each repository (`comprehension_harness/workflow-formats.md` § "A feature that changes two
    repositories"): a fix in the other one is planned there, by a session run there.
 
 ## Diagnose each report
@@ -101,7 +101,7 @@ them apart, on which build: the plan makes it a gate, and nothing past it is bui
 
 A confirmed bug has, for each piece of its fix, a test that asserts what should be and fails
 today for the diagnosed reason. It is the evidence run, the fix's acceptance and the piece's whole
-test: the fix makes it pass and edits none of its lines (`specs/workflow-formats.md` § "A bug").
+test: the fix makes it pass and edits none of its lines (`comprehension_harness/workflow-formats.md` § "A bug").
 It is shown to discriminate before the fix exists, which a test written after it never is.
 
 - **Declared with the stack's reproduction form**, under the title
@@ -121,6 +121,8 @@ It is shown to discriminate before the fix exists, which a test written after it
   500". Keep each observation short: a long one is cut in its middle.
 - **It is one test, not one a case.** A bug that shows on several inputs is one test that reads
   them all: the page draws one run and one failure, and a parametrized reproduction is refused.
+  Name each case with what it should see (`repository.md` § "The stack"), those that hold today
+  included: the page says which of them go wrong.
 - **At the supported boundary nearest the cause** (a view, a use case, a hook, an endpoint, a
   browser), never inside a helper the fix may introduce, sized to what the diagnostic names: every
   affected class, example, panel or row. Where the symptom was seen is no reason: a page or a

@@ -13,7 +13,7 @@ Read `.agents/repository.md` (the stack's spellings, the commands, § "Gates"), 
 handed: each piece with its statement, the code at each of its places, who will call each new
 function, the decisions across pieces, the notes earlier lots left, the tests to write, change
 and delete, and the journey cases of the lot's screens. How a piece becomes code:
-[`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "Implementing a piece" and
+[`comprehension_harness/workflow-formats.md`](../../../comprehension_harness/workflow-formats.md) § "Implementing a piece" and
 § "A `narrate` sentence". Read the project's rules for its quality gates and the architecture
 pages that own what the lot touches.
 
@@ -33,7 +33,7 @@ it, and that is most of what a lot costs:
 - Which tests cross a place: `map reach <feature>/<lot>`. A wording gone stale across the
   repository: search for the files that hold it first, then the lines in those that matter.
 - The tools' source is not where the method is learnt. What a title, a tag, a journey case or a
-  commit's line becomes is said here, in `specs/workflow-formats.md` and in `repository.md`
+  commit's line becomes is said here, in `comprehension_harness/workflow-formats.md` and in `repository.md`
   § "The stack". A question the three leave open is the first of your doubts, so that it gets
   written down.
 
@@ -81,7 +81,10 @@ to do differently goes in your report.
    nobody planned.
 4. **A `narrate` sentence the code makes false is corrected here.** New and removed steps wait
    for the lot's last commit.
-5. **Docs the change makes stale are updated in the same commit.**
+5. **A document the change makes stale is handled as `workflow.md` § "Documentation ownership"
+   says**: a decision or a rule is rewritten in this commit, and prose a narrative or the code
+   already tells becomes a link. A flow told by hand that no piece ports is not extended: leave it,
+   and list it in your report as a port to propose.
 6. **Commit the piece**: its files staged by name, the repository's message convention, and a
    last line `Piece: <feature>#<slug>`. A line the runtime asks for at the end of a message (an
    attribution) stands above it: the piece's line closes the message.
@@ -103,7 +106,7 @@ to do differently goes in your report.
 ## A piece that fixes a bug
 
 Its brief shows it: a reproduction reads "FAILS TODAY", and evidence "goes with the fix"
-(`specs/workflow-formats.md` § "A bug"). It is built as any piece, and:
+(`comprehension_harness/workflow-formats.md` § "A bug"). It is built as any piece, and:
 
 1. **See each reproduction fail first**, the way the brief says it fails. A run expects the
    failure and does not print it: `repository.md` § "The stack" says how one is run to show it.

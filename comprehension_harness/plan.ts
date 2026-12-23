@@ -44,7 +44,7 @@
  */
 import { sluggedItems, type Intent, type MdBlock, type MdSection } from './intent-md';
 import type { Layout, Tier } from './layout';
-import { KEBAB, RULE_SUFFIX, type NarrativeTag, type PlannedChange, type Stand, type StoryFailure, type Stripped, type TestFile, type TestTitle, type TitleReader } from './stack';
+import { KEBAB, RULE_SUFFIX, type NarrativeTag, type PlannedChange, type Stand, type ObservedCase, type StoryFailure, type Stripped, type TestFile, type TestTitle, type TitleReader } from './stack';
 
 /** The piece of a plan a site belongs to: `<feature>#<slug>`, both kebab-case. */
 export interface PlannedTag {
@@ -82,6 +82,9 @@ export interface PlanSite extends PlannedTag, At {
   expect: string | null;
   /** The keys of the watch each crossing should see a value of its own for; empty when the site names none. */
   distinct: string[];
+  /** What a changed place does now, where the change replaces, removes or moves something its clause does not
+   *  say (`BUDGET.today`). Context for the reader and no promise: no line of the approval holds it. */
+  today?: string;
   /** What each reproduction that crosses the call saw there: the watch of each crossing, in run order, beside
    *  what that crossing should have seen, and `at`, the position of the first among the story's hits. */
   seenBy: Array<{ file: string; test: string; at: number; crossings: Crossing[] }>;
@@ -103,6 +106,8 @@ export interface Crossing {
   watch: unknown;
   /** A key of the watch each; null when the site states nothing, or nothing a run could compute. */
   expect: unknown;
+  /** The case of the reproduction it was crossed in, by its name (`ObservedCase`); omitted outside one. */
+  case?: string;
 }
 
 /** A `@planned` comment: a site with no runtime line. */
@@ -140,9 +145,9 @@ export interface PlanTodo extends PlannedTag, At {
   /** Written, and declared to fail today for the bug its piece fixes (`TestTitle.reproduction`). The piece is
    *  not built while one stands: the fix turns it into a test like another, under the same title. */
   reproduction: boolean;
-  /** What a reproduction's last run said: its state, and how it failed. Null for any other test, and for a
+  /** What a reproduction's last run said: its state, how it failed, and the cases it named. Null for any other test, and for a
    *  reproduction no run has told yet. */
-  run: { state: string | undefined; failure: StoryFailure | null } | null;
+  run: { state: string | undefined; failure: StoryFailure | null; cases?: ObservedCase[] } | null;
   /** The test as written, hashed by the stack (`TestTitle.body`); null for a test to write, and where the stack
    *  gives none. What the approval holds of a reproduction: the fix makes it pass, and does not edit it. */
   body: string | null;
@@ -164,7 +169,7 @@ const record = (x: unknown): Record<string, unknown> | null => (x !== null && ty
 
 /** The keys of a crossing whose watched value is not the one it should have; every expected key for a watch
  *  that is no object, none where nothing is expected. */
-export function unexpected({ watch, expect }: Crossing): string[] {
+export function unexpected({ watch, expect }: Pick<Crossing, 'watch' | 'expect'>): string[] {
   const should = record(expect);
   const seen = record(watch) ?? {};
   return should === null ? [] : Object.keys(should).filter((key) => !(key in seen) || !same(seen[key], should[key]));
@@ -197,12 +202,27 @@ export interface FrozenChain {
   file: string;
   title: string;
   failure: StoryFailure | null;
+  /** The cases the test named; omitted when it named none. */
+  cases?: ObservedCase[];
   crossed: Array<Pick<PlanSite, 'change' | 'file' | 'fn' | 'sentence' | 'expect' | 'distinct'> & { crossings: Crossing[] }>;
 }
 
 /** The places of a piece one of its reproductions crossed, in run order, with what it saw at each. */
 export function placesCrossed(piece: Pick<PlanPiece, 'sites'>, t: PlanTodo): Array<{ site: PlanSite; seen: PlanSite['seenBy'][number] }> {
   return piece.sites.flatMap((site) => site.seenBy.filter((s) => isStoryOf(t, s)).map((seen) => ({ site, seen }))).sort((a, b) => a.seen.at - b.seen.at);
+}
+
+/**
+ * Of the places a reproduction crossed, those that show the bug: the evidence, and a place the fix changes where
+ * what was seen is what tells the bug, because it says what it should see or because the reproduction crossed no
+ * evidence. The others are the fix's alone: the test runs through them and shows nothing wrong there.
+ */
+export function placesOfTheBug<T>(crossed: T[], of: (x: T) => Pick<PlanSite, 'change' | 'expect' | 'distinct'> & { crossings: Crossing[] }): T[] {
+  const told = crossed.some((x) => of(x).change === 'evidence');
+  return crossed.filter((x) => {
+    const { change, expect, distinct, crossings } = of(x);
+    return change === 'evidence' || expect !== null || distinct.length > 0 || (!told && crossings.some((c) => (c.watch ?? null) !== null));
+  });
 }
 
 /** Whether a frozen chain is that of a test. */
@@ -216,7 +236,7 @@ export const isChainOf = (chain: Pick<FrozenChain, 'file' | 'title'>, t: Pick<Pl
 export function chainsToFreeze(piece: Pick<PlanPiece, 'sites' | 'todos' | 'frozen'>): FrozenChain[] {
   const failing = piece.todos.filter((t) => t.reproduction);
   const told = failing.filter((t) => t.run !== null).map((t): FrozenChain => ({
-    file: t.file, title: t.title, failure: t.run!.failure,
+    file: t.file, title: t.title, failure: t.run!.failure, ...(t.run!.cases ? { cases: t.run!.cases } : {}),
     crossed: placesCrossed(piece, t).map(({ site, seen }) => ({ change: site.change, file: site.file, fn: site.fn, sentence: site.sentence, expect: site.expect, distinct: site.distinct, crossings: seen.crossings })),
   }));
   return [...told, ...piece.frozen.filter((chain) => !failing.some((t) => isChainOf(chain, t)))];
@@ -507,7 +527,7 @@ export interface PlanNote {
 const ANSWERED = 150;
 
 /** Words at most. A piece over its budget fails `--check`: the page is read, so it stays short. */
-export const BUDGET = { clause: 25, title: 20, what: 30, why: 60, ask: ANSWERED, bug: 60, changed: ANSWERED, routine: 80, lot: 40, note: 40, pointer: 40 } as const;
+export const BUDGET = { clause: 25, today: 25, title: 20, what: 30, why: 100, waiver: 60, ask: ANSWERED, bug: 60, changed: ANSWERED, routine: 80, lot: 40, note: 40, pointer: 40 } as const;
 
 export const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
@@ -607,11 +627,14 @@ export interface PlanPiece {
    *  line any more, and that a `Changed:` of the piece's section names with an `unbuilt` claim (`takeBack`).
    *  The code does not do what such a clause says — a review undid it, or it was never written beside places
    *  that were. Nothing in the source marks that, so the plan does: the line leaves `built`, is a `−` of the
-   *  delta under the edit that names it, and the next approval no longer holds it. */
+   *  delta the edit that names it answers for, and the next approval no longer holds it. */
   takenBack: { sites: string[]; comments: string[] };
   /** The tests the approval holds as reproductions of the piece, by file and title (`reproductionKeyOf`): each
    *  goes on being compared with the body approved once it passes and is declared a test like another. */
   reproduced: string[];
+  /** The piece as the approval holds it, whole: what its card shows beside what differs. Absent for a piece the
+   *  approval does not hold. */
+  asApproved?: SnapshotUnit;
   /** The chains the approval froze for the piece (`FrozenChain`): what its reproductions told before the fix. */
   frozen: FrozenChain[];
   /** Where the approval froze the piece's places (`FrozenLanding`): the steps they landed in when planned. */
@@ -762,6 +785,8 @@ export interface PlanRule {
 
 export interface Plan {
   referenceIssues?: string[];
+  /** The sources those answers were read from, beside the files the configuration names. */
+  referenceFiles?: string[];
   feature: string;
   /** `specs/features/<feature>/` exists. */
   folderExists: boolean;
@@ -1789,7 +1814,7 @@ const linesOver = (now: string[], was: string[]) => {
  * and the stories are listed and ask nothing: a waiver and a lot carry their reason, and a story is listed only
  * where it is not told as approved, or is planned otherwise (`storyDeltas`). A `To confirm:` a later stage adds is listed too, and is its own notice. While no
  * delivery is approved, the delivery and the unit tier (`isUnitTestLine`) are the tasks stage's output: they are
- * read on the delivery page, lot by lot, and are no line of the delta. A line one piece lost and another gained,
+ * read on the page lot by lot, and are no line of the delta. A line one piece lost and another gained,
  * word for word, is a move: it leaves both deltas and is returned apart, of second order. `rewritten` names the
  * planned rewrites, each by its test's key. `explained` says whether the unit's section holds a `Changed:`.
  */
@@ -2169,6 +2194,11 @@ const claims = (claim: PlanChange['claims'][number], l: DeltaLine, piece: PlanPi
  *  holds only for being the unit's one paragraph. */
 export const namesLine = (change: PlanChange, l: DeltaLine, piece: PlanPiece | undefined) => change.claims.some((claim) => claims(claim, l, piece));
 
+/** Whether an approved line was built before the piece lost it: an `unbuilt` claim takes it back, and a commit of the
+ *  piece changed its file. A place no commit of the piece came to was only planned. */
+export const wasBuilt = (piece: Pick<PlanPiece, 'takenBack' | 'commits'>, line: string) => [...piece.takenBack.sites, ...piece.takenBack.comments].includes(line)
+  && piece.commits.some((c) => c.files.some((f) => f.file === line.split(' ')[1]));
+
 /**
  * Takes back the built places a piece's `Changed:` paragraphs name: each line of `built` that holds the fragment
  * of an `unbuilt` claim leaves it for `takenBack`. Run before the plan is read as a snapshot, so that the line
@@ -2456,6 +2486,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
           built: { sites: [], comments: [] },
           takenBack: { sites: [], comments: [] },
           reproduced: [],
+          asApproved: docs.approved?.baseline.units.find((u) => u.kind === 'piece' && u.name === `#${slug}`),
           frozen: (docs.approved?.baseline.chains?.[slug] ?? []).map(chainAsText),
           landed: docs.approved?.baseline.landings?.[slug] ?? [],
           lands: [],
@@ -2757,7 +2788,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
     if (r.owners.length > 1) failures.push(`planned: rule ${plan.feature} [${r.slug}] has ${r.owners.length} owners, and a rule has one — ${r.owners.map(at).join(', ')}`);
     if (r.waiver && r.owners.length) failures.push(`planned: rule ${plan.feature} [${r.slug}] has a test (${r.owners.map(at).join(', ')}) and a waiver (${plan.doc!.file}:${r.waiver.line}), and a rule has one or the other`);
     if (r.waiver) {
-      over(words(r.waiver.reason), BUDGET.why, `${plan.doc!.file}:${r.waiver.line} [${r.slug}]`, 'says why no test holds it', 'one reason: what makes the rule true without a test');
+      over(words(r.waiver.reason), BUDGET.waiver, `${plan.doc!.file}:${r.waiver.line} [${r.slug}]`, 'says why no test holds it', 'one reason: what makes the rule true without a test');
       if (archive && r.waiver.toConfirm) failures.push(`archive ${plan.feature}: the waiver of [${r.slug}] still opens "To confirm:" (${plan.doc!.file}:${r.waiver.line})`);
     }
     if (r.owners.length === 0 && !r.waiver) (archive ? failures : info).push(archive ? `archive ${plan.feature}: rule [${r.slug}] is owned by no test (${plan.rulesFile}:${r.line})` : `rule [${r.slug}] has no owner yet (${plan.rulesFile}:${r.line})`);
@@ -2776,6 +2807,7 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
   const elsewhere = `the reason goes to plan.md's "## #slug" section, the cases to the test titles`;
   for (const s of plan.pieces) {
     for (const x of s.sites) over(words(x.sentence), BUDGET.clause, at(x), 'states its change', elsewhere);
+    for (const x of s.sites) over(words(x.today ?? ''), BUDGET.today, at(x), 'says what it does today', 'only what the change replaces, removes or moves: the code itself is a link away');
     // A comment's text runs over the comment lines under it (`plannedComments`): the count may hold a comment that
     // was there before, which the message has to say, since the wording is then not what is over.
     for (const x of s.statics) over(words(x.text), BUDGET.clause, at(x), 'states its change', `${elsewhere}; the count runs over the comment lines directly under the tag, so a blank line parts it from a comment that was there before`);
@@ -2913,6 +2945,12 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
       if (inLots.length > 1) failures.push(`planned: ${what} ${name} is in ${inLots.length} lots, and it is delivered once — ${inLots.map((l) => `"${l.slug}"`).join(', ')}`);
     };
     for (const s of plan.pieces) held(`#${s.slug}`, 'piece', lots.filter((l) => l.pieces.includes(s.slug)));
+    // The fix of a bug is read whole, so it is one lot. What is built already does not count: a fix planned again
+    // after a reading is a lot of its own, and so is what a plan says waits on one, hence a notice and no failure.
+    for (const section of plan.doc!.sections.filter((s) => s.bug)) {
+      const open = lots.filter((l) => plan.pieces.some((x) => x.bug === section && l.pieces.includes(x.slug) && x.sites.length + x.statics.length + x.todos.filter(isOpenTest).length > 0));
+      if (open.length > 1) info.push(`the fix of the bug "${section.title}" is still to build in ${open.length} lots, ${open.map((l) => `"${l.slug}"`).join(' and ')} (${plan.doc!.file}:${section.line}) — a bug is fixed in one lot, but for what waits on a reading`);
+    }
     // Lots built at the same time are built in a checkout each, and brought together afterwards: a file two of
     // them change is a conflict then, or a change one of them never saw.
     const filesOf = (l: PlanLot) => new Set([

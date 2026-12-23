@@ -44,7 +44,7 @@ precondition 1 does not apply to it.
    unless it passes the test below: git history keeps it, and most decisions need no log. The
    candidates are few and they are listed: the sections of `plan.md` that are no piece (its
    decisions across pieces), its `Note:` paragraphs, its waivers, what the spec leaves out, what
-   the gates file still says, and any other file of the folder that holds a decision or a lead.
+   the gates file and the run notes still say, and any other file of the folder that holds a decision or a lead.
    The reason of a piece is a candidate only where it says why an alternative was not taken. For
    each candidate, the first home that can hold it:
 
@@ -80,7 +80,7 @@ precondition 1 does not apply to it.
    the code does, step after step, goes, and a link to the narrative's page stands where it was
    (`repository.md` says where the pages are). So does a step named by its number: the numbers
    move. Prose about what no step tells stays: why the flow is shaped so, what it deliberately
-   does not do, and what a screen shows the user, which is the design record's to say. A
+   does not do. What a screen shows the user is its journey's to say. A
    sentence the feature made false is corrected or goes. The commit that wrote or changed the
    narrative should have done this: here is the last check, and the reference docs are read
    against the narrative, never the other way.
@@ -88,15 +88,15 @@ precondition 1 does not apply to it.
 3. **Park unfinished work where it will be picked up.** A deferred contraction, a gate still
    open, a second stage held for a reading, a follow-up refactor: each goes where the repository
    parks such things, carrying the analysis already done and its decision criteria, so it can be
-   acted on without the folder you are deleting. The gates file is read line by line: each open
-   operation, each thing to watch and each lead a review left is parked, or dropped with its
+   acted on without the folder you are deleting. The gates file and the run notes are read line by line:
+   each open operation or question, each thing to watch or to look up and each lead a review left is parked, or dropped with its
    reason in your report. Work that needs a run of its own gets a new feature folder. What is
    parked names the last commit that holds the folder, so the original can be read back
    (`git show <commit>:<path>`): that is the commit before the deletion, known once step 9's
    first commit is made. Check that the command resolves.
 
-4. **Take the feature's line off `specs/current.md`, and sync the design record** as
-   `repository.md` § "Archive" says. A list that still shows shipped work as in flight is the
+4. **Take the feature's line off `specs/current.md`, and check the pages that show what the user
+   sees** (`workflow.md` § "Documentation ownership") as `repository.md` § "Archive" says. A list that still shows shipped work as in flight is the
    drift this stage exists to prevent. When the line was the last under an umbrella's heading,
    the heading goes and the umbrella's folder is archived with this one: its brief is read as
    step 3 reads a gates file, each idea not cut parked or dropped with its reason, then the
@@ -128,7 +128,7 @@ precondition 1 does not apply to it.
 7. **Fold the feature's tests into the tests of what they test.** The tests its delivery wrote, a
    batch's reproductions first, were written beside a piece of work; from here on they are read as
    the tests of a behaviour, and a suite that keeps them where the work put them grows a file and a
-   copy a feature. Read each against the tests of the same surface:
+   copy a feature. Read each against the tests of the same surface (`workflow.md` § "Test ownership"):
    - one that asserts what another test already asserts goes, or the other does: the one at the
      lower layer stays;
    - one that holds a unit's rule through a larger surface (a page as the harness of a hook, a view

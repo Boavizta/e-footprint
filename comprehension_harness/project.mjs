@@ -34,5 +34,7 @@ export function readProject() {
     stories: `${config.cache}/stories`,
     /** The feature folders, from the root. */
     features: `${config.docs}/features`,
+    /** The journeys' generated pages, from the root. */
+    journeys: `${config.docs}/design/journeys-generated`,
   };
 }

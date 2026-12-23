@@ -6,6 +6,18 @@ is particular to this one here. `AGENTS.md` stays the entry point and wins where
 its § "Read this first" and § "Where things live" say where the rules, the architecture, the
 mission, the features in flight and the parked work are, and none of it is repeated here.
 
+## Documents
+
+What `comprehension_harness/workflow.md` § "Documentation ownership" speaks of is here:
+
+- **Rules**: `specs/constitution.md`, `specs/conventions.md` and `specs/testing.md`. No skill weakens
+  a gate.
+- **The architecture hub**: `specs/architecture/index.html`. Read it, then only the pages that own
+  what the work touches. There is no design hub: the library has no UI.
+- **The other reference documents**: the table of `AGENTS.md` § "Where things live", with `README.md`
+  and `CONTRIBUTING.md` for a visitor of the repository, and the published documentation under
+  `docs_sources/`.
+
 ## Feature shaping
 
 - Apply
@@ -34,7 +46,7 @@ The Python stack of the comprehension harness is written to its contract
 are told: model construction (`tests/narratives/test_model_construction.py`), the edit of a live
 model (`tests/narratives/test_model_edit.py`), and a system saved and loaded back
 (`tests/narratives/test_system_file.py`). Other flows stay outside narratives unless a guide would
-materially help the reader, following `specs/workflow.md` § "Narratives and test ownership".
+materially help the reader, following `comprehension_harness/workflow.md` § "Narratives".
 A feature in flight on `plan.html` and `tasks.md` is finished by hand or
 ported; a bug batch is planned in pieces too (`bug-fixes`, `bug-fixes-plan`).
 
@@ -42,16 +54,17 @@ ported; a bug batch is planned in pieces too (`bug-fixes`, `bug-fixes-plan`).
 |---|---|
 | The calls | `from efootprint.narrate import narrate, event, planned, built`, always by name. The file is this project's copy of `comprehension_harness/python/narrate.py`, held identical by a test and never edited here; it ships in the published package and imports the standard library alone. Inert unless a test run of this repository installed the collector: the interface's test runs never receive these calls. The sentence is a literal string and the watch a lambda, `narrate("…", lambda: {"count": n})`: the index refuses anything Python would compute in production |
 | Where a call may stand | Anywhere that runs once per action of the modeler: a constructor, an update transaction, an import, an export. **Not in the reactive core's per-slot code** (`ReactiveSlot.pull`, `_compute`, the dependency recorders, a getter): an inert call there is still a function call on the hottest path. A narrative that needs one is measured first, against `tests/performance_tests/` |
-| A place that changes, a place that goes, a shell | `planned("<feature>#<slug>:<place>", "<sentence>")` on existing code, the place a short kebab-case name of the site's own within its piece; `planned.remove("<feature>#<slug>", "<sentence>")` in a function that goes, which names no place; a shell is a new function whose whole body, under an optional docstring, is the `planned("<feature>#<slug>:<place>", …)` call then `raise NotImplementedError("planned: <feature>#<slug>")`. One call a line |
+| A place that changes, a place that goes, a shell | `planned("<feature>#<slug>:<place>", "<sentence>")` on existing code, the place a short kebab-case name of the site's own within its piece; `planned.remove("<feature>#<slug>", "<sentence>")` in a function that goes, which names no place. What the place does now, on a `planned(…)` of existing code whose sentence does not say what goes: `today="<what it does now>"`, a literal string. A shell is a new function whose whole body, under an optional docstring, is the `planned("<feature>#<slug>:<place>", …)` call then `raise NotImplementedError("planned: <feature>#<slug>")`. One call a line |
 | A place that is code | `built("<feature>#<slug>:<place>")` on a line of its own where the change is, `built` imported from `efootprint.narrate` as `planned` was. It is a statement of a block that holds something else: never an expression's operand, nor all a block holds, which the strip refuses. The same rule as every call: none in the reactive core's per-slot code |
 | Evidence of a bug, and what a place should see | `planned.evidence("<feature>#<slug>", "<what is seen here today>", lambda: {…}, expect={…})`, on the line the bug shows at; `expect=` on a `planned(…)` call too. `expect` is a literal dict, a key of the watch each, or a lambda giving one where the right value depends on the crossing. `distinct="<key>"`, or a tuple of keys, on either call: the keys of the watch each crossing should see a value of its own for. The same rule as every call: none in the reactive core's per-slot code |
-| A reproduction | `@reproduces("<feature>#<slug>: <title>")` of `comprehension_harness/python/declare.py` on a written test that fails today: a run expects the failure, strictly. Built, it becomes `@titled("…")` under the same title. It observes, then asserts once at its end, and is not parametrized |
+| A reproduction | `@reproduces("<feature>#<slug>: <title>")` of `comprehension_harness/python/declare.py` on a written test that fails today: a run expects the failure, strictly. Built, it becomes `@titled("…")` under the same title. It observes, then asserts once at its end. Several cases: `cases = observed_cases()` of the same `declare.py`, `with cases.see("<case>", {"<key>": <what it should be>}) as seen:` around each, whose body fills `seen` and asserts nothing, then `cases.hold()` as the last line, and is not parametrized |
 | A planned test | `@planned_test("<feature>#<slug>: <title> [<rule-slug>]")` of `comprehension_harness/python/declare.py` on a test function with an empty body, the bracket only when the test owns a rule of `spec.md`: skipped by a run, listed by the plan |
 | A written test of a plan | The same title under `@titled("…")` once the body is written: `@planned_test` refuses a body. A test with neither is titled by its function's name, and a parametrized case adds pytest's `[case]` |
 | A narrative, its reference case | A test class under `@narrative("<title>")` of the same `declare.py`, in a file under `tests/narratives/`. `rides_on=("<title>", …)` names the narratives it rides on: a narrative that builds, edits, saves or loads a model declares the one that tells it. `tags=("mechanism",)` is the label of a narrative of the engine (`efootprint/abstract_modeling_classes/`), `tags=("doc",)` that of documentation generation and authoring. Its summary is the first paragraph of the class docstring. Its reference case is its first test, or the one marked `@canonical`; a reference case is not parametrized. A narrative test builds real objects, never mocks: the steps are what the code did |
 | The prose a narrative replaces | Overlapping execution or pattern prose, in architecture or elsewhere. It goes, and a link stands where it was: `../comprehension_harness/narratives/<slug>.html`, one page a narrative, listed by `specs/comprehension_harness/index.html`. The pages are generated and read locally, after `npm run comprehension:render` |
 | What each test crossed | `comprehension_harness/python/collector.py`, a pytest plugin `tests/conftest.py` loads for every run: one story file a test file under `node_modules/.cache/comprehension_harness/stories/` |
 | The source index, the test titles, the strip | `source_index.py`, `titles.py` and `strip.py` of `comprehension_harness/python/`: the three commands of the configuration, standard library only, run as `python3 -m comprehension_harness.python.<name>` |
+| A section of a long chain | None on this stack yet: a chain has no headline |
 | A planned narrative | Declare the test class with `@narrative`, and its empty `@planned_test` reference with `@canonical(steps=("<flow>:<step>", …))`. At the code, `narrate.planned("<flow>:<step>", "<sentence>", changes=("<feature>#<piece>:<place>", …))` declares each step; change links are optional. These calls can stand in shells and record nothing. Promote them to `narrate("<sentence>", step="<flow>:<step>")` and keep the ordered reference declaration when the test is written; its body must cross those named steps in order. See `comprehension_harness/README.md` |
 | A change of a narrative that runs | Every step of the sequence carries an ID (`narrate("…", step="<flow>:<step>")`) and the written reference test declares the order that runs, `@canonical(steps=(…))`. A step the plan adds is `narrate.planned("<flow>:<new-step>", "<sentence>", changes=(…))` where it will stand; a step it rewords or moves, the same call under the ID of the step that runs; a step it takes off, `narrate.planned.remove("<flow>:<step>", changes=(…))` beside the call that goes. The reference test adds the whole order the plan leaves: `@canonical(steps=(…), planned=(…))`. Each of these declarations links at least one change, `<feature>#<piece>:<place>` or `<feature>#<piece>`. Built: the declarations become `narrate` calls or go, `steps` takes the new order and `planned` goes. See `comprehension_harness/README.md` § "Planning a change of a narrative that runs" |
 | A symbol in a sentence | A name the index can place: an import of the file, a local of the function, a top-level declaration. A method or a dotted name stays plain: name its class. A backticked name shaped like a declaration (`CamelCase`, or words joined by `_`) that the index cannot place fails `--check`, so a dict key, a field or a method is written without backticks |
@@ -129,7 +142,7 @@ For each change a plan follows, say which of these it touches:
 - **The interface**: a change of a public method, property or dict attribute the interface
   consumes changes both repositories. Each holds its own spec and plan of the feature, under the
   same name, with its own baseline, commit range and approval; the interface's plan points at the
-  piece here it relies on (`specs/workflow-formats.md` § "A feature that changes two
+  piece here it relies on (`comprehension_harness/workflow-formats.md` § "A feature that changes two
   repositories"). Test the interface against the intended library checkout.
 
 ## Lots

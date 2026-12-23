@@ -78,7 +78,7 @@ as markup can be cut off on screen.
      an appropriate test. Does a comment on the changed path still say what a step says, or did
      one that went hold a reason found nowhere else (`narrative-write` § 4)? Keep this review
      within the narrative touched by the change.
-   - **A piece that fixes a bug** (`specs/workflow-formats.md` § "A bug"): the check holds that
+   - **A piece that fixes a bug** (`comprehension_harness/workflow-formats.md` § "A bug"): the check holds that
      each reproduction is declared a written test and reads as approved, with the helpers of its
      own file. A fixture another file gives it is held by nothing. Its pre-fix failure
      for the diagnosed reason has already been checked upstream. Review whether its assertions
@@ -107,7 +107,8 @@ as markup can be cut off on screen.
      the sibling paths (create, edit, preview, import, export) and their tests.
    - **Test quality**: piecemeal assertions where the whole expected state could be asserted; a
      scenario that cannot happen; internal state manufactured to justify product code instead of
-     driving the real producer.
+     driving the real producer; a promise another test holds, or held above the lowest layer that
+     can state it (`workflow.md` § "Test ownership").
    - **Scope**: every hunk no place of the lot asked for. The brief lists, under each built piece,
      what its commits changed at no place of the plan: start there, and do not stop there, since a
      template lists only what stands above its first place. A boy-scout change earns its place
@@ -159,12 +160,12 @@ the paragraph leaves out or misstates something of the diff, a commit it does no
 doubt, it is to review.
 
 Check the wording against the project's glossary and
-[Review references](../../../specs/workflow-formats.md#review-references). Flag ambiguous
+[Review references](../../../comprehension_harness/workflow-formats.md#review-references). Flag ambiguous
 terms or a UI reference that points to a different action. Leave naming decisions to the user.
 
 For each one to review, say also what a reader back the next day would miss: the situation it is
 about, what was planned, what happened instead, or why the change. You know the diff, so name each
-term the paragraph uses and does not explain (`specs/workflow-formats.md` § "`plan.md`").
+term the paragraph uses and does not explain (`comprehension_harness/workflow-formats.md` § "`plan.md`").
 
 ## The global review
 

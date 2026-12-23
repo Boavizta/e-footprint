@@ -12,8 +12,8 @@ author.
 It replaces explanations, it does not add one: it is done when that person can follow it, and when
 what it tells is told nowhere else.
 
-This skill is the method. Whether a flow deserves a narrative is `specs/workflow.md`
-§ "Narratives and test ownership"; how a sentence is written, `specs/workflow-formats.md`
+This skill is the method. Whether a flow deserves a narrative is `comprehension_harness/workflow.md`
+§ "Narratives"; how a sentence is written, `comprehension_harness/workflow-formats.md`
 § "A `narrate` sentence"; how this repository spells the calls and the tests, its commands and
 its traps, `.agents/repository.md` (§ "The stack", § "Narratives"). Read them first.
 
@@ -44,6 +44,9 @@ change how the answer is understood. Name what is left to ordinary tests.
   another narrative tells, declare the ride, by that narrative's title (`.agents/repository.md`
   § "The stack"): its steps fold into one row here. Otherwise tell the step at this flow's call,
   unless it belongs to all of them.
+- **A flow a user lives through is told by its journey**, where the project has one that walks it, and
+  by an integration test otherwise (`workflow.md` § "Narratives"). A journey's narrative declares no
+  ride: they are read off its run.
 - **The test runs the real code of the flow**, on a small fixture, and asserts outcomes. Stand in
   only for what is not the flow, and say why.
 - **Each cause the test marks is answered by a step**, or the check refuses it as a dead action.
@@ -69,7 +72,7 @@ they recorded, then the other cases. Each step must stand without the code. If a
 drawn at a step that misleads, report it: do not move it.
 
 Prefer the project's agreed terms where a glossary exists. See
-[Review references](../../../specs/workflow-formats.md#review-references).
+[Review references](../../../comprehension_harness/workflow-formats.md#review-references).
 
 **Every term is explained where the page first needs it**, and only explained terms are used after.
 The author does not notice the words they coined, so look for them:

@@ -28,6 +28,23 @@ function repository(journeys: string[] = []) {
   return { root, put, intent, run };
 }
 
+describe('map journeys', () => {
+  it('lists each journey with the address of its screens, and says which no run drew and which are planned', () => {
+    const { root, put } = repository(['npx', 'walk']);
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [], journeys: [
+      { name: 'Buy a book', slug: 'buy-a-book', who: 'A buyer.', file: 'tests/journeys/buy.ts', line: 3, screens: [{ id: 'basket', line: 5, visits: 2 }, { id: 'paid', line: 8, visits: 1 }, { id: 'receipt', line: 9, visits: 0, plannedBy: 'receipts' }] },
+      { name: 'Sell', slug: 'sell', file: 'tests/journeys/sell.ts', line: 1, screens: [] },
+    ] }));
+    put('docs/design/journeys-generated/buy-a-book.html', '<section id="basket">');
+    const ask = (...args: string[]) => spawnSync(process.execPath, ['map.mjs', 'journeys', ...args], { cwd: root, encoding: 'utf8' });
+    const { stdout } = ask('buy');
+    expect(stdout).toContain(['buy-a-book — Buy a book  tests/journeys/buy.ts:3', '  who:   A buyer.', '    #basket  :5  ×2', '    #paid  :8  · not drawn', '    #receipt  :9  · planned by receipts', '', 'Not drawn: no run on this checkout has reached it — npx walk'].join('\n'));
+    expect(stdout).not.toContain('sell');
+    expect(ask('lend').stderr).toContain('"lend" names no journey. The journeys: buy-a-book, sell');
+  });
+});
+
 describe('map narrative, step and where', () => {
   it('print an arrival where it came, and under a step what it comes after', () => {
     const { root, put } = repository();
@@ -70,6 +87,25 @@ describe('map narrative, step and where', () => {
     expect(followed.split('It is empty.')).toHaveLength(2);
     expect(ask({ changed: false, ranAsDeclared: false })).toContain('Declared reference sequence:');
     expect(ask({ changed: true, ranAsDeclared: true })).toContain('CHANGED BY A PLAN');
+  });
+
+  it('print a chapter\'s headline above its first step, once, and no further than its cause', () => {
+    const { root, put } = repository();
+    const site = { file: 'src/list.ts', fn: 'List', stops: 1, range: null, reachedBy: { tests: 0, files: [] }, named: [], callers: [], callees: [], alsoIn: [] };
+    mkdirSync(join(root, 'cache/stories'), { recursive: true });
+    put('cache/map/narratives.json', JSON.stringify({ builtAt: '2026-01-01T00:00:00.000Z', inputs: {}, narratives: [{
+      slug: 'the-list-opens', tags: [], title: 'The list opens', summary: '', file: 'tests/list.test.ts', line: 1, canonical: 'opens', variants: [],
+      steps: [
+        { ...site, n: 1, line: 3, sentence: 'It asks.', cause: 'The buyer opens the list.' },
+        { ...site, n: 2, line: 4, sentence: 'It is answered.', cause: 'The buyer opens the list.', section: 'The rows come' },
+        { ...site, n: 3, line: 5, sentence: 'It is shown.', cause: 'The buyer opens the list.', section: 'The rows come' },
+        { ...site, n: 4, line: 6, sentence: 'It leaves.', cause: 'The buyer goes back.' },
+      ],
+      arrivals: [], branches: [], ridesOn: [], riddenBy: [], editedSince: [],
+    }] }));
+    const asked = spawnSync(process.execPath, ['map.mjs', 'narrative', 'the-list-opens'], { cwd: root, encoding: 'utf8' });
+    expect(asked.stdout.split('\n').filter((line) => /^(▸|  — |  \d)/.test(line))).toEqual([
+      '▸ The buyer opens the list.', '  1. It asks.', '  — The rows come —', '  2. It is answered.', '  3. It is shown.', '▸ The buyer goes back.', '  4. It leaves.']);
   });
 
   it('print how a step\'s code was entered above the step: where the source hands it on, by whom, set up from where', () => {
@@ -247,7 +283,7 @@ describe('map check-narrative', () => {
     expect(failing.ran()).toEqual(['tests --fail tests/list.test.ts']);
     const unrun = worded([], [], null).ask('check-narrative', 'list');
     expect(unrun.status).toBe(1);
-    expect(unrun.stderr).toContain('map: no tool runs tests/list.test.ts');
+    expect(unrun.stderr).toContain('map: tests/list.test.ts — no tool runs it');
   });
 
   // A step a plan restates is a sentence under the same budget: the plan's check in a screen holds it.

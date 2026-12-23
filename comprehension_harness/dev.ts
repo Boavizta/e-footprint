@@ -35,7 +35,7 @@
  * A render stops on a story older than the source (a call it crossed is gone). The app then runs that story's
  * test file again itself, once until a save and only when no save came for `STALE_QUIET_MS` (`staleRuns`). What
  * is still stale after that is named, with the pages said to be those of the last render. The stories of a test
- * file that is gone never reach a render: reading them removes them (`readStories`).
+ * file that is gone never reach a render: reading them removes them (`storiesOn`).
  *
  * Both processes hold the renderer as it was when they started: once one of the renderer's own sources is saved,
  * the app asks for no render and says so on every page, until it is started again.
@@ -48,7 +48,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FEATURES, JOURNEYS, PAGES, ROOT, STORIES_DIR, config, storyFile, testCommandOf, typed } from './config';
 import { openSource, toolSources } from './project-stack';
-import { approveFromPage, generatedPages, planDbDiffs, readFeedback, readPlanSources, readStories, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited } from './render';
+import { approveFromPage, awaitsScreens, generatedPages, planDbDiffs, readFeedback, readPlanSources, storiesOn, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited } from './render';
 import { OUTDATED_NOTE, pagesServer } from './serve';
 import { SourceIndex } from './source-index';
 
@@ -154,9 +154,7 @@ function renders(): void {
       if (!opened) source = source.fresh();
       opened = false;
       const index = new SourceIndex(source);
-      const recorded = readStories();
-      index.realign(recorded);
-      stale = index.olderThanSource(recorded);
+      stale = index.olderThanSource(storiesOn(index).stories);
       // The database diff of a plan's proposed migration is drawn once per SQL text, so a re-render pays nothing for it.
       const sources = readPlanSources();
       const { stories, pages } = render(source, await planDbDiffs(sources), sources);
@@ -269,6 +267,7 @@ function app(): void {
       if (awaited.length && awaited.join() !== saidAwaited) console.log(`[comprehension] no spec page for ${awaited.join(', ')}: no journey run on this checkout — ${typed(config.commands.journeys)}, or from the list of pages${base ? ` (${base})` : ''}`);
       saidAwaited = awaited.join();
       reload();
+      if (!failure && awaitsScreens()) rerender('the journeys are drawn: a plan links their screens');
       journeyPages.done();
     });
   });
@@ -491,10 +490,10 @@ function app(): void {
     const port = typeof address === 'object' && address ? address.port : 0;
     base = `http://127.0.0.1:${port}/`;
     console.log(`[comprehension] every page: ${base}`);
-    // A plan's two pages, where the reviewer answers: the design, then the delivery and what moved since the approval.
+    // The plans' pages, where the reviewer answers.
     const plans = join(ROOT, PAGES, 'plans');
     for (const f of existsSync(plans) ? readdirSync(plans).filter((x) => x.endsWith('.html')).sort() : []) {
-      console.log(`[comprehension] ${f.endsWith('-delivery.html') ? 'delivery' : 'plan'}: http://127.0.0.1:${port}/${relative(SERVE_ROOT, join(plans, f))}`);
+      console.log(`[comprehension] plan: http://127.0.0.1:${port}/${relative(SERVE_ROOT, join(plans, f))}`);
     }
   });
 

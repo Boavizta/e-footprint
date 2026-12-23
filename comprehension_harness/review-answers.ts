@@ -28,8 +28,8 @@ export function withCurrentAnswers(html: string, read: (feature: string) => Plan
   return html.replace(ELEMENT, (_, open: string, feature: string, close: string) => `${open}${asData(read(feature))}${close}`);
 }
 
-/** The same on the plan page and the delivery page. An item can be drawn at several places of a page: what is
- *  shown of it is kept by its key. "approved" is drawn once the app has saved it, never before. */
+/** An item can be drawn at several places of a page: what is shown of it is kept by its key. "approved" is drawn
+ *  once the app has saved it, never before. */
 const REVIEW_SCRIPT = `<script>
 (function () {
   var served = location.protocol.indexOf('http') === 0;

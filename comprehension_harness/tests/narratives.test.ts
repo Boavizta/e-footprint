@@ -5,9 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { config } from '../config';
 import { JsonSource, checkSourceIndex } from '../json-source';
-import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, entryOf, narrativeFindings, readStories, renderNarrativePage } from '../render';
+import { arrivalIssues, arrivalLinks, arrivalOrderIssues, deriveNarratives, derivePlans, entryOf, narrativeFindings, readStories, renderNarrativePage, sectionIssues, storiesOn, titleIssues, untoldFunctions } from '../render';
 import { SourceIndex } from '../source-index';
 import type { Handing, Location, SourceIndexDocument, Story, StoryFrame, StoryHit } from '../stack';
+
+// The pages drawn here are of an example: the glossary and the controls of the project this runs in are not its own.
+vi.mock('../config', async (original) => {
+  const real = await original<typeof import('../config')>();
+  return { ...real, config: { ...real.config, review: undefined } };
+});
 
 const SHOP = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/shop');
 const FILE = 'shop/checkout.py';
@@ -37,6 +43,55 @@ function example(hasWatch = true) {
   const variant = story('test_builds_then_pays', [hit(8, 'setup', 'shop/pricing.py'), hit(16, 'call'), hit(11, 'call'), hit(23, 'call')]);
   return { index, stories: [ridden, canonical, variant], canonical };
 }
+
+describe('the stories set against the source', () => {
+  it('leave out a journey\'s that crossed a call that is gone, and name its file; another test\'s stays, to be refused', () => {
+    const { index, canonical } = example();
+    const gone = (file: string): Story => ({ ...canonical, file, hits: [{ ...canonical.hits[0], sentence: 'A call that is gone.', site: { ...canonical.hits[0].site, line: 3 } }] });
+    const { stories, left } = storiesOn(index, [canonical, gone('tests/walk.journey.py'), gone('tests/test_old.py')], (file) => file.includes('.journey.'));
+    expect(stories.map((s) => s.file)).toEqual(['tests/test_checkout.py', 'tests/test_old.py']);
+    expect(left).toEqual(['tests/walk.journey.py']);
+  });
+});
+
+describe('a section', () => {
+  /** The basket paid in one case, a headline before the charge and one after it. */
+  function chaptered(headline: string) {
+    const doc = JSON.parse(readFileSync(join(SHOP, 'source-index.json'), 'utf8')) as SourceIndexDocument;
+    for (const [line, sentence] of [[22, headline], [24, 'The till closes']] as const) doc.files[FILE].sites.push({ kind: 'section', line, column: 5, fn: 'charge', sentence });
+    doc.narratives.push({ file: 'tests/test_twice.py', title: TITLE, line: 1, summary: '', firstTest: null });
+    const source = new JsonSource(checkSourceIndex(doc, 'the example'), (f) => !f.startsWith('tests/'));
+    const index = new SourceIndex(source);
+    const hits = [16, 11, 22, 23, 24].map((line): StoryHit => {
+      const site = source.sites(FILE).find((s) => s.line === line)!;
+      return { kind: site.kind, sentence: site.sentence!, site, atMs: 1, stack: [], watch: null };
+    });
+    const story = (file: string): Story => ({ file, test: 'test_charges_the_total_with_tax', hits, narrative: { title: TITLE }, canonical: true, order: 1, state: 'pass', durationMs: 2 });
+    const stories = [story('tests/test_checkout.py')];
+    const narratives = deriveNarratives(stories, index);
+    return { index, narratives, twice: deriveNarratives([...stories, story('tests/test_twice.py')], index), html: renderNarrativePage(narratives[0], stories, narratives, index, { entries: [], byKey: new Map() }) };
+  }
+
+  it('heads the steps that follow it, is no step itself, and is not drawn over none', () => {
+    const { narratives, html, index } = chaptered('The amount is taken');
+    expect(narratives[0].steps.map((s) => s.site.line)).toEqual([11, 23]);
+    expect([...html.matchAll(/<h4 class="section">(.*?)<\/h4>/g)].map(([, said]) => said)).toEqual(['The amount is taken']);
+    const [before, after] = html.split('<h4 class="section">');
+    expect([before.includes('>:11</a>'), before.includes('>:23</a>'), after.includes('>:23</a>')]).toEqual([true, false, true]);
+    expect(sectionIssues(index)).toEqual([]);
+  });
+
+  it('is refused over eight words, and with a bold', () => {
+    expect(sectionIssues(chaptered('The amount that the customer owes is **taken** here').index)).toEqual([
+      expect.stringContaining('is 9 words, and a headline is at most 8'), expect.stringContaining('is plain words')]);
+  });
+
+  it('two files that tell one title are refused: one page would replace the other\'s', () => {
+    const { narratives, twice } = chaptered('The amount is taken');
+    expect(titleIssues(narratives)).toEqual([]);
+    expect(titleIssues(twice)).toEqual([`"${TITLE}" is told by tests/test_checkout.py and by tests/test_twice.py: one flow is told once`]);
+  });
+});
 
 describe('narratives scoped to the test body', () => {
   it('links missing and additional steps to their calls with the narration as a plain-text tooltip', () => {
@@ -120,6 +175,40 @@ describe('narratives scoped to the test body', () => {
     expect(setup.reachedBy.flatMap((r) => r.titles)).toContain('test_charges_the_total_with_tax');
     expect(setup.crossedBy).toEqual([]);
     expect(body.crossedBy).toEqual([{ narrative: TITLE, at: 1, step: null }]);
+  });
+});
+
+describe('what runs untold', () => {
+  const ran = (fn: string, complexity: number, tells?: true) => ({ file: FILE, fn, line: 3, complexity, ...(tells ? { tells } : {}) });
+  const page = (entered: { ridden?: Story['entered']; canonical?: Story['entered']; variant?: Story['entered'] }) => {
+    const { index, stories } = example();
+    const [ridden, canonical, variant] = stories;
+    Object.assign(ridden, { entered: entered.ridden });
+    Object.assign(canonical, { entered: entered.canonical });
+    Object.assign(variant, { entered: entered.variant });
+    const narratives = deriveNarratives(stories, index);
+    const narrative = narratives.find((n) => n.title === TITLE)!;
+    return { untold: untoldFunctions(narrative), html: renderNarrativePage(narrative, stories, narratives, index, { entries: [], byKey: new Map() }) };
+  };
+
+  it('is what the reference case ran and no step stands in, a variant\'s or a ridden narrative\'s included, the most complex first, the simple ones folded', () => {
+    const { untold, html } = page({
+      canonical: [ran('charge', 9, true), ran('round', 2), ran('refund', 7), ran('total', 8), ran('tax', 15)],
+      variant: [ran('refund', 7, true), ran('elsewhere', 40)],
+      ridden: [ran('total', 8, true)],
+    });
+    expect(untold!.map((f) => [f.fn, f.complexity])).toEqual([['tax', 15], ['round', 2]]);
+    const [shown, folded] = html.match(/<div class="narr-list untold">[^]*?<\/div>/)![0].split('<details>');
+    expect(shown).toContain('>tax</a>');
+    expect(shown).not.toContain('>round</a>');
+    expect(folded).toContain('1 other function, 2 of 17 in all');
+    expect(folded).toContain('>round</a>');
+  });
+
+  it('is not on the page of a stack that does not say what a test entered', () => {
+    const { untold, html } = page({});
+    expect(untold).toBeNull();
+    expect(html).not.toContain('Runs untold');
   });
 });
 

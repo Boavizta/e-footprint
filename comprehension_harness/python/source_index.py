@@ -24,7 +24,8 @@ around them, a function or class of an enclosing function. A call on a value of 
 Refused, with the file and the line: a file the parser refuses, a call imported from the reference and not
 from the project's copy, two calls on one line, a tag or a sentence
 that is no literal string, a watch that is no lambda, an ``expect`` that is neither a literal dict nor a
-lambda, a ``distinct`` that is no literal string or tuple of them, a tag that is not ``<feature>#<slug>`` or
+lambda, a ``distinct`` that is no literal string or tuple of them, a ``today`` that is no literal string or that
+is said of anything but a change of existing code, a tag that is not ``<feature>#<slug>`` or
 ``<feature>#<slug>:<place>``, a place named on a removing or an evidence call, a ``built`` call that is not one
 literal naming its place, a shell that raises anything but ``planned: <feature>#<slug>``, a narrative that is not
 declared on a class under one literal title.
@@ -41,7 +42,8 @@ fix. ``expect=`` on it, or on a ``planned`` call, is what the place should see, 
 literal dict, or a lambda where the right value depends on the crossing. The site says it as ``expect``, the
 expression as written; its value at each crossing is the story's. ``distinct=`` names the keys of the watch each
 crossing should see a value of its own for, where the bug is a value two crossings share: the site lists them
-as ``distinct``, and no run reads them.
+as ``distinct``, and no run reads them. ``today=`` on a ``planned`` call says what the place does now, where its
+sentence does not say what goes: the site says it as ``today``, and no run reads it.
 
 A template makes the calls as tags, and no ``ast`` reads it: an ``.html`` file of the source folders is read for
 ``{% narrate "…" %}``, ``{% event "…" %}``, ``{% planned "<feature>#<slug>:<place>" "…" %}``, ``{% evidence
@@ -50,6 +52,7 @@ no function. After the sentence a tag gives
 its watch as ``key=value`` pairs, and after the word ``expect`` the values the place should see, as pairs too:
 ``{% evidence "a#b" "…" drawn_as="row" expect drawn_as=row.kind %}``. The template resolves both when a run
 collects. After the word ``distinct`` it names keys of its watch: ``{% planned "a#b" "…" id=row.id distinct id %}``.
+After the word ``today`` a ``planned`` tag says in double quotes what the place does now.
 
 Options, for a tree that is not this repository (the stack's own tests): ``--root``, ``--config`` and
 ``--declare``, the module the declarations are imported from.
@@ -88,6 +91,10 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 # The forms of `planned` that are written `planned.<form>(…)`, and the change each says.
 PLANNED_FORMS = {"remove": "removed", "evidence": "evidence"}
+# Why a planned site that is no change of existing code says nothing of today.
+NO_TODAY = {"removed": "a function that goes is read where it stands",
+            "evidence": "evidence is what is seen there today, and its sentence says it",
+            "added": "a new function does nothing today"}
 # The labels a narrative can carry (``declare.py``).
 NARRATIVE_TAGS = ("mechanism", "doc")
 SCOPES = (*FUNCTIONS, ast.ClassDef, ast.Lambda, *COMPREHENSIONS)
@@ -466,12 +473,15 @@ class FileIndex(ast.NodeVisitor):
                 "sentence": literal_argument(node, literals - 1)}
         expected = [keyword for keyword in node.keywords if keyword.arg == "expect"]
         distinct = [keyword for keyword in node.keywords if keyword.arg == "distinct"]
+        today = [keyword for keyword in node.keywords if keyword.arg == "today"]
         if kind == "planned":
             site["planned"] = self.planned(node, literal_argument(node, 0), site["sentence"], change)
             if expected and change != "removed":
                 site["planned"]["expect"] = self.expect(expected[0].value)
             if distinct and change != "removed":
                 site["planned"]["distinct"] = self.distinct(distinct[0].value)
+            if today:
+                site["planned"]["today"] = self.today(today[0].value, site["planned"]["change"])
         elif site["sentence"] is None:
             self.refuse(node, "the sentence of a narrate or event call is a literal string: anything else is "
                               "computed in production, where the call does nothing")
@@ -479,7 +489,7 @@ class FileIndex(ast.NodeVisitor):
         if named_step:
             step = self.literal_step(named_step[0].value)
             site["narration"] = {"id": step, "planned": False, "changes": []}
-        said = [*expected, *distinct] if kind == "planned" else named_step
+        said = [*expected, *distinct, *today] if kind == "planned" else named_step
         watches = [keyword.value for keyword in node.keywords if keyword not in said]
         if node.args[literals:] or watches:
             site["hasWatch"] = True
@@ -535,6 +545,16 @@ class FileIndex(ast.NodeVisitor):
             self.refuse(node, 'distinct names keys of the watch, as a literal string or a literal tuple of them '
                               '(distinct="id"): anything else is computed in production, where nobody reads it')
         return keys
+
+    def today(self, node, change: str) -> str:
+        """What ``today=`` says a place does now: a literal string, on a change of existing code alone."""
+        if change != "changed":
+            self.refuse(node, f"today is said of a change of existing code: {NO_TODAY[change]}")
+        said = node.value if isinstance(node, ast.Constant) else None
+        if not isinstance(said, str) or not said.strip():
+            self.refuse(node, 'today is a literal string, what the place does now (today="…"): anything else is '
+                              'computed in production, where nobody reads it')
+        return said
 
     def planned(self, node: ast.Call, tag: str | None, sentence: str | None, change: str) -> dict:
         if tag is None or sentence is None:
@@ -676,8 +696,9 @@ def python_files(root: Path, folder: str) -> list[str]:
 TEMPLATE_TAG = re.compile(r"\{%-?\s*(narrate|event|planned|evidence|built)\s+(.*?)\s*-?%\}")
 TEMPLATE_WORD = re.compile(r'''"(?:[^"\\]|\\.)*"|[^\s"]+(?:"(?:[^"\\]|\\.)*")?''')
 TEMPLATE_FN = "(template)"
-# The words of a tag that open what the place should see: values, then the keys that should differ at each crossing.
-TEMPLATE_PARTS = ("expect", "distinct")
+# The words of a tag that open what is said of the place: the values it should see, the keys that should differ at
+# each crossing, then what it does now.
+TEMPLATE_PARTS = ("expect", "distinct", "today")
 
 
 def template_sites(file: str, text: str) -> list[dict]:
@@ -710,15 +731,15 @@ def template_sites(file: str, text: str) -> list[dict]:
             raise Refusal(f'{where} — {{% {call} %}} opens with {"its tag and its sentence" if literals == 2 else "its sentence"}'
                           f', in double quotes: anything else is computed in production, where the tag does nothing')
         rest = words[literals:]
-        # The watch, then what follows each of the two words, in either order.
-        parts = {"watch": [], "expect": [], "distinct": []}
+        # The watch, then what follows each of the three words, in any order.
+        parts = {"watch": [], "expect": [], "distinct": [], "today": []}
         part = "watch"
         for word in rest:
             if word in TEMPLATE_PARTS:
                 part = word
             else:
                 parts[part].append(word)
-        watched, expected, distinct = parts.values()
+        watched, expected, distinct, today = parts.values()
         pairs = [word.partition("=") for word in [*watched, *expected]]
         if any(not key.isidentifier() or not separator or not value for key, separator, value in pairs) or (
                 "expect" in rest and not expected):
@@ -727,6 +748,9 @@ def template_sites(file: str, text: str) -> list[dict]:
         if ("distinct" in rest and not distinct) or not set(distinct) <= {word.partition("=")[0] for word in watched}:
             raise Refusal(f"{where} — after the word distinct a tag names keys of its watch, those each crossing "
                           f"should see a value of its own for")
+        if "today" in rest and (call != "planned" or len(today) != 1 or not re.fullmatch(r'"(.*\S.*)"', today[0])):
+            raise Refusal(f"{where} — after the word today a planned tag says what the place does now, one literal "
+                          f"in double quotes")
         site = {"kind": KINDS.get(call, "planned"), "line": number, "column": found[0].start() + 1,
                 "fn": TEMPLATE_FN, "sentence": said[-1]}
         if watched:
@@ -738,6 +762,8 @@ def template_sites(file: str, text: str) -> list[dict]:
                 site["planned"]["expect"] = " ".join(expected)
             if distinct:
                 site["planned"]["distinct"] = distinct
+            if today:
+                site["planned"]["today"] = today[0][1:-1].replace('\\"', '"')
         elif expected or distinct:
             raise Refusal(f"{where} — expect and distinct are said of a planned or an evidence tag: a step expects "
                           f"nothing")

@@ -9,7 +9,7 @@ repository's (`.agents/repository.md`).
 
 - A **narrative** guides a developer through one meaningful flow, told by the code itself:
   one `narrate` call per **step**, and a test that crosses the steps in order. Its purpose and
-  selection are in [`workflow.md` § "Narratives and test ownership"](workflow.md#narratives-and-test-ownership).
+  selection are in [`workflow.md` § "Narratives"](workflow.md#narratives).
   A narrative chosen as useful but not told yet is **missing**; untold code alone is no gap.
   An `event` call is a **cause**: something done to the system.
 - A **piece** is one statement about a feature, with its reason, its changes and its tests. It is
@@ -41,7 +41,8 @@ repository's (`.agents/repository.md`).
 | `plan.approved.json` | the approval command, on the reviewer's word | The plan as it was approved |
 | A proposed change of the database | plan | Where the stack has one: `.sql` files that state what the database becomes, a piece each, the piece's tag in a comment. They hold what changes the state and nothing else: no header, no change a reviewer has to see through. Read in name order, each is diffed against the state the earlier ones leave, and its card draws that diff, which is what the reviewer reads. They are no migrations: the implementer writes those around them. A file two pieces change carries a tag each, and both cards draw its whole diff |
 | `plan-feedback.json` | the served pages | The reviewer's answers. Ignored by git |
-| `gates.md`, or `run-<x>-gates.md` | implement | What only the user can do after a run |
+| `gates.md`, or `run-<x>-gates.md` | implement | What only the user can do or decide after a run |
+| `run-notes.md` | implement | What the agents read of the runs: the standing calls, the leads for the global review, the end-of-run gate, the spend |
 
 The rest of a feature is in the code and the tests: the sites, the planned tests, the planned
 screens and their cases. The pages (the spec, the plan, the delivery) are generated from all of
@@ -88,12 +89,12 @@ A narrative can be planned before it has a recording. Its reference test declare
 step IDs in order; planned narration at the code declares each sentence and links to the change
 places it explains. These are separate from the change sites below: a step can describe existing
 behaviour, and several steps can explain one change. The stack spells the declarations
-([Python example](../comprehension_harness/README.md#planning-a-narrative-before-its-first-run)).
+([Python example](README.md#planning-a-narrative-before-its-first-run)).
 The plan page labels the sequence as intended, without claiming observed crossings. Once built,
 the reference run must reach its declared steps in order.
 
 A plan that changes a narrative that already runs declares the change, with the same narration
-([Python example](../comprehension_harness/README.md#planning-a-change-of-a-narrative-that-runs)):
+([Python example](README.md#planning-a-change-of-a-narrative-that-runs)):
 
 - **A step the plan adds** is planned narration under a new ID, where the step will stand.
 - **A step it restates** is planned narration under the ID of the step that runs: what it will
@@ -118,7 +119,10 @@ One of three, each carrying `<feature>#<slug>`:
   `raise NotImplementedError("planned: <feature>#<slug>")`. It can also contain
   `narrate.planned` declarations. The first `planned` call introduces the function and names
   the piece in the exception message. Later calls mark changes within the function.
-  State the change at each place in one clause. **A place that becomes code names itself**: its tag is
+  State the change at each place in one clause. Where the change replaces, removes or moves
+  something the clause does not name, the call adds `today`, what the place does now: the page
+  draws the two one above the other, "Today" then "Proposed change". It is context, so the approval neither holds nor compares it, and it
+  goes with the call once the place is code. **A place that becomes code names itself**: its tag is
   `<feature>#<slug>:<place>`, the place a short kebab-case name of its own within the piece, for
   what changes there (`first-cut`, not `site-2`). A function that goes and a place a bug shows
   take none: nothing stands for them once the piece is built. The id is no line of the plan: the
@@ -171,14 +175,19 @@ and its diagnosis is its grounding: what is left of that stage is the lots, whic
 writes itself, as `## Delivery`. One approval holds the plan and its delivery.
 
 A piece that fixes a bug says, beside what changes, what is wrong today. Two forms carry it, and
-the plan page draws them as one chain under the piece: each reproduction, the places it crossed
-in run order with the values it saw at each, then how it failed.
+the plan page draws them under the piece as "The bug today": each reproduction, the evidence it
+crossed in run order with the values it saw at each, then how it failed. Nothing of the fix is
+there.
 
 - **A reproduction** is declared in place of a planned test, under the same kind of title, which
   in a plan of bugs ends with no bracket: there is no `spec.md` whose rule it could claim. It is
   written, it asserts what should be, and a run expects its failure, strictly. It observes
   everything it has to and asserts once, at its end: a story stops where its test fails. It is
-  one test, which reads its cases itself: one run a case at a time is refused. A bug whose chain
+  one test, which reads its cases itself: one run a case at a time is refused. **Several cases are
+  each named**, with what the case should see, in the form the stack gives. The page then opens on
+  the cases that went wrong, "0, should be 1", folds those that hold today, and says at each place
+  the case it was crossed in. A case that holds today is there to stop the fix from going too far:
+  unnamed, it reads as the bug. A bug whose chain
   crosses a process has one reproduction per process, joined by the piece.
   **The approval holds it as written, with what it rests on in its own file**: its **helpers**,
   each fixture it asks for and each function, class or constant of the file it names, then what
@@ -201,7 +210,9 @@ in run order with the values it saw at each, then how it failed.
   three rows share. The page draws those crossings together, the shared value once and in red,
   then what else each saw; the others are counted, and folded.
 - **Watch what is wrong, not what led to it.** "Should be" reads as a claim about the watched
-  value: a value that is right and only reaches the wrong branch is context, with no `expect`.
+  value: a value that is right and only reaches the wrong branch is context, with no `expect`. The
+  page marks evidence "context" when it gives neither `expect` nor `distinct`. What is wrong is then
+  said by the reproduction's cases, or by its failure alone.
 
 The render and the check run the plans' reproductions first, whole files, so the page shows what
 they see now and not what the last run happened to leave: the served pages rerun them at each
@@ -209,8 +220,10 @@ save, those the unit command runs. A reproduction a browser runs is left out, an
 a folder the configuration gives no command (`commands.testsUnder`); its page says why it has no
 run. A run under the debugger writes no story.
 
-Under the chain, the piece lists what the chain does not show: the places no reproduction
-crosses, and the tests that are no reproduction.
+Under it, "The fix" lists every change of the piece by file, then its narratives and the tests
+that are no reproduction. A place a reproduction crosses says so on its line. A `planned` place
+shows what was seen there in the bug's block too, without its clause, when it carries `expect` or
+`distinct`, or when its reproduction crosses no evidence.
 
 **The chain outlives the fix.** Built, a piece has no evidence left and its reproductions pass:
 no run tells the bug again. So the approval freezes each reproduction's chain as it stands, and
@@ -239,22 +252,29 @@ of the conversation and adds no approval step or document section.
 When glossary edits are authorized, record only concepts agreed with the user. If the file
 is missing, create it with the first agreed term. Give the context briefly, then put each
 `**Preferred term**: short definition` on its own line under `## Language`. Refer to related
-terms where useful. An optional `_Avoid_` line can distinguish a confusing synonym.
+terms where useful. An optional `_Avoid_` line can distinguish a confusing synonym. When you add a
+term, foresee the other forms prose will use, its plural first, and list them on an `_Also_: a, b`
+line: only the words written there are linked. Leave out a form with another meaning ("pulls" is
+a verb too), and the line when there is none. When the term names one part of the code, link it with
+a `_Code_: <file>` or `_Code_: <file>#<name>` line.
 Keep UI labels in templates.
 
 Prefer a term nobody would write by accident ("object library" over "library"). Where the right
 word is an everyday one ("done"), list under `review.after` the words that precede it in its agreed
 sense. A missed link costs little; a wrong one casts doubt on the others.
 
-Automatic definitions on plan and delivery pages are opt-in. Set `review.glossary` to the
+Automatic definitions on plan pages are opt-in. Set `review.glossary` to the
 project-relative path to enable them. The file alone does not enable matching. Keep each
 explanation clear without opening a definition or following a link.
 
-In `plan.md` prose, use existing `review.controls` keys where available. Write `[[ui:<id>]]`
-for one control's label or `[[action:<data-action>]]` for a shared action and its labels on
-different screens. Otherwise describe the action plainly. Use backticks for literal examples.
+In `plan.md` prose, when you name a control of a screen, look up its id in the source and write
+`[[ui:<id>]]`: the page shows its label, linked to its source. Write `[[action:<data-action>]]` for a
+shared action of `review.controls` and its labels on different screens. A control with no id is
+described plainly. Write `[[screen:<journey>#<screen>]]` for a screen a journey declares: the page
+links it to its picture on the journey's page, and `map journeys` lists the addresses. A screen is
+no glossary term. Use backticks for literal examples.
 Run the project's `map check <feature>` to check references. The
-[harness guide](../comprehension_harness/README.md#review-references) covers configuration.
+[harness guide](README.md#review-references) covers configuration.
 
 ## `plan.md`
 
@@ -280,7 +300,7 @@ A title, a lead, then:
 
 `Kind: refactoring` marks a piece that reorganizes existing code or documentation while preserving
 its behavior or meaning. The marker is metadata, excluded from prose and word budgets, shown as a
-Refactoring badge on plan and delivery cards and in map answers and implementation briefs, and held
+Refactoring badge on its card and in map answers and implementation briefs, and held
 by approval. No marker means no classification; no other kind is defined. Refactoring need not be
 optional: its reason says why it belongs in the delivery and whether the feature depends on it.
 Adding or removing the marker changes the approved piece. Behavior corrections remain separate
@@ -327,11 +347,16 @@ product's code after its piece was built. It reads what the paragraph names and 
 out: that is the lot's reviewer's to confirm, from the diff. The page folds the routine edits under
 those to review; each can still be opened and refused, and a refused one blocks the approval.
 
-**A written plan update follows its Changed box directly, only when present.** Added or revised
-statements, reasons and decision paragraphs are readable prose under "Plan update", not `+ text`
-rows or a collapsed catch-all. Additions show the new wording; revisions show approved and proposed
-wording; removals identify the removed wording. An annotation, test or placement change need not
-change plan prose and gets no empty Plan update section.
+**What differs from the approval is shown once, where it stands on the card.** A line the approval
+does not hold carries a badge, "new", "reworded" or "moved since approval", which opens the
+`Changed:` that answers for it: a sentence of the statement or the reason, a place, a test, a
+reproduction. Reworded, it has the approved words above it, under "Was", and a reason that was
+reworded stands open. An approved line the plan no longer holds stays on the card, a place in its
+file and a test under "No longer planned". It is marked "undone" when a commit of the piece had
+changed its file, else "dropped". The whole piece as approved is folded under its statement, "As
+approved on" its date. The decisions come last: each `Changed:`, the list of the rows it covers, its
+commits, the answer. Under it stands only a line the card has no row for, and the work of another
+piece. A piece that is new since the approval is new whole, and marks nothing.
 
 After ` → `, a `Changed:` names the lines of the difference it comes to, parted by `;`: a kind
 (`code`, `test`, `statement`, `reason`, `kind`, `text`, `unbuilt`) and a fragment the line holds, in double quotes
@@ -344,15 +369,12 @@ after the arrow in the receiving piece's Changed paragraph, alongside ordinary c
 `affects` references. One paragraph names one source. The source must exist in the approval and
 remain in the proposed plan; the receiving piece must be new, different and have its own statement.
 A cross-piece decision or a question cannot declare this relation.
-An existing recipient has its own approved scope, so it uses ordinary before/after updates rather
-than a split view that would omit that history.
+An existing recipient has its own approved scope, so it is edited as any other piece.
 
-The Plan update then shows the source's complete approved statement and reason, the proposed
-scope extracted into the receiving piece, and the proposed scope remaining in the source.
-Narrow the source's statement and reason when its responsibilities change. The renderer reads
-all three scopes from the approval and current plan: do not copy the old wording or infer an
-origin from similar prose. Changes to either proposed scope invalidate the split's review
-answer. Ordinary additions without this relation continue to show their new wording alone.
+The decision then links the source, whose card shows its approved statement and reason above what
+remains of them. Narrow the source's statement and reason when its responsibilities change, and do not
+copy the old wording into the paragraph. Changes to either proposed scope invalidate the split's review
+answer.
 
 **Link a change to its concrete planned work with `affects`.** After the same arrow, write
 `affects #piece:place` for an existing planned-call id. For a test, a removal or a comment, with an id
@@ -360,8 +382,9 @@ or without, write `affects #piece "unique fragment"`, choosing a fragment of its
 or file that identifies one annotation. References stay within the feature, can name either the
 approved or current piece, and are separated by semicolons alongside ordinary claims and commits.
 
-The page and map show each referenced annotation as approved and proposed, with its piece,
-delivery lot and source link: moved, changed, added, removed, or unchanged context. An id keeps
+The map shows each referenced annotation as approved and proposed, with its piece, delivery lot and
+source link: moved, changed, added, removed, or unchanged context. So does the page, but for a change
+within the piece itself, which its card shows. An id keeps
 multiple annotations in one function distinct. A quoted fragment that matches both versions can
 compare a reworded test or comment. Missing and ambiguous references fail the check; use a more
 specific fragment or the call's id. Claims and references do not spend the paragraph's word budget.
@@ -369,7 +392,9 @@ The page shows actual changes first and keeps unchanged references under a close
 "Unchanged context" disclosure. Those references explain the decision's surroundings; they are
 not presented as changes to approve.
 When an annotation's planned behavior is unchanged, approved and proposed rows show placement
-only. Show the behavior once beneath them, introduced by "Planned behavior unchanged:". Changed
+only. Show the behavior once beneath them, introduced by "Planned behavior unchanged:", or, once the
+place is built, by "As approved; the decision says what differs:": the line of a built place is read
+from the approval, and says nothing of what the code does now. Changed
 behavior keeps its approved and proposed descriptions. This applies to moved work and collapsed
 unchanged context alike.
 
@@ -389,14 +414,24 @@ screen's cases; the journey cases' own block says where it is answered. The appr
 its words alone, so one that went opens its journey's test, and nothing once the journey holds no
 case.
 
-On the delivery page, a paragraph's `code`, `test`, `unbuilt` and `affects` references determine
+**A plan has one page, from its first draft to its archive.** Its heading says the step the plan is
+at, read from the approval, the lots and what they owe: draft, approved, delivery to approve, in
+delivery, delivered. The cards stand in the order of `plan.md`, a bug at a time, until there are
+lots, then a lot a section, in the order they are built. A piece's card is the same in both: it
+gains its commits as they come, and folds the piece's reason once the delivery is approved.
+
+The page opens with the plan's introduction: a
+reviewer back days later has the context where the decisions are. The introduction is no unit of the
+approval, so a worked example or a word explained there adds nothing to answer.
+
+A paragraph's `code`, `test`, `unbuilt` and `affects` references determine
 which rows link to it. Only a paragraph without those references can gain a link from commit
 history alone. Both directions say “inferred” when the history identifies a single decision.
 Ambiguous matches stay unlinked. These links leave the diff and highlight scopes unchanged.
 
 **A paragraph names the commits that did what it says**: `commit` and seven digits of the hash
 or more, after the same ` → `: `→ test "a wrapped order"; commit 1a2b3c4d`. A `To confirm:`
-names commits the same way for work built as proposed. On the delivery page, read the code
+names commits the same way for work built as proposed. On a piece's card, read the code
 and tests first. Follow a row's link to its decision and return to the same row. Each decision
 opens its own diff and can highlight its commits in the piece's chronological history. The
 whole-piece diff covers only that piece's commits, even when a decision names another piece's
@@ -412,23 +447,25 @@ an edit made after a paragraph was written does not ride under it, whatever the 
 about, and a section with one paragraph still names the commits of this one difference. The
 check asks while the difference stands: an edit a later commit undid owes nothing.
 
-**A claim takes back a built place.** Once a place is code, nothing in the source marks it: the
-plan alone can say that the code does not do what its clause said, because a review undid it or
-because it was never written beside places that were. An `unbuilt` claim names such a place by a
-fragment of its line: `→ unbuilt get_calculus_graph`. The place is then a line the piece lost,
-drawn "taken back" under its edit, and the next approval no longer holds it. A claim that names
-no built place fails the check. The check asks for the paragraph where nothing was written at the
-place (§ "Commits, and the lot check"); where something was, and does not do what the clause
-says, only a reading of the code tells that one is owed.
+**A claim takes back a built place.** Once a place is code, nothing in the source marks it: the plan
+alone can say that the code does not do what its clause said, because a review undid it or because
+it was never written beside places that were. An `unbuilt` claim names such a place by a fragment of
+its line: `→ unbuilt get_calculus_graph`. The place is then a line the piece lost, drawn "undone" on
+the card, or "dropped" when no commit of the piece came to its file, linked to its edit, and the
+next approval no longer holds it. A claim that names no built place fails the check. The check asks
+for the paragraph where nothing was written at the place (§ "Commits, and the lot check"); where
+something was, and does not do what the clause says, only a reading of the code tells that one is
+owed.
 
 Each fact has one home, and each home a budget in words, which the check enforces:
 
 | Fact | Home | Words |
 |---|---|---|
 | What changes at a place | The site's clause | 25 |
+| What the place does now, when the clause does not say what goes | The site's `today` | 25 |
 | The behaviour, and its case | The test title | 20 |
 | What a piece changes, as a whole | The first paragraph of its section | 30 |
-| Why, and what was refused | The rest of the section | 60 |
+| Why, and what was refused | The rest of the section | 100 |
 | A waiver | Its item | 60 |
 | What is wrong, for whoever meets a bug | The bug's section | 60 |
 | A point to confirm, a point confirmed, an edit | Its `To confirm:`, `Confirmed:` or `Changed:` paragraph | 150 |
@@ -437,6 +474,10 @@ Each fact has one home, and each home a budget in words, which the check enforce
 
 A word is a run of characters between spaces. The tag, the `[rule]` suffix, the prefixes and a
 paragraph's claims are not counted.
+
+**A reason has room to be understood, and no minimum.** Its words go to saying what each name means and
+to one concrete case, for a reader who has not read the code. What changes at one place stays in that
+place's clause.
 
 **The three paragraphs a reviewer answers share one budget**: a point to confirm, the point once
 confirmed, an edit. A proposal is no part of its piece's reason, asked or confirmed: the reason
@@ -581,12 +622,12 @@ What asks nothing:
 - **A lot edited once the approval holds the delivery**: its reason, its pieces, its place in the
   order. It is listed, and drawn as it was and as it is: its own reason says why.
 - **A narrative**. Built in the words approved, it is as approved, and is not listed. Told in other
-  words, or with a step more or less, the steps that differ are drawn on the delivery page, on the
+  words, or with a step more or less, the steps that differ are drawn on the
   card of the piece that answers for them, or on top when no piece does alone. One still to build
-  that is planned otherwise than approved is a line that links its pieces on the plan page.
+  that is planned otherwise than approved is a line that links the cards of its pieces.
 
 The reviewer answers on the served pages: under each edit and each question, approve, or say what
-should change. A routine edit needs no answer, and can be given one. A question is answered where it is stated, on the plan page and the delivery page,
+should change. A routine edit needs no answer, and can be given one. A question is answered where it is stated,
 from the first draft on: it needs no approval to have moved from. A plan never approved is approved
 from its page too. The answers are read with the map's `feedback` verb.
 
@@ -608,6 +649,10 @@ takes no mark. With a difficulty the two share the bracket, the difficulty first
 says it and the reviewer approves it with the delivery; the check holds the half a tool can:
 two lots of one group name no file in common, among their places, their planned tests and their
 journey cases.
+
+**The fix of a bug is one lot**, so that whoever reads it reads the whole fix. The one reason for a
+second lot is a reading: what waits on it is built later, and a fix planned again after one is a lot
+of its own. The check gives a notice, and no failure, for a bug still to fix in several lots.
 
 There is no task list and no hand-written brief. The map's `brief <feature>/<lot>` prints what an
 implementer is handed.
@@ -717,6 +762,10 @@ produced is the point of the step, and its watch then shows that result.
 
 A user's action calls `event` at its handler; a cause a test simulates calls it in the test. No
 prose names a step by its number: it moves.
+
+A **section** (`section('<headline>')`, where the stack has the call) stands above the first step it
+heads: eight plain words at most, no bold and no symbol. The steps that follow stand under it until
+the next section or the next cause. In code several flows cross, its headline is true of each.
 
 ## The earlier form
 
