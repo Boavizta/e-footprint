@@ -344,17 +344,18 @@ plugin and the declarations, which are pytest's.
 
 | File | Gives |
 |---|---|
-| `narrate.py` | The calls (`narrate`, `event`, `planned`, `built`), as the reference a project copies into its own package. It has no `section` and no `arrival` yet, which are optional ([`stack.md`](stack.md) § "Sections", § "Arrivals") |
+| `narrate.py` | The calls (`narrate`, `event`, `section`, `planned`, `built`), as the reference a project copies into its own package. It has no `arrival`, which is optional ([`stack.md`](stack.md) § "Arrivals") |
 | `declare.py` | What a test declares: `@narrative`, `@canonical`, `@titled`, `@planned_test`, `@reproduces`, and the cases a reproduction reads, each named, with `observed_cases` |
 | `collector.py` | The pytest plugin that writes the stories |
+| `entered.py`, `complexity.py` | Which functions of the app a narrative's test ran, and how complex each is: its page then lists what runs untold. The collector uses them by itself, on the interpreter's own monitoring (Python 3.12), while such a test runs |
 | `source_index.py`, `titles.py` | The two commands of the configuration |
 | `strip.py` | The strip of an archive, a fourth command: a feature's `built` calls and tags, its tests' title tags and its planned screens, taken off one file |
-| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `@planned_screen`, `seeded`, `pause_clock`, `elapse`. A journey tells no narrative yet, and no story says which functions ran, both optional ([`stack.md`](stack.md) § "A narrative a journey tells") |
+| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `@planned_screen`, `seeded`, `pause_clock`, `elapse`. `@narrative` of `declare.py` on the journey's class, or on a class inside it, has its cases tell a narrative ([`stack.md`](stack.md) § "A narrative a journey tells") |
 
 What the project writes to use it, the same in every project:
 
 - **Its own copy of the calls**: `cp comprehension_harness/python/narrate.py <its package>/narrate.py`.
-  Its code imports `narrate`, `event`, `planned` and `built` from that module, by name.
+  Its code imports `narrate`, `event`, `section`, `planned` and `built` from that module, by name.
 - `pytest_plugins = ["comprehension_harness.python.collector"]` in the conftest of its tests.
 - In `comprehension.config.json`, `"stack": { "calls": "<its package>.narrate", "sourceIndex":
   ["python3", "-m", "comprehension_harness.python.source_index"], "titles": ["python3", "-m",
@@ -362,8 +363,8 @@ What the project writes to use it, the same in every project:
   "comprehension_harness.python.strip"] }`.
 - Where its templates hold logic, a tag library of its web framework that hands each tag to
   `template_call` of its copy of the calls, with the template's file and the tag's line. The source
-  index reads the tags `narrate`, `event`, `planned`, `evidence` and `built` in the `.html` files of the source
-  folders. For Django it is some forty lines: `model_builder/templatetags/narrate.py` of the reference.
+  index reads the tags `narrate`, `event`, `section`, `planned`, `evidence` and `built` in the `.html` files of the
+  source folders. For Django it is some forty lines: `model_builder/templatetags/narrate.py` of the reference.
 - Its pytest run leaves `comprehension_harness/python/tests` out (`testpaths`): the stack's tests run
   apart, when it changes. A run of `comprehension_harness` leaves the tools' fixtures alone.
 

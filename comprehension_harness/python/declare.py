@@ -4,7 +4,8 @@
   summary; its first test is the reference case unless one is marked ``@canonical``; the others are variants.
   ``rides_on=("<title>", …)`` names the narratives it rides on: where it crosses their steps, its page folds them
   into one row that links theirs. ``tags=("mechanism",)`` or ``("doc",)`` labels what it is about, and changes
-  nothing else.
+  nothing else. On the class of a journey, or on one inside it, the journey tells the narrative (``journey.py``),
+  and names no ride.
 - ``@planned_test("<feature>#<slug>: <title> [<rule-slug>]")`` on a test function with an empty body is a test to
   write, the bracket only when the test owns a rule of the spec. It is skipped by a run and listed by the plan.
 - ``@titled("<feature>#<slug>: <title> [<rule-slug>]")`` gives a written test the title a function name cannot hold.

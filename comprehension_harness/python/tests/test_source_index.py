@@ -217,7 +217,7 @@ def test_a_template_makes_the_calls_as_tags_and_each_is_a_site_of_it_in_no_funct
     ("{% narrate sentence %}", "app/t.html:1 — {% narrate %} opens with its sentence, in double quotes"),
     ('{% planned "a#b" %}', "app/t.html:1 — {% planned %} opens with its tag and its sentence, in double quotes"),
     ('{% planned "NotATag" "A change." %}', 'app/t.html:1 — "NotATag" is not <feature>#<slug>'),
-    ('{% narrate "A step." %}{% event "A cause." %}', "app/t.html:1 — one narrate, event, planned, evidence or built "
+    ('{% narrate "A step." %}{% event "A cause." %}', "app/t.html:1 — one narrate, event, section, planned, evidence or built "
                                                       "tag a line"),
     ('{% planned "a#b:Place" "A change." %}', 'app/t.html:1 — "a#b:Place" is not <feature>#<slug> or '
                                               '<feature>#<slug>:<place>'),
@@ -225,6 +225,7 @@ def test_a_template_makes_the_calls_as_tags_and_each_is_a_site_of_it_in_no_funct
                                         'has one'),
     ('{% built "a#b" %}', 'app/t.html:1 — a built call takes one literal, "<feature>#<slug>:<place>", and "a#b" names '
                           'no place'),
+    ('{% section "A headline" count=1 %}', "app/t.html:1 — {% section %} takes one literal, its headline"),
     ('{% built "a#b:c" "A change." %}', 'app/t.html:1 — {% built %} takes one literal, "<feature>#<slug>:<place>"'),
     ("{% built place %}", 'app/t.html:1 — {% built %} takes one literal, "<feature>#<slug>:<place>"'),
     ('{% evidence "a#b" "A bug." kind %}', "app/t.html:1 — after the sentence a tag gives key=value pairs"),
@@ -276,6 +277,75 @@ def test_a_narrative_is_a_test_class_with_its_summary_and_its_first_test(project
         "app/__init__.py", "app/console.py", "app/engine.py", "app/rules.py", "checks/test_engine.py"]
 
 
+def test_a_section_is_a_site_with_its_headline_and_no_watch(project):
+    root = project({"app/x.py": "from narrate import section\n\ndef pay():\n    section('The basket is paid')\n",
+                    "app/t.html": '{% section "The rows are drawn" %}\n'})
+
+    files = indexed(root)["files"]
+
+    assert files["app/x.py"]["sites"] == [
+        {"kind": "section", "line": 4, "column": 5, "fn": "pay", "sentence": "The basket is paid"}]
+    assert files["app/t.html"]["sites"] == [
+        {"kind": "section", "line": 1, "column": 1, "fn": "(template)", "sentence": "The rows are drawn"}]
+
+
+@pytest.mark.parametrize("call", ["section(HEADLINE)", "section('a', lambda: {})", "section(headline='a')"])
+def test_a_section_that_is_not_one_literal_is_refused(project, call):
+    done = source_index(project({"app/x.py": f"from narrate import section\nHEADLINE = 'a'\ndef f():\n    {call}\n"}))
+
+    assert done.returncode == 1 and "app/x.py:4 — section(…) takes one literal, its headline" in done.stderr
+
+
+TOLD = '''
+    from declare import narrative
+    from journey import journey, planned_case
+
+
+    @journey("Buy a basket!", who="a", wants="b", now="c")
+    class TestBuy:
+        def test_looks(self, page):
+            pass
+
+        @narrative("A checkout"OPTIONS)
+        class TestCheckout:
+            """The input precedes the result."""
+
+            @planned_case("gift-cards", "basket", "a card is taken")
+            def test_card(self):
+                """To write."""
+
+            def test_pays(self, page):
+                pass
+
+
+    @narrative("A refund")
+    @journey("Return a basket", who="a", wants="b", now="c")
+    class TestReturn:
+        def test_returns(self, page):
+            pass
+'''
+
+
+def test_a_narrative_in_a_journey_or_on_its_class_names_the_journey_that_tells_it(project):
+    told, refund = indexed(project({"app/x.py": "", "checks/test_buy.py": TOLD.replace("OPTIONS", "")}))["narratives"]
+
+    assert told == {"file": "checks/test_buy.py", "title": "A checkout", "line": 10, "firstTest": "test_pays",
+                    "summary": "The input precedes the result.",
+                    "journey": {"name": "Buy a basket!", "slug": "buy-a-basket"}}
+    assert (refund["firstTest"], refund["journey"]["slug"]) == ("test_returns", "return-a-basket")
+
+
+def test_a_narrative_a_journey_tells_names_no_ride_and_no_other_class_holds_one(project):
+    rides = source_index(project({"app/x.py": "", "checks/test_buy.py": TOLD.replace("OPTIONS", ', rides_on=("A",)')}))
+    assert rides.returncode == 1
+    assert "checks/test_buy.py:10 — a narrative a journey tells names no rides_on" in rides.stderr
+
+    held = "from declare import narrative\nclass TestA:\n    @narrative('n')\n    class TestB:\n        pass\n"
+    done = source_index(project({"checks/test_buy.py": held}))
+    assert done.returncode == 1
+    assert "checks/test_buy.py:3 — a narrative is declared on a class at the top" in done.stderr
+
+
 def test_a_shell_is_a_function_whose_body_is_the_call_and_the_raise_of_its_tag(project):
     shell = '''
         from narrate import planned
@@ -325,7 +395,7 @@ DECLARE = "from declare import narrative\n"
 
 
 @pytest.mark.parametrize("source, said", [
-    (CALLS + 'def f():\n    narrate("a"); narrate("b")\n', "app/x.py:3 — one narrate, event, planned or built call a "
+    (CALLS + 'def f():\n    narrate("a"); narrate("b")\n', "app/x.py:3 — one narrate, event, section, planned or built call a "
                                                             "line"),
     (CALLS + 'def f():\n    planned.remove("a#b:c", "d")\n', 'app/x.py:3 — "a#b:c" names a place, and only a place '
                                                              'that becomes code has one'),

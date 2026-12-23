@@ -1,4 +1,4 @@
-"""The calls a flow tells itself with: ``narrate``, ``event``, ``planned`` and ``built``.
+"""The calls a flow tells itself with: ``narrate``, ``event``, ``section``, ``planned`` and ``built``.
 
 - ``narrate(sentence, watch)`` is a step, written at the line it describes.
 - ``narrate.planned("<flow>:<step>", sentence, changes=("<feature>#<piece>:<place>", …))`` declares an
@@ -9,6 +9,9 @@
   ``@canonical(steps=(…), planned=(…))``. ``narrate.planned.remove("<flow>:<step>", changes=(…))`` marks a step
   that order leaves out. A change is a place, or ``<feature>#<piece>`` where the piece has no place for it.
 - ``event(sentence, watch)`` is a cause, written at its handler: the steps that follow answer it.
+- ``section(headline)`` opens a chapter of a long chain: the steps that follow stand under its headline, until the
+  next section or the next cause. It is no step. A headline says where the flow has got to, in eight words at most,
+  and is true of every flow that crosses it.
 - ``planned("<feature>#<slug>:<place>", sentence)`` is a place a feature's plan changes, written before the
   code: the place is the site's own id within its piece, which the ``built`` call that replaces it carries.
   ``planned.remove("<feature>#<slug>", sentence)`` marks a function the piece removes, and names no place. A
@@ -123,6 +126,12 @@ def event(sentence: str, watch: Optional[Watch] = None) -> None:
         _record("event", sentence, watch, sys._getframe(1))
 
 
+def section(headline: str) -> None:
+    """A headline: the steps that follow stand under it, until the next one or the next cause."""
+    if _collector is not None:
+        _record("section", headline, None, sys._getframe(1))
+
+
 def _record_planned(tag, change: str, sentence, watch, frame, expect=None) -> None:
     parsed = PLANNED_TAG.match(tag) if isinstance(tag, str) else None
     if change == "built":
@@ -165,22 +174,22 @@ def built(tag: str) -> None:
         _record_planned(tag, "built", "", None, sys._getframe(1))
 
 
-_TEMPLATE_CALLS = {"narrate": "step", "event": "event", "planned": "changed", "evidence": "evidence",
-                   "built": "built"}
+_TEMPLATE_CALLS = {"narrate": "step", "event": "event", "section": "section", "planned": "changed",
+                   "evidence": "evidence", "built": "built"}
 
 
 def template_call(call: str, file: str, line: int, sentence: str, watch: Optional[Watch] = None,
                   tag: Optional[str] = None, expect: Expect = None) -> None:
-    """A call written as a tag of a template: ``call`` is ``narrate``, ``event``, ``planned``, ``evidence`` or
-    ``built``, the last three with their ``tag``, and ``built`` with an empty sentence. Called by the tag as it
-    renders, with where the tag is written."""
+    """A call written as a tag of a template: ``call`` is ``narrate``, ``event``, ``section``, ``planned``,
+    ``evidence`` or ``built``, the last three with their ``tag``, and ``built`` with an empty sentence. Called by the
+    tag as it renders, with where the tag is written."""
     if _collector is None:
         return
     place = Place(file, line, sys._getframe(1).f_back)
     said = _TEMPLATE_CALLS.get(call)
     if said is None:
-        _refuse(place, f"{call!r} is no call a template makes: narrate, event, planned, evidence or built")
-    if said in ("step", "event"):
+        _refuse(place, f"{call!r} is no call a template makes: narrate, event, section, planned, evidence or built")
+    if said in ("step", "event", "section"):
         _record(said, sentence, watch, place)
     else:
         _record_planned(tag, said, sentence, watch, place, expect)

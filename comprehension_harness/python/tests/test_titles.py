@@ -267,6 +267,16 @@ def test_a_journey_case_is_a_planned_case_of_a_journey_class_and_no_test_until_w
     assert stands[13] == ('case "a gift card shows its balance"', None)
 
 
+def test_a_case_of_a_class_inside_a_journey_is_the_journeys():
+    source = ('@journey("J", who="a", wants="b", now="c")\nclass TestJ:\n    @narrative("N")\n    class TestN:\n'
+              '        @titled("pays")\n        def test_x(self, page):\n            screen(page, "till", why="d")\n')
+
+    [answer] = read(("t.py", source))
+
+    assert [(test["title"], test["journey"]) for test in answer["tests"]] == [("pays", "J")]
+    assert [screen["id"] for screen in answer["journeys"][0]["screens"]] == ["till"]
+
+
 @pytest.mark.parametrize("source, said", [
     ('@planned_case("a", "b", "c")\ndef test_x():\n    pass\n',
      't.py:1 — @planned_case stands on a test of a class under @journey("<name>", …)'),

@@ -15,13 +15,14 @@ def run_python(script: str) -> subprocess.CompletedProcess:
 
 def test_without_a_collector_a_call_returns_nothing_and_its_watch_is_never_called():
     done = run_python("""
-        from comprehension_harness.python.narrate import built, event, narrate, planned, template_call
+        from comprehension_harness.python.narrate import built, event, narrate, planned, section, template_call
 
         def watch():
             raise AssertionError("the watch was called")
 
         assert narrate("A step.", watch) is None
         assert event("A cause.", watch) is None
+        assert section("A headline") is None
         assert planned("gift-cards#deduct-the-card", "A change.", watch) is None
         assert planned.remove("gift-cards#deduct-the-card", "A function that goes.") is None
         assert planned.evidence("gift-cards#deduct-the-card", "A bug shows.", watch, expect={"due": 0}) is None

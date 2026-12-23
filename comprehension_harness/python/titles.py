@@ -318,7 +318,7 @@ def read(file: str, text: str) -> dict:
                                                           title if test else None))
             elif isinstance(node, ast.ClassDef):
                 answer["stands"].append(declaration_stand(node, node.name))
-                visit(node.body, collected and is_test_class(node), journey_name(node))
+                visit(node.body, collected and is_test_class(node), journey_name(node) or journey)
             elif isinstance(node, (ast.Assign, ast.AnnAssign)):
                 target = node.targets[0] if isinstance(node, ast.Assign) else node.target
                 if isinstance(target, ast.Name):

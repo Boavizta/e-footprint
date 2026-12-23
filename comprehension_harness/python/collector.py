@@ -1,18 +1,18 @@
 """The pytest plugin that writes what each test crossed (``comprehension_harness/stack.md`` § 1).
 
-A project loads it for every run: ``pytest_plugins = ["comprehension_harness.python.collector"]`` in the
-conftest of its tests. For the lifetime of a run it is the collector of the project's own calls, the module
-``stack.calls`` of the configuration names, and of no other project's: a dependency's calls stay inert. Each
-``narrate``, ``event``, ``planned`` or ``built`` call a test crosses is a hit: its sentence, its watch's value, the
-frame of the call and the repository's frames above it. A ``built`` call is a ``planned`` hit whose change is
-``built``, and a phase keeps its first crossing alone: one tells where the place lands. A call a template
-makes is a hit at its tag, under the frames that rendered the template. Each hit names its pytest phase
-(``setup``, ``call`` or ``teardown``), with timing and hit limits starting afresh for each phase. A test's
-hits are its story; a test file's stories are one JSON
-array at ``<cache>/stories/<the file, "/" written "__">.json``, deleted when the file's run starts and written
-when it ends. A test that crosses no call has no story, but for a reproduction (``@reproduces`` of
-``declare.py``): its story is the bug's evidence, and holds how the test fails whatever it crossed. The cases it
-names (``observed_cases``) are in its story too, and a hit made in one says which.
+A project loads it for every run: ``pytest_plugins = ["comprehension_harness.python.collector"]`` in the conftest of
+its tests. For the lifetime of a run it is the collector of the project's own calls, the module ``stack.calls`` of
+the configuration names, and of no other project's: a dependency's calls stay inert. Each ``narrate``, ``event``,
+``section``, ``planned`` or ``built`` call a test crosses is a hit: its sentence, its watch's value, the frame of
+the call and the repository's frames above it. A ``built`` call is a ``planned`` hit whose change is ``built``, and
+a phase keeps its first crossing alone: one tells where the place lands. A call a template makes is a hit at its
+tag, under the frames that rendered the template. Each hit names its pytest phase (``setup``, ``call`` or
+``teardown``), with timing and hit limits starting afresh for each phase. A test's hits are its story; a test file's
+stories are one JSON array at ``<cache>/stories/<the file, "/" written "__">.json``, deleted when the file's run
+starts and written when it ends. A test that crosses no call has no story, but for a reproduction (``@reproduces``
+of ``declare.py``): its story is the bug's evidence, and holds how the test fails whatever it crossed. The cases it
+names (``observed_cases``) are in its story too, and a hit made in one says which. The story of a declared
+narrative's case also says which functions of the app its body ran (``entered.py``).
 
 A hit carries no identity: the tools derive ``<file>#<function>#<ordinal>`` from the source index. A frame's
 function is its ``__qualname__``, as the index names it; its line and column are where the call expression
@@ -42,6 +42,7 @@ from pathlib import Path
 import pytest
 
 from comprehension_harness.python.declare import cases_of_the_run, forget_cases
+from comprehension_harness.python.entered import EnteredFunctions
 from comprehension_harness.python.source_index import TEMPLATE_FN, TEMPLATE_TAG
 
 CONFIG_FILE = "comprehension.config.json"
@@ -93,10 +94,12 @@ def plain(value, depth: int = 0):
 
 def title_of(item) -> str:
     """The one title of a test: its ``@titled``, ``@reproduces`` or ``@planned_test`` string, else its function's
-    name, with pytest's ``[case]`` after it when the test is parametrized."""
+    name, with pytest's ``[case]`` after it when the test is parametrized. A journey's case is without it: the browser
+    it ran in is not part of what it tells."""
     marker = next(filter(None, map(item.get_closest_marker, ("titled", "reproduces", "planned_test"))), None)
     name = getattr(item, "originalname", None) or item.name
-    return (marker.args[0] if marker else name) + item.name[len(name):]
+    case = "" if item.get_closest_marker("journey") else item.name[len(name):]
+    return (marker.args[0] if marker else name) + case
 
 
 class StoryRecorder:
@@ -116,6 +119,8 @@ class StoryRecorder:
         self.config = config
         self.own_files = {os.path.realpath(self.calls.__file__), os.path.realpath(__file__)}
         self.relative_paths: dict[str, str | None] = {}
+        self.app_folders = tuple(settings.get("source", {}).get("app", ()))
+        self.test_folders = tuple(settings.get("tests", {}).get("roots", ()))
         self.positions: dict[tuple, tuple[int, int]] = {}
         self.tag_columns: dict[tuple[str, int], int] = {}
         self.order: dict[str, int] = {}
@@ -127,6 +132,7 @@ class StoryRecorder:
         self.current: dict | None = None
         # Whether this thread is computing a watch: a server's thread crosses calls while a test's reads one.
         self.reading = threading.local()
+        self.entered = EnteredFunctions(self.root, self.app_file, lambda: self.is_reading)
 
     # ── Frames ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -141,6 +147,11 @@ class StoryRecorder:
             foreign = any(part.startswith(".") or part in ("node_modules", "site-packages") for part in parts)
             self.relative_paths[filename] = "/".join(parts) if inside and not foreign else None
         return self.relative_paths[filename]
+
+    def app_file(self, filename: str) -> str | None:
+        """A file of the app as a path from the root: under ``source.app`` of the configuration, and no test."""
+        file = self.relative(filename)
+        return file if file and file.startswith(self.app_folders) and not file.startswith(self.test_folders) else None
 
     def position(self, frame) -> tuple[int, int]:
         """Where the expression a frame is running starts: the call, for the frame of a call."""
@@ -186,6 +197,8 @@ class StoryRecorder:
             return  # Made by the collector to compute a watch: the app does not make it.
         if test is None:
             return  # Outside a test (an import, a fixture of the session): nobody's story.
+        if test["phase"] == "call" and kind not in ("planned", "section"):
+            self.entered.tells(None if isinstance(frame, self.calls.Place) else frame.f_code)
         site = self.site_of(kind, frame)
         file = site["file"]
         # A `built` call stands for a place of a plan: its first crossing tells where the place lands, and the
@@ -222,6 +235,11 @@ class StoryRecorder:
                 # What this crossing should have seen: said once for the place, or computed for the crossing.
                 hit["expect"] = self.read(expect)
         test["hits"].append(hit)
+
+    def seeded(self, has_acted) -> None:
+        """The case of a journey told what it stands on: a narrative it tells starts here (``entered.py``)."""
+        self.current["hits"], self.current["tallies"] = [], {}
+        self.entered.seeded(has_acted)
 
     @property
     def is_reading(self) -> bool:
@@ -273,9 +291,14 @@ class StoryRecorder:
             self.story_file(file).unlink(missing_ok=True)
         forget_cases()
         self.current = {"hits": [], "tallies": {}, "phase": "setup", "started": time.perf_counter(), "reports": []}
+        is_told = item.get_closest_marker("narrative") is not None
+        if is_told:
+            self.entered.start()
         try:
             yield
         finally:
+            if is_told:
+                self.entered.stop()
             test, self.current = self.current, None
         if test["hits"] or item.get_closest_marker("reproduces"):
             self.pending.setdefault(file, []).append(self.story(item, file, test))
@@ -345,6 +368,8 @@ class StoryRecorder:
             "durationMs": None if call is None else round(call.duration * 1000, 1),
             "hits": test["hits"],
         }
+        if narrative and self.app_folders:
+            story["entered"] = self.entered.story()
         if item.get_closest_marker("reproduces"):
             story["reproduction"] = True
             cases = cases_of_the_run().cases

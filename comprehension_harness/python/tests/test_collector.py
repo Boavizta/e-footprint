@@ -276,6 +276,75 @@ REPRODUCTIONS = '''
 '''
 
 
+BASKET = '''
+    from shop.narrate import narrate, planned, section
+
+
+    def before(due):
+        return due if due > 0 else 0
+
+
+    def is_dear(due):
+        return due > 10 or due == 7
+
+
+    def discount(due):
+        if due > 10:
+            return due - 1
+        return due
+
+
+    def charge(lines):
+        kept = [line for line in lines if line > 0]
+        narrate("The lines are **added up**.", lambda: {"dear": is_dear(len(kept))})
+        due = sum(discount(line) if line else 0 for line in kept)
+        section("The basket is paid")
+        narrate("The basket is charged.")
+        return after(due)
+
+
+    def after(due):
+        planned("gift-cards#card", "A card **is taken off**.")
+        return due if due > 0 else 0
+'''
+
+
+def test_the_story_of_a_narrative_says_which_functions_its_body_ran_from_its_first_call_to_its_last(project):
+    root = project({
+        **PROJECT, "shop/checkout.py": BASKET,
+        "comprehension.config.json": json.dumps({"cache": "cache", "stack": {"calls": "shop.narrate"},
+                                                 "source": {"app": ["shop/"]}, "tests": {"roots": ["checks/"]}}),
+        "checks/test_checkout.py": '''
+            from comprehension_harness.python.declare import narrative
+            from shop.checkout import before, charge
+
+
+            def helper(lines):
+                return lines if lines else None
+
+
+            @narrative("A basket is paid")
+            class TestPay:
+                def test_charges(self):
+                    assert charge(helper([before(12), 3])) == 14
+
+
+            def test_in_no_narrative():
+                assert charge([1]) == 1
+        '''})
+    done = run_tests(root)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+    told, untold = stories_of(root)
+    # A headline is a hit and no step: what follows the last step is left out, and so is what a watch alone ran.
+    # `charge` holds the conditional of its generator, one level in.
+    assert [(hit["kind"], hit["sentence"]) for hit in told["hits"]][1] == ("section", "The basket is paid")
+    assert told["entered"] == [
+        {"file": "shop/checkout.py", "fn": "charge", "line": 18, "complexity": 2, "tells": True},
+        {"file": "shop/checkout.py", "fn": "discount", "line": 12, "complexity": 1}]
+    assert "entered" not in untold
+
+
 def test_a_reproduction_has_a_story_that_says_how_it_fails_whatever_it_crossed(project):
     around = {file: text for file, text in PROJECT.items() if not file.startswith("checks/")}
     root = project({**around, "checks/test_checkout.py": REPRODUCTIONS})

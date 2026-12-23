@@ -8,11 +8,12 @@ declares a narrative or holds a site, each with its sites, functions, declaratio
 
 What this stack knows and the tools do not:
 
-- the calls (``narrate``, ``event``, ``planned``, ``built``) are those of the project's own copy of
+- the calls (``narrate``, ``event``, ``section``, ``planned``, ``built``) are those of the project's own copy of
   ``narrate.py``, the module ``stack.calls`` of the configuration names, imported by name; a function of the
   same name from anywhere else is no site;
 - a narrative is a test class under ``@narrative("…")`` of ``declare.py``; its summary is the first
-  paragraph of the class docstring, its first test the first ``test_…`` method;
+  paragraph of the class docstring, its first test the first ``test_…`` method. The class is at the top of its file,
+  or stands in a class under ``@journey("…")``, or is that class: a journey then tells the narrative;
 - a function is named by its ``__qualname__``, which is what a frame of a story prints;
 - a declared name is in PascalCase, snake_case or CONSTANT_CASE (``looksDeclared`` of the document).
 
@@ -27,8 +28,9 @@ that is no literal string, a watch that is no lambda, an ``expect`` that is neit
 lambda, a ``distinct`` that is no literal string or tuple of them, a ``today`` that is no literal string or that
 is said of anything but a change of existing code, a tag that is not ``<feature>#<slug>`` or
 ``<feature>#<slug>:<place>``, a place named on a removing or an evidence call, a ``built`` call that is not one
-literal naming its place, a shell that raises anything but ``planned: <feature>#<slug>``, a narrative that is not
-declared on a class under one literal title.
+literal naming its place, a ``section`` that is not one literal, its headline, a shell that raises anything but
+``planned: <feature>#<slug>``, a narrative that is not declared on a class under one literal title, or that a
+journey tells and that names what it rides on.
 
 ``planned("<feature>#<slug>:<place>", …)`` names the place of its piece the site is, which the site says as
 ``place``. ``built("<feature>#<slug>:<place>")`` stands where such a call stood once the place is code: a planned
@@ -46,10 +48,10 @@ as ``distinct``, and no run reads them. ``today=`` on a ``planned`` call says wh
 sentence does not say what goes: the site says it as ``today``, and no run reads it.
 
 A template makes the calls as tags, and no ``ast`` reads it: an ``.html`` file of the source folders is read for
-``{% narrate "…" %}``, ``{% event "…" %}``, ``{% planned "<feature>#<slug>:<place>" "…" %}``, ``{% evidence
-"<feature>#<slug>" "…" %}`` and ``{% built "<feature>#<slug>:<place>" %}``, one a line, each a site of the file in
-no function. After the sentence a tag gives
-its watch as ``key=value`` pairs, and after the word ``expect`` the values the place should see, as pairs too:
+``{% narrate "…" %}``, ``{% event "…" %}``, ``{% section "…" %}``,
+``{% planned "<feature>#<slug>:<place>" "…" %}``, ``{% evidence "<feature>#<slug>" "…" %}`` and
+``{% built "<feature>#<slug>:<place>" %}``, one a line, each a site of the file in no function. After the sentence a
+tag gives its watch as ``key=value`` pairs, and after the word ``expect`` the values the place should see, as pairs too:
 ``{% evidence "a#b" "…" drawn_as="row" expect drawn_as=row.kind %}``. The template resolves both when a run
 collects. After the word ``distinct`` it names keys of its watch: ``{% planned "a#b" "…" id=row.id distinct id %}``.
 After the word ``today`` a ``planned`` tag says in double quotes what the place does now.
@@ -70,13 +72,14 @@ import re
 import sys
 from pathlib import Path
 
-from .titles import Refusal, declared_title, is_test_function, name_position, parse
+from .titles import (
+    Refusal, declared_title, decorator_name, is_test_function, journey_name, name_position, parse, slug)
 
 CONFIG_FILE = "comprehension.config.json"
 REFERENCE_CALLS = "comprehension_harness.python.narrate"
 DECLARE_MODULE = "comprehension_harness.python.declare"
 # A `built` call is a site of the plan too: the place it stands for is code.
-KINDS = {"narrate": "step", "event": "event", "planned": "planned", "built": "planned"}
+KINDS = {"narrate": "step", "event": "event", "section": "section", "planned": "planned", "built": "planned"}
 # The shape of a name Python declares: a class in PascalCase, a function or a variable in snake_case, with the
 # underscores a private name opens with, a constant in CONSTANT_CASE. A backticked token of that shape that the
 # index cannot place fails `--check`. Written to be read the same by `re` and by JavaScript.
@@ -228,6 +231,8 @@ class FileIndex(ast.NodeVisitor):
         self.file, self.lines = module.file, module.lines
         self.scopes: list[Scope] = [module.scope]
         self.classes: list[Scope] = []
+        # The journey the class being read stands in.
+        self.journey: str | None = None
         self.sites, self.functions, self.locals, self.uses, self.narratives = [], [], [], [], []
         self.site_lines: dict[int, str] = {}
         self.generic_visit(module.tree)
@@ -335,12 +340,14 @@ class FileIndex(ast.NodeVisitor):
 
     def visit_ClassDef(self, node) -> None:
         self.visit_all([*node.decorator_list, *node.bases, *(keyword.value for keyword in node.keywords)])
+        around, self.journey = self.journey, journey_name(node) or self.journey
         for decorator in node.decorator_list:
             if self.narrative_decorator(decorator):
                 self.narratives.append(self.narrative(node, decorator))
         scope = Scope("class", self.qualname(node.name))
         collect_bindings(self.module, scope, node.body)
         self.enter(scope, node.body)
+        self.journey = around
 
     def visit_comprehension_scope(self, node) -> None:
         # The first iterable is read where the comprehension stands, the rest inside it.
@@ -440,8 +447,8 @@ class FileIndex(ast.NodeVisitor):
         # A site, and nothing inside it is read as a use: a watch is documentation.
         kind, change = found
         if node.lineno in self.site_lines:
-            self.refuse(node, f"one narrate, event, planned or built call a line: a site is a file and a line, and "
-                              f"this line already holds a {self.site_lines[node.lineno]}")
+            self.refuse(node, f"one narrate, event, section, planned or built call a line: a site is a file and a "
+                              f"line, and this line already holds a {self.site_lines[node.lineno]}")
         self.site_lines[node.lineno] = kind
         if kind == "step" and change in ("intended", "removed"):
             removes = change == "removed"
@@ -460,6 +467,13 @@ class FileIndex(ast.NodeVisitor):
                                "fn": self.frame_name(), "sentence": sentence,
                                "narration": {"id": step, "planned": True, "changes": changes,
                                              **({"removes": True} if removes else {})}})
+            return
+        if kind == "section":
+            headline = literal_argument(node, 0)
+            if headline is None or len(node.args) != 1 or node.keywords:
+                self.refuse(node, 'section(…) takes one literal, its headline: section("…")')
+            self.sites.append({"kind": kind, "line": node.lineno, "column": node.col_offset + 1,
+                               "fn": self.frame_name(), "sentence": headline})
             return
         if change == "built":
             tag = literal_argument(node, 0)
@@ -628,9 +642,17 @@ class FileIndex(ast.NodeVisitor):
                                        f'{NARRATIVE_TAGS}')
         if len(arguments) != 1 or not isinstance(arguments[0], ast.Constant) or not isinstance(arguments[0].value, str):
             self.refuse(decorator, "a narrative is declared under one literal title: @narrative(\"…\")")
-        if not self.is_test or len(self.scopes) > 1:
-            self.refuse(decorator, "a narrative is declared on a class at the top of a test file")
-        tests = [node for node in cls.body if is_test_function(node)]
+        if not self.is_test or (len(self.scopes) > 1 and self.journey is None):
+            self.refuse(decorator, "a narrative is declared on a class at the top of a test file, or on one a "
+                                   "@journey(…) class holds")
+        if self.journey is not None:
+            if "ridesOn" in options:
+                self.refuse(decorator, "a narrative a journey tells names no rides_on: what it rides on is read off "
+                                       "its run")
+            options["journey"] = {"name": self.journey, "slug": slug(self.journey)}
+        # A case a journey is still to have is no test (`@planned_case`).
+        tests = [node for node in cls.body if is_test_function(node)
+                 and not any(decorator_name(d) == "planned_case" for d in node.decorator_list)]
         marked = [(node, d) for node in tests for d in node.decorator_list
                   if self.imported_as(d.func if isinstance(d, ast.Call) else d, self.declare) == "canonical"]
         if len(marked) > 1:
@@ -693,7 +715,7 @@ def python_files(root: Path, folder: str) -> list[str]:
 
 
 # A call a template makes: a tag named after it. What a function is to a Python site, a template has none of.
-TEMPLATE_TAG = re.compile(r"\{%-?\s*(narrate|event|planned|evidence|built)\s+(.*?)\s*-?%\}")
+TEMPLATE_TAG = re.compile(r"\{%-?\s*(narrate|event|section|planned|evidence|built)\s+(.*?)\s*-?%\}")
 TEMPLATE_WORD = re.compile(r'''"(?:[^"\\]|\\.)*"|[^\s"]+(?:"(?:[^"\\]|\\.)*")?''')
 TEMPLATE_FN = "(template)"
 # The words of a tag that open what is said of the place: the values it should see, the keys that should differ at
@@ -702,8 +724,8 @@ TEMPLATE_PARTS = ("expect", "distinct", "today")
 
 
 def template_sites(file: str, text: str) -> list[dict]:
-    """The sites of a template: its ``narrate``, ``event``, ``planned``, ``evidence`` and ``built`` tags, one a
-    line."""
+    """The sites of a template: its ``narrate``, ``event``, ``section``, ``planned``, ``evidence`` and ``built``
+    tags, one a line."""
     sites = []
     for number, line in enumerate(text.split("\n"), start=1):
         found = list(TEMPLATE_TAG.finditer(line))
@@ -711,8 +733,8 @@ def template_sites(file: str, text: str) -> list[dict]:
             continue
         where = f"{file}:{number}"
         if len(found) > 1:
-            raise Refusal(f"{where} — one narrate, event, planned, evidence or built tag a line: a site is a file "
-                          f"and a line")
+            raise Refusal(f"{where} — one narrate, event, section, planned, evidence or built tag a line: a site is "
+                          f"a file and a line")
         call, words = found[0].group(1), TEMPLATE_WORD.findall(found[0].group(2))
 
         def refuse(what: str):
@@ -731,6 +753,8 @@ def template_sites(file: str, text: str) -> list[dict]:
             raise Refusal(f'{where} — {{% {call} %}} opens with {"its tag and its sentence" if literals == 2 else "its sentence"}'
                           f', in double quotes: anything else is computed in production, where the tag does nothing')
         rest = words[literals:]
+        if call == "section" and rest:
+            refuse("{% section %} takes one literal, its headline, in double quotes")
         # The watch, then what follows each of the three words, in any order.
         parts = {"watch": [], "expect": [], "distinct": [], "today": []}
         part = "watch"
