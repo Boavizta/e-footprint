@@ -31,6 +31,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { ReviewSettings } from './review-references';
 import { layoutOf, type LayoutSettings } from './layout';
 
 export const CONFIG_FILE = 'comprehension.config.json';
@@ -50,6 +51,7 @@ export interface Config extends LayoutSettings {
   docs: string;
   hub: { label: string; page: string } | null;
   actor: string;
+  review?: ReviewSettings;
   pagesNamingCode: PageNamingCode[];
   commands: {
     /** What runs a tool of this folder, the tool's path following. */

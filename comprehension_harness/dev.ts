@@ -440,6 +440,9 @@ function app(): void {
     pending = setTimeout(() => rerender(reason), 400);
   };
   watch(STORIES_DIR, { recursive: true }, () => soon('stories changed'));
+  if (config.review?.glossary) watch(ROOT, (_event, file) => {
+    if (file === config.review?.glossary) soon('glossary changed');
+  });
   // A project that has specified no feature yet has no features folder, and git keeps no empty one: it is made
   // here, as the stories' is, so that the first feature is seen without a restart.
   mkdirSync(join(ROOT, FEATURES), { recursive: true });

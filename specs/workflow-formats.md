@@ -72,7 +72,12 @@ Screen journeys are an optional verification capability, enabled by a nonempty
 `commands.journeys` in `comprehension.config.json`, independently of whether the product has a UI.
 Where configured, criteria best demonstrated visually are declared in the journey tests: a
 **planned screen** names the feature and a mockup fragment, and each criterion is a **case to
-write**, a title tagged with the feature and screen. Do not repeat that criterion in the spec.
+write**, a title tagged with the feature and screen. A planned screen is one of two: a screen that
+exists and **changes**, its mockup held against today's capture, what differs outlined and what
+is gone pointed at by name; or a **new** one an action leads
+to, declared with the screen it is reached from and what the user does there, and held against
+nothing until a case reaches it. A feature often does both: the box it adds changes one screen,
+and typing there leads to a new one. Plan the change too, and the page starts from it. Do not repeat that criterion in the spec.
 Other behavior uses appropriate tests regardless of UI presence. Without configured journeys,
 the spec stands alone; describe any relevant visible changes in its prose without requiring
 captures or a browser run. Local conventions and test tiers belong in `.agents/repository.md`.
@@ -219,6 +224,38 @@ fails its run. The piece is built when its evidence is gone and its
 reproductions are declared as written tests; until then its lot is not delivered and the archive
 gate holds.
 
+## Review references
+
+Before writing or reviewing feature prose, consult the project's glossary if it has one.
+Use the path in `comprehension.config.json` under `review.glossary`, or look for `GLOSSARY.md`
+at the project root. Reuse agreed terms first. A project can work without a glossary.
+
+Before sharing a spec or plan for review, preview only new or ambiguous recurring domain
+concepts in the discussion. Suggest a name and a short meaning in plain language. Explain
+what it distinguishes if helpful. Let the user agree or revise the wording. Until then,
+describe the case plainly. Skip the preview when there is nothing to propose. This is part
+of the conversation and adds no approval step or document section.
+
+When glossary edits are authorized, record only concepts agreed with the user. If the file
+is missing, create it with the first agreed term. Give the context briefly, then put each
+`**Preferred term**: short definition` on its own line under `## Language`. Refer to related
+terms where useful. An optional `_Avoid_` line can distinguish a confusing synonym.
+Keep UI labels in templates.
+
+Prefer a term nobody would write by accident ("object library" over "library"). Where the right
+word is an everyday one ("done"), list under `review.after` the words that precede it in its agreed
+sense. A missed link costs little; a wrong one casts doubt on the others.
+
+Automatic definitions on plan and delivery pages are opt-in. Set `review.glossary` to the
+project-relative path to enable them. The file alone does not enable matching. Keep each
+explanation clear without opening a definition or following a link.
+
+In `plan.md` prose, use existing `review.controls` keys where available. Write `[[ui:<id>]]`
+for one control's label or `[[action:<data-action>]]` for a shared action and its labels on
+different screens. Otherwise describe the action plainly. Use backticks for literal examples.
+Run the project's `map check <feature>` to check references. The
+[harness guide](../comprehension_harness/README.md#review-references) covers configuration.
+
 ## `plan.md`
 
 A piece's section order is its authored review order, preserved by the detailed cards on the plan
@@ -352,13 +389,21 @@ screen's cases; the journey cases' own block says where it is answered. The appr
 its words alone, so one that went opens its journey's test, and nothing once the journey holds no
 case.
 
+On the delivery page, a paragraph's `code`, `test`, `unbuilt` and `affects` references determine
+which rows link to it. Only a paragraph without those references can gain a link from commit
+history alone. Both directions say “inferred” when the history identifies a single decision.
+Ambiguous matches stay unlinked. These links leave the diff and highlight scopes unchanged.
+
 **A paragraph names the commits that did what it says**: `commit` and seven digits of the hash
 or more, after the same ` → `: `→ test "a wrapped order"; commit 1a2b3c4d`. A `To confirm:`
-names commits the same way, and no line: what was built the proposed way. The pages list under the paragraph what each
-commit changed; its hash opens the commit in the editor, every file in one diff, and each file
-what the commit changed in that file alone (`tools/vscode-plan-review-links`, the `commit` route). The commit is named whatever piece its
-message names: a fix is often a commit of another piece. The check fails a hash that no commit
-of the feature has, or that two open with.
+names commits the same way for work built as proposed. On the delivery page, read the code
+and tests first. Follow a row's link to its decision and return to the same row. Each decision
+opens its own diff and can highlight its commits in the piece's chronological history. The
+whole-piece diff covers only that piece's commits, even when a decision names another piece's
+commit. When intervening changes to the same file prevent a single diff, open each part
+separately. A commit hash opens its full diff and a filename opens just that file.
+Name the commit even if it belongs to another piece. The check rejects a hash that matches
+no commit of the feature or matches more than one.
 
 **A reproduction's edit is answered for a commit at a time.** Each commit of the feature made
 since the approval that changed a reproduction's lines, or those of a helper the approval holds,

@@ -143,6 +143,30 @@ def test_a_watch_that_raises_is_recorded_and_a_site_keeps_its_first_fifty_hits(p
     assert audit["capped"] == [{"file": "shop/checkout.py", "line": 18, "phase": "call", "kept": 50, "omitted": 10}]
 
 
+def test_a_call_crossed_while_a_watch_is_computed_is_no_hit(project):
+    root = project({**PROJECT, "shop/late.py": '''
+        from shop.narrate import narrate
+
+
+        def is_late(due):
+            narrate("The day is compared.", lambda: {"due": due})
+            return due < 2
+
+
+        def show(dues):
+            narrate("The late ones are shown.", lambda: {"late": [due for due in dues if is_late(due)]})
+            narrate("One cannot be read.", lambda: {"ratio": 1 / 0})
+            return is_late(dues[0])
+    ''', "checks/test_checkout.py": "from shop.late import show\n\n\ndef test_shows():\n    assert show([1, 2])\n"})
+    run_tests(root)
+
+    assert [(hit["sentence"], hit["watch"]) for hit in stories_of(root)[0]["hits"]] == [
+        ("The late ones are shown.", {"late": [1]}),
+        ("One cannot be read.", {"error": "ZeroDivisionError: division by zero"}),
+        ("The day is compared.", {"due": 1}),
+    ]
+
+
 def test_fixture_phases_keep_their_traces_without_consuming_the_test_body_budget_or_clock(project):
     root = project({
         **{file: text for file, text in PROJECT.items() if not file.startswith("checks/")},

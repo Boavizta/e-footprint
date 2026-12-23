@@ -158,6 +158,10 @@ that went or was rewritten held a behaviour no test holds now, or asserts less t
 the paragraph leaves out or misstates something of the diff, a commit it does not name included. In
 doubt, it is to review.
 
+Check the wording against the project's glossary and
+[Review references](../../../specs/workflow-formats.md#review-references). Flag ambiguous
+terms or a UI reference that points to a different action. Leave naming decisions to the user.
+
 For each one to review, say also what a reader back the next day would miss: the situation it is
 about, what was planned, what happened instead, or why the change. You know the diff, so name each
 term the paragraph uses and does not explain (`specs/workflow-formats.md` § "`plan.md`").

@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { parseIntent } from '../intent-md';
-import { deriveNarratives, renderDeliveryPage, renderPlanPage } from '../render';
-import { assemblePlans, idsToKeep, UNPLANNED, type PlanSite, type PlanTodo, type StaticSite } from '../plan';
+import { deriveNarratives, renderDeliveryPage, renderPlanPage, specRefHtml } from '../render';
+import { assemblePlans, idsToKeep, BESIDE, UNPLANNED, type PlanSite, type PlanTodo, type StaticSite } from '../plan';
 import { SourceIndex } from '../source-index';
 import type { SourceIndexDocument, Story } from '../stack';
 import { LAYOUT } from './layout';
@@ -64,6 +64,17 @@ describe('plan review order', () => {
     // A crossing is a position in the card's header, and no section of its own.
     expect(html).not.toContain('id="flows"');
     if (withFlow) expect(html).toContain('crossed by The customer pays a basket, near step <a href="../narratives/the-customer-pays-a-basket.html#the-customer-pays-a-basket-step-1">1</a>');
+  });
+});
+
+describe('the spec of a plan', () => {
+  it('is linked from the top of its two pages, as its page once that is drawn, and not named when there is none', () => {
+    const { index, plan } = example();
+    const pages = () => [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)];
+    for (const html of pages()) expect(html).not.toContain('>the spec</a>');
+    plan.rulesFile = 'specs/features/gift-cards/spec.md';
+    for (const html of pages()) expect(html.split('<h2')[0]).toMatch(/<a [^>]*specs\/features\/gift-cards\/spec\.md[^>]*>the spec<\/a>/);
+    expect(specRefHtml(plan, true)).toBe('<a href="../../features/gift-cards/spec.html">the spec</a>');
   });
 });
 
@@ -154,7 +165,8 @@ describe('affected work on review pages', () => {
     for (const html of [renderPlanPage(current, [], [], index), renderDeliveryPage(current, [], index)]) {
       expect(html).toContain('Pending work relocated, unchanged');
       expect(html).toContain('nothing to approve');
-      expect(html).toContain('shared-sections');
+      expect(html).toContain('id="change-gift-cards#deduct-the-card:shared-sections"');
+      expect(html.replace(/<[^>]+>/g, '')).not.toContain('shared-sections');
       expect(html).toContain('build_system');
       expect(html).toContain('(module)');
       expect(html).not.toContain('data-act="approve"');
@@ -293,7 +305,7 @@ describe('a narrative not as approved, on the delivery page', () => {
 });
 
 describe('lines a Changed paragraph names', () => {
-  it('stand open beside its affected work, and the lines it only holds fold', () => {
+  it('link the named row, leaving a test merely grouped with it unlinked', () => {
     const { plan: source, index } = example();
     const sites = source.pieces.flatMap((p) => p.sites);
     const [hook, convert] = [{ ...sites[0], slug: 'website', place: 'hook' }, { ...sites[1], slug: 'website', place: 'convert' }];
@@ -307,15 +319,12 @@ describe('lines a Changed paragraph names', () => {
     })[0];
     const before = build([], md(''));
     const current = build([todo('a copied value is rejected', 4), todo('an unnamed extra case', 9)], md('\nChanged: **Cover copies.** Copies bypassed the check. → test "a copied value"; affects #website:hook\n'), before);
-    // The edit alone: the piece's tests below it list every test of the piece.
     const page = renderDeliveryPage(current, [], index);
-    const html = page.slice(page.indexOf('<p class="chg">'), page.indexOf('class="pbox ledger"'));
-    const fold = html.indexOf('<summary>Additional changes</summary>');
-    const named = html.indexOf('a copied value is rejected');
-    expect(fold).toBeGreaterThan(-1);
-    expect(named).toBeGreaterThan(-1);
-    expect(named).toBeLessThan(fold);
-    expect(html.indexOf('an unnamed extra case')).toBeGreaterThan(fold);
+    const ledger = page.slice(page.indexOf('class="pbox ledger"'), page.indexOf('<p class="chg">'));
+    const named = ledger.slice(ledger.indexOf('a copied value is rejected')).split('</div>')[0];
+    expect(named).toContain('↳ Cover copies');
+    expect(ledger.split('an unnamed extra case')[1].split('</div>')[0]).not.toContain('decision-link');
+    expect(page.slice(page.indexOf('<p class="chg">'))).not.toContain('an unnamed extra case');
   });
 });
 
@@ -522,9 +531,40 @@ describe('a piece that is new since the approval', () => {
     delta.unclaimed.push({ facet: UNPLANNED, sign: '+', text: 'file shop/other.py — changed by 11111111, and no place of the plan names it' });
     expect(rows(card(renderPlanPage(plan, [], [], index)))).toEqual(['file']);
     const delivery = card(renderDeliveryPage(plan, [], index));
-    expect(rows(delivery)).toContain('file');
+    expect(delivery).toContain('<span class="place-outside">File outside the plan</span>');
+    expect(rows(delivery)).not.toContain('file');
     // The commit it names opens what that commit changed in the file.
     expect(delivery).toContain('changed by <a class="csha" href="vscode://local.plan-review-links/commit?sha=1111111122&amp;file=shop%2Fother.py&amp;line=7"');
+  });
+
+  it('groups implementation changes by file, with links from the decision that claims them', () => {
+    const { plan, index, delta } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked.\n' });
+    const extra = { facet: BESIDE, sign: '+' as const, text: `function ${FILE} in charge — changed, and no place of the plan names it` };
+    const other = { facet: BESIDE, sign: '+' as const, text: 'function shop/pricing.py in total — changed, and no place of the plan names it' };
+    delta.edits[0].change.claims.push({ kind: 'code', fragment: 'in charge' });
+    delta.edits[0].lines.push(extra);
+    delta.unclaimed.push(other);
+    const delivery = card(renderDeliveryPage(plan, [], index));
+    const groups = delivery.slice(delivery.indexOf('class="plines place-groups"'), delivery.indexOf('class="pbox ledger"'));
+    expect(groups.match(/>checkout.py</g)).toHaveLength(1);
+    expect(groups.match(/<strong>shop\/<\/strong><\/span>/g)).toHaveLength(1);
+    expect(groups).toMatch(/>checkout.py<[\s\S]*class="artifact">[\s\S]*>def refund\(amount\):<\/a>[\s\S]*>Also changed<[\s\S]*>charge<\/a>[\s\S]*>pricing.py<[\s\S]*>File outside the plan</);
+    const observed = /id="(observed-refund-to-card-\d+)"/.exec(groups)![1];
+    expect(delivery).toContain(`href="#${observed}">checkout.py · charge</a>`);
+    expect(delivery).toContain('class="verdict"');
+    const proposed = card(renderPlanPage(plan, [], [], index));
+    expect(proposed).toContain('class="plines place-groups"');
+    expect(proposed).not.toContain('class="place-also"');
+  });
+
+  it('keeps a class together across the additional changes, including local helpers', () => {
+    const { plan, index, delta } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked.\n' });
+    const piece = plan.pieces.find((p) => p.slug === 'refund-to-card')!;
+    piece.sites = [{ ...piece.sites[0], fn: 'Card.refund', signature: null }];
+    delta.unclaimed.push({ facet: BESIDE, sign: '+', text: `function ${FILE} in Card.save.<locals>.update — changed` });
+    const delivery = card(renderDeliveryPage(plan, [], index));
+    expect(delivery.match(/class="place-class"/g)).toHaveLength(1);
+    expect(delivery).toMatch(/<code>Card<\/code>.*>refund<\/a>.*>Also changed<.*>save\.&lt;locals&gt;\.update<\/code>/);
   });
 
   it('keeps on both pages the lines that several edits leave unnamed', () => {
@@ -546,8 +586,10 @@ describe('a piece that is new since the approval', () => {
     expect(piece).toContain('Return the amount.');
     expect(piece).toContain('The page tells the refund.');
     expect(html.indexOf('class="pbox ledger"')).toBeGreaterThan(html.indexOf('id="piece-refund-to-card"'));
-    const ledger = piece.slice(piece.indexOf('class="pbox ledger"'));
-    const delta = piece.slice(0, piece.indexOf('class="pbox ledger"'));
+    const end = piece.indexOf('<div class="plines">', piece.indexOf('class="pbox ledger"'));
+    expect(end).toBeGreaterThan(0);
+    const ledger = piece.slice(piece.indexOf('class="pbox ledger"'), end);
+    const delta = piece.slice(end);
     for (const text of [REPRODUCED, TO_WRITE, 'The override goes.']) expect(ledger).toContain(text);
     for (const text of [TO_WRITE, 'The override goes.']) expect(delta).not.toContain(text);
     // The tests draw no comment that stands on a reproduction: the delta keeps it, with the reproduction's title.
@@ -558,11 +600,158 @@ describe('a piece that is new since the approval', () => {
     expect(delta).toContain('It also reads the balance.');
   });
 
-  it('keeps the lines of its own edit beside the answer on the delivery page', () => {
+  // Two files and a test changed in one commit. A paragraph's explicit scope must prevent
+  // fallback on the other rows, even when it is the only decision naming the commit.
+  function sameCommit(claim: string, second = '') {
+    const changed = `Changed: **Adjust refunds.** Handle returns. → ${claim ? claim + '; ' : ''}commit 12345678\n${second}`;
+    const { plan, index, delta } = joined({ bug: false, changed });
+    const piece = plan.pieces.find((p) => p.slug === 'refund-to-card')!;
+    const files = ['shop/refunds.py', 'shop/other.py', TESTS];
+    const c = { sha: '12345678'.repeat(5), subject: 'Handle returns', pieces: [piece.slug], sinceApproval: true,
+      files: files.map((file) => ({ file, added: 1, removed: 1, line: 2 })),
+      introducedTests: [{ file: TESTS, title: TO_WRITE }], deleted: [], untagged: [], planned: [] };
+    plan.commits = piece.commits = [c];
+    plan.history = [{ sha: c.sha, files }];
+    for (const file of files.slice(0, 2)) delta.edits[0].lines.push({
+      facet: UNPLANNED, sign: '+', text: `file ${file} — changed by 12345678, and no place of the plan names it`,
+    });
+    const html = card(renderDeliveryPage(plan, [], index));
+    const [context, decisions] = html.split('<h3 class="decisions-head">');
+    const [edits, history] = decisions.split('class="commits piece-history"');
+    const related = [...edits.matchAll(/<details class="related-rows">([\s\S]*?)<\/details>/g)].map((m) => m[1]);
+    return { context, edits, history, related };
+  }
+
+  it.each([
+    ['code refunds.py', 'refunds.py · File change'],
+    ['test "refused twice"', TO_WRITE],
+    ['affects #refund-to-card "refused twice"', TO_WRITE],
+  ])('limits links in both directions to the explicit artifact in %s', (claim, label) => {
+    const { context, history, related } = sameCommit(claim);
+    expect(context.match(/class="row-decision"/g)).toHaveLength(1);
+    expect(context).toContain(`data-origin="${label}"`);
+    expect(related).toHaveLength(1);
+    expect(related[0]).toContain('Related rows (1)');
+    expect(related[0]).toContain(`>${label}</a>`);
+    expect(history).toContain('other.py:2');
+    expect(history).not.toContain('other.py · File change');
+    expect(context + history).not.toContain('(inferred)');
+  });
+
+  it('labels unambiguous commit evidence on the row, the return link and the history', () => {
+    const { context, related, history, edits } = sameCommit('');
+    expect(context).toContain('↳ Adjust refunds (inferred)</a>');
+    expect(context).toContain('data-origin="refunds.py · File change (inferred)"');
+    expect(related[0]).toContain('refunds.py · File change (inferred)</a>');
+    expect(related[0].match(/<li><a [^>]+>[^<]+<\/a><\/li>/g)).toHaveLength(3);
+    expect(related[0]).not.toContain('</a> · <a');
+    expect(history).toContain('refunds.py · File change (inferred)</a>');
+    expect(edits).toContain('Highlight in history · #1');
+  });
+
+  it.each(['', 'code refunds.py'])('does not infer from a shared commit even when one decision has explicit scope (%s)', (claim) => {
+    const { context, history, edits } = sameCommit(claim, '\nChanged: **Another decision.** Same commit. → commit 12345678\n');
+    expect(context + history + edits).not.toContain('(inferred)');
+    expect(context).not.toContain('data-origin="other.py · File change"');
+    expect(history.match(/data-origin="commit #1"/g)).toHaveLength(2);
+  });
+
+  it('uses one chronological history with independent whole-piece and overlapping decision scopes', () => {
+    const { plan, index, delta } = joined({ bug: false, changed: 'Changed: **First decision.** One. → commit 33333333; commit 11111111; commit 44444444\n\nChanged: **Second decision.** Two. → commit 33333333\n' });
+    const piece = plan.pieces.find((p) => p.slug === 'refund-to-card')!;
+    const commits = ['1', '2', '3', '4'].map((digit, n) => ({
+      sha: digit.repeat(40), subject: `Work ${digit}`, pieces: [n === 3 ? 'deduct-the-card' : piece.slug],
+      sinceApproval: true, files: [{ file: `shop/${digit}.py`, added: 1, removed: 0, line: 9 }], deleted: [], untagged: [], planned: [],
+    }));
+    plan.commits = commits;
+    piece.commits = commits.slice(0, 3);
+    plan.history = commits.map((c) => ({ sha: c.sha, files: c.files.map((f) => f.file) }));
+    const html = card(renderDeliveryPage(plan, [], index));
+    expect([...html.matchAll(/class="crow" id="commit-refund-to-card-([a-f0-9]+)"/g)].map((m) => m[1])).toEqual(commits.map((c) => c.sha));
+    expect(html).toContain('Referenced only · outside piece diff');
+    expect(html).toContain('shas=111111111111,333333333333,444444444444&amp;title=');
+    expect(html).toContain('shas=111111111111,222222222222,333333333333&amp;title=');
+    expect(html).toContain('View all 3 commits as one diff');
+    expect(html).not.toContain('class="history-group"');
+    expect(html).toContain('View commit 33333333');
+    expect(html).toContain('Highlight in history · #1, #3, #4');
+    expect(html).toContain('Highlight in history · #3<');
+    expect(html.indexOf('class="pbox ledger"')).toBeLessThan(html.indexOf('class="edit"'));
+    expect(html.lastIndexOf('class="verdict"')).toBeLessThan(html.indexOf('class="commits piece-history"'));
+    expect(html.match(/data-origin="commit #3"/g)).toHaveLength(2);
+    expect(html).not.toContain('data-origin="commit #2"');
+    // An intervening touch to the same file splits only the subset which skipped it.
+    for (const c of commits.slice(0, 3)) c.files[0].file = FILE;
+    for (const c of plan.history.slice(0, 3)) c.files = [FILE];
+    const split = card(renderDeliveryPage(plan, [], index));
+    expect(split).toContain('Part 1 of 2 · View commit 11111111');
+    expect(split).toContain('Not one diff');
+    expect(split).toContain('View all 3 commits as one diff');
+    expect(split).not.toContain('shas=111111111111,333333333333');
+    expect(delta.edits[0].change.commits).toEqual(['33333333', '11111111', '44444444']);
+  });
+
+  it('interleaves each split explanation and part heading with just its own rows', () => {
+    const { plan, index } = joined({ bug: false, changed: 'Changed: **Handle refunds.** Use the new rule. → commit 44444444; commit 55555555\n' });
+    const piece = plan.pieces.find((p) => p.slug === 'refund-to-card')!;
+    const make = (digit: string, file: string) => ({
+      sha: digit.repeat(40), subject: `Work ${digit}`, pieces: [piece.slug], sinceApproval: true,
+      files: [{ file, added: 1, removed: 0, line: 9 }], deleted: [], untagged: [], planned: [],
+    });
+    const own = ['1', '2', '3', '4', '5'].map((digit) => make(digit, FILE));
+    const blockers = ['a', 'b', 'c'].map((digit) => make(digit, FILE));
+    const touch = (c: typeof own[number]) => ({ sha: c.sha, files: c.files.map((f) => f.file) });
+    piece.commits = plan.commits = own;
+    plan.history = own.flatMap((c, i) => blockers[i] ? [touch(c), touch(blockers[i])] : [touch(c)]);
+    const history = () => card(renderDeliveryPage(plan, [], index)).split('class="commits piece-history"')[1];
+    const order = (html: string) => [...html.matchAll(/<p class="cpart">|<h4><a [^>]+>Part (\d+) of 4|data-number="(\d+)"/g)]
+      .map(([, part, row]) => part ? `part ${part}` : row ? `#${row}` : 'split');
+    const html = history();
+    expect(order(html)).toEqual(['part 1', '#1', 'split', 'part 2', '#2', 'split', 'part 3', '#3', 'split', 'part 4', '#4', '#5']);
+    expect(html).toContain('shas=444444444444,555555555555&amp;title=');
+    expect(html).not.toContain('View all 5');
+    // A cited commit between two members of a safe diff stays in the timeline but outside that group.
+    const extra = { ...make('6', 'shop/elsewhere.py'), pieces: ['deduct-the-card'] };
+    plan.commits = [...own.slice(0, 4), extra, own[4]];
+    plan.history.splice(-1, 0, touch(extra));
+    plan.delta!.find((d) => d.name === '#refund-to-card')!.edits[0].change.commits.push('66666666');
+    const interrupted = history();
+    expect(interrupted.match(/class="crow"/g)).toHaveLength(6);
+    expect(interrupted).toMatch(/data-number="4"[\s\S]*?<\/div><div class="crow" id="commit-refund-to-card-6+" data-number="5"[\s\S]*?Referenced only · outside piece diff[\s\S]*?<h4>Part 4 of 4 · continued<\/h4><div class="crow" [^>]*data-number="6"/);
+    expect(interrupted).toContain('shas=444444444444,555555555555&amp;title=');
+    expect(interrupted).not.toContain('shas=444444444444,666666666666');
+  });
+
+  it('links a removed title to its historical hunk, leaves the current test at source and never infers a replacement', () => {
+    const { plan, index, delta } = joined({ bug: false, changed: 'Changed: **Retire the old test.** It no longer applies. → test "old refund"; commit 12345678\n' });
+    const piece = plan.pieces.find((p) => p.slug === 'refund-to-card')!;
+    const lost = { title: 'old refund', file: TESTS };
+    const c = { sha: '12345678'.repeat(5), subject: 'Remove old test', pieces: [piece.slug], sinceApproval: true,
+      files: [{ file: TESTS, added: 1, removed: 1, line: 2 }], deleted: [lost], removals: [{ ...lost, oldLine: 18, line: 74 }], untagged: [], planned: [] };
+    plan.commits = piece.commits = [c];
+    plan.history = [{ sha: c.sha, files: [TESTS] }];
+    delta.edits[0].lines.push({ facet: UNPLANNED, sign: '+', text: `test ${TESTS} — deleted, and the plan removed no such test: old refund` });
+    const html = card(renderDeliveryPage(plan, [], index));
+    const removal = html.split('class="lrow go removed-test"')[1].split('</div>')[0];
+    expect(removal).toContain('Removed outside the approved plan');
+    expect(removal).toContain('old refund');
+    expect(removal).toContain(`commit?sha=${c.sha}&amp;file=tests%2Ftest_checkout.py&amp;line=74"`);
+    expect(removal).not.toContain('vscode://file');
+    expect(removal).toContain('class="decision-link"');
+    expect(html).toContain('test_checkout.py#L9:1');
+    expect(html.split('a refund is refused twice')[1].split('</div>')[0]).not.toContain('decision-link');
+    expect(html).not.toContain('deleted, and the plan removed no such test');
+    expect(html.match(/class="crow"/g)).toHaveLength(1);
+    expect(html).not.toContain('replaced by');
+  });
+
+  it('keeps the unique details beside the answer without repeating the ledger', () => {
     const { plan, index } = joined({ bug: false, changed: 'Changed: **Refunds join the plan.** Customers asked.\n' });
     const piece = card(renderDeliveryPage(plan, [], index));
     const edit = piece.slice(piece.indexOf('class="edit"'), piece.indexOf('class="verdict"'));
-    for (const text of [REPRODUCED, TO_WRITE, 'The override goes.']) expect(edit).toContain(text);
+    for (const text of [TO_WRITE, 'The override goes.']) expect(edit).not.toContain(text);
+    expect(edit).toContain('It also reads the balance.');
+    expect(edit).toContain(REPRODUCED);
   });
 });
 
@@ -657,12 +846,56 @@ describe('references to declarations introduced by a plan', () => {
     }
   });
 
-  it('draws the place a comment named with its id, and once built opens it where its built call stands', () => {
+  it('links a grouped class to its declaration only in the file that owns it', () => {
+    const { plan, index } = example();
+    const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
+    piece.sites = [];
+    // Only checkout.py declares Basket. The other file must not link to it by name.
+    piece.built.sites = [FILE, 'shop/pricing.py'].flatMap((file) => [
+      `changed ${file} in Basket.__init__ — Keep the lines.`,
+      `changed ${file} in Basket.total — Add the amounts.`,
+    ]);
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      const headings = [...html.matchAll(/<div class="place-class"><code>(.*?)<\/code><\/div>/g)].map((m) => m[1]);
+      expect(headings).toHaveLength(2);
+      expect(headings[0]).toMatch(/href="vscode:\/\/file\/[^"]*shop\/checkout.py:5:7" data-review-source-href="[^"]*shop\/checkout.py#L5:7">Basket<\/a>/);
+      expect(headings[1]).toBe('Basket');
+      expect(html).toMatch(/checkout.py:6:1"[^>]*>__init__<\/a>/);
+      expect(html).toMatch(/checkout.py:9:1"[^>]*>total<\/a>/);
+    }
+  });
+
+  it('groups consecutive qualified members without merging accessors or losing their source locations', () => {
+    const { plan, index } = example();
+    const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
+    const site = piece.sites[0];
+    const fn = 'Outer.Card.balance';
+    piece.sites = [
+      { ...site, fn: 'Card.pay', place: 'pay' },
+      { ...site, fn: 'local.<locals>.helper', place: 'helper' },
+      { ...site, fn, line: 18, column: 5, place: 'read', sentence: 'Read the balance.' },
+    ];
+    const line = `added ${FILE} in ${fn} — Set the balance.`;
+    piece.built.sites = [line];
+    piece.ids = { set: line };
+    piece.marks = [{ ...site, change: 'built', fn, line: 25, column: 9, place: 'set' }];
+    for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
+      const group = html.split('id="piece-deduct-the-card"')[1].split('</section>')[0];
+      expect(group.match(/class="place-class"/g)).toHaveLength(1);
+      expect(group).toMatch(/>Card\.pay<\/a>.*>local\.&lt;locals&gt;\.helper<\/a>.*<code>Outer\.Card<\/code>/);
+      expect(group.match(/>balance<\/a>/g)).toHaveLength(2);
+      expect(group).toMatch(/:read".*checkout.py:18:5"[^>]*>balance<\/a>.*Read the balance\..*:set".*checkout.py:25:9"[^>]*>balance<\/a>.*>new function<.*Set the balance\./);
+      expect(group).toContain(`data-declaration="${FILE}#${fn}"`);
+      expect(group.replace(/<[^>]+>/g, '')).not.toMatch(/:read|:set|Outer\.Card\.balance/);
+    }
+  });
+
+  it('keeps a comment’s place id only in the anchor and opens the built call once built', () => {
     const { plan, index } = example();
     const piece = plan.pieces.find((p) => p.slug === 'deduct-the-card')!;
     const hook: StaticSite = { feature: 'gift-cards', slug: piece.slug, place: 'spent-card', file: FILE, line: 20, column: 7, text: 'A hook refuses a spent card.', removes: false, on: null };
     piece.statics = [hook];
-    expect(renderPlanPage(plan, [], [], index)).toMatch(/<div class="pline" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark changed uncrossed" title="[^"]*nothing runs at a comment[^"]*">changed<\/span><span class="where"><a [^>]*>checkout.py:20<\/a> <small [^>]*>:spent-card<\/small><\/span>/);
+    expect(renderPlanPage(plan, [], [], index)).toMatch(/<div class="pline" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark changed uncrossed" title="[^"]*nothing runs at a comment[^"]*">changed<\/span><span class="where"><code class="artifact"><a [^>]*checkout.py:20:7"[^>]*>Line 20<\/a><\/code><\/span>/);
     // Built: the comment is gone, and its line as approved finds the call by the id the approval kept.
     const HOOK = `changes ${FILE} — A hook refuses a spent card.`;
     piece.statics = [];
@@ -670,9 +903,9 @@ describe('references to declarations introduced by a plan', () => {
     piece.ids = { ...piece.ids, 'spent-card': HOOK };
     piece.marks = [{ ...piece.sites[0], change: 'built', place: 'spent-card', line: 21, column: 5, fn: 'refuse_spent', sentence: '' }];
     for (const html of [renderPlanPage(plan, [], [], index), renderDeliveryPage(plan, [], index)]) {
-      expect(html).toMatch(/<div class="pline built" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark done">built<\/span><span class="where"><a [^>]*checkout.py:21:5"[^>]*>checkout.py:21<\/a> <code>refuse_spent<\/code> <small [^>]*>:spent-card<\/small><\/span>/);
-      // A comment that named no place is its file, as before.
-      expect(html).toMatch(/<div class="pline built"><span class="mark done">built<\/span><span class="where"><[^>]*>balances.md</);
+      expect(html).toMatch(/<div class="pline built" id="change-gift-cards#deduct-the-card:spent-card"><span class="mark done">built<\/span><span class="where"><code class="artifact"><a [^>]*checkout.py:21:5"[^>]*>refuse_spent<\/a><\/code><\/span>/);
+      expect(html).toContain('<div class="place-file-head"><code>balances.md</code></div>');
+      expect(html).toContain('<code class="artifact">File content</code></span><span class="clause">Explain balances.</span>');
     }
   });
 

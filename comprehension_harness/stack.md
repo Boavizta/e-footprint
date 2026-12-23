@@ -106,7 +106,8 @@ are left out, and so are those of a folder `testsUnder` gives null.
 
 The calls are inert in production: none does anything unless a collector is installed,
 which only a test run does. The watch is passed as a function the collector calls, so nothing
-is computed for it outside a test.
+is computed for it outside a test. A call crossed while a watch or an expectation is computed is no
+hit: the collector made it, and the app does not.
 
 ### Arrivals
 
@@ -347,7 +348,7 @@ folder per journey, `<journeys>/<journey-slug>/`, `<journeys>` being
 
 | File | Holds |
 |---|---|
-| `journey.json` | `{ name, slug, who, wants, now, viewport, file, todos }`, `todos` being the planned cases `{ feature, screen, title, line }` and `viewport` the `{ width, height }` the captures were taken at, left out for a phone's 400 × 800 |
+| `journey.json` | `{ name, slug, who, wants, now, viewport, file, todos, newScreens }`, `todos` being the planned cases `{ feature, screen, title, line }`, `newScreens` the screens a feature adds `{ feature, screen, from, by, what, mockup, line }` (`from` the screen it is reached from, `by` what the user does there; left out when a helper declares none) and `viewport` the `{ width, height }` the captures were taken at, left out for a phone's 400 × 800 |
 | `cases/<line, 4 digits>-<case-slug>.json` | One case: `{ journey, title, slug, line, status, screens, after }`. The first case of the file is the reference run |
 | `captures/<case-slug>/<nn>-<screen-id>.html` | The screen as a complete HTML document that opens with no server, `data-journey-screen="<journey-slug>#<id>"` on its root, its stylesheet linked under `css/` |
 
@@ -391,7 +392,7 @@ of a feature takes off it, and the list of what went, each with its line:
   uses;
 - the tag and the rule of each test titled `<feature>#<slug>: <title> [<rule-slug>]`, which
   leaves `<title>`, the title's own escapes kept;
-- each planned screen of a journey that names the feature.
+- each planned screen of a journey that names the feature, a changed one or a new one.
 
 A file the stack does not read comes back as it is. A `built` call that cannot go without
 changing the code around it (an expression's operand, the only body of a branch, a line shared

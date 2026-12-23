@@ -67,28 +67,55 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
         if (m) files.set(m[3], { file: m[3], added: Number(m[1]) || 0, removed: Number(m[2]) || 0, line: null });
       }
       // The first line the commit changed in each file it left standing, off the hunk headers.
+      const changes = new Map<string, Array<{ old: number; count: number; start: number; added: number }>>();
       let current: string | null = null;
       for (const row of git('show', '--format=', '--unified=0', '--no-renames', sha).split('\n')) {
         if (row.startsWith('+++ ')) current = row === '+++ /dev/null' ? null : row.slice(6);
-        const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(row);
+        const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(row);
         const file = current === null ? undefined : files.get(current);
         // A hunk that only deletes names the line before the gap.
-        if (hunk && file && file.line === null) file.line = Math.max(1, Number(hunk[1]) + (hunk[2] === '0' ? 1 : 0));
+        if (hunk && file) {
+          const start = Math.max(1, Number(hunk[3]) + (hunk[4] === '0' ? 1 : 0));
+          file.line ??= start;
+          if (!layout.isTestFile(file.file)) continue;
+          if (!changes.has(file.file)) changes.set(file.file, []);
+          changes.get(file.file)!.push({ old: Number(hunk[1]), count: Number(hunk[2] ?? 1), start, added: Number(hunk[4] ?? 1) });
+        }
       }
       const came: Read['came'] = [];
       const gone: Read['gone'] = [];
+      const removals: NonNullable<PieceCommit['removals']> = [];
+      const introducedTests: NonNullable<PieceCommit['introducedTests']> = [];
       const planned: PieceCommit['planned'] = [];
       const edited: NonNullable<PieceCommit['edited']> = [];
       const rewritten: string[] = [];
       for (const file of [...files.keys()].filter((f) => layout.isTestFile(f))) {
-        const did = testChanges(feature, file, tried('show', `${sha}^:${file}`) ?? '', tried('show', `${sha}:${file}`) ?? '', titles);
+        const before = tried('show', `${sha}^:${file}`) ?? '';
+        const afterText = tried('show', `${sha}:${file}`) ?? '';
+        const did = testChanges(feature, file, before, afterText, titles);
+        if (did.came.length) {
+          const written = titles.read(file, afterText).tests.filter((t) => !t.planned);
+          for (const title of did.came) if (written.filter((t) => t.title === title).length === 1) introducedTests.push({ file, title });
+        }
+        // VS Code selects the right side. Project the old declaration into its own hunk,
+        // never the first edit of the file or a guessed replacement test.
+        if (did.gone.length) {
+          const tests = titles.read(file, before).tests.filter((t) => !t.planned);
+          for (const title of did.gone) {
+            const matches = tests.filter((t) => t.title === title);
+            const oldLine = matches.length === 1 ? matches[0].line : undefined;
+            const hunk = oldLine && changes.get(file)?.find((h) => oldLine >= h.old && oldLine < h.old + h.count);
+            const line = hunk && oldLine ? hunk.start + Math.min(oldLine - hunk.old, Math.max(0, hunk.added - 1)) : undefined;
+            removals.push({ file, title, oldLine, line });
+          }
+        }
         came.push(...did.came.map((title) => ({ file, title })));
         gone.push(...did.gone.map((title) => ({ file, title })));
         planned.push(...did.planned.map((p) => ({ file, ...p })));
         edited.push(...did.edited);
         rewritten.push(...did.rewritten);
       }
-      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, rewritten, came, gone, edited, ...(IN_PERSON.test(body) ? { inPerson: true } : {}) };
+      commit = { feature, sha, subject, pieces, files: [...files.values()], planned, rewritten, came, gone, edited, removals, introducedTests, ...(IN_PERSON.test(body) ? { inPerson: true } : {}) };
       read.set(key, commit);
     }
     return commit;

@@ -158,8 +158,8 @@ whatever that moves under its approved plan is a `Changed:`.
 Writes `spec.md`: the problem, the change, any additional behavioral requirements, what is left
 out. Screen journeys are optional, enabled by the repository's `commands.journeys` configuration,
 not by an assumption that every product has a UI. Where configured, criteria best demonstrated
-visually are declared in journey tests: changed screens with a mockup, and cases to write. Those
-criteria are not repeated in the spec. Without journeys, the spec stands alone, including any
+visually are declared in journey tests: changed and new screens with a mockup, and cases to
+write. Those criteria are not repeated in the spec. Without journeys, the spec stands alone, including any
 visible changes in its prose; no browser run or captures are required. Local commands and
 verification surfaces belong in repository settings. The scope is shaped against the project's
 priorities first, and cut into several features when it has grown

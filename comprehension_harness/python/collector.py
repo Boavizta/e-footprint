@@ -34,6 +34,7 @@ import json
 import math
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -122,6 +123,8 @@ class StoryRecorder:
         # What this run last wrote of each test file, hashed: the file is this run's while it still holds that.
         self.written: dict[str, str] = {}
         self.current: dict | None = None
+        # Whether this thread is computing a watch: a server's thread crosses calls while a test's reads one.
+        self.reading = threading.local()
 
     # ── Frames ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -177,6 +180,8 @@ class StoryRecorder:
 
     def collect(self, kind, sentence, watch, frame, planned_as, step=None) -> None:
         test = self.current
+        if self.is_reading:
+            return  # Made by the collector to compute a watch: the app does not make it.
         if test is None:
             return  # Outside a test (an import, a fixture of the session): nobody's story.
         site = self.site_of(kind, frame)
@@ -213,15 +218,21 @@ class StoryRecorder:
                 hit["expect"] = self.read(expect)
         test["hits"].append(hit)
 
-    @staticmethod
-    def read(said):
+    @property
+    def is_reading(self) -> bool:
+        return getattr(self.reading, "active", False)
+
+    def read(self, said):
         """A watch's value, or what a place expects: a function is called, anything else is the value."""
         if said is None:
             return None
+        self.reading.active = True
         try:
             return plain(said() if callable(said) else said)
         except Exception as error:  # A watch documents a run and never fails it.
             return {"error": f"{type(error).__name__}: {error}"}
+        finally:
+            self.reading.active = False
 
     # ── Tests ───────────────────────────────────────────────────────────────────────────────────────
 

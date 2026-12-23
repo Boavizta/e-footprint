@@ -5,21 +5,23 @@ import { describe, expect, it } from 'vitest';
 import { JsonSource, checkSourceIndex } from '../json-source';
 import { deriveNarratives, renderNarrativePage, rideIssues, sharedSteps } from '../render';
 import { SourceIndex } from '../source-index';
-import type { SourceIndexDocument, Story, StoryHit } from '../stack';
+import type { PlannedChange, SourceIndexDocument, Story, StoryHit } from '../stack';
 
 const SHOP = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/shop');
 const PAYS = 'The customer pays a basket';
 const BASKET = 'A basket is assembled';
 const TAX = 'A price gains its tax';
 const CHARGE = 'An amount is charged';
-/** The step sites of the shop, by the function that holds each. */
-const SITES = { total: ['shop/checkout.py', 11], tax: ['shop/pricing.py', 8], pay: ['shop/checkout.py', 16], charge: ['shop/checkout.py', 23] } as const;
+/** The sites of the shop: its steps, by the function that holds each, its event and the two places of its plan. */
+const SITES = { total: ['shop/checkout.py', 11], tax: ['shop/pricing.py', 8], pay: ['shop/checkout.py', 16], charge: ['shop/checkout.py', 23],
+  card: ['shop/checkout.py', 18], refund: ['shop/checkout.py', 28] } as const;
 type Site = keyof typeof SITES;
 
 /** Narratives of the shop, each with what it rides on and the sites its cases cross, the reference case first. A
- *  narrative given no case has no run yet. */
-function shop(declared: Array<{ title: string; ridesOn?: string[]; cases?: Site[][] }>) {
+ *  narrative given no case has no run yet. `refund` is what the place of that name says of its change. */
+function shop(declared: Array<{ title: string; ridesOn?: string[]; cases?: Site[][] }>, refund: PlannedChange = 'added') {
   const doc = JSON.parse(readFileSync(join(SHOP, 'source-index.json'), 'utf8')) as SourceIndexDocument;
+  doc.files['shop/checkout.py'].sites.find((s) => s.fn === 'refund')!.planned!.change = refund;
   const file = (title: string) => `tests/test_${declared.findIndex((d) => d.title === title)}.py`;
   doc.narratives = declared.map(({ title, ridesOn, cases }) => ({ file: file(title), title, line: 1, summary: '', firstTest: 'case 1',
     ...(ridesOn ? { ridesOn } : {}), ...(cases ? {} : { intended: { steps: ['shop:planned'], planned: true, test: 'case 1' } }) }));
@@ -84,6 +86,42 @@ describe('a ride a narrative declares', () => {
   it('is shown before any run, on the page of a narrative that has none', () => {
     const { page } = shop([{ title: PAYS, ridesOn: [BASKET] }, basket]);
     expect(page(PAYS)).toContain('<li><a href="a-basket-is-assembled.html">A basket is assembled</a> <small>declared; no run yet</small></li>');
+  });
+});
+
+describe('the places of a plan a narrative crosses', () => {
+  const folds = (html: string) => [...html.matchAll(/<details class="planned-changes">[^]*?\n  <\/details>/g)].map(([fold]) => ({
+    says: fold.match(/<summary>(.*?)<\/summary>/)![1].replace(/<[^>]+>/g, ''),
+    places: [...fold.matchAll(/data-planned="([^"]+)"/g)].map(([, id]) => id),
+  }));
+  const [CARD, REFUND] = ['planned:gift-cards#deduct-the-card@shop/checkout.py:18', 'planned:gift-cards#refund-to-card@shop/checkout.py:28'];
+
+  it('are one closed line under the cause that reached them, which names their feature and counts a place once', () => {
+    const html = shop([{ title: PAYS, cases: [['pay', 'card', 'refund', 'card', 'charge', 'pay', 'card']] }]).page(PAYS);
+    expect(folds(html)).toEqual([
+      { says: '2 planned changes: gift-cards', places: [CARD, REFUND] },
+      { says: '1 planned change: gift-cards', places: [CARD] },
+    ]);
+    expect(html.match(/data-planned=/g)).toHaveLength(3);
+    expect(html).toContain('3 planned changes crossed');
+  });
+
+  it('part no stops of a step', () => {
+    const rows = (sites: Site[]) => shop([{ title: PAYS, cases: [sites] }]).page(PAYS).match(/<div class="step[ "]/g);
+    expect(rows(['pay', 'charge', 'card', 'charge'])).toEqual(rows(['pay', 'charge', 'charge']));
+  });
+
+  it('are left to the page of the narrative it rides on when that one crosses them', () => {
+    const { page } = shop([{ title: PAYS, ridesOn: [BASKET], cases: [['pay', 'total', 'refund', 'card', 'charge']] }, { title: BASKET, cases: [['pay', 'total'], ['total', 'refund']] }]);
+    expect(folds(page(PAYS))).toEqual([{ says: '1 planned change: gift-cards', places: [CARD] }]);
+    expect(folds(page(BASKET)).flatMap((f) => f.places)).toEqual([REFUND]);
+  });
+
+  it.each(['evidence', 'built'] as const)('are not drawn when they are %s: nothing is to come there', (change) => {
+    const html = shop([{ title: PAYS, cases: [['pay', 'refund', 'charge']] }], change).page(PAYS);
+    expect(folds(html)).toEqual([]);
+    expect(html).not.toContain('data-planned=');
+    expect(html).not.toContain('crossed</li>');
   });
 });
 

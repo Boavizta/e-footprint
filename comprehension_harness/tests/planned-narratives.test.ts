@@ -217,6 +217,7 @@ describe('a plan that changes a narrative that runs', () => {
     const row = (id: string) => html.slice(html.indexOf(`data-step="${id}"`)).split('</div>')[0];
     expect(row('pay:deduct')).toContain('<span class="mark added">2 · new</span>');
     expect(row('pay:deduct')).toContain('href="#change-gift-cards%23deduct-the-card%3Aamount-due" title="Linked change place"');
+    expect(card.replace(/<[^>]+>/g, '')).not.toContain(':amount-due');
     expect(row('pay:tax')).toContain('<span class="mark removed">removed</span>');
     expect(row('pay:tax')).toContain('<del>The price <b>gains the tax</b>');
     expect(row('pay:charge')).toContain('<span class="mark changed">3 · reworded</span>');
@@ -235,7 +236,7 @@ describe('a plan that changes a narrative that runs', () => {
     const order = card.slice(card.indexOf('data-changed-narrative'));
     for (const id of ['pay:tax', 'pay:deduct']) {
       expect(html.match(new RegExp(`data-step="${id}"`, 'g'))).toHaveLength(1);
-      expect(order).toContain(`shown above, under <a class="slug" href="#nstep-${encodeURIComponent(id)}">:amount-due</a>`);
+      expect(order).toContain(`<a class="slug" href="#nstep-${encodeURIComponent(id)}">shown above</a>`);
     }
     expect(order).toContain('data-step="pay:charge"');
     // The piece's header carries the step linked to the whole piece, and a place no step links carries none.

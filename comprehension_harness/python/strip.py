@@ -12,7 +12,9 @@ Three things go from a Python file, each by its node and never by a pattern over
   ``built`` name goes from its import with the last use of it in the file;
 - the tag and the ``[rule]`` of each test titled ``<feature>#<slug>: <title> [<rule-slug>]`` under ``@titled``,
   ``@reproduces`` or ``@planned_test`` (``declare.py``), which leaves ``<title>``, written as it was;
-- the ``planned={…}`` of each ``screen(…)`` of a journey that names the feature (``journey.py``).
+- the ``planned={…}`` of each ``screen(…)`` of a journey that names the feature, and each
+  ``@planned_screen("<feature>", …)`` above its class, whose name goes from its import with its last use
+  (``journey.py``).
 
 From a template, each ``{% built "<feature>#<slug>:<place>" %}`` tag goes, with its line when it has it to
 itself, and ``narrate`` goes from the template's ``{% load … %}`` with its last tag.
@@ -117,6 +119,7 @@ def strip_python(file: str, text: str, feature: str) -> dict:
     statements = {id(node.value): node for node in ast.walk(tree) if isinstance(node, ast.Expr)}
     edits: list[tuple[int, int, str]] = []
     taken: list[dict] = []
+    # The names of the calls that went whole, `built` and `planned_screen`.
     gone: set[int] = set()
     # How many statements of a block go, by the block's identity: Python has no empty block.
     leaving: dict[int, int] = {}
@@ -172,7 +175,26 @@ def strip_python(file: str, text: str, feature: str) -> dict:
                 edits.append((last[0] + rule.start(), last[1], ""))
         taken.append({"line": decorator.lineno, "kind": "title", "was": title})
 
+    def named(node) -> str | None:
+        return constants.get(node.id) if isinstance(node, ast.Name) else literal(node) if node else None
+
+    def take_new_screen(decorator: ast.Call) -> None:
+        """A screen the feature adds: its decorator goes, with its lines and its `@`."""
+        start, end = at.span(decorator)
+        said = f'@planned_screen("{feature}", "{named(decorator.args[1]) if len(decorator.args) > 1 else "…"}", …)'
+        lines = at.whole_lines(text.rindex("@", 0, start), end)
+        if lines is None:
+            raise Refusal(f"{file}:{decorator.lineno} — {said} shares its line with other code. {BY_HAND}")
+        edits.append((*lines, ""))
+        taken.append({"line": decorator.lineno, "kind": "screen", "was": said})
+        gone.add(id(decorator.func))
+
     for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            for decorator in node.decorator_list:
+                if isinstance(decorator, ast.Call) and decorator_name(decorator) == "planned_screen" \
+                        and decorator.args and named(decorator.args[0]) == feature:
+                    take_new_screen(decorator)
         if not isinstance(node, ast.Call):
             continue
         first = literal(node.args[0]) if node.args else None
@@ -186,23 +208,22 @@ def strip_python(file: str, text: str, feature: str) -> dict:
             for keyword in node.keywords:
                 if keyword.arg != "planned" or not isinstance(keyword.value, ast.Dict):
                     continue
-                named = next((value for key, value in zip(keyword.value.keys, keyword.value.values)
-                              if key is not None and literal(key) == "feature"), None)
-                of = constants.get(named.id) if isinstance(named, ast.Name) else literal(named) if named else None
-                if of == feature:
+                holder = next((value for key, value in zip(keyword.value.keys, keyword.value.values)
+                               if key is not None and literal(key) == "feature"), None)
+                if named(holder) == feature:
                     edits.append((*at.list_element([*node.args, *node.keywords], keyword), ""))
                     taken.append({"line": keyword.lineno, "kind": "screen",
                                   "was": f'planned={{"feature": "{feature}", …}}'})
 
-    # Another use of `built` keeps its import: a call of another feature, the function handed on.
-    elsewhere = any(isinstance(node, ast.Name) and node.id == "built" and id(node) not in gone
-                    for node in ast.walk(tree))
-    if gone and not elsewhere:
+    names = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id in ("built", "planned_screen")]
+    # Another use of a call keeps its import: a call of another feature, the function handed on.
+    unused = {node.id for node in names if id(node) in gone} - {node.id for node in names if id(node) not in gone}
+    if unused:
         for node in ast.walk(tree):
             if not isinstance(node, ast.ImportFrom):
                 continue
             for alias in node.names:
-                if alias.name != "built" or alias.asname is not None:
+                if alias.name not in unused or alias.asname is not None:
                     continue
                 block = blocks[id(node)]
                 alone = len(node.names) == 1 and leaving.get(id(block), 0) + 1 < len(block)

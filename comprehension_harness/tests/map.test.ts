@@ -294,7 +294,7 @@ describe('map spec and optional screen journeys', () => {
     const spec = {
       builtAt, inputs: {}, intent,
       journeys: [{ slug: 'checkout', name: 'Pay', file: 'tests/journeys/pay.ts', who: 'buyer', wants: 'pay', now: 'a basket',
-        path: ['basket'], unreached: [], changed: [{ id: 'basket', why: 'Review',
+        path: ['basket'], unreached: [], added: [{ id: 'paid', from: 'basket', by: 'taps "Pay"', line: 20, planned: { what: 'The receipt', mockup: 'paid.html' }, todos: [{ title: 'The receipt names the card', line: 21 }] }], changed: [{ id: 'basket', why: 'Review',
           planned: { what: 'Show the total', mockup: 'total.html' }, todos: [{ title: 'Total includes tax', line: 12 }] }] }],
       rides: { narratives: [], orphans: [], silent: [], server: [] },
     };
@@ -304,6 +304,7 @@ describe('map spec and optional screen journeys', () => {
     expect(result.stdout).toContain('planned: Show the total');
     expect(result.stdout).toContain('Total includes tax');
     expect(result.stdout).toContain('mockup:  total.html');
+    expect(result.stdout).toMatch(/checkout#paid — new screen, from basket: the \S+ taps "Pay" {2}tests\/journeys\/pay\.ts:20\n {4}planned: The receipt\n {4}mockup: {2}paid\.html\n.*\n {6}:21 {2}The receipt names the card/);
     // Configured journeys must still demand fresh captures after their test changes.
     put('cache/map/spec-example.json', JSON.stringify({ ...spec, inputs: { 'tests/journeys/pay.ts': 0 } }));
     const stale = run();

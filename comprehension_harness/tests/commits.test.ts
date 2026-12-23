@@ -130,6 +130,19 @@ describe('readPieceCommits', () => {
     expect([written.edited, fix.edited, basket.edited]).toEqual([[], edited(null), edited('basket')]);
   });
 
+  it('maps each removed declaration to its own diff hunk and gives a duplicate title no guessed line', () => {
+    const file = 'tests/separate.test.ts';
+    write(file, tests('const setup = 1;', '// unchanged', "it('removed', () => {});", '// kept', "it('twin', () => {});", "it('twin', () => {});"));
+    const approved = commit('before removal');
+    write(file, tests('const setup = 2;', 'const extra = 1;', '// unchanged', "it('new title', () => {});", '// kept'));
+    commit('separate edits\n\nPiece: split#cut');
+    const [change] = readPieceCommits('split', approved, repo).list;
+    expect(change.files[0].line).toBe(2);
+    expect(change.introducedTests).toEqual([{ file, title: 'new title' }]);
+    expect(change.removals).toContainEqual({ file, title: 'removed', oldLine: 4, line: 5 });
+    expect(change.removals?.find((r) => r.title === 'twin')?.line).toBeUndefined();
+  });
+
   it('reads a commit whose message says "Review: in person", and no other, as reviewed in person', () => {
     write('src/reader.ts', 'export const read = 3;\n');
     commit('the rename\n\nPiece: demo#cut\nReview: in person');

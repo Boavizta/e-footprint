@@ -68,6 +68,9 @@ Then read the page as text from its top: the introduction, then the steps in ord
 they recorded, then the other cases. Each step must stand without the code. If a plan's place is
 drawn at a step that misleads, report it: do not move it.
 
+Prefer the project's agreed terms where a glossary exists. See
+[Review references](../../../specs/workflow-formats.md#review-references).
+
 **Every term is explained where the page first needs it**, and only explained terms are used after.
 The author does not notice the words they coined, so look for them:
 

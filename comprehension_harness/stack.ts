@@ -343,7 +343,7 @@ export interface Stack {
   titles: TitleReader;
   /** Optional. One file's text with what the archive of `feature` takes off it: each `built` call of the
    *  feature with the import it leaves unused, the tag and the `[rule]` of each test titled
-   *  `<feature>#<slug>: <title> [<rule>]`, and each planned screen of a journey that names the feature. A file
+   *  `<feature>#<slug>: <title> [<rule>]`, and each planned screen of a journey that names the feature, a changed one or a new one. A file
    *  the stack does not read comes back as it is. It refuses, with the file and the line, a `built` call that
    *  cannot go without changing the code around it. A stack that gives none has them taken off by hand. */
   strip?(file: string, text: string, feature: string): Stripped;
@@ -509,9 +509,13 @@ export interface ScreenRecord {
 /** A case a feature will add to the journey. */
 export interface PlannedCase { feature: string; screen: string; title: string; line: number }
 
+/** A screen a feature will add to the journey, which no case reaches yet: the screen it is reached `from`, what the
+ *  user does there (`by`, as the rest of "The user …"), what the new screen is and its mockup fragment (repo-relative). */
+export interface NewScreen { feature: string; screen: string; from: string; by: string; what: string; mockup: string; line: number }
+
 /** One case of a journey, as its run wrote it. */
 export interface JourneyCase {
-  journey: { name: string; slug: string; who: string; wants: string; now: string; file: string; todos: PlannedCase[]; viewport?: { width: number; height: number } };
+  journey: { name: string; slug: string; who: string; wants: string; now: string; file: string; todos: PlannedCase[]; /** Left out by a run older than the declaration. */ newScreens?: NewScreen[]; viewport?: { width: number; height: number } };
   title: string;
   slug: string;
   line: number;

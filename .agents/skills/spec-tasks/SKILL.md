@@ -26,6 +26,9 @@ skill). The stage's two commands are **`map brief <feature>/<lot>`** and **`map 
 what fails, what is not as approved and what each lot owes. Run the whole check once, before the
 commit.
 
+Use the project's glossary in lot descriptions and follow
+[Review references](../../../specs/workflow-formats.md#review-references) for plan edits.
+
 ## Cutting the lots
 
 - **A lot leaves the product shippable and the tests green, is one subject for one reviewer, and

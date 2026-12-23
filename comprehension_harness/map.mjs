@@ -337,6 +337,10 @@ function specText(feature) {
       if (c.planned) say(`    planned: ${c.planned.what}`, `    mockup:  ${c.planned.mockup}`);
       if (c.todos.length) say(`    cases to add (${j.file}):`, ...c.todos.map((x) => `      :${x.line}  ${x.title}`));
     }
+    for (const c of j.added ?? []) {
+      say(`  ${j.slug}#${c.id} — new screen, from ${c.from}: the ${config.actor} ${c.by}  ${j.file}:${c.line}`, `    planned: ${c.planned.what}`, `    mockup:  ${c.planned.mockup}`);
+      if (c.todos.length) say(`    cases to add (${j.file}):`, ...c.todos.map((x) => `      :${x.line}  ${x.title}`));
+    }
     for (const u of j.unreached) say(`  at a screen this journey does not reach yet (${u.screen}): ${u.title}  :${u.line}`);
     say('');
   }
@@ -746,11 +750,11 @@ function scope(map, name, verb) {
 function plannedScreens(feature, screens) {
   const out = [];
   for (const j of read(join(MAP_DIR, `spec-${feature}.json`))?.journeys ?? []) {
-    for (const c of j.changed) {
+    for (const c of [...j.changed, ...(j.added ?? [])]) {
       if (!c.planned || !screens.includes(c.id)) continue;
       const file = join(ROOT, c.planned.mockup);
       const comment = existsSync(file) ? /<!--([\s\S]*?)-->/.exec(readFileSync(file, 'utf8'))?.[1].trim() : null;
-      out.push(`  ${j.slug}#${c.id} — ${c.planned.what}`, `    mockup: ${c.planned.mockup}`, ...(comment ? comment.split('\n').map((l) => `      ${l.trim()}`) : []));
+      out.push(`  ${j.slug}#${c.id} — ${c.from ? `new, from ${c.from}: the ${config.actor} ${c.by}. ` : ''}${c.planned.what}`, `    mockup: ${c.planned.mockup}`, ...(comment ? comment.split('\n').map((l) => `      ${l.trim()}`) : []));
     }
   }
   return out;

@@ -19,7 +19,8 @@
  */
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
+import { reviewFiles } from './review-references';
+import { config, MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
 import type { After, NarrativeTag, Neighbour, StoryHit } from './stack';
 import { PAGES, buildBacklinks, markersFor } from './backlinks';
@@ -264,6 +265,9 @@ function build(): NarrativeMap {
   for (const n of out) for (const s of n.steps) for (const x of [...n.arrivals.flatMap((a) => (a.entry ?? []).flatMap((h) => [h, ...h.from])), ...s.callers, ...s.callees, ...(s.entry ?? []).flatMap((h) => [h, ...h.from])]) add(x.file);
   for (const f of index.narrativeTestFiles()) add(f);
   for (const p of PAGES) add(p.page);
+  for (const file of reviewFiles(config.review ?? {})) {
+    inputs[file] = existsSync(join(ROOT, file)) ? statSync(join(ROOT, file)).mtimeMs : null;
+  }
   for (const f of [...toolSources(), '.git/logs/HEAD']) add(f);
 
   // The plans: every file a site, a comment or a todo sits in is an input, and so are the feature's two markdown files.

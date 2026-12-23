@@ -136,6 +136,24 @@ otherwise than approved: its steps are compared by their sentences, not by their
 Built, each `narrate.planned` becomes the `narrate(…, step=…)` call it names, a removed step's `narrate`
 call goes with its mark, and `steps` takes the planned order as `planned` is taken off.
 
+## Review references
+
+The optional `review` section in `comprehension.config.json` supplies the plan and delivery pages.
+All paths are relative to the project root.
+
+- `glossary` names a Markdown file. Under `## Language`, write one `**Term**: definition` per line.
+  Definitions may name other terms in bold. Context and separate `_Avoid_` lines stay in the file.
+  Matching uses whole terms, longest first, once per paragraph or list item. For an ambiguous term,
+  `after` maps its lowercase name to the preceding words that identify the intended sense. No term is
+  linked in the harness's own words (legends, notes, the approval bar).
+- `controls` maps `ui:<id>` or `action:<data-action>` to an object with `templates` mapping surface
+  names to HTML paths. A single control uses its exact label. Give a shared action one `name`.
+  Use `[[ui:…]]` or `[[action:…]]` in plan prose. Each template must contain one match with static
+  text. The renderer reads nested text and the opening tag's location without executing templates
+  or evaluating CSS. Both the map and render checks flag missing or ambiguous targets.
+- Click a term or action, or focus it and press Enter or Space. Escape closes the panel. Control
+  labels open the template in VS Code. Restart the local app after changing the configuration.
+
 ## What is copied
 
 | Files | What |
@@ -162,14 +180,14 @@ They are written for any project. What a project is to them is the three things 
 
    - **A project whose own code needs none of it takes the list `node`**, and its own
      `package.json` names no package of the tools. `npm --prefix comprehension_harness ci
-     --omit=dev` installs what runs them (`tsx`); without `--omit=dev`, what changes them too
+     --omit=dev` installs what runs them (`tsx` and `parse5`); without `--omit=dev`, what changes them too
      (`vitest`, `typescript`, the Node types). Their tests are then `npm --prefix
      comprehension_harness test`, and their typecheck `npm --prefix comprehension_harness run
      typecheck`, which reads every file of the folder but `typescript/journey.ts`: that one
      imports a browser test runner only a TypeScript project has.
    - **A TypeScript project that tests with vitest leaves that list.** The files of its stack
      import `vitest` and `@playwright/test`, and those must be the copies its own tests run with:
-     a second install under the folder would stand in front of them. It has `tsx`, `typescript`
+     a second install under the folder would stand in front of them. It has `tsx`, `parse5`, `typescript`
      and `vitest` among its own development dependencies, runs the tools' tests with the folder
      (`npx vitest run comprehension_harness`), and includes the folder in its own typecheck.
 
@@ -182,7 +200,7 @@ They are written for any project. What a project is to them is the three things 
    that run a tool, the narrative tests and the journeys. One of the commands is held to more
    than its shape: `tests` is typed with test paths after it, and ends. No command keeps the
    tests running: the local app runs none at a save ([`stack.md`](stack.md) § "Beside the four:
-   the tests the local app runs"). Three keys are optional: `repositories`, the checkout of another repository by
+   the tests the local app runs"). Optional keys include `review` (see [Review references](#review-references)), `repositories`, the checkout of another repository by
    its name, for a plan that points at a piece planned there; `commands.testsUnder`, the
    test folders `tests` does not run, each with the command that runs a plan's reproduction
    there, or null for a folder left to a run by hand; and `otherStack`, the files of a second
@@ -314,7 +332,7 @@ plugin and the declarations, which are pytest's.
 | `collector.py` | The pytest plugin that writes the stories |
 | `source_index.py`, `titles.py` | The two commands of the configuration |
 | `strip.py` | The strip of an archive, a fourth command: a feature's `built` calls and tags, its tests' title tags and its planned screens, taken off one file |
-| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `seeded`, `pause_clock`, `elapse` |
+| `journey.py`, `journey_page.js` | The journey helper, a pytest plugin over Playwright's browser tests, and what it runs in the page: `@journey`, `screen`, `@planned_case`, `@planned_screen`, `seeded`, `pause_clock`, `elapse` |
 
 What the project writes to use it, the same in every project:
 
@@ -375,7 +393,7 @@ project's `tsconfig.json`.
 |---|---|
 | `narrate.ts` | The calls (`narrate`, `event`, `arrival`, `planned`, `built`, `canonical`), as the reference a project copies into its own code |
 | `declare.ts` | What a test declares: `narrative`, with what it rides on and its tags, and `reproduction` |
-| `collector.ts`, `story.ts` | The setup file of the unit tests that writes the stories, and what it holds a story to |
+| `collector.ts`, `story.ts` | The setup file of the integration tests that writes the stories, and what it holds a story to |
 | `source.ts`, `titles.ts`, `strip.ts` | The source index, the title reader and the strip of an archive; `index.ts` hands them to the tools |
 | `project.ts` | What the stack reads of the project, in one place: where its calls are, the folders a call can stand in, the viewport of its journeys |
 | `server-steps.ts`, `server-fetch.ts` | A step the server takes in a flow, declared once with the test that pins the real server, and answered from a fixture in a test that stops at the network: here to a narrative test's `fetch`, in a journey to the browser's request |
@@ -390,8 +408,8 @@ What the project writes to use it, the same in every project:
   the product, a call is written `/* @__PURE__ */ narrate(…)` so that the build drops it with its
   sentence and its watch.
 - In `comprehension.config.json`, `"stack": { "module": "comprehension_harness/typescript/index.ts",
-  "calls": "<its code>/narrate.ts" }`, and the command of its unit tests under `commands.tests`.
-- `comprehension_harness/typescript/collector.ts` among the `setupFiles` of its unit tests.
+  "calls": "<its code>/narrate.ts" }`, and the command of its unit and integration tests under `commands.tests`.
+- `comprehension_harness/typescript/collector.ts` among the `setupFiles` of that same test run.
 - A test file that declares a narrative imports `narrative` from `declare.ts` by a relative path.
   That import is how the source index finds the file, named `*.test.ts` or `*.test.tsx`, under
   the folders of `source.app` and `tests.roots`.

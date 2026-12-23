@@ -41,6 +41,7 @@ describe('what the page draws of them', () => {
         shown: () => (parts['.vstate'] as { textContent: string }).textContent,
       };
     });
+    const pending = { dataset: { decisions: [...keys, ...routine].join(' ') }, href: '', textContent: '' };
     let approve = () => {};
     const byId = {
       'review-answers': { dataset: { feature: 'gift-cards' }, textContent: JSON.stringify(answers) },
@@ -59,7 +60,8 @@ describe('what the page draws of them', () => {
       location: { protocol },
       document: {
         getElementById: (id: keyof typeof byId) => byId[id],
-        querySelectorAll: (selector: string) => (selector === '[data-answer]' ? listed : boxes),
+        querySelector: (selector: string) => listed.find((row) => selector === `[data-answer="${row.dataset.answer}"]`),
+        querySelectorAll: (selector: string) => selector === '[data-answer]' ? listed : selector === '.verdict' ? boxes : selector === '.piece-pending' ? [pending] : [],
         addEventListener: (event: string, handler: typeof told) => { if (event === ANSWER_EVENT) told = handler; },
       },
       fetch: (path: string, init: { body: string }) => new Promise((resolve, reject) => {
@@ -70,7 +72,7 @@ describe('what the page draws of them', () => {
         });
       }),
     });
-    return { boxes, byId, fold, listed, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
+    return { boxes, byId, fold, listed, pending, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
   }
 
   it('says it is saving at once, sends one request however often it is clicked, and says "approved" once it is saved', async () => {
@@ -83,7 +85,7 @@ describe('what the page draws of them', () => {
 
     await requests[0].reply(true, 'saved');
     expect({ shown: box.shown(), off: box.buttons.approve.disabled, count: byId['review-count'].textContent, approvable: !byId['approve-plan'].disabled, blocked: !byId['review-blocked'].hidden })
-      .toEqual({ shown: 'approved', off: false, count: '1 approved, 0 not approved, 0 not read', approvable: true, blocked: false });
+      .toEqual({ shown: 'approved', off: false, count: '1 of 1 approved', approvable: true, blocked: false });
   });
 
   it.each([
@@ -94,7 +96,7 @@ describe('what the page draws of them', () => {
     box.press('approve');
     await end(requests[0]);
     expect({ shown: box.shown(), off: box.buttons.approve.disabled, count: byId['review-count'].textContent })
-      .toEqual({ shown: 'not saved: no plan', off: false, count: '0 approved, 0 not approved, 1 not read' });
+      .toEqual({ shown: 'not saved: no plan', off: false, count: '0 of 1 approved' });
 
     box.press('approve');
     expect(box.shown()).toBe('saving…');
@@ -110,6 +112,15 @@ describe('what the page draws of them', () => {
     expect([first.shown(), second.shown(), byId['approve-plan'].disabled]).toEqual(['saving…', 'approved', true]);
     await requests[0].reply(true, 'saved');
     expect([first.shown(), second.shown(), byId['approve-plan'].disabled]).toEqual(['approved', 'approved', false]);
+  });
+
+  it('keeps the pending count and first pending link current, including a refused routine edit', () => {
+    const { pending, tell } = open(['aa', 'bb'], { aa: given('approved') }, { routine: ['cc'] });
+    expect(pending).toMatchObject({ href: '#edit-bb', textContent: '1 decision pending · 3 total' });
+    tell({ feature: 'gift-cards', key: 'cc', verdict: 'refused', note: 'Read this too.' });
+    expect(pending.textContent).toBe('2 decisions pending · 3 total');
+    tell({ feature: 'gift-cards', key: 'bb', verdict: 'approved', note: '' });
+    expect(pending.href).toBe('#edit-cc');
   });
 
   it('draws the answers it was served with at every place of an item, then one saved from another page of the plan', () => {
@@ -140,7 +151,7 @@ describe('what the page draws of them', () => {
 
   it('waits for no answer on a routine item, and for a refused one to be settled', async () => {
     const { boxes: [, routine], byId, fold, listed, requests } = open(['aa'], { aa: given('approved') }, { routine: ['rr'] });
-    expect([byId['review-count'].textContent, byId['approve-plan'].disabled, fold.open]).toEqual(['1 approved, 0 not approved, 0 not read', false, false]);
+    expect([byId['review-count'].textContent, byId['approve-plan'].disabled, fold.open]).toEqual(['1 of 1 approved', false, false]);
 
     routine.area.value = 'This changes what a reader sees.';
     routine.press('send');

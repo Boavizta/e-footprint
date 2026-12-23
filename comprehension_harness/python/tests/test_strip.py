@@ -156,6 +156,27 @@ def test_a_planned_screen_goes_from_the_call_it_stands_in():
     assert [(one["line"], one["kind"]) for one in done["taken"]] == [(5, "screen"), (10, "screen")]
 
 
+def test_a_new_screen_goes_from_above_its_class_and_its_import_with_the_last_one():
+    text = '''
+        from journey import journey, planned_screen
+
+
+        @journey("Pay", who="a", wants="b", now="c")
+        @planned_screen(
+            "demo", "typed", from_screen="card", by="types", what="The balance.", mockup="m.html",
+        )
+        class TestPay:
+            pass
+    '''
+    done = stripped(text, "checks/test_journey.py")
+
+    assert done["text"] == lines(
+        "from journey import journey", "", "", '@journey("Pay", who="a", wants="b", now="c")', "class TestPay:",
+        "    pass", "")
+    assert done["taken"] == [{"line": 5, "kind": "screen", "was": '@planned_screen("demo", "typed", …)'}]
+    assert stripped(text.replace('"demo"', '"other-demo"'), "checks/test_journey.py")["taken"] == []
+
+
 def test_a_templates_built_tag_goes_with_its_line_and_the_library_with_its_last_tag():
     template = lines("{% load static narrate %}", "<ul>", '  {% built "demo#row:row-class" %}',
                      '  <li>{% built "demo#row:row-id" %}{{ row }}</li>', "</ul>", "")

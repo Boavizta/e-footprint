@@ -31,6 +31,12 @@ the tools' source to learn it. `map …` below is the map's command (`code-map` 
 The `references/` and `assets/` beside this file describe the earlier handwritten `plan.html`
 format. Port an older plan to the current format before delivery resumes.
 
+Reuse the project's glossary and the spec's agreed terms. Before the user reads the plan,
+briefly propose a name and plain meaning in discussion for any new or ambiguous recurring
+concept the plan introduces. Skip this if none arise. Let the user agree or revise before
+recording a term. Use configured UI references in `plan.md`. See
+[Review references](../../../specs/workflow-formats.md#review-references).
+
 ## Before writing
 
 - **Read the map first**: `map spec <feature>`, then the `narrative` and `around` answers it

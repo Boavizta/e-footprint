@@ -17,6 +17,9 @@ review and the approval. This skill says what a plan of bugs adds and what it le
 form is [`specs/workflow-formats.md`](../../../specs/workflow-formats.md) § "A bug", § "A site"
 and § "`plan.md`": its budgets are checked.
 
+Use the project's glossary and configured UI references when describing how to encounter
+a bug. See [Review references](../../../specs/workflow-formats.md#review-references).
+
 Input: the working set `bug-fixes` left under `specs/features/bug-fixes-<YYYY-MM>/`, its
 `diagnostics/*.md` and its reproductions, failing, and `smell-sweep.md` when there is one.
 Output: `plan.md` beside them, the sites in the code, and `## Delivery`. Nothing the product does

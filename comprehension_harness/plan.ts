@@ -666,6 +666,10 @@ export interface PieceCommit {
   /** Tests the lot deleted with no comment of the plan standing on them, read the same way, and that this
    *  commit took out. Empty for a commit the approval covers. */
   deleted: Array<{ file: string; title: string }>;
+  /** Unique written titles introduced by this commit, including subsequently tagged tests. */
+  introducedTests?: Array<{ file: string; title: string }>;
+  /** Exact test titles lost in this commit, with their declaration and diff coordinates when unique. */
+  removals?: Array<{ file: string; title: string; oldLine?: number; line?: number }>;
   /** Tests it deleted or changed as a comment of the plan said: the test, and the comment's words. */
   planned: Array<{ file: string; title: string; removes: boolean; text: string }>;
   /** Tests it retitled under a piece's tag where a comment of the plan said the test changes, each by its key
@@ -757,6 +761,7 @@ export interface PlanRule {
 }
 
 export interface Plan {
+  referenceIssues?: string[];
   feature: string;
   /** `specs/features/<feature>/` exists. */
   folderExists: boolean;
@@ -2730,7 +2735,7 @@ const at = (s: At) => `${s.file}:${s.line}`;
  *  tagged. The gate passes with those marks standing: the strip then takes them off (`namesFeature` reads
  *  what it left). */
 export function findings(plan: Plan, archive = false): { failures: string[]; info: string[] } {
-  const failures: string[] = [];
+  const failures: string[] = [...(plan.referenceIssues ?? [])];
   const info: string[] = [];
   const all = plan.pieces.flatMap((s) => [...s.sites, ...s.statics, ...s.todos]);
   const open = (s: PlanPiece) => [...s.sites, ...s.statics, ...s.todos.filter(isOpenTest)];

@@ -1,13 +1,15 @@
+// @vitest-environment node
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ROOT, config } from '../config';
 import type { PlanFeedback } from '../plan';
 import { reviewHtml } from '../review-answers';
 import { oneAtATime, staleRuns } from '../dev';
-import { renderIndexPage } from '../render';
+import { INDEX_PAGE, renderIndexPage } from '../render';
 import { OUTDATED_NOTE, pagesServer, type PagesApp } from '../serve';
 
 // The local app's server over a temporary folder, its render and its answers file in memory; then what keeps
@@ -248,6 +250,12 @@ it('starts a run of the tests asked from the list of pages, and sends the page b
 
   expect((await fetch(`${base}/__tests`, { method: 'POST', headers: { origin: 'http://elsewhere.example' } })).status).toBe(403);
   expect(app.runTests).toHaveBeenCalledTimes(1);
+});
+
+it.runIf(config.hub)('links the list of pages to the hub from where the list is read: its own folder, or the server\'s address', () => {
+  const page = config.hub!.page;
+  expect(renderIndexPage([])).toContain(`href="${relative(dirname(INDEX_PAGE), join(ROOT, page))}"`);
+  expect(renderIndexPage([], '/')).toContain(`href="/${relative(join(ROOT, config.docs), join(ROOT, page))}"`);
 });
 
 it('offers on the list of pages a run of the tests where a server can make it, and says one is under way', () => {

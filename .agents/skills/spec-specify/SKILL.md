@@ -19,6 +19,11 @@ Read `commands.journeys` in `comprehension.config.json` for screen-journey suppo
 disables that integration. UI presence alone does not enable it. Local commands and available
 test tiers come from repository settings, never from assumptions in this shared skill.
 
+Reuse the project's glossary first. Before the user reads the spec, briefly propose a name
+and plain meaning in discussion for any new or ambiguous recurring concept. Skip this if
+none arise. Let the user agree or revise before recording a term, following
+[Review references](../../../specs/workflow-formats.md#review-references).
+
 ## What the reviewer reads
 
 **The reviewer reads everything that is generated for them, so what is not worth reading is not
@@ -112,6 +117,10 @@ the umbrella's brief.
    - **The screens the feature changes are walked by a journey first.** A screen no journey
      reaches gets its journey before the spec, on today's behaviour, in a commit of its own.
    - Mark each changed screen as planned, with a mockup: a full edited copy of today's capture.
+     What only shows once the user has acted is no change of the screen they acted on: declare it
+     as a new screen, with the screen it is reached from and that action, and plan its cases there.
+     A control the action needs, and which is not there today, is a change of that first screen:
+     plan it too, with its mockup.
      It opens with a comment saying what was edited in. The lot's brief prints that comment, so
      whoever writes the screen's case reads it and not the mockup.
    - **A case to write is one criterion, as a title that says what the screen reads.** Its title

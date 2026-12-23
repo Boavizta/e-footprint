@@ -42,8 +42,11 @@
  *    test), then tells the pieces in the order of `plan.md`, each with its sites, the narrative step
  *    each runs near, the tests that reach it, its planned tests by tier, and — for the piece that
  *    carries the feature folder's proposed `.sql` — the `db:plan` diff of the database view; it ends
- *    with the rules of `spec.md` and the one test that owns each. A narrative page draws a planned
- *    hit as a dashed row at its position; `--check --archive <feature>` fails while any site remains;
+ *    with the rules of `spec.md` and the one test that owns each. A narrative page tells what the code
+ *    does today: the places of a plan its story crosses are one closed line under the cause that reached
+ *    them, each with its call chain. A place a narrative it rides on crosses is told on that one's page,
+ *    and a bug's evidence and a place already built on the plan's alone. `--check --archive <feature>`
+ *    fails while any site remains;
  *  - a step's identity is derived, `<file>#<function>#<ordinal>`: the ordinal counts the
  *    `narrate` sites of one function in source order, read from the source index, so a
  *    story's hit is matched to a step by its call site alone — no id is written anywhere;
@@ -119,9 +122,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONFIG_FILE, FEATURES, JOURNEYS, PAGES, ROOT, STORIES, STORIES_DIR, config, featureFolder, layout, testCommandOf, typed } from './config';
 import { blocksHtml, parseIntent, type MdBlock } from './intent-md';
 import { loadPlanDiff, openSource, strip, titles } from './project-stack';
+import { DELIVERY_NAVIGATION, deliveryDecisions } from './delivery-review';
 import { reviewHtml } from './review-answers';
 import { SourceIndex, type SourceSite } from './source-index';
 import type { Declaration, Handing, Location, NarrativeTag, PlannedSite, Resolution, SourceReader, Story, StoryFrame, StoryHit, Stripped, SymbolContext, TestTitle } from './stack';
+import { readReferences, referenceIssues, reviewHtmlWithReferences } from './review-references';
 import { affectedBehavior, approvalRefusal, assemblePlans, narrativeOfStory, isOpenItem, isRoutine, opensAChange, REWRITTEN, type BuiltComment, builtPlaceOf, markOfComment, scanBuiltComments, stripFile, idsToKeep, landingsToFreeze, markOf, namesLine, commentLineOf, commitBlocks, commitsNamed, editItems, filesNamed, glanceItems, IN_PERSON, findings, isOpenTest, isOwnNotice, namesFeature, isStoryOf, lotLeft, lotWaves, names, shared, siteLineOf, unexpected, type CommitBlock, type Crossing, type FrozenChain, type FunctionLines, BESIDE, HELPERS, NOTES, asksNoEdit, changedAway, REPRODUCTIONS, UNPLANNED, chainsToFreeze, fixedChains, isBuiltPlace, placesCrossed, helperLinesOf, reproductionKeyOf, reproductionLineOf, testLineOf, type PieceCommit, overArrivalBudget, overSentenceBudget, parseTag, pieceDocOf, pieceQuestion, planDocOf, reviewItems, waiverQuestion, writeAcceptedAnswers, type PointerTarget, replaceSlugRefs, scanJourneyCases, scanJourneyTests, scanPlannedComments, scanTodos, todosByTier, TIERS, type FeatureDocs, type JourneyCase, type JourneyTest, type PlanBaseline, type DeltaLine, type PlanChange, type PlanSplit, type PlanFeedback, type PlanLot, type PlanMove, type ReviewItem, type UnitDelta, type Plan, type PlanGroup, type PlanSite, type PlanSection, type PlanPiece, type PlanTodo, type StaticSite, unitNameOf } from './plan';
 import { commitBeforePlan, commitsOfLines, hunkReader, readPieceCommits, textAt, type HunkReader } from './commits';
 import { buildBacklinks, describeEntry, markersFor, unresolvedDeclaredLooking, untracedEntries, type BacklinkIndex, type Marker, type PageEntry, type StepKeys } from './backlinks';
@@ -146,8 +151,10 @@ export const INDEX_PAGE = join(ROOT, PAGES, 'index.html');
 const TO_ROOT = `${relative(NARRATIVES_DIR, ROOT)}/`;
 /** From a page folder to the documents' folder, where `review-links.js` is. */
 const TO_DOCS = `${relative(NARRATIVES_DIR, join(ROOT, config.docs))}/`;
-/** The link every page carries back to the project's hub, when it has one. */
-const HUB = config.hub ? `<a href="${relative(NARRATIVES_DIR, join(ROOT, config.hub.page))}" target="_blank" rel="noopener">${config.hub.label}</a>` : '';
+/** The link every page carries back to the project's hub, when it has one: from the folder the page is written in, or
+ *  after the `prefix` a server puts before the paths of `fromDir`. */
+const hubLink = (fromDir: string, prefix = '') => config.hub ? `<a href="${prefix}${relative(fromDir, join(ROOT, config.hub.page))}" target="_blank" rel="noopener">${config.hub.label}</a>` : '';
+const HUB = hubLink(NARRATIVES_DIR);
 /** The way back to the list of every generated page, first on the top line of each page written in `fromDir`.
  *  Styled inline: the journey and spec pages carry a stylesheet of their own. */
 export const homeLink = (fromDir: string) => `<a href="${relative(fromDir, INDEX_PAGE)}" title="Every generated page" style="display:inline-block;margin-right:.5em;padding:0 .45em;border-radius:4px;background:#4f46e5;color:#fff;font-weight:600;text-decoration:none">CH</a>`;
@@ -245,6 +252,8 @@ export interface Narrative {
   /** Its territory: every site any story of the narrative hit, a variant's included. A site only a variant
    *  reaches (the wrapper's disabled branch) would otherwise surface as a step of whichever narrative rides on it. */
   siteIds: Set<string>;
+  /** The places of a plan, still to build, that any story of the narrative crossed. */
+  placeIds: Set<string>;
   /** Every narrative it rides on, directly or through another, the nearest first. */
   rides: Narrative[];
   /** The sites of its territory that a narrative it rides on tells, each with that narrative. */
@@ -252,6 +261,9 @@ export interface Narrative {
 }
 
 const EMPTY = new Set<string>();
+
+/** The changes a place still waits for: a bug's evidence says what is there today, and a built place is no more to come. */
+const TO_BUILD: ReadonlySet<PlannedSite['change']> = new Set(['changed', 'removed', 'added']);
 
 /** The step hits grouped by call site, in first-hit order, leaving out the sites in `exclude` (another
  *  narrative's). Events are not steps: see `deriveSegments`. */
@@ -355,13 +367,19 @@ export function deriveNarratives(stories: Story[], index: SourceIndex): Narrativ
       summary: declared.summary, declaredAt: declared.line,
       canonicalTest, canonical,
       variants: group.filter((s) => s !== canonical).sort((a, b) => a.order - b.order),
-      steps: [], stepIds: new Set(), siteIds: new Set(), rides: [], folded: new Map(),
+      steps: [], stepIds: new Set(), siteIds: new Set(), placeIds: new Set(), rides: [], folded: new Map(),
     });
   }
   narratives.sort((a, b) => a.title.localeCompare(b.title));
   for (const n of narratives) {
     n.rides = ridesOf(n, narratives);
-    for (const story of narrativeStories(n)) for (const h of story.hits) if (h.kind === 'step') n.siteIds.add(index.identity(h.site).id);
+    for (const story of narrativeStories(n)) for (const h of story.hits) {
+      if (h.kind === 'step') n.siteIds.add(index.identity(h.site).id);
+      else if (h.kind === 'planned') {
+        const site = index.identity(h.site);
+        if (TO_BUILD.has(site.planned!.change)) n.placeIds.add(site.id);
+      }
+    }
   }
   for (const n of narratives) {
     // A site several of the narratives it rides on reach is told by the one the others ride on.
@@ -1188,7 +1206,7 @@ function ridesHtml(mechanism: Narrative, hits: StoryHit[], ctx: RenderContext): 
   </details>`;
 }
 
-/** The planned row: a `planned` site's hits in this segment, at the first — what this place will do once its
+/** The planned row: a `planned` site's hits in this segment — what this place will do once its
  *  piece of the feature's plan lands, linking the piece on the plan page. A removed site's row says so. */
 function plannedRowHtml(site: SourceSite, hits: StoryHit[], chain: ChainCell, ctx: RenderContext): string {
   const p = site.planned!;
@@ -1203,17 +1221,46 @@ function plannedRowHtml(site: SourceSite, hits: StoryHit[], chain: ChainCell, ct
 type Item =
   | { kind: 'step'; step: Step; stops: StoryHit[] }
   | { kind: 'rides'; ridden: Narrative; hits: StoryHit[] }
-  | { kind: 'arrival'; crossing: ArrivalCrossing }
-  | { kind: 'planned'; site: SourceSite; hits: StoryHit[] };
+  | { kind: 'arrival'; crossing: ArrivalCrossing };
+
+/** The hits of a segment at each place of a plan this narrative tells, in the order they were reached: a place still
+ *  to build that no narrative it rides on crosses. */
+function plannedPlaces(segment: Segment, ctx: RenderContext): Array<{ site: SourceSite; hits: StoryHit[] }> {
+  const places = new Map<string, { site: SourceSite; hits: StoryHit[] }>();
+  for (const hit of segment.hits) {
+    if (hit.kind !== 'planned') continue;
+    const site = ctx.index.identity(hit.site);
+    if (!ctx.narrative.placeIds.has(site.id) || ctx.narrative.rides.some((m) => m.placeIds.has(site.id))) continue;
+    const place = places.get(site.id);
+    if (place) place.hits.push(hit);
+    else places.set(site.id, { site, hits: [hit] });
+  }
+  return [...places.values()];
+}
+
+/** The planned changes a segment crosses, as one closed line that names their features. Their chains are compared
+ *  among themselves: no row outside the line may stand on one it hides. */
+function plannedHtml(segment: Segment, story: Story, ctx: RenderContext): string {
+  const places = plannedPlaces(segment, ctx);
+  if (places.length === 0) return '';
+  const features = [...new Set(places.map(({ site }) => site.planned!.feature))];
+  const chain = chainColumn(places.map(({ hits }) => hits));
+  return `
+  <details class="planned-changes">
+    <summary>${plural(places.length, 'planned change')}: ${features.map((f) => `<a href="${ctx.links.plan(f)}">${esc(f)}</a>`).join(', ')}</summary>${places.map(({ site, hits }) =>
+    plannedRowHtml(site, hits, chain(hits, '⋯', undefined, entryOf(hits[0], story, ctx.index)), ctx)).join('')}
+  </details>`;
+}
 
 /** One segment's hits as rows, in execution order: a step with its consecutive stops, a
- *  ridden narrative's sites collapsed into one "rides on" row at the first hit, a planned site's hits as one
- *  planned row at the first, or an arrival at each crossing of a name some step needs. */
+ *  ridden narrative's sites collapsed into one "rides on" row at the first hit, or an arrival at each crossing of
+ *  a name some step needs. The places of a plan are none: `plannedHtml` tells them, and they part no stops. */
 function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Story, ctx: RenderContext): Item[] {
   const items: Item[] = [];
   const links = [...needed.values()].flat();
   const names = new Set(links.map((l) => l.name));
-  for (const [i, hit] of segment.hits.entries()) {
+  const hits = segment.hits.filter((h) => h.kind !== 'planned');
+  for (const [i, hit] of hits.entries()) {
     if (hit.kind === 'arrival') {
       const name = ctx.index.identity(hit.site).arrival!;
       if (!names.has(name)) continue;
@@ -1223,12 +1270,6 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
     }
     const source = ctx.index.identity(hit.site);
     const id = source.id;
-    if (hit.kind === 'planned') {
-      const open = items.find((i): i is Item & { kind: 'planned' } => i.kind === 'planned' && i.site.id === id);
-      if (open) open.hits.push(hit);
-      else items.push({ kind: 'planned', site: source, hits: [hit] });
-      continue;
-    }
     const ridden = ctx.narrative.folded.get(id);
     if (ridden) {
       const open = items.find((i): i is Item & { kind: 'rides' } => i.kind === 'rides' && i.ridden === ridden);
@@ -1239,7 +1280,7 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
     const step = steps.find((s) => s.id === id);
     if (!step) throw new Error(`comprehension-render: ${id} fired in "${ctx.narrative.title}" but is no step of it — a site the canonical did not reach`);
     const open = items.at(-1);
-    if (open?.kind === 'step' && open.step === step && open.stops.at(-1) === segment.hits[i - 1]) open.stops.push(hit);
+    if (open?.kind === 'step' && open.step === step && open.stops.at(-1) === hits[i - 1]) open.stops.push(hit);
     else items.push({ kind: 'step', step, stops: [hit] });
   }
   return items;
@@ -1247,14 +1288,13 @@ function deriveItems(segment: Segment, steps: Step[], needed: Needed, story: Sto
 
 /** The hits of each row of a segment that tells a chain, in order. */
 const rowsOf = (items: Item[]): StoryHit[][] =>
-  items.flatMap((item) => (item.kind === 'rides' ? [] : [item.kind === 'arrival' ? [item.crossing.hit] : item.kind === 'planned' ? item.hits : item.stops]));
+  items.flatMap((item) => (item.kind === 'rides' ? [] : [item.kind === 'arrival' ? [item.crossing.hit] : item.stops]));
 
 /** The rows of one segment, each led by its call chain; a ridden narrative's row tells the chains on its own page. */
 function segmentStepsHtml(segment: Segment, steps: Step[], needed: Needed, story: Story, variants: Story[], chain: ChainColumn, ctx: RenderContext): string {
   return deriveItems(segment, steps, needed, story, ctx).map((item) => {
     if (item.kind === 'rides') return ridesHtml(item.ridden, item.hits, ctx);
     if (item.kind === 'arrival') return arrivalHtml(item.crossing, chain([item.crossing.hit], '◆', undefined, entryOf(item.crossing.hit, story, ctx.index)), ctx);
-    if (item.kind === 'planned') return plannedRowHtml(item.site, item.hits, chain(item.hits, '⋯', undefined, entryOf(item.hits[0], story, ctx.index)), ctx);
     // A step's stops are numbered as its watch numbers them: over the whole story.
     const stops = { noun: 'stop', first: item.step.stops.indexOf(item.stops[0]) + 1 };
     return stepHtml(item.step, chain(item.stops, item.step.n, stops, entryOf(item.stops[0], story, ctx.index)), variants, ctx, item.stops, needed.get(item.step) ?? []);
@@ -1302,7 +1342,7 @@ function stepsHtml(story: Story, steps: Step[], variants: Story[], ctx: RenderCo
   let n = 0;
   return segments.map((segment) => {
     if (segment.event) n += 1;
-    return `${eventHtml(segment, chain, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, needed, story, variants, chain, ctx)}\n  </div>`;
+    return `${eventHtml(segment, chain, ctx, n)}\n  <div class="segment">${segmentStepsHtml(segment, steps, needed, story, variants, chain, ctx)}${plannedHtml(segment, story, ctx)}\n  </div>`;
   }).join('');
 }
 
@@ -1327,7 +1367,7 @@ function hitCounts(story: Story, ctx: RenderContext): { steps: number; ridden: M
 function runDetailsHtml(story: Story, steps: Step[], ctx: RenderContext, extra = ''): string {
   const counts = hitCounts(story, ctx);
   const segments = deriveSegments(story);
-  const plannedRows = segments.reduce((n, s) => n + new Set(s.hits.filter((h) => h.kind === 'planned').map((h) => ctx.index.identity(h.site).id)).size, 0);
+  const planned = segments.reduce((n, s) => n + plannedPlaces(s, ctx).length, 0);
   const ridden = [...counts.ridden].map(([m, n]) => `<li>${plural(n, 'step hit')} of <a href="${ctx.links.narrative(m)}">${esc(m.title)}</a></li>`).join('');
   return `<details class="run-details">
     <summary>Run details</summary>
@@ -1335,7 +1375,7 @@ function runDetailsHtml(story: Story, steps: Step[], ctx: RenderContext, extra =
       <li>${plural(segments.filter((s) => s.event).length, 'event')}</li>
       <li>${plural(counts.steps, 'narrative step hit')} across ${plural(steps.length, 'distinct step')}</li>
       ${ridden}
-      ${plannedRows ? `<li>${plural(plannedRows, 'planned row')}</li>` : ''}
+      ${planned ? `<li>${plural(planned, 'planned change')} crossed</li>` : ''}
       <li>Result: ${esc(story.state ?? 'unknown')} · Test duration: ${story.durationMs ?? '?'} ms</li>
       ${extra}
     </ul>
@@ -1402,7 +1442,7 @@ function intendedStepRow(n: Narrative, step: IntendedStep, index: SourceIndex, f
     const place = rest.includes(':');
     const fragment = place ? `#${encodeURIComponent(changePlaceAnchor(tag))}` : `#piece-${rest}`;
     const href = feature === ofFeature ? fragment : `../plans/${ofFeature}.html${fragment}`;
-    return `<a class="slug" href="${esc(href)}" title="Linked change ${place ? 'place' : 'piece'}">${esc(tag)}</a>`;
+    return `<a class="slug" href="${esc(href)}" title="Linked change ${place ? 'place' : 'piece'}">${esc(feature ? pieceOfChange(tag) : tag)}</a>`;
   };
   const sentence = (site: SourceSite) => sentenceHtml(site.sentence!, site, index).html;
   const at = intendedSiteOf(step);
@@ -1910,7 +1950,7 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
     const story = todo.reproduction ? stories.find((s) => isStoryOf(todo, s)) : undefined;
     return story ? { ...todo, run: { state: story.state, failure: story.failure ?? null } } : todo;
   });
-  return assemblePlans({
+  const plans = assemblePlans({
     narrativePlans: narratives.filter((n) => n.intended).flatMap((n) => {
       const features = new Set(n.intended!.steps.flatMap((step) => stepChanges(step).map((tag) => tag.split('#')[0])));
       if (n.canonicalTest?.includes('#')) features.add(n.canonicalTest.split('#')[0]);
@@ -1938,6 +1978,13 @@ export function derivePlans(stories: Story[], narratives: Narrative[], index: So
     },
     layout,
   });
+  if (config.review) {
+    const refs = projectReferences();
+    for (const plan of plans) if (plan.doc) {
+      plan.referenceIssues = referenceIssues(refs, plan.doc.file, readFileSync(join(ROOT, plan.doc.file), 'utf8'));
+    }
+  }
+  return plans;
 }
 
 // ── The database change of a plan ──────────────────────────────────────────────
@@ -2054,7 +2101,7 @@ function pieceNarrativesHtml(piece: PlanPiece, ctx: PlanContext, underPlaces: Pl
       const at = intendedSiteOf(step);
       const place = underPlaces.get(step.id);
       drawn.push(step.change === 'kept' || (home === piece.slug && !place) || !at ? intendedStepRow(n, step, ctx.index, ctx.plan.feature)
-        : `<div class="pline nstep ${step.change}">${intendedMark(n, step)}<span class="where">${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code></span><span class="clause"><small>${place ? `shown above, under <a class="slug" href="#${encodeURIComponent(stepAnchor(step.id))}">:${esc(place)}</a>` : home
+        : `<div class="pline nstep ${step.change}">${intendedMark(n, step)}<span class="where">${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code></span><span class="clause"><small>${place ? `<a class="slug" href="#${encodeURIComponent(stepAnchor(step.id))}">shown above</a>` : home
           ? `${changed.includes(step) ? 'changed by this piece too, and shown' : 'shown'} under <a class="slug" href="#${encodeURIComponent(stepAnchor(step.id))}">#${home}</a>`
           : 'changed by another plan'}</small></span></div>`);
     });
@@ -2149,6 +2196,15 @@ function functionPlace(index: SourceIndex, file: string, fn: string): { file: st
 const declarationKey = (file: string, fn: string) => `${file}#${fn}`;
 const declarationRow = (file: string, fn: string) => ` data-declaration="${esc(declarationKey(file, fn))}"`;
 
+const projectReferences = () => readReferences(config.review ?? {}, (file) =>
+  existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), 'utf8') : null);
+
+function reviewBody(body: string, plan: Plan, index: SourceIndex): string {
+  const marked = withIntroducedReferences(body, plan, index);
+  return config.review ? reviewHtmlWithReferences(marked, projectReferences(), (t) =>
+    srcLink(t.file, t.line, t.column, t.label, ` title="${esc(t.file)}:${t.line}"`)) : marked;
+}
+
 /** Mark resolved references by their declaration, so aliases work and namesakes stay distinct. */
 function withIntroducedReferences(body: string, plan: Plan, index: SourceIndex): string {
   const declarations = new Map<string, { key: string; file: string }>();
@@ -2158,7 +2214,7 @@ function withIntroducedReferences(body: string, plan: Plan, index: SourceIndex):
       ...piece.built.sites.flatMap((line) => { const place = builtPlaceOf(line); return place?.change === 'added' ? [place] : []; }),
     ];
     for (const place of added) {
-      // The delivery page does not repeat declarations that are still only planned.
+      // Only a declaration highlighted on this page is a target.
       if (!body.includes(declarationRow(place.file, place.fn))) continue;
       const at = functionPlace(index, place.file, place.fn);
       if (at) declarations.set(sourceHref(at), { key: declarationKey(place.file, place.fn), file: place.file });
@@ -2167,7 +2223,7 @@ function withIntroducedReferences(body: string, plan: Plan, index: SourceIndex):
   let marked = false;
   const html = body.replace(/<a\b[^>]*\bdata-review-source-href="([^"]+)"[^>]*>([^<]*)<\/a>/g, (link, href: string, label: string) => {
     const declaration = declarations.get(href);
-    if (!declaration || label === esc(basename(declaration.file)) || label.startsWith(`${esc(basename(declaration.file))}:`)) return link;
+    if (!declaration || link.includes(' data-artifact-source') || label === esc(basename(declaration.file)) || label.startsWith(`${esc(basename(declaration.file))}:`)) return link;
     marked = true;
     return `${link} <button type="button" class="mark added new-reference" data-new-declaration="${esc(declaration.key)}" title="Introduced by this change · highlight its declaration" aria-label="Highlight the declaration of ${label}">new</button>`;
   });
@@ -2193,9 +2249,6 @@ const DECLARATION_SCRIPT = `<script>
   });
 })();
 </script>`;
-
-/** A place's id, as its tag writes it after the piece: what its `built` call carries once it is code. */
-const placeId = (place: string | undefined) => (place === undefined ? '' : ` <small title="the place's id: its tag ends :${esc(place)}, then built('…:${esc(place)}') stands for it once it is code, or the comment @built …:${esc(place)} where the stack reads no call">:${esc(place)}</small>`);
 
 const changePlaceAnchor = (tag: string) => `change-${tag}`;
 const changeRow = (site: Pick<PlanSite, 'feature' | 'slug' | 'place'>) => site.place
@@ -2230,7 +2283,7 @@ export function headClause(sentence: string, atComma = false): string {
 const clauseInline = (text: string) => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 /** A planned call's clause, its symbols linked. */
-function siteClause(site: PlanSite, ctx: PlanContext): string {
+function siteClause(site: PlanSite, ctx: Pick<PlanContext, 'index'>): string {
   const source = ctx.index.sites(site.file).get(site.line);
   if (!source) throw new Error(`comprehension-render: the planned site ${site.id} is no call at ${site.file}:${site.line}`);
   return sentenceHtml(site.sentence, source, ctx.index).html;
@@ -2263,12 +2316,20 @@ function builtCommits(place: BuiltPlace, of: PlanPiece, index: SourceIndex, line
 /** The link from a built place to what was written for it: the commits of its piece that changed its function,
  *  each one opening in the editor and, when they read as one diff, all of them at once. Nothing where git names
  *  none: the piece's commits are on the delivery page. */
-function builtCommitsHtml(place: BuiltPlace, of: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits): string {
+function builtCommitsHtml(place: BuiltPlace, of: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits, review?: DeliveryReview): string {
   const commits = builtCommits(place, of, index, lineCommits);
-  if (commits.length === 0) return '';
+  const links = review?.row([{ facet: 'sites', text: place.line }], place.fn, commits) ?? '';
+  if (commits.length === 0) return links;
   const one = (c: PieceCommit) => `<a href="vscode://local.plan-review-links/commit?sha=${c.sha}" title="${esc(subjectHead(c.subject))}"><code>${c.sha.slice(0, 8)}</code></a>`;
   const together = commits.length > 1 && commitBlocks(commits, plan.history).length === 1
-    ? ` <a href="vscode://local.plan-review-links/commits?shas=${commits.map((c) => c.sha.slice(0, 12)).join(',')}&amp;title=${encodeURIComponent(`${plan.feature}#${of.slug} · ${place.fn}`)}" title="Open what these commits come to as one diff">as one diff</a>` : '';
+    ? ` <a href="vscode://local.plan-review-links/commits?shas=${commits.map((c) => c.sha.slice(0, 12)).join(',')}&amp;title=${encodeURIComponent(`${plan.feature}#${of.slug} · ${place.fn}`)}" title="Open what these commits come to as one diff">${review ? `Diff for ${commits.length} commits touching this function` : 'as one diff'}</a>` : '';
+  if (review) {
+    const first = commits[0];
+    const diff = commits.length === 1 ? `<a href="${commitFileHref(first, place.file)}">View file diff · #${review.number(first)}</a>`
+      : together ? together
+        : `<a href="#${review.commitId(first)}">History · ${commits.map((c) => `#${review.number(c)}`).join(', ')}</a>`;
+    return ` <small class="built-in">${diff}</small>${links}`;
+  }
   return ` <small class="built-in" title="the commits of #${esc(of.slug)} that changed ${esc(place.fn)}">built in ${commits.map(one).join(' ')}${together}</small>`;
 }
 
@@ -2283,24 +2344,94 @@ function staticMark(site: StaticSite): string {
   return '<span class="mark changed uncrossed" title="A change announced by a comment, as for a type: nothing runs at a comment, so the page cannot check whether a test or a narrative reaches this place">changed</span>';
 }
 
-function siteLine(site: PlanSite, ctx: PlanContext, steps: PlaceSteps, ofABug = false): string {
-  const told = steps.of(site.place);
+interface PlaceRow {
+  file: string;
+  fn?: string;
+  html: (member?: string) => string;
+  extra?: boolean;
+}
+
+function artifactLink(name: string, at: { file: string; line: number; column: number } | null, member?: string): string {
+  const title = member ? `${esc(name)} · ` : '';
+  const label = member ?? name;
+  return `<code class="artifact">${at ? srcLink(at.file, at.line, at.column, label, ` data-artifact-source title="${title}${esc(at.file)}:${at.line}"`) : esc(label)}</code>`;
+}
+
+/** An unscoped lookup can fall back to a declaration in another file. Only the owner here is a target. */
+function classHeading(name: string, file: string, index: SourceIndex): string {
+  const at = index.resolveUnscoped(name, [file]);
+  const label = at?.file === file ? srcLink(file, at.line, at.column, name, ` data-artifact-source title="${esc(file)}:${at.line}"`) : esc(name);
+  return `<div class="place-class"><code>${label}</code></div>`;
+}
+
+/** Only adjacent members share a heading. A helper inside a method keeps its entire local path. */
+function placeRowsHtml(rows: PlaceRow[], outside: boolean, index: SourceIndex): string {
+  const owner = (row: PlaceRow) => {
+    const fn = row.fn?.split('.<locals>.')[0];
+    return fn && fn.includes('.') ? fn.slice(0, fn.lastIndexOf('.')) : '';
+  };
+  let html = '';
+  for (let i = 0; i < rows.length;) {
+    const name = owner(rows[i]);
+    let end = i + 1;
+    while (name && end < rows.length && owner(rows[end]) === name) end++;
+    const grouped = end > i + 1;
+    for (let j = i; j < end; j++) {
+      const row = rows[j];
+      if (row.extra && !outside && !rows[j - 1]?.extra) html += '<div class="place-also">Also changed</div>';
+      if (grouped && j === i) html += `<div class="place-members">${classHeading(name, row.file, index)}`;
+      html += row.html(grouped ? row.fn!.slice(name.length + 1) : undefined);
+    }
+    if (grouped) html += '</div>';
+    i = end;
+  }
+  return `<div class="place-rows">${html}</div>`;
+}
+
+/** The directory is the module. Each file holds its places first, then any additional changes. */
+function placeGroupsHtml(rows: PlaceRow[], index: SourceIndex, plannedFiles = new Set(rows.filter((r) => !r.extra).map((r) => r.file))): string {
+  const modules = new Map<string, Map<string, PlaceRow[]>>();
+  for (const row of rows) {
+    const module = dirname(row.file);
+    if (!modules.has(module)) modules.set(module, new Map());
+    const files = modules.get(module)!;
+    if (!files.has(row.file)) files.set(row.file, []);
+    files.get(row.file)!.push(row);
+  }
+  if (!modules.size) return '';
+  const groups = [...modules].map(([module, files]) => {
+    const leaf = basename(module);
+    const heading = module === '.' ? '' : `<span class="place-module-name">${esc(module.slice(0, -leaf.length))}<strong>${esc(leaf)}/</strong></span>`;
+    const list = [...files].map(([file, entries]) => {
+      const places = entries.filter((r) => !r.extra);
+      const extra = entries.filter((r) => r.extra);
+      const outside = !plannedFiles.has(file);
+      const name = existsSync(join(ROOT, file)) ? srcLink(file, 1, 1, basename(file), ` title="${esc(file)}"`) : esc(basename(file));
+      return `<div class="place-file"><div class="place-file-head"><code>${name}</code>${outside ? ' <span class="place-outside">File outside the plan</span>' : ''}</div>${placeRowsHtml([...places, ...extra], outside, index)}</div>`;
+    }).join('');
+    return `<div class="place-module">${heading}${list}</div>`;
+  }).join('');
+  return `<div class="plines place-groups">${groups}</div>`;
+}
+
+function siteLine(site: PlanSite, ctx: Pick<PlanContext, 'index'>, steps?: PlaceSteps, ofABug = false, review?: DeliveryReview): PlaceRow {
+  const told = steps?.of(site.place);
   const name = site.change === 'added' && site.signature ? site.signature.replace(/^export\s+(?:default\s+)?(?:async\s+)?(?:function\s+|const\s+)?/, '') : site.fn;
   // What a reproduction saw is in no narrative: a bug is in no told flow, or it would not be one.
   const flag = site.change === 'added' || site.change === 'evidence' || ofABug ? ''
     : site.crossedBy.length === 0 ? ' <small class="pending" title="no narrative\'s reference case crosses this call">no narrative crosses it</small>'
       : '';
   const untested = site.change !== 'added' && site.reachedBy.length === 0 ? ' <small class="pending">no test reaches it</small>' : '';
-  return `<div class="pline" data-planned="${esc(site.id)}"${changeRow(site)}${site.change === 'added' ? declarationRow(site.file, site.fn) : ''}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${placeLink(site.file, site.line, site.column)} <code>${esc(name)}</code>${placeId(site.place)}</span><span class="clause">${siteClause(site, ctx)}${flag}${untested}${told.chips}</span></div>${told.rows}`;
+  return { file: site.file, fn: site.fn, html: (member) => `<div class="pline" data-planned="${esc(site.id)}"${changeRow(site)}${site.change === 'added' && steps ? declarationRow(site.file, site.fn) : ''}><span class="mark ${site.change}">${CHANGE_MARK[site.change]}</span><span class="where">${artifactLink(name, site, name === site.fn ? member : undefined)}</span><span class="clause">${siteClause(site, ctx)}${flag}${untested}${told?.chips ?? ''}${review?.row([{ facet: 'sites', text: siteLineOf(site) }], site.fn) ?? ''}</span></div>${told?.rows ?? ''}` };
 }
 
 /** A comment on a test says what becomes of the test under it: deleted, or changed. Elsewhere its mark is
  *  `staticMark`'s. The colours are the code's: red goes, amber changes, green is new. */
-function staticLine(site: StaticSite, plan: Plan, steps: PlaceSteps): string {
-  const told = steps.of(site.place);
+function staticLine(site: StaticSite, plan: Plan, steps?: PlaceSteps, review?: DeliveryReview): PlaceRow {
+  const told = steps?.of(site.place);
   const onTest = layout.isTest(site.file);
   const mark = onTest ? (site.removes ? '<span class="mark removed">deleted</span>' : '<span class="mark changed">changed</span>') : staticMark(site);
-  return `<div class="pline"${changeRow(site)}>${mark}<span class="where">${placeLink(site.file, site.line)}${site.on ? ` on <code>${esc(site.on)}</code>` : ''}${placeId(site.place)}</span><span class="clause">${site.text ? planInline(site.text, plan) : '<small class="flag">no text after the tag</small>'}${told.chips}</span></div>${told.rows}`;
+  return { file: site.file, html: () => `<div class="pline"${changeRow(site)}>${mark}<span class="where">${artifactLink(site.on ?? `Line ${site.line}`, site)}</span><span class="clause">${site.text ? planInline(site.text, plan) : '<small class="flag">no text after the tag</small>'}${told?.chips ?? ''}${review?.row([{ facet: 'comments', text: commentLineOf(site) }], site.on ?? basename(site.file)) ?? ''}</span></div>${told?.rows ?? ''}` };
 }
 
 /** A comment on a planned test belongs with its title on both review pages. */
@@ -2546,7 +2677,7 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   const uncrossed = piece.sites.filter((s) => !bug.shown.has(s));
   const todos = piece.todos.filter((t) => !t.reproduction);
   const { notes, attached } = plannedTestNotes(todos, piece.statics);
-  const places = [...uncrossed.map((s) => siteLine(s, ctx, steps, ofABug)), ...piece.statics.filter((s) => !attached.has(s)).map((s) => staticLine(s, plan, steps)), builtLinesHtml(piece, plan, ctx.index, ctx.lineCommits, true, steps)].filter(Boolean);
+  const places = [...uncrossed.map((s) => siteLine(s, ctx, steps, ofABug)), ...piece.statics.filter((s) => !attached.has(s)).map((s) => staticLine(s, plan, steps)), ...builtPlaceRows(piece, plan, ctx.index, ctx.lineCommits, true, steps)];
   const tests = todos.map((t) => todoLine(t, plan, piece.reproduced.includes(reproductionKeyOf(t)), notes.get(t) ?? []));
   const placesHead = ofABug && uncrossed.length ? `<p class="also">${plural(uncrossed.length, 'place')} of the piece no reproduction crosses:</p>` : '';
   const noPlace = '<div class="pline"><span class="mark"></span><span class="where"></span><span class="clause"><small>no place in the code: planned tests only</small></span></div>';
@@ -2566,7 +2697,7 @@ function planPieceHtml(piece: PlanPiece, ctx: PlanContext): string {
   ${bug.html}
   ${fixedBugHtml(piece, plan)}
   ${placesHead}
-  ${places.length ? `<div class="plines">${places.join('')}</div>` : ofABug ? '' : `<div class="plines">${noPlace}</div>`}
+  ${places.length ? placeGroupsHtml(places, ctx.index) : ofABug ? '' : `<div class="plines">${noPlace}</div>`}
   ${pieceNarrativesHtml(piece, ctx, steps.drawn)}
   ${tests.length ? `<div class="plines tests">${tests.join('')}</div>` : ofABug ? '' : '<p class="also">No planned test yet.</p>'}
   ${piece.sql.map((file) => dbDiffHtml(file, ctx)).join('')}
@@ -2601,6 +2732,13 @@ function planRulesHtml(plan: Plan): string {
 <div class="pbox rules">${[...rows, ...stray].join('')}</div>`;
 }
 
+/** What the user will see, as a link to the spec: its page once a journey run drew it, else `spec.md`; null for a
+ *  feature with none, as a batch of bugs is. */
+export function specRefHtml(plan: Plan, drawn = isGeneratedSpec(join(ROOT, featureFolder(plan.feature), 'spec.html'))): string | null {
+  if (plan.rulesFile === null) return null;
+  return drawn ? `<a href="${esc(relative(PLANS_DIR, join(ROOT, featureFolder(plan.feature), 'spec.html')))}">the spec</a>` : srcLink(plan.rulesFile, 1, 1, 'the spec');
+}
+
 export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrative[], index: SourceIndex, diffs: DbDiffs = new Map()): string {
   const generatedAt = new Date().toISOString();
   const intended = narrativesOfPlan(narratives, plan.feature);
@@ -2622,6 +2760,7 @@ export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrati
   const waiversToConfirm = plan.rules.filter((r) => r.waiver?.toConfirm);
   const points = asks.length + waiversToConfirm.length;
   const bar = doc ? reviewBarHtml(plan) : '';
+  const spec = specRefHtml(plan);
   const places = plan.pieces.reduce((n, s) => n + s.sites.length + s.statics.length, 0);
   const toWrite = plan.pieces.reduce((n, s) => n + s.todos.filter((t) => !t.written).length, 0);
   const builtPlaces = plan.pieces.reduce((n, s) => n + s.built.sites.filter(isBuiltPlace).length + s.built.comments.length, 0);
@@ -2663,6 +2802,7 @@ export function renderPlanPage(plan: Plan, stories: Story[], narratives: Narrati
   const body = `
 <h1>${esc(doc ? doc.title : `Plan — ${plan.feature}`)}</h1>
 ${lede}
+${spec ? `<p class="legend">What the user will see: ${spec}.</p>` : ''}
 ${doc && (plan.approved || doc.lots.length) ? `<p class="legend">${plan.approved ? `Approved on ${esc(plan.approved.approvedOn)}${plan.delta!.length ? `; <b>${plural(plan.delta!.length, 'unit')} not as approved</b>` : ', and as approved'}. ` : ''}<a href="${deliveryPage(plan.feature)}">The delivery${doc.lots.length ? `, in ${plural(doc.lots.length, 'lot')}` : ''}, and what moved since the approval</a>.</p>` : ''}
 ${points || bar ? `
 <h2 id="answers">Your answers${points ? ` — ${plural(points, 'point')} to confirm, each answered where it is stated` : ''}</h2>
@@ -2688,7 +2828,7 @@ ${undrawn.map((d) => `<section class="piece moved" id="unit-${anchorFor(d.name)}
 ${reviewHtml(plan.feature, plan.feedback)}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
-  return pageHtml(`Plan — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, the narratives it adds or changes from the sequences their reference tests declare, the step a place runs near from the reference case of each narrative`, dbCss, plan.beforePlan);
+  return pageHtml(`Plan — ${plan.feature}`, crumb, reviewBody(body, plan, index), `${doc ? 'each piece\'s statement and reason hand-written in plan.md' : 'no hand-written input'}; the places from the <code>planned</code> calls under ${APP} and the <code>@planned</code> comments, the tests from the tagged titles, the narratives it adds or changes from the sequences their reference tests declare, the step a place runs near from the reference case of each narrative`, dbCss, plan.beforePlan);
 }
 
 
@@ -2735,10 +2875,10 @@ const filesOf = (piece: PlanPiece | undefined) => [
 ].filter((x) => layout.isApp(x.file));
 
 /** What a line of the delta is, in the reader's words: the facet says how the plan stores it, this says what it is. */
-const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [REWRITTEN]: 'test rewritten as planned', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'at no place of the plan', [IN_PERSON]: 'in person' };
+const LINE_KIND: Record<string, string> = { kind: 'piece kind', statement: 'statement', reason: 'reason', question: 'question', text: 'text', waivers: 'waiver', pointers: 'planned elsewhere', lots: 'lot', cases: 'journey case', steps: 'story step', tests: 'test to write', [REWRITTEN]: 'test rewritten as planned', [UNPLANNED]: 'beyond the plan', [NOTES]: 'note', [REPRODUCTIONS]: 'reproduction', [HELPERS]: 'reproduction', [BESIDE]: 'also changed', [IN_PERSON]: 'in person' };
 const DELTA_LABEL_HELP: Record<string, string> = {
   'taken back': 'An edit withdraws a place previously marked as built.',
-  'at no place': 'Review this change if an edit refers to it.',
+  'also changed': 'Review this change if an edit refers to it.',
   'not built': 'A planned place taken off: its function gained no line since, or its file got nothing from the commits.',
   file: 'A commit changed this file, and no place of the plan names it.',
   'test goes': 'A commit removed this test, and no place of the plan names it.',
@@ -2746,6 +2886,14 @@ const DELTA_LABEL_HELP: Record<string, string> = {
   reproduction: 'The approved reproduction, or what it rests on in its file, was edited since.',
 };
 const commentKind = (file: string, removes: boolean) => (removes ? 'test goes' : layout.isTest(file) ? 'test changes' : file.endsWith('.sql') ? 'migration' : /\.(?:md|html)$/.test(file) ? 'doc' : 'code');
+
+/** Link the hash in a delta line to the diff for its file. */
+function commitChangeHtml(text: string, f: string, plan: Plan, draw: (t: string) => string): string {
+  const m = /^(.* by )([0-9a-f]{8})\b(.*)$/.exec(text);
+  const c = m ? plan.commits.find((x) => x.sha.startsWith(m[2])) : undefined;
+  if (!m || !c) return draw(text);
+  return `${draw(m[1])}<a class="csha" href="${commitFileHref(c, f)}" title="${esc(f)}: open what the commit changed in it in VS Code — in a terminal: git show ${m[2]} -- ${esc(f)}"><code>${m[2]}</code></a>${draw(m[3])}`;
+}
 
 /**
  * One unit's differences from the approved plan, as rows. `+` is in the plan now and was not approved; `−` was
@@ -2755,20 +2903,13 @@ const commentKind = (file: string, removes: boolean) => (removes ? 'test goes' :
  * of the plan names). The commit a line names opens what it changed in the line's file. A line the plan still holds is drawn from its place: the file
  * and line as a link, the function, the clause's symbols. A line that is gone is its text.
  */
-function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>, plan: Plan, index: SourceIndex, moved = false): string {
+function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>, plan: Plan, index: SourceIndex, moved = false, placeRefs?: ReadonlyMap<DeltaLine, string>): string {
   const piece = d.kind === 'piece' ? plan.pieces.find((x) => `#${x.slug}` === d.name) : undefined;
   const inline = (t: string) => codeInline(t, plan, filesOf(piece), index);
   const file = (f: string) => (existsSync(join(ROOT, f)) ? srcLink(f, 1, 1, basename(f), ` title="${esc(f)}"`) : esc(f));
   const fn = (f: string, name: string) => {
     const at = functionPlace(index, f, name);
     return at ? srcLink(at.file, at.line, at.column, name) : `<code>${esc(name)}</code>`;
-  };
-  // The commit a line names (`by <sha>`), as a link to what it changed in the line's file.
-  const byCommit = (text: string, f: string, draw: (t: string) => string) => {
-    const m = /^(.* by )([0-9a-f]{8})\b(.*)$/.exec(text);
-    const c = m ? plan.commits.find((x) => x.sha.startsWith(m[2])) : undefined;
-    if (!m || !c) return draw(text);
-    return `${draw(m[1])}<a class="csha" href="${commitFileHref(c, f)}" title="${esc(f)}: open what the commit changed in it in VS Code — in a terminal: git show ${m[2]} -- ${esc(f)}"><code>${m[2]}</code></a>${draw(m[3])}`;
   };
   const tag = (change: string) => (change === 'added' ? ' <span class="badge">new function</span>' : change === 'removed' ? ' <span class="badge">deleted</span>' : '');
   interface Row { sign: '+' | '−'; kind: string; html: string; at: string }
@@ -2809,15 +2950,18 @@ function deltaLinesHtml(lines: DeltaLine[], d: Pick<UnitDelta, 'kind' | 'name'>,
     // What a lot changed at no place of the plan, in a file the plan names: a function, or lines of a file
     // with none. Listed, and asked about only when an edit names it.
     const beside = /^(function|lines) (\S+) (?:in (\S+) )?— (.*)$/.exec(facet === BESIDE ? line : '');
-    if (beside) return { sign, kind: 'at no place', at: `${BESIDE} ${line}`, html: `${file(beside[2])}${beside[3] ? ` in ${fn(beside[2], beside[3])}` : ''} — ${inline(beside[4])}` };
+    if (beside) return { sign, kind: 'also changed', at: `${BESIDE} ${line}`, html: `${file(beside[2])}${beside[3] ? ` in ${fn(beside[2], beside[3])}` : ''} — ${inline(beside[4])}` };
     // What a commit reviewed in person changed beyond the plan: read in its diff, answered once for the commit.
     const glanced = /^(file|test) (\S+) — (.*)$/.exec(facet === IN_PERSON ? line : '');
-    if (glanced) return { sign, kind: 'in person', at: `${IN_PERSON} ${line}`, html: `${file(glanced[2])} — ${byCommit(glanced[3], glanced[2], esc)}` };
+    if (glanced) return { sign, kind: 'in person', at: `${IN_PERSON} ${line}`, html: `${file(glanced[2])} — ${commitChangeHtml(glanced[3], glanced[2], plan, esc)}` };
     const beyond = /^(file|test|place) (\S+) — (.*)$/.exec(facet === UNPLANNED ? line : '');
-    if (beyond) return { sign, kind: beyond[1] === 'test' ? 'test goes' : beyond[1] === 'place' ? 'not built' : 'file', at: `${UNPLANNED} ${line}`, html: `${file(beyond[2])} — ${byCommit(beyond[3], beyond[2], inline)}` };
+    if (beyond) return { sign, kind: beyond[1] === 'test' ? 'test goes' : beyond[1] === 'place' ? 'not built' : 'file', at: `${UNPLANNED} ${line}`, html: `${file(beyond[2])} — ${commitChangeHtml(beyond[3], beyond[2], plan, inline)}` };
     return { sign, kind: LINE_KIND[facet] ?? facet, at: facet, html: inline(line) };
   };
-  const rows = lines.map((l) => row(l.facet, l.text, l.sign));
+  const rows = lines.map((line) => {
+    const rendered = row(line.facet, line.text, line.sign);
+    return { ...rendered, html: placeRefs?.get(line) ?? rendered.html };
+  });
   const draw = (r: Row, cls: string, sign: string) => {
     const help = DELTA_LABEL_HELP[r.kind];
     return `<div class="dl ${cls}"><span class="sign">${sign}</span><span class="facet"${help ? ` title="${esc(help)}"` : ''}>${esc(r.kind)}</span><span>${r.html}</span></div>`;
@@ -2844,7 +2988,7 @@ function relocationsHtml(piece: PlanPiece, plan: Plan): string {
   return `<div class="pbox relocations"><b>Pending work relocated, unchanged</b> — nothing to approve.${moved.map((r) => {
     const before = builtPlaceOf(r.before)!;
     const site = piece.sites.find((s) => s.place === r.place)!;
-    return `<p><code>${esc(r.place)}</code>: <code>${esc(before.file)} · ${esc(before.fn)}</code> → ${placeLink(site.file, site.line, site.column)} <code>in ${esc(site.fn)}</code></p>`;
+    return `<p><code>${esc(before.file)} · ${esc(before.fn)}</code> → ${placeLink(site.file, site.line, site.column)} <code>in ${esc(site.fn)}</code></p>`;
   }).join('')}</div>`;
 }
 
@@ -2873,7 +3017,7 @@ function verdictHtml(item: ReviewItem): string {
 }
 
 /** A question that stands in `plan.md`, with the reviewer's answer under it. */
-const askHtml = (item: ReviewItem, text: string, id: string, commits = '') => `<div class="edit" id="${id}"><p class="ask"><span class="askmark">to confirm</span> ${text}</p>${commits}${verdictHtml(item)}</div>`;
+const askHtml = (item: ReviewItem, text: string, id: string, commits = '') => `<div class="edit" id="${id}" tabindex="-1"><p class="ask"><span class="askmark">to confirm</span> ${text}</p>${commits}${verdictHtml(item)}</div>`;
 
 const PLAN_WORDING = new Set(['statement', 'reason', 'text']);
 
@@ -2907,25 +3051,24 @@ function planUpdateHtml(lines: DeltaLine[], plan: Plan, index: SourceIndex, file
   return `<div class="plan-update"><h4>Plan update</h4>${before ? `<div class="plan-approved"><p class="plan-update-label">${after ? 'Approved wording' : 'Removed wording'}</p>${before}</div>` : ''}${after ? `${before ? '<p class="plan-update-label">Proposed wording</p>' : ''}${after}` : ''}</div>`;
 }
 
-/** A piece's question on its card, of the plan page and of the delivery page: answered where it is stated, from
- *  the first draft on. The commits it names are listed under it: what was built the proposed way. */
-function pieceAskHtml(piece: PlanPiece, plan: Plan): string {
+/** Answer a question where it is stated. Delivery decisions share the history at the end of the piece. */
+function pieceAskHtml(piece: PlanPiece, plan: Plan, review?: DeliveryReview): string {
   const item = pieceQuestion(piece);
   const ask = piece.doc?.ask;
-  return item && ask ? askHtml(item, `<b>${planInline(ask.question, plan)}</b> ${planInline(ask.detail, plan)}`, `ask-${piece.slug}`, namedCommitsHtml(ask.commits, plan, piece.slug)) : '';
+  return item && ask ? askHtml(item, `<b>${planInline(ask.question, plan)}</b> ${planInline(ask.detail, plan)}`, `ask-${piece.slug}`, review?.controls(item) ?? namedCommitsHtml(ask.commits, plan, piece.slug)) : '';
 }
 
 /**
  * What of a unit is not as approved, an edit at a time, those marked routine folded after the others: marked "changed" as a question is marked "to confirm",
  * then what moved, in bold, then why, then the lines that
  * edit comes to, then the commits it names, then the reviewer's answer. A question the unit raises is no line of it: it is drawn on the
- * piece's card. The lines no edit names follow — every line of a unit that says no `Changed:`; under several
+ * piece's card. Delivery cards link to a shared history. The lines no edit names follow, and under several
  * edits they are flagged, since `--check` fails on them.
  *
  * `shown` says which lines the page already shows beside the unit, `claimed` when an edit names the line: they
  * are left out, but for the lines that are flagged.
  */
-function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (line: DeltaLine, claimed: boolean) => boolean = () => false): string {
+function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (line: DeltaLine, claimed: boolean) => boolean = () => false, placeRefs?: ReadonlyMap<DeltaLine, string>, review?: DeliveryReview): string {
   const piece = plan.pieces.find((x) => `#${x.slug}` === d.name);
   const files = filesOf(piece);
   const items = editItems(d);
@@ -2959,11 +3102,11 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
     const lines = own.filter((l) => !PLAN_WORDING.has(l.facet) && !e.affected.some((a) => [a.before, a.after].some((v) => v && v.piece === d.name && v.facet === l.facet && v.text === l.text)));
     // The lines the paragraph names stand open: a test it says it added is what it asks to approve. Under
     // affected work, the lines it holds without naming them fold.
-    const plines = (ls: DeltaLine[]) => (ls.length ? `<div class="plines">${deltaLinesHtml(ls, d, plan, index)}</div>` : '');
+    const plines = (ls: DeltaLine[]) => (ls.length ? `<div class="plines">${deltaLinesHtml(ls, d, plan, index, false, placeRefs)}</div>` : '');
     const named = plines(lines.filter((l) => namesLine(e.change, l, piece)));
     const other = plines(lines.filter((l) => !namesLine(e.change, l, piece)));
     const marked = e.notRoutine.length ? `<p class="note red">Marked routine, and it is not: ${e.notRoutine.map(esc).join('; ')} — <code>--check</code> fails on it.</p>` : '';
-    return `<div class="edit" id="${itemAnchor(items[n])}">${said(e.change, isRoutine(e))}${marked}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(own, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${named}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
+    return `<div class="edit" id="${itemAnchor(items[n])}" tabindex="-1">${said(e.change, isRoutine(e))}${marked}${e.invalidSplit ? `<p class="note red">${esc(e.invalidSplit)}</p>` : ''}${planUpdateHtml(own, plan, index, files, e.split)}${affected}${e.invalidAffects.map((problem) => `<p class="note red">${esc(problem)}</p>`).join('')}${named}${e.affected.length && other ? `<details><summary>Additional changes</summary>${other}</details>` : other}${unchanged}${review?.controls(items[n]) ?? namedCommitsHtml(e.change.commits, plan, piece?.slug ?? null)}${verdictHtml(items[n])}</div>`;
   });
   // What the reviewer reads stands open; what their approval covers is folded under it.
   const routine = drawn.filter((_, n) => isRoutine(d.edits[n]));
@@ -2972,8 +3115,8 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
   const glances = glanceItems(plan).filter((item) => item.unit === d.name).map((item) => {
     const commit = plan.commits.find((c) => item.what.includes(c.sha.slice(0, 8)))!;
     const by = ` by ${commit.sha.slice(0, 8)}`;
-    const own = d.unclaimed.filter((l) => l.facet === IN_PERSON && l.text.endsWith(by));
-    return `<div class="edit" id="${itemAnchor(item)}"><p class="chg"><span class="askmark">in person</span> <b>${esc(item.what)}.</b> ${esc(item.why)} — you approved this refactoring with the plan, which did not list every file it touches: the diff is the one place to see them, and there is no decision in it.</p>${own.length ? `<div class="plines">${deltaLinesHtml(own, d, plan, index)}</div>` : ''}${namedCommitsHtml([commit.sha], plan, piece?.slug ?? null)}${verdictHtml(item)}</div>`;
+    const own = d.unclaimed.filter((l) => l.facet === IN_PERSON && l.text.endsWith(by) && !(review && shown(l, true)));
+    return `<div class="edit" id="${itemAnchor(item)}" tabindex="-1"><p class="chg"><span class="askmark">in person</span> <b>${esc(item.what)}.</b> ${esc(item.why)} — you approved this refactoring with the plan, which did not list every file it touches: the diff is the one place to see them, and there is no decision in it.</p>${own.length ? `<div class="plines">${deltaLinesHtml(own, d, plan, index)}</div>` : ''}${review?.controls(item) ?? namedCommitsHtml([commit.sha], plan, piece?.slug ?? null)}${verdictHtml(item)}</div>`;
   }).join('');
   // A note is drawn with its piece, as a note: it is no line to answer.
   // Nor is a test rewritten as planned: the piece's tests list it.
@@ -2981,7 +3124,7 @@ function unitDeltaHtml(d: UnitDelta, plan: Plan, index: SourceIndex, shown: (lin
   // A line no edit has to name is listed with no flag: what the lot changed at no place of the plan.
   const owed = d.edits.length > 1 && unclaimed.some((l) => !asksNoEdit(l.facet));
   const lines = owed ? unclaimed : unclaimed.filter((l) => !shown(l, false));
-  const loose = lines.length ? `${owed ? '<p class="note red">Lines no edit names:</p>' : ''}<div class="plines">${deltaLinesHtml(lines, d, plan, index)}</div>` : '';
+  const loose = lines.length ? `${owed ? '<p class="note red">Lines no edit names:</p>' : ''}<div class="plines">${deltaLinesHtml(lines, d, plan, index, false, placeRefs)}</div>` : '';
   return `${need}${elsewhere}${edits}${glances}${loose}`;
 }
 
@@ -3014,14 +3157,17 @@ function reviewBarHtml(plan: Plan): string {
   const routine = all.filter((i) => i.routine);
   const delivery = deliveryToApprove(plan);
   if (all.length === 0 && plan.approved !== null && !delivery) return '';
-  const asks = items.filter((i) => i.kind === 'question').length;
-  const blocked = (routine.length ? ' Every item to review is approved first, and no routine one refused.' : ' Every item is approved first.') + (asks ? ` The approval writes a question answered "Yes, as proposed" into plan.md as a \`Confirmed:\` paragraph; any other answer is written in by the agent first.` : '');
+  const asks = items.some((i) => i.kind === 'question');
+  const approves = delivery ? 'delivery' : 'plan';
+  // Why the button is off, beside it and only while it is.
+  const waits = [...(items.length ? [items.length === 1 ? 'the item is approved' : `all ${items.length} items are approved`] : []), ...(routine.length ? ['no routine change is refused'] : [])];
   const standing = items.length === 0 ? `<b>Nothing to answer.</b>${delivery ? ' The delivery is not approved yet.' : ''} `
     : `<b>${plural(items.length, 'item')} to answer</b> — <span id="review-count"></span>. <a id="review-next" hidden>Go to the next one ↓</a> `;
   const covered = routine.length ? `<b>${plural(routine.length, 'routine change')}</b> need${routine.length === 1 ? 's' : ''} no answer: your approval covers ${routine.length === 1 ? 'it' : 'them'}, and you can refuse any. ` : '';
-  const where = all.length === 0 ? '' : `Your answers go to <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>; the agent reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>. `;
-  return `<div class="pbox review" id="review-bar" data-keys="${items.map((i) => i.key).join(' ')}" data-routine="${routine.map((i) => i.key).join(' ')}">${standing}${covered}${where}`
-    + `<button type="button" id="approve-plan" disabled>Approve the ${delivery ? 'delivery' : 'plan'}</button> <span id="review-blocked">${blocked}</span><span id="approve-state"></span></div>`;
+  const confirms = asks ? ` Approving the ${approves} writes each question answered “Yes, as proposed” into <code>plan.md</code>, as a <code>Confirmed:</code> paragraph. Any other answer goes to the agent, which updates <code>plan.md</code> before you can approve.` : '';
+  const where = all.length === 0 ? '' : `<details class="pfold"><summary>What happens to your answers</summary><p>They are saved in <code>${esc(featureFolder(plan.feature))}/${FEEDBACK_FILE}</code>. Tell the agent when you are done: it reads them with <code>npm run map -- feedback ${esc(plan.feature)}</code>.${confirms}</p></details>`;
+  return `<div class="pbox review" id="review-bar" data-keys="${items.map((i) => i.key).join(' ')}" data-routine="${routine.map((i) => i.key).join(' ')}"><div>${standing}${covered}</div>`
+    + `<div class="approve"><button type="button" id="approve-plan" disabled>Approve the ${approves}</button> <small id="review-blocked">${waits.length ? `Available once ${waits.join(' and ')}.` : ''}</small><span id="approve-state"></span></div>${where}</div>`;
 }
 
 // ── What is built ──
@@ -3053,21 +3199,20 @@ function pieceState(piece: PlanPiece): { left: number; toWrite: number; built: n
  * `steps`, the declared steps the place is linked to. A comment on a test is read in the piece's tests, beside
  * the other tests, and is left out when `tests` is false.
  */
-function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits, tests = true, steps?: PlaceSteps): string {
+function builtPlaceRows(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCommits: LineCommits, tests = true, steps?: PlaceSteps, review?: DeliveryReview): PlaceRow[] {
   const inline = (t: string) => codeInline(t, plan, filesOf(piece), index);
-  const file = (f: string) => (existsSync(join(ROOT, f)) ? srcLink(f, 1, 1, basename(f), ` title="${esc(f)}"`) : `<span title="${esc(f)} is deleted">${esc(basename(f))}</span>`);
   const row = (mark: string, where: string, clause: string, declaration = '', place?: string) => {
     const told = steps?.of(place);
     return `<div class="pline built"${declaration}><span class="mark done">${mark}</span><span class="where">${where}</span><span class="clause">${clause}${told?.chips ?? ''}</span></div>${told?.rows ?? ''}`;
   };
-  const rows: string[] = [];
+  const rows: PlaceRow[] = [];
   for (const line of piece.built.sites) {
     const m = builtPlaceOf(line);
     if (!m) continue;
     const at = markOf(piece, line) ?? functionPlace(index, m.file, m.fn);
     const place = Object.keys(piece.ids).find((id) => piece.ids[id] === line);
     const anchor = changeRow({ feature: plan.feature, slug: piece.slug, place });
-    rows.push(row('built', `${at ? placeLink(at.file, at.line, at.column) : file(m.file)} <code>${esc(m.fn)}</code>${placeId(Object.keys(piece.ids).find((place) => piece.ids[place] === line))}${m.change === 'added' ? ' <span class="badge">new function</span>' : ''}`, `${inline(m.clause)}${builtCommitsHtml({ ...m, line }, piece, plan, index, lineCommits)}`, (m.change === 'added' ? declarationRow(m.file, m.fn) : '') + anchor, place));
+    rows.push({ file: at?.file ?? m.file, fn: m.fn, html: (member) => row('built', `${artifactLink(m.fn, at, member)}${m.change === 'added' ? ' <span class="badge">new function</span>' : ''}`, `${inline(m.clause)}${builtCommitsHtml({ ...m, line }, piece, plan, index, lineCommits, review)}`, (m.change === 'added' ? declarationRow(m.file, m.fn) : '') + anchor, place) });
   }
   for (const line of piece.built.comments) {
     const m = /^(changes|removes) (\S+) — (.*)$/.exec(line);
@@ -3077,10 +3222,10 @@ function builtLinesHtml(piece: PlanPiece, plan: Plan, index: SourceIndex, lineCo
     const titles = onTest ? builtTitles(piece, m[2], m[1] === 'removes', m[3]) : [];
     // The place a comment named opens where its `built` call stands, in the function the call is in.
     const at = markOf(piece, line);
-    const where = at ? `${placeLink(at.file, at.line, at.column)} <code>${esc(at.fn)}</code>${placeId(at.place)}` : `${file(m[2])}${titles.length ? ` <small>${titles.map(esc).join(' · ')}</small>` : ''}`;
-    rows.push(row(m[1] === 'removes' ? 'deleted' : onTest ? 'changed' : 'built', where, inline(m[3]), at ? changeRow({ feature: plan.feature, slug: piece.slug, place: at.place }) : '', at?.place));
+    const label = at?.fn ?? (titles.join(' · ') || (m[1] === 'removes' ? 'Deleted content' : 'File content'));
+    rows.push({ file: at?.file ?? m[2], fn: at?.fn, html: (member) => row(m[1] === 'removes' ? 'deleted' : onTest ? 'changed' : 'built', artifactLink(label, at ?? null, member), inline(m[3]) + (review?.row([{ facet: 'comments', text: line }], label) ?? ''), at ? changeRow({ feature: plan.feature, slug: piece.slug, place: at.place }) : '', at?.place) });
   }
-  return rows.join('');
+  return rows;
 }
 
 /** A commit's subject, short: its `[TAG]` taken off, cut at the first dash and at 16 words. */
@@ -3089,12 +3234,85 @@ function subjectHead(subject: string): string {
   return w.length > 16 ? `${w.slice(0, 16).join(' ')} …` : w.join(' ');
 }
 
-/** The commits that deliver a piece, oldest first: the hash, the subject, then each file it touched as a link to what
- *  the commit changed in it, at the first line it changed, the product's code first. A commit made since the approval says so: what it
- *  did beyond the plan is in the piece's delta until the next approval. They stand in blocks (`commitBlocksHtml`). */
-function commitsHtml(piece: PlanPiece, plan: Plan): string {
-  if (piece.commits.length === 0) return '';
-  return `<div class="commits">${commitBlocksHtml(piece.commits, plan, piece.slug)}</div>`;
+type DeliveryReview = ReturnType<typeof pieceReview>;
+
+/** Cross-links are presentation only. The answer keys, declared claims and diff scopes stay fixed. */
+function pieceReview(piece: PlanPiece, plan: Plan, delta?: UnitDelta) {
+  const { decisions, history, lines, related } = deliveryDecisions(plan, piece, delta);
+  const number = (c: PieceCommit) => history.findIndex((h) => h.sha === c.sha) + 1;
+  const commitId = (c: PieceCommit) => `commit-${piece.slug}-${c.sha}`;
+  const short = (item: ReviewItem) => {
+    if (item.kind === 'glance') return `Review commit ${item.what.match(/[a-f0-9]{8}/)?.[0] ?? ''} in person`;
+    const words = item.what.split(/\s+/);
+    return words.length > 20 ? words.slice(0, 20).join(' ') + '…' : item.what;
+  };
+  const origins = new Map<string, string[]>();
+  const traced = new Map<string, Set<string>>();
+  let seq = 0;
+  function row(rows: Pick<DeltaLine, 'facet' | 'text'>[], label: string, evidence: PieceCommit[] = [], anchor?: string) {
+    return related(rows, evidence).map(({ item, inferred }) => {
+      const qualifier = inferred ? ' (inferred)' : '';
+      const id = `origin-${piece.slug}-${++seq}`;
+      const back = `<a href="#${anchor ?? id}">${esc(label)}${qualifier}</a>`;
+      origins.set(item.key, [...(origins.get(item.key) ?? []), back]);
+      // A file appearing in a commit alone does not establish which row the decision concerns.
+      for (const c of evidence) {
+        const key = `${c.sha}:${item.key}`;
+        if (!traced.has(key)) traced.set(key, new Set());
+        traced.get(key)!.add(`<a href="#${id}" title="${esc(label)}">${esc(label.length > 48 ? label.slice(0, 48).replace(/\s+\S*$/, '') + '…' : label)}${qualifier}</a>`);
+      }
+      return `<span class="row-decision"><a class="decision-link" id="${id}" data-origin="${esc(label)}${qualifier}" href="#${itemAnchor(item)}" title="${esc(item.what)}">↳ ${esc(short(item))}${qualifier}</a> <span class="decision-state" data-answer="${item.key}" data-none="${item.routine ? 'covered' : 'to answer'}" data-at="#${itemAnchor(item)}"></span></span>`;
+    }).join('');
+  }
+  function controls(item: ReviewItem) {
+    const decision = decisions.find((d) => d.item.key === item.key);
+    if (!decision) return '';
+    const { commits, unresolved } = decision;
+    const refs = origins.get(item.key) ?? [];
+    const back = `<a class="back-to-row" hidden></a>${refs.length ? `<details class="related-rows"><summary>Related rows (${refs.length})</summary><ul>${refs.map((ref) => `<li>${ref}</li>`).join('')}</ul></details>` : ''}`;
+    const flags = unresolved.map((hash) => `<span class="flag">Unknown or ambiguous commit ${esc(hash)}</span>`).join('');
+    if (!commits.length) return back + flags;
+    const numbers = commits.map((c) => `#${number(c)}`).join(', ');
+    const button = `<button type="button" class="show-history" data-highlight-commits="${commits.map(commitId).join(' ')}" data-label="${esc(short(item))}" aria-controls="history-${piece.slug}">Highlight in history · ${numbers}</button>`;
+    return `${back}<div class="diff-actions">${flags}${commitBlocksHtml(commits, plan, piece.slug, 'decision')}${button}</div>`;
+  }
+  function historyHtml() {
+    if (!history.length) return '';
+    const parts = commitParts(piece.commits, plan, piece.slug, 'piece');
+    const diff = parts.length === 1 ? parts[0].content : '';
+    const renderRow = (c: PieceCommit) => {
+      const links = decisions.filter((d) => d.commits.some((named) => named.sha === c.sha)).map(({ item }) => {
+        const evidence = traced.get(`${c.sha}:${item.key}`);
+        const targets = evidence ? ` <small>Related rows · ${[...evidence].join(' · ')}</small>` : '';
+        return `<span><a class="decision-link" id="from-${commitId(c)}-${item.key}" data-origin="commit #${number(c)}" href="#${itemAnchor(item)}" title="${esc(item.what)}">↳ ${esc(short(item))}</a>${targets}</span>`;
+      });
+      const external = !piece.commits.some((own) => own.sha === c.sha);
+      return commitRowHtml(c, plan, piece.slug, { id: commitId(c), number: number(c), external, links });
+    };
+    // A cited commit from another piece keeps its chronological position outside the diff groups.
+    // It may interrupt a safe group without changing the group's diff or adding a new part.
+    const membership = new Map(parts.flatMap((part) => part.block.commits.map((c) => [c.sha, part] as const)));
+    const rows: string[] = [];
+    for (let i = 0; i < history.length;) {
+      const part = membership.get(history[i].sha);
+      if (parts.length === 1 || !part) {
+        rows.push(renderRow(history[i++]));
+        continue;
+      }
+      const first = part.block.commits[0].sha === history[i].sha;
+      const label = `Part ${parts.indexOf(part) + 1} of ${parts.length}`;
+      const heading = first ? part.content : `${label} · continued`;
+      if (first) rows.push(part.explanation);
+      rows.push(`<div class="history-group" role="group" aria-label="${label}"><h4>${heading}</h4>`);
+      do { rows.push(renderRow(history[i++])); } while (i < history.length && membership.get(history[i].sha) === part);
+      rows.push('</div>');
+    }
+    return `<div class="commits piece-history" id="history-${piece.slug}" tabindex="-1" role="region" aria-label="Commit history for ${piece.slug}">
+      <div class="history-head"><h3>Commit history</h3>${diff}</div>
+      <p class="history-selection" hidden><span role="status"></span> · <a>Back to decision</a></p>${rows.join('')}</div>`;
+  }
+  const pending = decisions.length ? `<a class="piece-pending" data-decisions="${decisions.map(({ item }) => item.key).join(' ')}" href="#${itemAnchor(decisions[0].item)}">${plural(decisions.length, 'decision')}</a>` : '';
+  return { row, controls, historyHtml, pending, lines, number, commitId };
 }
 
 /** Commits in blocks that each read as one diff (`commitBlocks`), oldest first; a block of several commits opens
@@ -3102,7 +3320,12 @@ function commitsHtml(piece: PlanPiece, plan: Plan): string {
  *  it left. The commits are one block, unless another commit changed one of their files between two of them:
  *  the list then says which commit, and which file, before the block that follows. `home` is the piece they are
  *  listed for, the title of the diff with the feature. */
-function commitBlocksHtml(commits: PieceCommit[], plan: Plan, home: string | null): string {
+function commitBlocksHtml(commits: PieceCommit[], plan: Plan, home: string | null, scope?: 'decision'): string {
+  return commitParts(commits, plan, home, scope).map((part) => part.explanation + part.content).join('');
+}
+
+/** Keep the boundary explanation and link attached to the exact commits they describe. */
+function commitParts(commits: PieceCommit[], plan: Plan, home: string | null, scope?: 'piece' | 'decision') {
   const blocks = commitBlocks(commits, plan.history);
   const shaLink = (sha: string) => `<a class="csha" href="vscode://local.plan-review-links/commit?sha=${sha}" title="Open the commit in VS Code — in a terminal: git show ${sha.slice(0, 8)}"><code>${sha.slice(0, 8)}</code></a>`;
   const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
@@ -3115,36 +3338,46 @@ function commitBlocksHtml(commits: PieceCommit[], plan: Plan, home: string | nul
   };
   const title = encodeURIComponent(home === null ? plan.feature : `${plan.feature}#${home}`);
   return blocks.map((block, n) => {
+    const explanation = n > 0 ? parted(block) : '';
     const shas = block.commits.map((c) => c.sha.slice(0, 12)).join(',');
     const first = block.commits[0].sha.slice(0, 8);
     const last = block.commits[block.commits.length - 1].sha.slice(0, 8);
+    if (scope) {
+      const count = block.commits.length;
+      const link = count === 1 ? `commit?sha=${block.commits[0].sha}` : `commits?shas=${shas}&amp;title=${title}`;
+      const label = count === 1 ? `View commit ${first}` : `View ${scope === 'piece' && blocks.length === 1 ? 'all ' : ''}${count} commits as one diff`;
+      const part = blocks.length > 1 ? `Part ${n + 1} of ${blocks.length} · ` : '';
+      return { block, explanation, content: `<a class="csum" href="vscode://local.plan-review-links/${link}">${part}${label}</a>` };
+    }
     const whole = blocks.length === 1 ? `The ${block.commits.length} commits` : `These ${block.commits.length} commits`;
     const open = block.commits.length < 2 ? ''
       : `<p class="cblock"><a class="csum" href="vscode://local.plan-review-links/commits?shas=${shas}&amp;title=${title}" title="Open in VS Code what these commits come to, each file once: from before the first of them that changed it to what the last left. No other commit changed these files between them — in a terminal, a file at a time: git diff ${first}^ ${last} -- &lt;file&gt;">${whole} as one diff</a></p>`;
-    return `${n > 0 ? parted(block) : ''}${open}${block.commits.map((c) => commitRowHtml(c, plan, home)).join('')}`;
-  }).join('');
+    return { block, explanation, content: open + block.commits.map((c) => commitRowHtml(c, plan, home)).join('') };
+  });
 }
 
 /** What `c` changed in `file`, opened in the editor at the first line it changed: the `commit` route of the
  *  plan-review-links extension, scoped by `file`. */
-function commitFileHref(c: PieceCommit, file: string): string {
-  const line = c.files.find((x) => x.file === file)?.line ?? null;
+function commitFileHref(c: PieceCommit, file: string, line: number | null = c.files.find((x) => x.file === file)?.line ?? null): string {
   return `vscode://local.plan-review-links/commit?sha=${c.sha}&amp;file=${encodeURIComponent(file)}${line === null ? '' : `&amp;line=${line}`}`;
 }
 
 /** One commit: its hash, which opens it in the editor with every file it changed in one diff (the `commit`
  *  route of the plan-review-links extension, which finds the commit in the open workspace), its subject, the
  *  pieces it names beside `home`, the piece it is listed for, and its files. */
-function commitRowHtml(c: PieceCommit, plan: Plan, home: string | null): string {
+function commitRowHtml(c: PieceCommit, plan: Plan, home: string | null, entry?: { id: string; number: number; external: boolean; links: string[] }): string {
   const named = filesNamed(plan.snapshot);
   const product = (f: string) => layout.isProduct(f);
   const short = c.sha.slice(0, 8);
   const fileLink = (x: PieceCommit['files'][number]) => `<a class="src" href="${commitFileHref(c, x.file)}" title="${esc(x.file)}: open what the commit changed in it in VS Code — in a terminal: git show ${short} -- ${esc(x.file)}">${x.line === null ? `<s>${esc(basename(x.file))}</s>` : `${esc(basename(x.file))}:${x.line}`}</a>`;
-  const fileHtml = (x: PieceCommit['files'][number]) => `<span class="cfile">${fileLink(x)} <small>+${x.added} −${x.removed}${product(x.file) && !named.has(x.file) ? ' · no place of the plan names it' : ''}</small></span>`;
+  const fileHtml = (x: PieceCommit['files'][number]) => `<span class="cfile">${fileLink(x)} <small>+${x.added} −${x.removed}${product(x.file) && !named.has(x.file) ? ' · File outside the plan' : ''}</small></span>`;
   const files = [...c.files].sort((a, b) => Number(product(b.file)) - Number(product(a.file)));
   const list = files.map(fileHtml).join('');
   const others = c.pieces.filter((x) => x !== home);
-  return `<div class="crow"><a class="csha" href="vscode://local.plan-review-links/commit?sha=${c.sha}" title="Open the commit in VS Code, every file it changed in one diff — in a terminal: git show ${short}"><code>${short}</code></a><span>${esc(subjectHead(c.subject))}${others.length ? ` <small>${home !== null && c.pieces.includes(home) ? 'also' : 'a commit of'} ${others.map((x) => `#${esc(x)}`).join(' ')}</small>` : ''}${c.sinceApproval ? ' <span class="badge">since approval</span>' : ''}</span>`
+  const id = entry ? ` id="${entry.id}" data-number="${entry.number}"` : '';
+  const position = entry ? `<span class="commit-number">#${entry.number}</span> ` : '';
+  const related = entry ? `<span class="highlight-label" hidden>Highlighted</span>${entry.external ? '<span class="badge">Referenced only · outside piece diff</span>' : ''}${entry.links.length ? `<span class="commit-decisions">${entry.links.join(' ')}</span>` : ''}` : '';
+  return `<div class="crow"${id}><a class="csha" href="vscode://local.plan-review-links/commit?sha=${c.sha}" title="Open the commit in VS Code, every file it changed in one diff — in a terminal: git show ${short}">${position}<code>${short}</code></a><span>${esc(subjectHead(c.subject))}${others.length ? ` <small>${home !== null && c.pieces.includes(home) ? 'also' : 'a commit of'} ${others.map((x) => `#${esc(x)}`).join(' ')}</small>` : ''}${c.sinceApproval ? ' <span class="badge">since approval</span>' : ''}${related}</span>`
     + `${files.length > 8 ? `<details class="cfiles"><summary>${plural(files.length, 'file')}</summary>${list}</details>` : `<div class="cfiles">${list}</div>`}</div>`;
 }
 
@@ -3170,7 +3403,7 @@ function testBlock(head: string, rows: string[]): string {
 /** A piece's tests, in its card on the delivery page: reproductions, to write, to change, to delete — each deletion
  *  beside what holds it. What is done stays listed, greyed: a test written, and a test a commit deleted or changed
  *  as planned. `drawn` holds the planned lines it lists (`ledgerKey`). */
-function pieceTestsHtml(plan: Plan, piece: PlanPiece, index: SourceIndex): { html: string; drawn: Set<string> } {
+function pieceTestsHtml(plan: Plan, piece: PlanPiece, index: SourceIndex, review: DeliveryReview) {
   const inline = (text: string) => codeInline(text, plan, filesOf(piece), index);
   const isNew = (line: string, facet: string) => (plan.delta ?? []).some((d) => d.name === `#${piece.slug}` && d.facets.some((f) => f.facet === facet && f.added.includes(line)));
   const fresh = '<span class="badge">since approval</span>';
@@ -3188,7 +3421,35 @@ function pieceTestsHtml(plan: Plan, piece: PlanPiece, index: SourceIndex): { htm
     const m = /^(changes|removes) (tests\/\S+) — (.*)$/.exec(line);
     return m ? [{ removes: m[1] === 'removes', file: m[2], text: m[3], titles: builtTitles(piece, m[2], m[1] === 'removes', m[3]) }] : [];
   });
-  const builtRow = (b: typeof builtTests[number]) => `<div class="lrow done"><span class="mark">${b.removes ? 'deleted' : 'changed'}</span><span><b>${b.titles.map(inline).join(' · ') || '<small>the test the comment stood on</small>'}</b><br>${inline(b.text)}</span><span class="where">${existsSync(join(ROOT, b.file)) ? srcLink(b.file, 1, 1, basename(b.file), ` title="${esc(b.file)}"`) : esc(basename(b.file))}</span></div>`;
+  const testLinks = (t: PlanTodo) => review.row([
+    { facet: 'tests', text: testLineOf(t) }, { facet: REWRITTEN, text: testLineOf(t) },
+    { facet: REPRODUCTIONS, text: reproductionLineOf(t) },
+    ...(notes.get(t) ?? []).map((s) => ({ facet: 'comments', text: commentLineOf(s) })),
+  ], t.title, piece.commits.filter((c) =>
+    c.edited?.some((x) => x.slug === piece.slug && x.key === reproductionKeyOf(t))
+    || c.introducedTests?.some((x) => x.file === t.file && (x.title === `${plan.feature}#${piece.slug}: ${t.title}${t.rule ? ` [${t.rule}]` : ''}`
+      || x.title === t.title && todos.filter((other) => other.file === t.file && other.title === t.title).length === 1))));
+  const commentLinks = (site: StaticSite) => review.row([{ facet: 'comments', text: commentLineOf(site) }], site.on ?? basename(site.file));
+  const outside = new Set<DeltaLine>();
+  const removals = review.lines.flatMap((line) => {
+    const m = line.facet === IN_PERSON ? /^test (\S+) — "(.+)" taken out by ([0-9a-f]{8})$/.exec(line.text)
+      : line.facet === UNPLANNED && /^test (\S+) — deleted, and the plan removed no such test: (.+)$/.exec(line.text);
+    if (!m) return [];
+    const [, file, title] = m;
+    const matches = piece.commits.filter((c) => (!m[3] || c.sha.startsWith(m[3])) && c.deleted.some((t) => t.file === file && t.title === title)
+      && (!c.removals || c.removals.some((t) => t.file === file && t.title === title)));
+    const commit = matches.length === 1 ? matches[0] : null;
+    const at = commit?.removals?.find((r) => r.file === file && r.title === title);
+    const diff = commit ? `<a class="src" href="${commitFileHref(commit, file, at?.line ?? null)}" title="Compare ${esc(file)} before and after ${commit.sha.slice(0, 8)}">View removal · ${commit.sha.slice(0, 8)}</a>` : '<small>Removal commit unclear</small>';
+    outside.add(line);
+    return [`<div class="lrow go removed-test"><span class="mark">removed</span><span>${esc(title)}<br><small>Removed outside the approved plan</small>${review.row([line], title, commit ? [commit] : [])}</span><span class="where">${esc(basename(file))}${at?.oldLine ? ` · was line ${at.oldLine}` : ''}<br>${diff}</span></div>`];
+  });
+  const untagged = piece.commits.filter((c) => c.pieces[0] === piece.slug).flatMap((c) => c.untagged.map(({ file, title }) => {
+      const row = review.lines.find((l) => l.facet === IN_PERSON && l.text === `test ${file} — "${title}" brought in by ${c.sha.slice(0, 8)}`);
+      if (row) outside.add(row);
+      return `<div class="lrow"><span class="mark">added</span><span>${esc(title)}<br><small>Added outside the approved plan</small>${review.row(row ? [row] : [], title, [c])}</span><span class="where">${placeLink(file, testLine(file, title))}</span></div>`;
+    }));
+  const builtRow = (b: typeof builtTests[number]) => `<div class="lrow done"><span class="mark">${b.removes ? 'deleted' : 'changed'}</span><span><b>${b.titles.map(inline).join(' · ') || '<small>the test the comment stood on</small>'}</b><br>${inline(b.text)}${review.row([{ facet: 'comments', text: `${b.removes ? 'removes' : 'changes'} ${b.file} — ${b.text}` }], b.titles.join(' · ') || basename(b.file))}</span><span class="where">${existsSync(join(ROOT, b.file)) ? srcLink(b.file, 1, 1, basename(b.file), ` title="${esc(b.file)}"`) : esc(basename(b.file))}</span></div>`;
   // A reproduction was written before the approval: it is no test to write. It is owed until it passes.
   const reproduces = (t: PlanTodo) => t.reproduction || piece.reproduced.includes(reproductionKeyOf(t));
   // A comment on a reproduction is drawn by no row: a reproduction's row holds no note.
@@ -3200,12 +3461,13 @@ function pieceTestsHtml(plan: Plan, piece: PlanPiece, index: SourceIndex): { htm
     ...[...changing, ...going, ...noted].map((x) => ledgerKey(piece.slug, 'comments', commentLineOf(x))),
   ]);
   const out = [
-    testBlock('Reproductions, to make pass', todos.filter(reproduces).map((t) => `<div class="lrow${t.reproduction ? '' : ' done'}"><span class="mark">${t.reproduction ? 'fails today' : 'passes'}</span><span>${inline(t.title)}${rule(t)}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`)),
-    testBlock('Tests to write', todos.filter((t) => !extends_(t) && !reproduces(t)).map((t) => `<div class="lrow${t.written ? ' done' : ''}"><span class="mark">${t.written ? 'written' : t.tier}</span><span>${inline(t.title)}${rule(t)} ${isNew(`${t.tier} ${t.file} — ${t.title}${t.rule ? ` [${t.rule}]` : ''}`, 'tests') ? fresh : ''}${notesHtml(t, 'how it is written: ')}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`)),
-    testBlock('Tests that change', [...todos.filter(extends_).map((t) => `<div class="lrow"><span class="mark">change</span><span><b>${inline(t.title)}</b>${rule(t)}${notesHtml(t, 'an existing test, extended and retitled — ')}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`), ...changing.map((x) => `<div class="lrow"><span class="mark">change</span><span><b>${title(x)}</b><br>${inline(x.text)} ${isNew(`changes ${x.file} — ${x.text}`, 'comments') ? fresh : ''}</span><span class="where">${placeLink(x.file, x.line, x.column)}</span></div>`), ...builtTests.filter((b) => !b.removes && b.titles.length).map(builtRow)]),
-    testBlock('Tests that go', going.map((x) => `<div class="lrow go"><span class="mark">delete</span><span><b>${title(x)}</b><br>${inline(x.text)} ${isNew(`removes ${x.file} — ${x.text}`, 'comments') ? fresh : ''}</span><span class="where">${placeLink(x.file, x.line, x.column)}</span></div>`).concat(builtTests.filter((b) => b.removes).map(builtRow))),
+    testBlock('Reproductions, to make pass', todos.filter(reproduces).map((t) => `<div class="lrow${t.reproduction ? '' : ' done'}"><span class="mark">${t.reproduction ? 'fails today' : 'passes'}</span><span>${inline(t.title)}${rule(t)}${testLinks(t)}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`)),
+    testBlock('Tests', todos.filter((t) => !extends_(t) && !reproduces(t)).map((t) => `<div class="lrow${t.written ? ' done' : ''}"><span class="mark">${t.written ? 'written' : t.tier}</span><span>${inline(t.title)}${rule(t)} ${isNew(`${t.tier} ${t.file} — ${t.title}${t.rule ? ` [${t.rule}]` : ''}`, 'tests') ? fresh : ''}${notesHtml(t, 'how it is written: ')}${testLinks(t)}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`)),
+    testBlock('Tests that change', [...todos.filter(extends_).map((t) => `<div class="lrow"><span class="mark">change</span><span><b>${inline(t.title)}</b>${rule(t)}${notesHtml(t, 'an existing test, extended and retitled — ')}${testLinks(t)}</span><span class="where">${placeLink(t.file, t.line, t.column)}</span></div>`), ...changing.map((x) => `<div class="lrow"><span class="mark">change</span><span><b>${title(x)}</b><br>${inline(x.text)} ${isNew(`changes ${x.file} — ${x.text}`, 'comments') ? fresh : ''}${commentLinks(x)}</span><span class="where">${placeLink(x.file, x.line, x.column)}</span></div>`), ...builtTests.filter((b) => !b.removes && b.titles.length).map(builtRow)]),
+    testBlock('Tests outside the approved plan', [...removals, ...untagged]),
+    testBlock('Tests that go', going.map((x) => `<div class="lrow go"><span class="mark">delete</span><span><b>${title(x)}</b><br>${inline(x.text)} ${isNew(`removes ${x.file} — ${x.text}`, 'comments') ? fresh : ''}${commentLinks(x)}</span><span class="where">${placeLink(x.file, x.line, x.column)}</span></div>`).concat(builtTests.filter((b) => b.removes).map(builtRow))),
   ].join('');
-  return { html: out ? `<div class="pbox ledger">${out}</div>` : '', drawn };
+  return { html: out ? `<div class="pbox ledger">${out}</div>` : '', drawn, outside };
 }
 
 /** A lot's journey cases, written last: they belong to its screens, not to one of its pieces. */
@@ -3230,9 +3492,34 @@ function departedStoryHtml(d: UnitDelta, plan: Plan, index: SourceIndex): string
 /** The narratives not told as approved that one piece alone answers for: they are drawn on its card. */
 const departedStoriesOf = (slug: string, plan: Plan): UnitDelta[] => (plan.delta ?? []).filter((d) => d.story && !d.story.planned && d.story.pieces.length === 1 && d.story.pieces[0] === slug);
 
-/** A piece on the delivery page: its statement, a link to its card on the plan page, what of it is not as
- *  approved, what is built, its tests and its commits. A new piece's delta repeats neither its statement nor the
- *  tests the card lists (`drawn`), but for the lines an edit names: they stand beside its answer. */
+/** Put observed code changes with their file. Decisions link to the same rows when they name them. */
+function deliveryChanges(review: DeliveryReview, piece: PlanPiece, plan: Plan, index: SourceIndex) {
+  const refs = new Map<DeltaLine, string>();
+  const rows = new Map<string, PlaceRow & { id: string }>();
+  const inline = (t: string) => codeInline(t, plan, filesOf(piece), index);
+  for (const line of review.lines) {
+    const beside = line.facet === BESIDE ? /^(?:function|lines) (\S+) (?:in (\S+) )?— (.*)$/.exec(line.text) : null;
+    const beyond = line.facet === UNPLANNED || line.facet === IN_PERSON ? /^file (\S+) — (.*)$/.exec(line.text) : null;
+    const file = beside?.[1] ?? beyond?.[1];
+    if (!file) continue;
+    const name = beside?.[2];
+    const label = name ?? (beside ? 'Changed lines' : 'File change');
+    const key = `${line.facet} ${line.sign} ${line.text}`;
+    const id = rows.get(key)?.id ?? `observed-${piece.slug}-${rows.size + 1}`;
+    const at = name ? functionPlace(index, file, name) : null;
+    const detail = (beside?.[3] ?? beyond![2]).replace(/, and no place of the plan names it(?=;|$)/, '');
+    const clause = beside ? inline(detail) : commitChangeHtml(detail, file, plan, inline);
+    const sha = beyond && / by ([0-9a-f]{8})\b/.exec(detail)?.[1];
+    const evidence = sha ? commitsNamed(plan.commits, sha) : [];
+    const why = review.row([line], `${basename(file)} · ${label}`, evidence.length === 1 ? evidence : [], id);
+    rows.set(key, { file, id, fn: name, extra: true, html: (member) => `<div class="pline place-extra" id="${id}"><span class="where">${artifactLink(label, at, member)}</span><span class="clause">${clause}${why}</span></div>` });
+    refs.set(line, `<a href="#${id}">${esc(basename(file))} · ${esc(label)}</a>`);
+  }
+  return { rows: [...rows.values()], refs };
+}
+
+/** Build the evidence rows before decisions so each decision knows its return targets.
+ *  Unrepresented differences and warnings stay with their answers. The history is shared by the piece. */
 function deliveryPieceHtml(piece: PlanPiece | undefined, slug: string, plan: Plan, index: SourceIndex, lineCommits: LineCommits): string {
   const d = (plan.delta ?? []).find((x) => x.kind === 'piece' && x.name === `#${slug}`);
   const card = `<a class="slug big" href="${esc(plan.feature)}.html#piece-${slug}" title="its card on the plan page">#${slug}</a>`;
@@ -3240,23 +3527,40 @@ function deliveryPieceHtml(piece: PlanPiece | undefined, slug: string, plan: Pla
   const { left, toWrite, built, started, done } = pieceState(piece);
   const state = done ? `<b class="ok">built</b>${piece.commits.length ? `, in ${plural(piece.commits.length, 'commit')}` : ' · <span class="flag">no commit names it</span>'}`
     : `${plural(left, 'place')} and ${plural(toWrite, 'test')} to go${started ? ` · ${plural(built, 'place')} built` : ''}`;
-  const builtLines = builtLinesHtml(piece, plan, index, lineCommits, false);
+  const review = pieceReview(piece, plan, d);
+  const code = [
+    ...piece.sites.map((s) => siteLine(s, { index }, undefined, false, review)),
+    ...piece.statics.filter((s) => !layout.isTest(s.file)).map((s) => staticLine(s, plan, undefined, review)),
+    ...builtPlaceRows(piece, plan, index, lineCommits, false, undefined, review),
+  ];
+  const plannedFiles = filesNamed({ units: plan.snapshot.units.filter((u) => u.kind === 'piece' && u.name === `#${slug}`) });
+  for (const row of code) plannedFiles.add(row.file);
+  const changes = deliveryChanges(review, piece, plan, index);
   const stories = departedStoriesOf(slug, plan);
-  const tests = pieceTestsHtml(plan, piece, index);
-  const shown = (l: DeltaLine, claimed: boolean) => d?.state === 'new' && !claimed && (l.facet === 'statement' || tests.drawn.has(ledgerKey(slug, l.facet, l.text)));
+  const places = placeGroupsHtml([...code, ...changes.rows], index, plannedFiles);
+  const tests = pieceTestsHtml(plan, piece, index, review);
+  const shown = (l: DeltaLine, claimed: boolean) => changes.refs.has(l) || tests.outside.has(l)
+    || (l.sign === '+' && ['tests', 'comments', REWRITTEN].includes(l.facet) && tests.drawn.has(ledgerKey(slug, l.facet, l.text)))
+    || !claimed && d?.state === 'new' && (
+      l.facet === 'statement' || tests.drawn.has(ledgerKey(slug, l.facet, l.text))
+      || l.facet === 'sites' && piece.sites.some((site) => siteLineOf(site) === l.text)
+      || l.facet === 'comments' && piece.statics.some((site) => !layout.isTest(site.file) && commentLineOf(site) === l.text)
+    );
   return `
 <section class="piece${d || stories.length ? ' moved' : ''}${done ? ' built' : ''}" id="piece-${slug}">
   <header>${card}${pieceKindHtml(piece)}<small>${state}${d ? ` · <b>${d.state === 'new' ? 'new' : 'modified'} since your approval</b>` : stories.length ? '' : ' · as approved'}${stories.length ? ' · <b>a narrative not told as approved</b>' : ''}</small></header>
   ${piece.doc ? `<p class="what">${codeInline(piece.doc.what, plan, filesOf(piece), index)}</p>` : ''}
   ${notesHtml(piece, plan, (t) => codeInline(t, plan, filesOf(piece), index))}
-  ${pieceAskHtml(piece, plan)}
+  ${review.pending}
   ${relocationsHtml(piece, plan)}
-  ${d ? unitDeltaHtml(d, plan, index, shown) : ''}
   ${stories.map((story) => departedStoryHtml(story, plan, index)).join('')}
   ${fixedBugHtml(piece, plan)}
-  ${builtLines ? `<div class="plines">${builtLines}</div>` : ''}
+  ${places}
   ${tests.html}
-  ${commitsHtml(piece, plan)}
+  ${review.pending ? '<h3 class="decisions-head">Decisions</h3>' : ''}
+  ${pieceAskHtml(piece, plan, review)}
+  ${d ? unitDeltaHtml(d, plan, index, shown, changes.refs, review) : ''}
+  ${review.historyHtml()}
 </section>`;
 }
 
@@ -3291,6 +3595,7 @@ export function renderDeliveryPage(plan: Plan, stories: Story[], index: SourceIn
     return `<div class="pline"><span class="mark">planned</span><span class="where">${esc(narrativeOfStory(d.name))}</span><span class="clause">steps still to build, ${d.state === 'new' ? 'planned' : 'planned otherwise'} since your approval — read them on ${cards ? `the plan page: ${cards}` : `<a href="${esc(plan.feature)}.html">the plan page</a>`}</span></div>`;
   };
   // The rules are drawn on the plan page: a waiver to confirm is answered here too, under the bar.
+  const spec = specRefHtml(plan);
   const answers = `${reviewBarHtml(plan)}${doc.waivers.filter((w) => w.toConfirm).map((w) => askHtml(waiverQuestion(w), `<b>No test holds <span class="rule">${esc(w.rule)}</span>.</b> ${planInline(w.reason, plan)}`, `ask-rule-${w.rule}`)).join('')}${reviewListHtml(plan)}`;
   const terminalApproval = !plan.approved || delta.length || deliveryToApprove(plan)
     ? `<details><summary>Approve from the terminal</summary><code>${esc(typed(config.commands.tool, SELF))} --approve ${esc(plan.feature)}</code></details>`
@@ -3318,14 +3623,15 @@ ${others.map((d) => d.story ? `<section class="piece moved">${departedStoryHtml(
 ${piecesHtml(lot, lot.pieces)}`;
   const body = `
 <h1>${esc(doc.title.replace(/\s+[—–-]\s+plan$/i, ''))} — delivery</h1>
-<p class="lede">The design is on <a href="${esc(plan.feature)}.html">the plan page</a>.${lots.length ? ` Lots: ${lots.map((l, i) => `<a href="#lot-${l.slug}">${i + 1} · ${esc(l.slug)}</a>`).join(' → ')}` : ''}</p>
+<p class="lede">The design is on <a href="${esc(plan.feature)}.html">the plan page</a>${spec ? `, and what the user will see in ${spec}` : ''}.${lots.length ? ` Lots: ${lots.map((l, i) => `<a href="#lot-${l.slug}">${i + 1} · ${esc(l.slug)}</a>`).join(' → ')}` : ''}</p>
 ${since}
 ${lots.length ? lots.map((l, i) => lotHtml(l, i + 1)).join('\n') : `<h2>No delivery yet</h2><p class="pbox">plan.md holds no "## Delivery": the tasks stage writes it.</p>`}
 ${loose.length && lots.length ? `<h2 id="loose">In no lot</h2>${piecesHtml(null, loose.map((x) => x.slug))}` : ''}
 ${reviewHtml(plan.feature, plan.feedback)}
+${DELIVERY_NAVIGATION}
 `;
   const crumb = `comprehension · plans / ${esc(plan.feature)} / delivery · <b>generated</b> from ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} at ${generatedAt}`;
-  return pageHtml(`Delivery — ${plan.feature}`, crumb, withIntroducedReferences(body, plan, index), 'the lots hand-written in plan.md § "Delivery", each <code>Changed:</code> in its section; the approval read from plan.approved.json; every other line from the <code>planned</code> calls, the <code>@planned</code> comments and the tagged test titles; a piece\'s commits from git, by the line <code>Piece: feature#piece</code> of their message.', '', plan.beforePlan);
+  return pageHtml(`Delivery — ${plan.feature}`, crumb, reviewBody(body, plan, index), 'the lots hand-written in plan.md § "Delivery", each <code>Changed:</code> in its section; the approval read from plan.approved.json; every other line from the <code>planned</code> calls, the <code>@planned</code> comments and the tagged test titles; a piece\'s commits from git, by the line <code>Piece: feature#piece</code> of their message.', '', plan.beforePlan);
 }
 
 const anchorFor = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -3421,9 +3727,10 @@ export function renderIndexPage(groups: Array<{ kind: string; pages: ListedPage[
   const note = awaitedHtml(awaited);
   const shown = note && !groups.some((group) => group.kind === SPECS) ? [...groups, { kind: SPECS, pages: [] }] : groups;
   const list = shown.map(({ kind, pages }) => `<h2>${kind}</h2>${pages.length ? `<ul>${pages.map((x) => `<li><a href="${esc(prefix + x.href)}">${esc(x.title)}</a>${tagBadges(x.tags)} <small>${esc(x.href)}</small></li>`).join('')}</ul>` : ''}${kind === SPECS ? note : ''}`).join('');
+  const hub = prefix ? hubLink(join(ROOT, config.docs), prefix) : hubLink(dirname(INDEX_PAGE));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="${esc(SELF)}"><title>${esc(config.name)} — generated pages</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}h2{font-size:1rem;margin:1.4rem 0 .3rem}ul{margin:0;padding-left:1.2rem}small{color:#6b7280;margin-left:.4rem}p{margin:.4rem 0}.failed{color:#b91c1c}button{font:inherit;padding:.25rem .7rem;cursor:pointer}</style></head>
-<body><h1>${esc(config.name)} — generated pages</h1>${HUB ? `<p>${HUB}</p>` : ''}${tests ? offeredTestsHtml(tests) : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
+<body><h1>${esc(config.name)} — generated pages</h1>${hub ? `<p>${hub}</p>` : ''}${tests ? offeredTestsHtml(tests) : ''}${list || '<p>No page yet: the first render follows the first test run.</p>'}</body></html>
 `;
 }
 
