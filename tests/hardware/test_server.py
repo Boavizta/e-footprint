@@ -123,7 +123,7 @@ class TestServer(TestCase):
             with self.assertRaises(InsufficientCapacityError) as context:
                 recompute_attribute(self.server_base, "available_ram_per_instance")
             self.assertIn(
-                "Test server has available RAM capacity of 89.6 gigabyte_ram but is asked for 129.0 gigabyte_ram",
+                "Test server has available RAM capacity of 89.6 gigabyte_ram but is asked for 129 gigabyte_ram",
                 str(context.exception))
 
     def test_occupied_compute_per_instance(self):
@@ -275,7 +275,8 @@ class TestServer(TestCase):
             with self.assertRaises(InsufficientCapacityError) as context:
                 recompute_attribute(self.server_base, "nb_of_instances")
             self.assertIn(
-                "Test server has available number of instances capacity of 12.0 concurrent but is asked for 14.0 concurrent",
+                "Test server has available number of instances capacity of 12 concurrent but is asked for 14 concurrent "
+                "in its busiest hour",
                 str(context.exception))
 
     def test_nb_of_instances_returns_emptyexplainableobject_if_raw_nb_of_instances_is_emptyexplainableobject(self):

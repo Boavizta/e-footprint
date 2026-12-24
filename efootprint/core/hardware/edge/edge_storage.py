@@ -162,7 +162,8 @@ class EdgeStorage(EdgeComponent):
             if np.max(total.value) > self.storage_capacity.value:
                 raise InsufficientCapacityError(
                     self, "storage capacity", self.storage_capacity,
-                    ExplainableQuantity(total.value.max(), label="Cumulative storage need"))
+                    ExplainableQuantity(total.value.max(), label="Cumulative storage need"),
+                    scope="busiest_hour")
         return total.set_label(
             f"Cumulative storage need for {usage_pattern.name}"
         ).generate_explainable_object_with_logical_dependency(self.storage_capacity)
