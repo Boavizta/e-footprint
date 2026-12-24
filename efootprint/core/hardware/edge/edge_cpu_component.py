@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class EdgeCPUComponent(EdgeComponent):
-    """A CPU inside an {class:EdgeDevice}. Sized so that aggregated recurrent compute demand never exceeds available cores."""
+    """A CPU inside an {class:EdgeDevice}. Sized so that aggregated recurrent compute demand never exceeds available cores in its busiest hour, each hourly demand value being the average over that hour."""
 
     param_descriptions = {
         **EdgeComponent.param_descriptions,
@@ -79,7 +79,8 @@ class EdgeCPUComponent(EdgeComponent):
         if not isinstance(unitary_hourly_compute_need, EmptyExplainableObject):
             max_compute_need = unitary_hourly_compute_need.max().to(u.cpu_core)
             if max_compute_need > self.available_compute_per_instance:
-                raise InsufficientCapacityError(self, "compute", self.available_compute_per_instance, max_compute_need)
+                raise InsufficientCapacityError(
+                    self, "compute", self.available_compute_per_instance, max_compute_need, scope="busiest_hour")
 
         return unitary_hourly_compute_need.to(
             u.cpu_core).set_label(f"Hourly compute need for {usage_pattern.name}").generate_explainable_object_with_logical_dependency(

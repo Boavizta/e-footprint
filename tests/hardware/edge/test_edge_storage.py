@@ -200,6 +200,8 @@ class TestEdgeStorage(TestCase):
         self.assertEqual("storage capacity", ctx.exception.capacity_type)
         self.assertEqual(self.edge_storage, ctx.exception.overloaded_object)
         self.assertEqual(90 * u.GB_stored, ctx.exception.requested_capacity.value)
+        self.assertIn("in its busiest hour", str(ctx.exception))
+        self.assertEqual("busiest_hour", ctx.exception.scope)
         set_modeling_obj_containers(self.edge_storage, [])
 
     def test_update_dict_element_in_cumulative_unitary_storage_need_per_usage_pattern_with_nb_of_units(self):

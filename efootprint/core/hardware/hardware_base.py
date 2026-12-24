@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Annotated, List
+from math import floor, log10
+from typing import Annotated, List, Literal
 
 from efootprint.abstract_modeling_classes.empty_explainable_object import EmptyExplainableObject
 from efootprint.abstract_modeling_classes.explainable_quantity import ExplainableQuantity
@@ -51,12 +52,32 @@ class InsufficientCapacityError(Exception):
     def __init__(
             self, overloaded_object: HardwareBase, capacity_type: str,
             available_capacity: ExplainableQuantity|EmptyExplainableObject,
-            requested_capacity: ExplainableQuantity|EmptyExplainableObject):
+            requested_capacity: ExplainableQuantity|EmptyExplainableObject,
+            scope: Literal["busiest_hour"] | None = None):
         self.overloaded_object = overloaded_object
         self.capacity_type = capacity_type
         self.available_capacity = available_capacity
         self.requested_capacity = requested_capacity
+        self.scope = scope
 
         message = (f"{self.overloaded_object.name} has available {capacity_type} capacity of "
-                   f"{available_capacity.value} but is asked for {requested_capacity.value}")
+                   f"{self._format(available_capacity)} but is asked for {self._format(requested_capacity)}")
+        if scope == "busiest_hour":
+            message += " in its busiest hour"
         super().__init__(message)
+
+    @staticmethod
+    def _format(capacity: ExplainableQuantity|EmptyExplainableObject) -> str:
+        value = capacity.value
+        magnitude = float(value.magnitude)
+        if magnitude == 0:
+            formatted = "0"
+        elif 1e-3 <= abs(magnitude) < 1e9:
+            # Fixed-point with 3 significant figures: .3g would turn 2500 into 2.5e+03.
+            decimals = max(0, 2 - floor(log10(abs(magnitude))))
+            formatted = f"{magnitude:.{decimals}f}"
+            if "." in formatted:
+                formatted = formatted.rstrip("0").rstrip(".")
+        else:
+            formatted = f"{magnitude:.2e}"
+        return f"{formatted} {value.units}"

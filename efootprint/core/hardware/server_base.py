@@ -384,7 +384,8 @@ class ServerBase(InfraHardware, AttributionSource):
         max_nb_of_instances = self.raw_nb_of_instances.max().ceil().to(u.concurrent)
         if max_nb_of_instances > self.fixed_nb_of_instances:
             raise InsufficientCapacityError(
-                self, "number of instances", self.fixed_nb_of_instances, max_nb_of_instances)
+                self, "number of instances", self.fixed_nb_of_instances, max_nb_of_instances,
+                scope="busiest_hour")
         return EmptyExplainableObject(
             left_parent=max_nb_of_instances, right_parent=validation, operator="within fixed-instance capacity")
 

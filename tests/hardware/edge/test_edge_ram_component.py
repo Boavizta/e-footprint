@@ -135,6 +135,8 @@ class TestEdgeRAMComponent(TestCase):
 
         self.assertEqual("RAM", context.exception.capacity_type)
         self.assertEqual(self.ram_component, context.exception.overloaded_object)
+        self.assertIn("in its busiest hour", str(context.exception))
+        self.assertEqual("busiest_hour", context.exception.scope)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 class EdgeRAMComponent(EdgeComponent):
-    """A RAM bank inside an {class:EdgeDevice}. Represents one or more identical RAM units sized so that aggregated recurrent demand never exceeds available memory."""
+    """A RAM bank inside an {class:EdgeDevice}. Represents one or more identical RAM units sized so that aggregated recurrent demand never exceeds available memory in its busiest hour, each hourly demand value being the average over that hour."""
 
     param_descriptions = {
         **EdgeComponent.param_descriptions,
@@ -78,7 +78,8 @@ class EdgeRAMComponent(EdgeComponent):
         if not isinstance(unitary_hourly_ram_need, EmptyExplainableObject):
             max_ram_need = unitary_hourly_ram_need.max().to(u.GB_ram)
             if max_ram_need > self.available_ram_per_instance:
-                raise InsufficientCapacityError(self, "RAM", self.available_ram_per_instance, max_ram_need)
+                raise InsufficientCapacityError(
+                    self, "RAM", self.available_ram_per_instance, max_ram_need, scope="busiest_hour")
 
         return unitary_hourly_ram_need.to(u.GB_ram).set_label(
             f"Hourly RAM need for {usage_pattern.name}").generate_explainable_object_with_logical_dependency(

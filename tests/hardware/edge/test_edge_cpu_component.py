@@ -75,6 +75,10 @@ class TestEdgeCPUComponent(TestCase):
 
         self.assertEqual("compute", context.exception.capacity_type)
         self.assertEqual(self.cpu_component, context.exception.overloaded_object)
+        self.assertIn(
+            "Test CPU has available compute capacity of 8 cpu_core but is asked for 10 cpu_core",
+            str(context.exception))
+        self.assertNotIn("busiest hour", str(context.exception))
 
     def test_update_dict_element_in_unitary_hourly_compute_need_per_usage_pattern_with_nb_of_units(self):
         """Test compute need stays expressed at component-pack level with multiple CPU units."""
@@ -140,6 +144,9 @@ class TestEdgeCPUComponent(TestCase):
 
         self.assertEqual("compute", context.exception.capacity_type)
         self.assertEqual(self.cpu_component, context.exception.overloaded_object)
+        self.assertIn(
+            "Test CPU has available compute capacity of 7 cpu_core but is asked for 10 cpu_core "
+            "in its busiest hour", str(context.exception))
 
     def test_update_dict_element_in_unitary_power_per_usage_pattern(self):
         """Test update_dict_element_in_unitary_power_per_usage_pattern calculation based on compute workload."""

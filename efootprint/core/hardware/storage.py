@@ -213,7 +213,8 @@ class Storage(InfraHardware, AttributionSource):
             max_nb_of_instances = ceiled_nb_of_instances.max()
             if max_nb_of_instances > self.fixed_nb_of_instances:
                 raise InsufficientCapacityError(
-                    self, "number of instances", self.fixed_nb_of_instances, max_nb_of_instances)
+                    self, "number of instances", self.fixed_nb_of_instances, max_nb_of_instances,
+                    scope="busiest_hour")
             else:
                 fixed_nb_of_instances_quantity = Quantity(
                     np.full(

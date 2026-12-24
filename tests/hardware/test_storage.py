@@ -161,8 +161,8 @@ class TestStorage(TestCase):
             with self.assertRaises(InsufficientCapacityError) as context:
                 recompute_attribute(self.storage_base, "nb_of_instances")
             self.assertIn(
-                "storage_base has available number of instances capacity of 2.0 concurrent but is asked for "
-                "4.0 concurrent", str(context.exception))
+                "storage_base has available number of instances capacity of 2 concurrent but is asked for "
+                "4 concurrent in its busiest hour", str(context.exception))
 
     def test_nb_of_instances_serverless_uses_raw_nb_of_instances(self):
         """Test nb_of_instances equals raw_nb_of_instances (no ceiling) when server is serverless."""

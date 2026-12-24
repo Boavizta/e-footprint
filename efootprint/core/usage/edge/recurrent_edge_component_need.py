@@ -41,7 +41,8 @@ class RecurrentEdgeComponentNeed(ModelingObject):
             "{class:EdgeComponent} on which the recurring need is placed. The need's unit must match what "
             "the component provides (RAM, compute, storage, or workload)."),
         "recurrent_need": (
-            "Hourly resource consumption pattern over a typical week, starting Monday at midnight. The 168-hour "
+            "Hourly resource consumption pattern over a typical week, starting Monday at midnight. Each hourly "
+            "value is the average over that hour, and capacity is checked on the busiest hour. The 168-hour "
             "pattern is repeated to cover the modeling period."),
     }
 
