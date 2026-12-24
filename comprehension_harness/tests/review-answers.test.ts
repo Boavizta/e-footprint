@@ -29,10 +29,11 @@ describe('what the page draws of them', () => {
       const button = (act: string) => ({ dataset: { act }, disabled: false, closest() { return this; } });
       const buttons = { approve: button('approve'), open: button('open'), send: button('send') };
       const area = { value: '', focus: vi.fn() };
-      const parts: Record<string, unknown> = { '.vform': { hidden: true, querySelector: () => area }, '.vstate': { textContent: '' }, '.vhint': { hidden: true } };
+      const next = { hidden: true, textContent: '', href: '' };
+      const parts: Record<string, unknown> = { '.vform': { hidden: true, querySelector: () => area }, '.vstate': { textContent: '' }, '.vhint': { hidden: true }, '.next-answer': next };
       let click: (ev: unknown) => void = () => {};
       return {
-        dataset: { key, unit: '#cut', what: 'The cap', state: '' }, buttons, area,
+        dataset: { key, unit: '#cut', what: 'The cap', state: '' }, buttons, area, next,
         closest: () => (routine.includes(key) ? fold : null),
         querySelector: (selector: string) => parts[selector],
         querySelectorAll: () => Object.values(buttons),
@@ -42,6 +43,7 @@ describe('what the page draws of them', () => {
       };
     });
     const pending = { dataset: { decisions: [...keys, ...routine].join(' ') }, href: '', textContent: '' };
+    const mark = { dataset: { decisions: keys.join(' ') }, hidden: true, href: '', textContent: '' };
     let approve = () => {};
     const byId = {
       'review-answers': { dataset: { feature: 'gift-cards' }, textContent: JSON.stringify(answers) },
@@ -61,7 +63,7 @@ describe('what the page draws of them', () => {
       document: {
         getElementById: (id: keyof typeof byId) => byId[id],
         querySelector: (selector: string) => listed.find((row) => selector === `[data-answer="${row.dataset.answer}"]`),
-        querySelectorAll: (selector: string) => selector === '[data-answer]' ? listed : selector === '.verdict' ? boxes : selector === '.piece-pending' ? [pending] : [],
+        querySelectorAll: (selector: string) => selector === '[data-answer]' ? listed : selector === '.verdict' ? boxes : selector === '.piece-pending' ? [pending] : selector === '.to-answer' ? [mark] : [],
         addEventListener: (event: string, handler: typeof told) => { if (event === ANSWER_EVENT) told = handler; },
       },
       fetch: (path: string, init: { body: string }) => new Promise((resolve, reject) => {
@@ -72,7 +74,7 @@ describe('what the page draws of them', () => {
         });
       }),
     });
-    return { boxes, byId, fold, listed, pending, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
+    return { boxes, byId, fold, listed, mark, pending, requests, approve: () => approve(), tell: (detail: object) => told({ detail }) };
   }
 
   it('says it is saving at once, sends one request however often it is clicked, and says "approved" once it is saved', async () => {
@@ -168,6 +170,29 @@ describe('what the page draws of them', () => {
     await requests[0].reply(true, 'saved');
     expect(byId['review-next'].hidden).toBe(true);
     expect(open(['aa'], { aa: given('approved'), rr: given('refused', 'No.') }, { routine: ['rr'] }).byId['review-next']).toEqual({ hidden: false, href: '#edit-rr' });
+  });
+
+  it('leads from each item to the next one down the page that has no answer, then round, and to the approval after the last', () => {
+    const { boxes, mark, tell } = open(['aa', 'bb', 'cc', 'dd'], { bb: given('refused', 'No.') }, { routine: ['rr'] });
+    const [a, b, c, d, routine] = boxes.map((box) => box.next);
+    expect([a, b]).toEqual([
+      { hidden: false, textContent: 'Next to answer ↓ · 2 left', href: '#edit-cc' },
+      { hidden: false, textContent: 'Next to answer ↓ · 3 left', href: '#edit-cc' },
+    ]);
+    expect([d, routine].map((n) => [n.textContent, n.href])).toEqual([['Next to answer ↑ · 2 left', '#edit-aa'], ['Next to answer ↑ · 3 left', '#edit-aa']]);
+    expect(mark).toMatchObject({ hidden: false, textContent: '3 to answer', href: '#edit-aa' });
+
+    for (const key of ['aa', 'dd']) tell({ feature: 'gift-cards', key, verdict: 'approved', note: '' });
+    expect([a.href, c.hidden, mark.textContent]).toEqual(['#edit-cc', true, '1 to answer']);
+    tell({ feature: 'gift-cards', key: 'cc', verdict: 'refused', note: 'No.' });
+    expect(c).toEqual({ hidden: false, textContent: 'All answered, back to the approval ↑', href: '#review-bar' });
+    expect(mark.hidden).toBe(true);
+  });
+
+  it('leads from an item drawn twice to another item, and nowhere when only routine changes stand', () => {
+    const { boxes: [first, , again] } = open(['aa', 'bb', 'aa']);
+    expect([first.next.href, again.next.href]).toEqual(['#edit-bb', '#edit-bb']);
+    expect(open([], {}, { routine: ['rr'] }).boxes[0].next.hidden).toBe(true);
   });
 
   it('says the plan is being approved, and why when it is not', async () => {

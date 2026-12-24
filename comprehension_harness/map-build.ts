@@ -19,6 +19,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { headLog } from './commits';
 import { reviewFiles } from './review-references';
 import { config, MAP_DIR, STORIES_DIR, featureFolder, storyFile, testCommandOf } from './config';
 import { openSource, toolSources } from './project-stack';
@@ -276,7 +277,9 @@ function build(): NarrativeMap {
   for (const file of reviewFiles(config.review ?? {})) {
     inputs[file] = existsSync(join(ROOT, file)) ? statSync(join(ROOT, file)).mtimeMs : null;
   }
-  for (const f of [...toolSources(), '.git/logs/HEAD']) add(f);
+  for (const f of toolSources()) add(f);
+  const log = headLog(ROOT);
+  if (log) add(rel(log));
 
   // A journey's test, and its folder, which moves when a journey is added there.
   const journeys = readJourneys();

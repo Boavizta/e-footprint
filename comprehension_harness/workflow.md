@@ -335,9 +335,10 @@ after one lot, for the reviewer, only when the user asks for that. For each lot:
 A lot that cannot land is parked and the independent lots go on. What only the user can do (a
 check on a device, a production operation, a reading that decides later work) goes to the
 feature's **gates file**, never into a pause; what a later agent needs of the run goes to its
-**run notes**. Once the last lot is reviewed, a **global review**
-reads the whole delivery for the seams between lots, the full gate runs, and the run's cost is
-measured.
+**run notes**. Once the last lot is reviewed, a **global review** reads what stands between lots:
+those that stand on each other together, an independent one only where it shares a file or left a
+doubt open. A delivery of one lot has none. Then the end-of-run gate runs, and the
+run's cost is measured.
 
 The quality gates (what a piece's commit, a lot and a run must pass) are the project's:
 `.agents/repository.md` § "Gates". A review's depth never waives one. If an unrelated bug is
@@ -345,7 +346,8 @@ found, it is fixed in a commit of its own or reported; never papered over.
 
 ## 5. Archive — `feature-archive`
 
-Invoked explicitly, once the feature is final. The archive gate holds while anything planned
+Invoked explicitly, once the feature is final. The project's tests are run whole first, where its
+runs end on the tests they touched. The archive gate holds while anything planned
 remains or a rule has no owner.
 
 **Most of a plan goes with its folder.** A fact is kept in the first home that can hold it: a

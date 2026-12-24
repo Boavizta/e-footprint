@@ -71,6 +71,29 @@ const REVIEW_SCRIPT = `<script>
       if (first) link.href = first.dataset.at;
       link.textContent = pending.length + (pending.length === 1 ? ' decision pending' : ' decisions pending') + ' · ' + items.length + ' total';
     });
+    // An item refused has its answer: what is left is the agent's, so no link leads the reviewer back to it.
+    var unanswered = function (key) { return keys.indexOf(key) >= 0 && !answers[key]; };
+    var placeOf = function (key) { return document.querySelector('[data-answer="' + key + '"]').dataset.at; };
+    document.querySelectorAll('.to-answer').forEach(function (mark) {
+      var open = mark.dataset.decisions.split(' ').filter(unanswered);
+      mark.hidden = open.length === 0;
+      mark.textContent = open.length + ' to answer';
+      if (open.length) mark.href = placeOf(open[0]);
+    });
+    // From each item, the next one down the page that has no answer, then round from the top.
+    boxes.forEach(function (box, i) {
+      var link = box.querySelector('.next-answer'), own = box.dataset.key;
+      var others = boxes.slice(i + 1).concat(boxes.slice(0, i)).filter(function (b) { return b.dataset.key !== own && unanswered(b.dataset.key); });
+      var left = keys.filter(function (k) { return k !== own && unanswered(k); }).length;
+      link.hidden = keys.length === 0 || (others.length === 0 && unanswered(own));
+      if (others.length) {
+        link.textContent = 'Next to answer ' + (boxes.indexOf(others[0]) > i ? '↓' : '↑') + ' · ' + left + ' left';
+        link.href = placeOf(others[0].dataset.key);
+      } else {
+        link.textContent = 'All answered, back to the approval ↑';
+        link.href = '#review-bar';
+      }
+    });
     var count = function (verdict) { return keys.filter(function (k) { return answers[k] && answers[k].verdict === verdict; }).length; };
     var yes = count('approved'), no = count('refused');
     var ready = yes === keys.length && !routine.some(function (k) { return answers[k] && answers[k].verdict === 'refused'; });

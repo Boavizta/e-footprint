@@ -223,6 +223,8 @@ reset (constitution §3.3).
 
 ## Archive
 
+- **The tests an archive runs whole first**: the whole suite (§ "Commands"), in the background
+  while the discussion goes on.
 - **An archive runs in any checkout that holds the stories of a test run**: on one that has
   none, the whole suite first. The reproductions its gate and its check run, another feature's
   included, need the test process alone.

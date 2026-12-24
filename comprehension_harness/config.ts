@@ -168,5 +168,8 @@ export const storyFile = (file: string) => join(STORIES_DIR, `${file.replace(/\/
 /** The map's snapshots. */
 export const MAP_DIR = join(ROOT, config.cache, 'map');
 
+/** What git traced of the functions' lines (`lineTracer`). A cache as well: what it lost is traced again. */
+export const LINE_TRACES = join(ROOT, config.cache, 'line-traces.json');
+
 /** A command of the configuration as one would type it, with what follows it. */
 export const typed = (command: readonly string[], ...rest: string[]) => [...command, ...rest].join(' ');

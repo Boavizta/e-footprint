@@ -140,7 +140,10 @@ as markup can be cut off on screen.
    global review**: what the lot added (exports, helpers, test helpers), introduced (names,
    patterns), deferred, and any overlap you suspect with another lot. Each lead names its file.
    What later work will stand on is said with the first, a lot the plan does not hold yet
-   included: a lead is for the global review alone.
+   included: a lead is for the global review alone. **A lead is never a defect you suspect**:
+   that is a finding, whichever lot of the delivery wrote the code, and says whether you ran the
+   case or only read it. The same holds for what you notice while applying fixes. When your brief
+   says no global review follows, settle your leads yourself: a finding each, or nothing.
 
 7. **Wait.** When fixes are approved, apply exactly those. **A fix is a commit of its piece**:
    the piece's `Piece:` line, last in its message (`task-implement` § "A piece", 6),
@@ -169,13 +172,20 @@ term the paragraph uses and does not explain (`comprehension_harness/workflow-fo
 
 ## The global review
 
-Always FULL, over the whole delivery's range, and about what no lot's reviewer could see: seams
-between lots, near-duplicate helpers, early code a later lot half-superseded, dead code the
-sequence left, documentation no single lot made stale, tests that overlap or leave a hole. Start
-from the files two or more pieces changed, which git gives
-(`git log --name-only --grep='Piece: <feature>#'`: each commit's files under its pieces), then
-the leads the lot reviewers left and the range's statistics; read the diffs where one of the
-three points. Do not re-argue a lot's review.
+Always FULL in depth, and about what no lot's reviewer could see. Your brief sets its reach, by
+how the lots stand on each other:
+
+- **Lots that stand on each other** are read together, over their whole range: seams between
+  them, near-duplicate helpers, early code a later lot half-superseded, dead code the sequence
+  left, documentation no single lot made stale, tests that overlap or leave a hole. Start from
+  the files two or more of their pieces changed, then their leads and the range's statistics;
+  read the diffs where one of the three points.
+- **A lot that stands on no other** is read only in the files another lot changed too, and
+  through its open leads. The rest of it had its review: do not open it.
+
+Git gives the shared files (`git log --name-only --grep='Piece: <feature>#'`: each commit's files
+under its pieces). A lot your brief calls independent and that calls what another built is the
+first thing to report, and you read the two together. Do not re-argue a lot's review.
 
 **A fix at a seam is a commit of the piece whose lot came later**: the earlier one held when it
 landed. Where the fix holds lines of both pieces, its message names both.

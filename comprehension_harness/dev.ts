@@ -46,6 +46,7 @@ import { fork, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync, watch } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { headLog } from './commits';
 import { FEATURES, JOURNEYS, PAGES, ROOT, STORIES_DIR, config, storyFile, testCommandOf, typed } from './config';
 import { openSource, toolSources } from './project-stack';
 import { approveFromPage, awaitsScreens, generatedPages, planDbDiffs, readFeedback, readPlanSources, storiesOn, render, renderIndexPage, reproductionFiles, saveFeedback, SCANNED, specsAwaited } from './render';
@@ -481,9 +482,9 @@ function app(): void {
   }
 
   // A commit moves no file the watchers above see, and a piece lists its commits: git's own log of `HEAD` says one
-  // was made. A checkout with no such file (a linked worktree keeps it elsewhere) renders at the next save.
-  const HEAD_LOG = join(ROOT, '.git/logs/HEAD');
-  if (existsSync(HEAD_LOG)) watch(HEAD_LOG, () => soon('a commit'));
+  // was made. Where git keeps none, the pages render at the next save.
+  const log = headLog(ROOT);
+  if (log) watch(log, () => soon('a commit'));
 
   server.listen(0, '127.0.0.1', () => {
     const address = server.address();

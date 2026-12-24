@@ -42,7 +42,7 @@ repository's (`.agents/repository.md`).
 | A proposed change of the database | plan | Where the stack has one: `.sql` files that state what the database becomes, a piece each, the piece's tag in a comment. They hold what changes the state and nothing else: no header, no change a reviewer has to see through. Read in name order, each is diffed against the state the earlier ones leave, and its card draws that diff, which is what the reviewer reads. They are no migrations: the implementer writes those around them. A file two pieces change carries a tag each, and both cards draw its whole diff |
 | `plan-feedback.json` | the served pages | The reviewer's answers. Ignored by git |
 | `gates.md`, or `run-<x>-gates.md` | implement | What only the user can do or decide after a run |
-| `run-notes.md` | implement | What the agents read of the runs: the standing calls, the leads for the global review, the end-of-run gate, the spend |
+| `run-notes.md` | implement | What the agents did and read of the runs: the checks they made, the standing calls, the leads for the global review, the end-of-run gate, the spend |
 
 The rest of a feature is in the code and the tests: the sites, the planned tests, the planned
 screens and their cases. The pages (the spec, the plan, the delivery) are generated from all of
@@ -157,6 +157,11 @@ Two exceptions. New code that cannot be a shell, because the product would reach
 fail: a hook found by its name is one, an override of a method that exists another. And code in a
 file the stack reads no call in, where a call would be read by nothing. Each is a comment that
 names its place, where the code will stand.
+
+**A piece with tests to write shows the code they are for**: at least one place where code changes,
+a new file's shell included. Lines of a doc and comments on tests show none, and evidence shows
+where a bug is seen, not where it is fixed. The check fails a piece of `plan.md` that shows none,
+but for a refactoring, whose tests can be all it moves.
 
 An existing test that changes carries an `@planned` comment. One a planned case now holds carries
 an `@planned.remove` comment naming the holder, and says "planned" when the holder is not written

@@ -27,10 +27,15 @@
  *
  * What a commit did never changes: it is read once per process and kept by its hash. What the working tree
  * holds does change: a file's difference from the approval to it (`hunkReader`) is kept for one render only.
+ *
+ * A git process costs some 30 ms whatever it is asked, and a plan has a hundred commits: what is read of many
+ * commits is asked of one process (`readChanges`, `textsAt`). The trace of a function's lines is the one read
+ * that is slow by itself, so it is kept on disk (`lineTracer`).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import type { Layout } from './layout';
 import { KEBAB, type TitleReader } from './stack';
 import { testChanges, type CommitTouch, type Hunk, type PieceCommit } from './plan';
@@ -40,6 +45,62 @@ const IN_PERSON = /^Review:[ \t]*in person[ \t]*$/m;
 /** What a commit did, as git tells it: `came` and `gone` are every test title it brought in and took out. */
 type Read = Omit<PieceCommit, 'sinceApproval' | 'untagged' | 'deleted'> & { feature: string; came: PieceCommit['untagged']; gone: PieceCommit['deleted'] };
 const read = new Map<string, Read>();
+
+/** What `git show` tells of a commit: its files, each with the first line it changed, and the hunks of each. */
+interface Changes { files: Map<string, PieceCommit['files'][number]>; hunks: Map<string, Array<{ old: number; count: number; start: number; added: number }>> }
+
+/** What each of `shas` changed, read by two git processes: the counts are asked apart from the hunks, since git
+ *  can pair the lines otherwise, and count one more or less, where it is asked for no context. */
+function readChanges(shas: string[], cwd: string): Map<string, Changes> {
+  const out = new Map<string, Changes>(shas.map((sha) => [sha, { files: new Map(), hunks: new Map() }]));
+  if (shas.length === 0) return out;
+  /** Each line git shows of the commits, with the commit it is of. */
+  const shown = (as: string, each: (row: string, of: Changes) => void) => {
+    const text = execFileSync('git', ['show', '--format=%x1e%H', as, '--no-renames', '--stdin'], { cwd, input: `${shas.join('\n')}\n`, encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] });
+    let of: Changes | undefined;
+    for (const row of text.split('\n')) {
+      // A line of a diff opens with a sign, a space or a word of git's, never with the separator.
+      if (row.startsWith('\x1e')) of = out.get(row.slice(1));
+      else if (of) each(row, of);
+    }
+  };
+  shown('--numstat', (row, of) => {
+    const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(row);
+    if (m) of.files.set(m[3], { file: m[3], added: Number(m[1]) || 0, removed: Number(m[2]) || 0, line: null });
+  });
+  let current: string | null = null;
+  shown('--unified=0', (row, of) => {
+    if (row.startsWith('+++ ')) current = row === '+++ /dev/null' ? null : row.slice(6);
+    const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(row);
+    const file = current === null ? undefined : of.files.get(current);
+    if (!hunk || !file) return;
+    // A hunk that only deletes names the line before the gap.
+    const start = Math.max(1, Number(hunk[3]) + (hunk[4] === '0' ? 1 : 0));
+    file.line ??= start;
+    if (!of.hunks.has(file.file)) of.hunks.set(file.file, []);
+    of.hunks.get(file.file)!.push({ old: Number(hunk[1]), count: Number(hunk[2] ?? 1), start, added: Number(hunk[4] ?? 1) });
+  });
+  return out;
+}
+
+/** The text of each `<commit>:<file>` of `names`, read by one git process; a name git finds no file under is left out. */
+function textsAt(names: string[], cwd: string): Map<string, string> {
+  const out = new Map<string, string>();
+  if (names.length === 0) return out;
+  const told = execFileSync('git', ['cat-file', '--batch'], { cwd, input: `${names.join('\n')}\n`, maxBuffer: 1024 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] });
+  // An answer a name, in their order: a line that says the size, then the text and a line end; or a line that says it is missing.
+  let at = 0;
+  for (const name of names) {
+    const end = told.indexOf(10, at);
+    if (end < 0) throw new Error(`git cat-file answered nothing for ${name}`);
+    const found = /^[0-9a-f]{40,64} (\w+) (\d+)$/.exec(told.toString('utf8', at, end));
+    at = end + 1;
+    if (!found) continue;
+    if (found[1] === 'blob') out.set(name, told.toString('utf8', at, at + Number(found[2])));
+    at += Number(found[2]) + 1;
+  }
+  return out;
+}
 
 /** The commits of `HEAD`'s history that name a piece of `feature`, oldest first, and every commit from the
  *  oldest of them on, oldest first, with the files it changed. */
@@ -56,32 +117,17 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
   const history: CommitTouch[] = found.length === 0 ? [] : (tried(...touches, `${found[0][0]}^..HEAD`) ?? git(...touches, 'HEAD'))
     .split('\x1e').map((entry) => entry.split('\n').filter(Boolean)).filter((rows) => rows.length > 0).map(([sha, ...files]) => ({ sha, files }));
 
+  const unread = found.map(([sha]) => sha).filter((sha) => !read.has(`${feature} ${sha}`));
+  const changed = readChanges(unread, cwd);
+  const testsOf = (sha: string) => [...(changed.get(sha)?.files.keys() ?? [])].filter((f) => layout.isTestFile(f));
+  const texts = textsAt(unread.flatMap((sha) => testsOf(sha).flatMap((file) => [`${sha}^:${file}`, `${sha}:${file}`])), cwd);
+
   const list = found.map(([sha, subject, body]): Read => {
     const key = `${feature} ${sha}`;
     let commit = read.get(key);
     if (!commit) {
       const pieces = [...new Set([...`${subject}\n${body}`.matchAll(names)].map((m) => m[1]))];
-      const files = new Map<string, PieceCommit['files'][number]>();
-      for (const row of git('show', '--format=', '--numstat', '--no-renames', sha).split('\n')) {
-        const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(row);
-        if (m) files.set(m[3], { file: m[3], added: Number(m[1]) || 0, removed: Number(m[2]) || 0, line: null });
-      }
-      // The first line the commit changed in each file it left standing, off the hunk headers.
-      const changes = new Map<string, Array<{ old: number; count: number; start: number; added: number }>>();
-      let current: string | null = null;
-      for (const row of git('show', '--format=', '--unified=0', '--no-renames', sha).split('\n')) {
-        if (row.startsWith('+++ ')) current = row === '+++ /dev/null' ? null : row.slice(6);
-        const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(row);
-        const file = current === null ? undefined : files.get(current);
-        // A hunk that only deletes names the line before the gap.
-        if (hunk && file) {
-          const start = Math.max(1, Number(hunk[3]) + (hunk[4] === '0' ? 1 : 0));
-          file.line ??= start;
-          if (!layout.isTestFile(file.file)) continue;
-          if (!changes.has(file.file)) changes.set(file.file, []);
-          changes.get(file.file)!.push({ old: Number(hunk[1]), count: Number(hunk[2] ?? 1), start, added: Number(hunk[4] ?? 1) });
-        }
-      }
+      const { files, hunks: changes } = changed.get(sha)!;
       const came: Read['came'] = [];
       const gone: Read['gone'] = [];
       const removals: NonNullable<PieceCommit['removals']> = [];
@@ -89,9 +135,9 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
       const planned: PieceCommit['planned'] = [];
       const edited: NonNullable<PieceCommit['edited']> = [];
       const rewritten: string[] = [];
-      for (const file of [...files.keys()].filter((f) => layout.isTestFile(f))) {
-        const before = tried('show', `${sha}^:${file}`) ?? '';
-        const afterText = tried('show', `${sha}:${file}`) ?? '';
+      for (const file of testsOf(sha)) {
+        const before = texts.get(`${sha}^:${file}`) ?? '';
+        const afterText = texts.get(`${sha}:${file}`) ?? '';
         const did = testChanges(feature, file, before, afterText, titles);
         if (did.came.length) {
           const written = titles.read(file, afterText).tests.filter((t) => !t.planned);
@@ -126,12 +172,14 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
   const since = list.filter((c) => after.has(c.sha));
   const untagged = new Map<string, PieceCommit['untagged']>();
   const deleted = new Map<string, PieceCommit['deleted']>();
-  for (const file of new Set(since.flatMap((c) => c.files.map((f) => f.file)).filter((f) => layout.isTestFile(f)))) {
+  const moved = [...new Set(since.flatMap((c) => c.files.map((f) => f.file)).filter((f) => layout.isTestFile(f)))];
+  const approved = textsAt(moved.map((file) => `${base}:${file}`), cwd);
+  for (const file of moved) {
     const now = existsSync(join(cwd, file)) ? readFileSync(join(cwd, file), 'utf8') : '';
-    const lot = testChanges(feature, file, tried('show', `${base}:${file}`) ?? '', now, titles);
-    const give = (to: Map<string, Array<{ file: string; title: string }>>, title: string, moved: (c: Read) => Array<{ file: string; title: string }>) => {
+    const lot = testChanges(feature, file, approved.get(`${base}:${file}`) ?? '', now, titles);
+    const give = (to: Map<string, Array<{ file: string; title: string }>>, title: string, did: (c: Read) => Array<{ file: string; title: string }>) => {
       const touched = since.filter((c) => c.files.some((f) => f.file === file));
-      const by = [...touched].reverse().find((c) => moved(c).some((t) => t.file === file && t.title === title)) ?? touched[touched.length - 1];
+      const by = [...touched].reverse().find((c) => did(c).some((t) => t.file === file && t.title === title)) ?? touched[touched.length - 1];
       to.set(by.sha, [...(to.get(by.sha) ?? []), { file, title }]);
     };
     for (const title of lot.untagged) give(untagged, title, (c) => c.came);
@@ -148,6 +196,17 @@ export function readPieceCommits(feature: string, base: string | null, cwd: stri
 export function textAt(commit: string, file: string, cwd: string): string | null {
   try {
     return execFileSync('git', ['show', `${commit}:${file}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  }
+}
+
+/** Git's own log of `HEAD`, which moves at each commit, checkout and merge: what tells that the history a page or
+ *  the map was read from is another. A linked worktree has its own, outside its folder. Null where git keeps none. */
+export function headLog(cwd: string): string | null {
+  try {
+    const log = resolve(cwd, execFileSync('git', ['rev-parse', '--git-path', 'logs/HEAD'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+    return existsSync(log) ? log : null;
   } catch {
     return null;
   }
@@ -203,18 +262,66 @@ export function hunkReader(base: string, cwd: string): HunkReader {
   };
 }
 
-/**
- * The commits that changed the lines `from` to `to` of `file`, oldest first, among those from `since` on: what
- * `git log -L` traces back from the lines as `HEAD` holds them. Null when the working tree's file is not
- * `HEAD`'s, since the lines asked about are then other lines, and where git cannot tell.
- */
-export function commitsOfLines(file: string, from: number, to: number, since: string, cwd: string): string[] | null {
-  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-  try {
-    git('diff', '--quiet', 'HEAD', '--', file);
-    return git('log', '--format=%x1e%H', `-L${from},${to}:${file}`, `${since}^..HEAD`).split('\x1e').slice(1).map((entry) => entry.slice(0, 40)).reverse();
-  } catch {
-    return null;
-  }
-}
+/** The commits that changed the lines `from` to `to` of `file`, oldest first, among those from `since` on. Null
+ *  when the working tree's file is not `HEAD`'s, since the lines asked about are then other lines, and where git
+ *  cannot tell. */
+export type LineTracer = (file: string, from: number, to: number, since: string) => string[] | null;
 
+/** The traces on disk, by the commit they start from and the file: each file's, as of one state of its history. */
+type KeptTraces = Record<string, { state: string; lines: Record<string, string[]> }>;
+
+/**
+ * A reader of what `git log -L` traces back from a file's lines as `HEAD` holds them.
+ *
+ * A trace walks the branch, some 300 ms a function, and gives the same answer until the file's history moves:
+ * each is kept in `keptIn` with the state it was read at, the file's text in `HEAD` and the commits from `since`
+ * on that changed it. A commit to another file leaves it standing; a commit to this one drops the file's traces.
+ *
+ * Like a `hunkReader`, a tracer is made for one render: it asks git once which files are edited and what the
+ * branch holds, and both move between two renders.
+ */
+export function lineTracer(cwd: string, keptIn: string): LineTracer {
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const once = <T>(make: () => T) => { let made: { value: T } | null = null; return () => (made ??= { value: make() }).value; };
+  const edited = once(() => new Set(git('diff', '--name-only', '--no-renames', 'HEAD').split('\n')));
+  const blobs = once(() => new Map(git('ls-tree', '-r', 'HEAD').split('\n').filter(Boolean).map((row): [string, string] => {
+    const [about, file] = row.split('\t');
+    return [file, about.split(' ')[2]];
+  })));
+  // By starting commit, then by file: the commits that changed it, a merge that changed it by itself (`-c`) too.
+  const touched = new Map<string, Map<string, string[]>>();
+  const commitsOn = (file: string, since: string) => {
+    if (!touched.has(since)) {
+      const by = new Map<string, string[]>();
+      for (const entry of git('log', '-c', '--no-renames', '--name-only', '--format=%x1e%H', `${since}^..HEAD`).split('\x1e').slice(1)) {
+        const [sha, ...files] = entry.split('\n').filter(Boolean);
+        for (const f of files) by.set(f, [...(by.get(f) ?? []), sha]);
+      }
+      touched.set(since, by);
+    }
+    return touched.get(since)!.get(file) ?? [];
+  };
+  const kept = once((): KeptTraces => { try { return JSON.parse(readFileSync(keptIn, 'utf8')) as KeptTraces; } catch { return {}; } });
+
+  return (file, from, to, since) => {
+    try {
+      if (edited().has(file)) return null;
+      const state = createHash('sha1').update([blobs().get(file) ?? '', ...commitsOn(file, since).sort()].join('\n')).digest('hex');
+      const key = `${since} ${file}`;
+      const known = kept()[key];
+      const lines = known?.state === state ? known.lines : {};
+      const at = `${from}-${to}`;
+      if (!lines[at]) {
+        lines[at] = git('log', '--format=%x1e%H', `-L${from},${to}:${file}`, `${since}^..HEAD`).split('\x1e').slice(1).map((entry) => entry.slice(0, 40)).reverse();
+        kept()[key] = { state, lines };
+        // Written beside, then moved into place: another process may be reading it.
+        mkdirSync(dirname(keptIn), { recursive: true });
+        writeFileSync(`${keptIn}.${process.pid}`, JSON.stringify(kept()));
+        renameSync(`${keptIn}.${process.pid}`, keptIn);
+      }
+      return [...lines[at]];
+    } catch {
+      return null;
+    }
+  };
+}

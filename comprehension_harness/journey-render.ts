@@ -33,9 +33,11 @@
  *    there, nothing outlined since neither is a change of the other. When the feature changes that screen too, it
  *    is reached from its mockup. One row holds a chain of them, and a screen is drawn once (`rowsOf`). Once a
  *    case reaches it, its capture is held against the mockup as a changed screen's is;
- *  - a named server step (`serverStep`) is a boundary row under the cause that reached it: what the app
- *    sent, what the stub answered, and the test that pins what the real server does — one line, the rest
- *    behind a click.
+ *  - what stays in sight of a cause is the action, with a link to its event in the code, and the flows it crosses. Two
+ *    folded lines hold the rest:
+ *    the server, a boundary row for each named step (`serverStep`) with what the app sent, what the stub answered, and
+ *    the test that pins what the real server does, those that are part of something the app does whatever the screen
+ *    (`partOf`) last and counted apart; and the mechanisms the cause rides on.
  *
  * A feature's spec page is drawn from the same run: its `spec.md` (the intent), then each journey the feature plans
  * something on (`planned` on a screen, `todo` and `plannedScreen` beside the cases), the changed screens today against
@@ -54,7 +56,7 @@
  * the scroll offsets a capture carries as attributes. The page is not committed (`.gitignore`).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Cause, Control, JourneyCase, NewScreen, ScreenRecord, ServerCall, StorySite } from './stack';
 import { compare } from './capture-diff';
@@ -74,8 +76,8 @@ const TO_JOURNEYS = relative(join(ROOT, featureFolder('a-feature')), OUT);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** A file of the repo as a link VS Code opens, at the line when one is given. The pages are rendered for this checkout and never committed, so the path is absolute. */
-const src = (file: string, line?: number | null, text?: string): string =>
-  `<a class="src" href="vscode://file/${join(ROOT, file).split('/').map(encodeURIComponent).join('/')}${line ? `:${line}:1` : ''}">${esc(text ?? (line ? `${file}:${line}` : file))}</a>`;
+const src = (file: string, line?: number | null, text?: string, title?: string): string =>
+  `<a class="src"${title ? ` title="${esc(title)}"` : ''} href="vscode://file/${join(ROOT, file).split('/').map(encodeURIComponent).join('/')}${line ? `:${line}:1` : ''}">${esc(text ?? (line ? `${file}:${line}` : file))}</a>`;
 /** Markdown-lite, as a narrate sentence: `**bold**` and backticks. */
 const lite = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
 
@@ -84,7 +86,7 @@ const lite = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replac
 /** Where a `narrate` site is told: a numbered step of a narrative's canonical case (`n`), or a branch that case does not take and another case of the narrative does (`branch`, that case's title). */
 interface StepLink { narrative: Narrative; n: number | null; branch: string | null; href: string }
 
-/** A narrative of the inner workings, by its tag: a journey's page tells what it crosses of one last, and fainter. */
+/** A narrative of the inner workings, by its tag: a journey's page folds what it crosses of one. */
 const isMechanism = (narrative: Narrative): boolean => narrative.tags.includes('mechanism');
 
 function narrativeIndex(): { linkOf: (site: StorySite, sentence: string) => StepLink | null; stories: number } {
@@ -180,18 +182,21 @@ function walks(cases: JourneyCase[]): Map<string, Map<string, Walk[]>> {
   return out;
 }
 
-/** Why an accessible name reads badly as an action, if it does. */
-function nameFlags(c: Control, sameName: number): string[] {
-  const flags: string[] = [];
+/** Letters and digits in lower case, accents off: what of a label a voice says. */
+const spoken = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** What is wrong with a control's accessible name, if anything is. An emoji or a glyph beside words is not, nor a
+ *  name that the rows of a list repeat: flagged, they hid the few names worth a fix. */
+function nameFlags(c: Control): string[] {
   if (c.pointerOnly) return ['clickable, but no control in the accessibility tree'];
-  if (!c.name) flags.push('unnamed');
-  else {
-    if (!/[\p{L}\p{N}]/u.test(c.name)) flags.push('symbol only');
-    else if (/[▼▲▸▶◀←→↗✕]/u.test(c.name)) flags.push('glyph in the name');
-    if (/\p{Extended_Pictographic}/u.test(c.name)) flags.push('emoji in the name');
-  }
-  if (sameName > 1) flags.push(`${sameName} controls share this name`);
-  return flags;
+  // A <summary> is announced by its text, though the tree gives it no name.
+  if (!c.name) return c.tag === 'summary' ? [] : ['unnamed'];
+  if (c.placeholder && c.name === c.placeholder.trim() && !c.ariaLabel && !c.title) return ['named by its placeholder alone'];
+  if (!spoken(c.name)) return ['symbol only'];
+  // The text recorded is cut at 120 characters, maybe in a word. A field's text is its options or what it holds.
+  const shown = ['input', 'select', 'textarea'].includes(c.tag) || !/\p{L}/u.test(c.text) ? '' : spoken(c.text.length === 120 ? c.text.replace(/\S+$/, '') : c.text);
+  const said = spoken(c.name);
+  return shown.split(' ').every((word) => said.includes(word)) ? [] : [`shows “${c.text}”, which its name does not say`];
 }
 
 /** A journey captured at another viewport than a phone's says so (`journey.viewport`): the frames take its size. A
@@ -210,15 +215,25 @@ function frame(html: string, base: string, label: string): string {
   return `<div class="shot"><iframe class="cap" title="${esc(label)}" srcdoc="${esc(doc)}"></iframe></div>`;
 }
 
-/** What a cause is, as the rest of a sentence: "opens …", "taps …", "400 ms pass — …". `from` is the screen an action was taken on. */
+/** The server steps a cause reached beside those the app takes whatever the screen (`partOf`), each once. */
+const askedFor = (cause: Cause): ServerCall[] => [...new Map((cause.server ?? []).filter((c) => !c.partOf).map((c) => [c.name, c])).values()];
+/** Who a cause is by, before `causeWhat`. */
+const causeBy = (cause: Cause): string => (cause.kind === 'open' ? 'the case ' : cause.kind === 'action' ? `the ${config.actor} ` : cause.kind === 'page' ? 'with no action, ' : '');
+
+/** What a cause is, as the rest of a sentence: "opens …", "taps …", "400 ms pass — …". `from` is the screen an action was taken on:
+ *  its control names what was acted on, unless the control had taken another label by then ("Record", then "Stop"). */
 function causeWhat(cause: Cause, from: ScreenRecord | null): string {
   const control = cause.kind === 'action' && cause.control != null ? from?.controls.find((c) => c.i === cause.control) : undefined;
+  const then = cause.on?.ariaLabel || cause.on?.text;
+  const relabelled = control && then && control.text && !(control.name ?? '').includes(then) && !control.text.startsWith(then);
   return cause.kind === 'open'
     ? `opens <code>${esc(cause.navigations[0] ?? cause.url)}</code>`
     : cause.kind === 'time'
     ? `${cause.elapsed!.ms} ms pass — ${lite(cause.elapsed!.why)}`
-    : `${esc(cause.type === 'click' ? 'taps' : cause.type === 'keydown' ? `presses ${cause.key} on` : `${cause.type}s`)} ${control
-      ? `<span class="ctl">${esc(control.role ?? control.tag)} “${esc(control.name ?? control.text)}”</span>`
+    : cause.kind === 'page'
+    ? `${askedFor(cause).length ? 'the server answers' : 'the page goes on by itself'}`
+    : `${esc(cause.type === 'click' ? 'taps' : cause.type === 'input' ? 'types in' : cause.type === 'keydown' ? `presses ${cause.key} on` : `${cause.type}s`)} ${control
+      ? `<span class="ctl">${esc(control.role ?? control.tag)} “${esc(relabelled ? then : control.name ?? control.text)}”</span>`
       : `<span class="ctl">${esc(cause.on?.tag ?? '')} “${esc(cause.on?.ariaLabel ?? cause.on?.text ?? '')}”</span>`}`;
 }
 
@@ -357,10 +372,17 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
   for (const s of spine.screens) if (!firstVisit.has(s.id)) firstVisit.set(s.id, s);
   const pairs: Pair[] = [];
 
-  const causeHtml = (cause: Cause, from: ScreenRecord | null, toUrl: string): string => {
+  const causeHtml = (cause: Cause, from: ScreenRecord | null): string => {
     const what = causeWhat(cause, from);
-    const url = cause.kind === 'action' ? (cause.navigations.length ? ` · URL → <code>${esc(cause.navigations[cause.navigations.length - 1])}</code>` : cause.url === toUrl ? ' · URL unchanged' : '') : '';
-    const events = cause.events.map((e) => `<div class="event">fires <b>event</b> ${lite(e.sentence)} <small>${src(e.site.file, e.site.line)}</small></div>`).join('');
+    const url = cause.kind === 'action' || cause.kind === 'page' ? (cause.navigations.length ? ` · URL → <code>${esc(cause.navigations[cause.navigations.length - 1])}</code>` : '') : '';
+    // An event's sentence mostly says the tap again: the link to its place in the code holds it as its title. With no
+    // tap, what happened is said: the event, and what the server answered.
+    const link = (e: Cause['events'][number], title?: string) => ` <small>· ${src(e.site.file, e.site.line, `${basename(e.site.file)}:${e.site.line}`, title)}</small>`;
+    const happened = cause.kind === 'action' ? '' : [
+      ...cause.events.map((e) => `<div class="crossed">${lite(e.sentence)}${link(e)}</div>`),
+      ...(cause.kind === 'page' ? askedFor(cause).map((c) => `<div class="crossed"><b>${esc(c.name)}</b>: ${lite(c.does)}</div>`) : []),
+    ].join('');
+    const events = cause.kind !== 'action' ? '' : cause.events.map((e) => link(e, e.sentence)).join('');
     // Steps by the narrative that owns each, in first-hit order.
     const groups = new Map<string, { narrative: Narrative | null; steps: Array<{ link: StepLink | null; site: StorySite; count: number }> }>();
     for (const step of cause.steps) {
@@ -370,15 +392,21 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
       groups.set(key, g);
       g.steps.push({ link, site: step.site, count: step.count });
     }
-    const crossed = [...groups.values()].sort((a, b) => Number(!a.narrative || isMechanism(a.narrative)) - Number(!b.narrative || isMechanism(b.narrative))).map((g) => {
-      const steps = g.steps.sort((a, b) => (a.link?.n ?? Infinity) - (b.link?.n ?? Infinity))
-        .map((s) => (s.link?.n != null ? `<a href="${esc(s.link.href)}" title="${esc(s.site.file)}:${s.site.line} · ×${s.count}">step ${s.link.n}</a>`
-          : s.link ? `the branch at ${src(s.site.file, s.site.line, `${s.site.fn ?? '?'}:${s.site.line}`)} <small>(told by its case “${esc(s.link.branch!)}”)</small>`
-          : `<code title="×${s.count}">${esc(s.site.fn ?? '?')}</code> <small>${src(s.site.file, s.site.line)}</small>`)).join(', ');
+    const crossing = (g: { narrative: Narrative | null; steps: Array<{ link: StepLink | null; site: StorySite; count: number }> }): string => {
+      const numbered = g.steps.filter((s) => s.link?.n != null).sort((a, b) => a.link!.n! - b.link!.n!)
+        .map((s) => `<a href="${esc(s.link!.href)}" title="${esc(s.site.file)}:${s.site.line} · ×${s.count}">${s.link!.n}</a>`);
+      const others = g.steps.filter((s) => s.link?.n == null)
+        .map((s) => (s.link ? `the branch at ${src(s.site.file, s.site.line, `${s.site.fn ?? '?'}:${s.site.line}`, `told by its case “${s.link.branch!}”`)}`
+          : `<code title="×${s.count}">${esc(s.site.fn ?? '?')}</code> <small>${src(s.site.file, s.site.line)}</small>`));
+      const steps = [...(numbered.length ? [`step${numbered.length === 1 ? '' : 's'} ${numbered.join(', ')}`] : []), ...others].join(', ');
       return g.narrative
         ? `<div class="crossed${isMechanism(g.narrative) ? ' mechanism' : ''}">${isMechanism(g.narrative) ? 'rides on' : 'crosses'} <b>${esc(g.narrative.title)}</b>: ${steps}</div>`
         : `<div class="crossed none">narrated, in no narrative's story: ${steps}</div>`;
-    }).join('');
+    };
+    const crossings = [...groups.values()];
+    const flows = crossings.filter((g) => g.narrative && !isMechanism(g.narrative));
+    const mechanisms = crossings.filter((g) => g.narrative && isMechanism(g.narrative));
+    const untold = crossings.filter((g) => !g.narrative);
     // A capture written before `serverStep` existed has no list: it reached no named step.
     // The same request answered the same way is one row, counted: how often a page repeats a read varies from run to run.
     const calls = new Map<string, { call: ServerCall; times: number }>();
@@ -388,10 +416,26 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
       if (seen) seen.times += 1;
       else calls.set(key, { call, times: 1 });
     }
-    const server = [...calls.values()].map(({ call: c, times }) => `<details class="server"><summary><b>server · ${esc(c.name)}</b>${times > 1 ? ` <small>×${times}</small>` : ''} ${lite(c.does)}</summary>
+    const server = [...calls.values()].sort((x, y) => Number(!!x.call.partOf) - Number(!!y.call.partOf)).map(({ call: c, times }) => `<details class="server"><summary><b>server · ${esc(c.name)}</b>${times > 1 ? ` <small>×${times}</small>` : ''} ${lite(c.does)}</summary>
         <small><code>${esc(c.method)} ${esc(decodeURIComponent(c.path))}</code>${c.sent === null ? '' : ` sent <code>${esc(JSON.stringify(c.sent))}</code>`} → answered ${c.status}${c.answered === null ? '' : ` <code>${esc(JSON.stringify(c.answered))}</code>`} · stubbed here; what the real server does is pinned by ${src(c.truth)}</small></details>`).join('');
-    return `<div class="cause ${cause.kind}"><div class="what">${cause.kind === 'open' ? 'The case ' : cause.kind === 'time' ? '' : `The ${config.actor} `}${what}${url}</div>${events}${crossed}${server}</div>`;
+    // Counted by step: how many calls a step takes varies from run to run. What the action asked for comes before what
+    // the app asks whatever the screen (`partOf`).
+    const asked = new Map<string, Set<string>>();
+    for (const { call } of [...calls.values()].sort((x, y) => Number(!!x.call.partOf) - Number(!!y.call.partOf))) {
+      asked.set(call.partOf ?? '', (asked.get(call.partOf ?? '') ?? new Set()).add(call.name));
+    }
+    const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
+    const fold = (summary: string, inside: string) => (inside ? `<details class="fold"><summary>${summary}</summary>${inside}</details>` : '');
+    const serverFold = fold(`server: ${[...asked].map(([part, names]) => `${count(names.size, 'step')}${part ? ` of ${esc(part)}` : ''}`).join(' · ')}`, server);
+    const ridesFold = fold(`rides on: ${[...(mechanisms.length ? [count(mechanisms.length, 'mechanism')] : []), ...(untold.length ? [`${count(untold[0].steps.length, 'step')} in no narrative`] : [])].join(' · ')}`,
+      [...mechanisms, ...untold].map(crossing).join(''));
+    return `<div class="cause ${cause.kind}"><div class="what">${causeBy(cause).replace(/^./, (c) => c.toUpperCase())}${what}${url}${events}</div>${happened}${flows.map(crossing).join('')}${serverFold}${ridesFold}</div>`;
   };
+
+  /** What led to a screen. What the page still did of the screen before, when an action follows and nothing came of it, is left out. */
+  const ledTo = (s: ScreenRecord, from: ScreenRecord | null): string => s.before
+    .filter((c, i) => c.kind !== 'page' || i === s.before.length - 1 || c.events.length > 0 || c.navigations.length > 0 || askedFor(c).length > 0)
+    .map((c) => causeHtml(c, from)).join('');
 
   const controlsHtml = (s: ScreenRecord): string => {
     const modal = s.controls.some((c) => c.inDialog);
@@ -403,9 +447,9 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
     const rows = [...groups.values()].map((group) => {
       const c = group[0];
       const found = group.flatMap((g) => walked.get(s.id)?.get(controlKey(s.controls, g)) ?? []);
-      const flags = nameFlags(c, group.length);
+      const flags = nameFlags(c);
       for (const f of flags) {
-        const key = `${c.role ?? c.tag} “${c.name ?? c.text}” — ${f.replace(/^\d+ controls share/, 'several controls share')}`;
+        const key = `${c.role ?? c.tag} “${c.name ?? c.text}” — ${f}`;
         flaggedNames.set(key, (flaggedNames.get(key) ?? new Set()).add(s.id));
       }
       const to = found.length
@@ -414,11 +458,12 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
       if (!found.length && !c.disabled) notWalked += group.length;
       return `<tr class="${found.length ? 'walked' : ''}"><td>${esc(c.role ?? `(${c.tag})`)}</td><td>“${esc(c.name ?? c.text)}”${group.length > 1 ? ` <small>×${group.length}</small>` : ''}${flags.map((f) => ` <span class="flag">${esc(f)}</span>`).join('')}</td><td>${to}</td></tr>`;
     }).join('');
-    return `<details class="controls"${scope.length <= 14 ? ' open' : ''}><summary>What can be done from here — ${scope.length} control${scope.length === 1 ? '' : 's'}${modal ? ' in the sheet' : ''}, ${notWalked} not walked${behind ? ` <small>(${behind} more on the page behind the sheet: the accessibility tree still lists them)</small>` : ''}</summary><table>${rows}</table></details>`;
+    return `<details class="controls"><summary>What can be done from here — ${scope.length} control${scope.length === 1 ? '' : 's'}${modal ? ' in the sheet' : ''}, ${notWalked} not walked${behind ? ` <small>(${behind} more on the page behind the sheet: the accessibility tree still lists them)</small>` : ''}</summary><table>${rows}</table></details>`;
   };
 
+  // A screen's address is what led to it: the page opened, or the last "URL →" above it.
   const facts = (c: JourneyCase, s: ScreenRecord) =>
-    `<small class="facts"><code>${esc(s.url)}</code>${s.capture ? ` · <a href="${esc(`${slug}/${s.capture}`)}">open the capture</a>` : ''} · ${src(c.journey.file, s.line, `line ${s.line}`)}</small>${lossy(s)}`;
+    `<small class="facts">${s.capture ? `<a href="${esc(`${slug}/${s.capture}`)}">open the capture</a> · ` : ''}${src(c.journey.file, s.line, `line ${s.line}`)}</small>${lossy(s)}`;
 
   // Variants, attached by comparing screen sequences with the spine.
   const attached = new Map<string, string[]>();
@@ -432,12 +477,12 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
         pairs.push({ what: `${s.id}: spine → variant “${v.title}”`, lines: cmp.linesA, changed: cmp.onlyA + cmp.onlyB });
         attach(s.id, `<div class="variant data">${frame(cmp.b, slug, `${s.id} — ${v.title}`)}
           <div class="note"><h4>Data variant — ${esc(v.title)}</h4><p class="why">${esc(s.why)}</p>
-          <p class="facts"><small>same screen, other data · what differs from the spine's capture is outlined</small></p>${facts(v, s)}</div></div>`);
+          <p class="facts"><small>same screen, other data${s.url === onSpine.url ? '' : `, at <code>${esc(s.url)}</code>`} · what differs from the spine's capture is outlined</small></p>${facts(v, s)}</div></div>`);
       } else {
         const from = k > 0 ? v.screens[k - 1] : null;
         const at = from && firstVisit.has(from.id) ? from.id : from ? from.id : spine.screens[0].id;
         attach(at, `<div class="variant action" id="${esc(s.id)}"><h4>Action branch — ${esc(v.title)}</h4>
-          <div class="segment"><h3 class="step">${esc(s.id)}</h3>${s.before.filter((c) => c.kind === 'action' || k === 0).map((c) => causeHtml(c, from, s.url)).join('')}</div>
+          <div class="segment"><h3 class="step">${esc(s.id)}</h3>${ledTo(s, from)}</div>
           <div class="screen-body" id="${esc(captureId(s.id))}">${frame(J.html(v, s), slug, s.id)}<div class="side"><p class="why">${esc(s.why)}</p>${facts(v, s)}${controlsHtml(s)}</div></div></div>`);
       }
     });
@@ -474,7 +519,7 @@ function render(slug: string, linkOf: (site: StorySite, sentence: string) => Ste
   // something is planned from takes a whole row, with what is planned beside its capture.
   const spineHtml = spine.screens.map((s, k) => {
     const from = k > 0 ? spine.screens[k - 1] : null;
-    const led = s.before.map((c) => causeHtml(c, from, s.url)).join('');
+    const led = ledTo(s, from);
     if (from) {
       const cmp = compare(J.html(spine, from), J.html(spine, s));
       pairs.push({ what: `${from.id} → ${s.id}${s.returnsTo !== null ? ' (return)' : ''}`, lines: cmp.linesA, changed: cmp.onlyA + cmp.onlyB });
@@ -526,7 +571,7 @@ ${spineHtml}
 ${orphans}
 </div>
 <div class="end">
-<div><h2>Names that read badly as actions</h2><ul>${flagged || '<li>none</li>'}</ul></div>
+<div><h2>Controls with a poor name</h2><ul>${flagged || '<li>none</li>'}</ul></div>
 <div><h2>How far apart two captures are</h2>
 <table><tr><td><b>pair</b></td><td><b>lines that differ (both sides)</b></td><td><b>lines in the first</b></td></tr>${noise}</table></div>
 </div>
@@ -555,8 +600,8 @@ a.src{color:inherit;text-decoration:underline dotted;font:12px ui-monospace,mono
 .screen.return{background:transparent;border-style:dashed}
 .segment{padding:6px 12px 8px;background:var(--bg);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .segment .step{font-size:16px;margin:0 0 4px}
-.cause{padding:3px 0;font-size:13px;line-height:1.4}.cause .what{font-weight:600}.ctl{background:#fef3c7;border-radius:4px;padding:0 4px;font-weight:600}
-.event,.crossed,.server{margin-left:12px;color:#44403c}.server{border-left:3px solid #0369a1;padding-left:8px;margin-top:4px}.server summary{cursor:pointer}.server>small{display:block;line-height:1.35}.server small code{font-size:11px}.crossed.mechanism,.crossed.none{color:var(--mute);font-size:12px}
+.cause{padding:3px 0;font-size:13px;line-height:1.4}.cause .what{font-weight:600}.what small{font-weight:400}.ctl{background:#fef3c7;border-radius:4px;padding:0 4px;font-weight:600}
+.crossed,.server,.fold{margin-left:12px;color:#44403c}.fold>summary{cursor:pointer;color:var(--mute);font-size:12px}.server{border-left:3px solid #0369a1;padding-left:8px;margin-top:4px}.server summary{cursor:pointer}.server>small{display:block;line-height:1.35}.server small code{font-size:11px}.crossed.mechanism,.crossed.none{color:var(--mute);font-size:12px}
 .screen-body{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;padding:12px;min-width:0}
 .shot{flex:none;box-sizing:content-box;width:var(--fw);height:var(--fh);overflow:hidden;border:1px solid #d6d3d1;border-radius:8px;background:#fff}
 iframe.cap{display:block;width:var(--vw);height:var(--vh);border:0;transform:scale(var(--s));transform-origin:0 0}
@@ -802,7 +847,7 @@ class Rides {
     }
     // A cause that crosses no step of a product narrative: what it ran is told nowhere.
     if (!product) {
-      const what = `${cause.kind === 'open' ? 'the case ' : cause.kind === 'time' ? '' : `the ${config.actor} `}${causeWhat(cause, from)}`;
+      const what = `${causeBy(cause)}${causeWhat(cause, from)}`;
       this.silent.set(what, (this.silent.get(what) ?? new Set<string>()).add(`${side === 'to' ? 'before' : 'from'} ${address}`));
     }
   }

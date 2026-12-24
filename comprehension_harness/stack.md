@@ -367,22 +367,25 @@ configuration, not the stack's.
 Optional: without it a feature's spec is `spec.md` and the journey pages are not drawn. One
 folder per journey, `<journeys>/<journey-slug>/`, `<journeys>` being
 `<docs>/design/journeys-generated` of the configuration. A run rewrites its `cases/` and
-`captures/` from nothing:
+`captures/` from nothing, unless it says that it runs some of its cases only:
 
 | File | Holds |
 |---|---|
 | `journey.json` | `{ name, slug, who, wants, now, viewport, file, todos, newScreens }`, `todos` being the planned cases `{ feature, screen, title, line }`, `newScreens` the screens a feature adds `{ feature, screen, from, by, what, mockup, line }` (`from` the screen it is reached from, `by` what the user does there; left out when a helper declares none) and `viewport` the `{ width, height }` the captures were taken at, left out for a phone's 400 × 800 |
 | `cases/<line, 4 digits>-<case-slug>.json` | One case: `{ journey, title, slug, line, status, screens, after }`. The first case of the file is the reference run |
+| `ran/<case id>.json` | Optional, and read by no tool of the method: what a case that passed ran, for the project's command that runs the cases a change touches (`RanRecord` of `typescript/story.ts`) |
 | `captures/<case-slug>/<nn>-<screen-id>.html` | The screen as a complete HTML document that opens with no server, `data-journey-screen="<journey-slug>#<id>"` on its root, its stylesheet linked under `css/` |
 
 A screen of a case: `{ id, why, line, url, capture, css, sha, bytes, counts, returnsTo,
 identicalToFirstVisit, movedSinceFirstVisit, controls, before, planned }`. `before` is what led
 to it, a list of causes: `{ kind, url, type, key, control, on, elapsed, events, steps,
-navigations, server }`, `kind` being `open`, `action` or `time`. `events` and `steps` are the
+navigations, server }`, `kind` being `open`, `action`, `time`, or `page` for
+what the page did by itself after the screen before. `events` and `steps` are the
 `event` and `narrate` calls crossed between two screens, each with its sentence and its site
 `{ file, line, fn }`, wherever that code ran: in the browser for an app that runs there, in the
 server process for a page the server renders. `server` lists the server steps a stub answered and
-is empty when the journey runs against the real server. For a page the server renders, the run
+is empty when the journey runs against the real server; one with a `partOf` ("the app's start") is
+counted on the page apart from what the action asked for. For a page the server renders, the run
 has to see what the server crossed and which action it answers: the helper says how (the Python
 stack serves the app from the test process, and each request carries the number of the action
 before it). The types are `JourneyCase`,

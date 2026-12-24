@@ -54,6 +54,9 @@ Use the project's glossary in lot descriptions and follow
 - **A reason that says another lot makes something reachable names the case that holds it**:
   "before X, which lets Y" names the test in which Y happens, in the lot that makes it
   reachable. An order no case holds is held by nobody.
+- **Read each lot's files in its brief before writing the delivery**: every file its implementer
+  will create or change has a place there. A lot that writes code and shows docs and tests alone is
+  a hole of the plan: add the places, under a `Changed:`.
 - **A lot's reason counts nothing its places do not show.** A file, a copy or a caller it names
   is one a place of the lot stands in: no tool sets a reason against the places.
 - What usually belongs in one lot in this project: `repository.md` § "Lots".

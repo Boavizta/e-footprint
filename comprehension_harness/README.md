@@ -446,12 +446,25 @@ What a project writes to draw journeys, on top of that:
   drawn at it.
 - Its journeys as Playwright tests that import the helper, the pattern of their files under
   `tests.journeys` and the command that runs them under `commands.journeys`.
-- **A dev server that serves each module at its own URL, its source map inlined**, as Vite's does.
-  The page installs its collector by importing the calls' file by its URL, which is then the
-  instance the app's own imports get, and a call's site is read through its module's source map.
+- **The app served where the page can read it**: by a dev server that serves each module at its own
+  URL, its source map inlined, as Vite's does, or as a bundle made for the run, which loads faster
+  when several browsers do at once. Either way the page installs its collector by importing the calls'
+  file by its URL, which has to be the instance the app's own imports get, and a call's site is read
+  through its script's source map. So the bundle keeps the calls (`treeshake: { annotations: false }`),
+  has the calls' file as an entry served at its own path with its own names
+  (`preserveEntrySignatures: 'strict'`), and its source maps name each file from the root of the
+  project: `/src/basket.ts`. `tests/journey.test.ts` makes one.
   The app mounts in `#root`: a collector that went in after its first child is refused.
-- Optionally `enteredFunctions()` among the `plugins` of that dev server, and of no build: the page of a
+- The cases of a journey run beside each other, in as many workers as Playwright is given: none may
+  count on what another did.
+- Optionally `enteredFunctions()` among the `plugins` of that server or bundle, and of no product build: the page of a
   narrative a journey tells then lists what runs untold. The marks do nothing in a page no journey records.
+- Optionally, with those marks, **the print of the app** (`Print`, `story.ts`) served at `PRINT_URL`: a short text for each
+  function, for each journey file and for what every page loads, which changes when it does. Each case that passes then
+  leaves the print of what it ran, under `ran/` in its journey's folder, and a command of the project can run the cases
+  whose record the source no longer matches. It names the files it runs in part in the environment (`IN_PART`), so that
+  the recordings of their other cases stay. How the print is made is the project's. A dev server gives none: its
+  sources move during a run.
 - Where a case's page reaches the server, a declared step for each call it makes, in a folder
   `tests.server.namedIn` names; a step names as its truth a test under `tests.server.roots`.
 

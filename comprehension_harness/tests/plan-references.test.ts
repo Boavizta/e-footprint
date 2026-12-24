@@ -520,6 +520,41 @@ describe('explicit piece splits on review pages', () => {
   });
 });
 
+describe('the lots of a delivery', () => {
+  const page = (delivery: string, changed = '') => {
+    const { plan: source, index } = example();
+    const md = `# Gift cards\n\n## #deduct-the-card\n\nDeduct the balance.\n\n${changed}## #refund-to-card\n\nReturn the amount.\n\n## Delivery\n\n${delivery}\n`;
+    const plan = assemblePlans({
+      sites: source.pieces.flatMap((p) => p.sites), statics: [], todos: [], narratives: [], layout: LAYOUT,
+      docs: () => ({ folderExists: true, spec: null, plan: { file: 'specs/features/gift-cards/plan.md', intent: parseIntent(md, 'plan.md') } }),
+    })[0];
+    return renderPlanPage(plan, [], [], index);
+  };
+  const overview = (html: string) => /<nav class="pbox lots"[^]*?<\/nav>/.exec(html)![0];
+  const headOf = (html: string, lot: string) => html.slice(html.indexOf(`<section class="lot" id="lot-${lot}">`)).split('</header>')[0];
+  const TWO = '- **cards** #deduct-the-card — first\n- **refunds** #refund-to-card — then';
+
+  it('are listed on top, each with its pieces, and a piece with the decisions it waits for', () => {
+    const top = overview(page(TWO, 'To confirm: **Keep the cents.** They are dropped today.\n\n'));
+    expect([...top.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['#lot-cards', '#piece-deduct-the-card', '#lot-refunds', '#piece-refund-to-card']);
+    expect(top.match(/class="to-answer" data-decisions="[0-9a-f]{8}"/g)).toHaveLength(1);
+    expect(top).toMatch(/#deduct-the-card<\/a><a class="to-answer"/);
+    expect(top).not.toContain('Built at the same time');
+  });
+
+  it('name what they owe and nothing they do not, and lead to the lots before and after', () => {
+    const html = page(TWO);
+    const [first, last] = [headOf(html, 'cards'), headOf(html, 'refunds')];
+    expect(first).toMatch(/Lot 1 — cards <small>\d+ places? to go<\/small>/);
+    expect([first, last].map((h) => [...h.matchAll(/rel="(\w+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]))).toEqual([[['next', '#lot-refunds']], [['prev', '#lot-cards']]]);
+  });
+
+  it('stand together on top when they are built at the same time, and a piece of no lot last', () => {
+    expect(overview(page('- **cards** #deduct-the-card — first\n- **refunds** (easy, parallel) #refund-to-card — beside'))).toMatch(/Built at the same time<\/small>.*#lot-cards.*#lot-refunds/);
+    expect(overview(page('- **cards** #deduct-the-card — first'))).toMatch(/href="#loose">In no lot<.*#piece-refund-to-card/);
+  });
+});
+
 describe('a piece that is new since the approval', () => {
   const TESTS = 'tests/test_checkout.py';
   const REPRODUCED = 'a refund reaches the card';
@@ -582,7 +617,7 @@ describe('a piece that is new since the approval', () => {
   it('labels the lot links and keeps approval instructions in a disclosure', () => {
     const { plan, index } = joined();
     const html = renderPlanPage(plan, [], [], index);
-    expect(html).toContain('Lots: <a href="#lot-cards">1 · cards</a>');
+    expect(html).toContain('<a class="lot-link" href="#lot-cards">1 · cards</a>');
     expect(html).toContain('<p class="legend">Approved on 2026-01-01 at <code>abc12345</code>.</p>');
     expect(html).toMatch(/<details><summary>Approve from the terminal<\/summary><code>[^<]+ --approve gift-cards<\/code><\/details>/);
     expect(html).not.toContain('Affected work shows explicitly referenced annotations');

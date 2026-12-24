@@ -507,6 +507,8 @@ export interface Control {
   text: string;
   title: string | null;
   ariaLabel: string | null;
+  /** A field's placeholder: a name that is this alone is gone once the field is filled. */
+  placeholder?: string | null;
   testId: string | null;
   disabled: boolean;
   /** Inside an open dialog. */
@@ -532,14 +534,17 @@ export interface ServerCall {
   answered: unknown;
   /** The test that owns what the real server does here. */
   truth: string;
+  /** What the call is part of whatever screen the user is on, "the app's start": a page counts such calls apart from what the action asked for. */
+  partOf?: string;
 }
 
 export interface StorySite { file: string; line: number; fn: string | null }
 
 /** What led to a screen. */
 export interface Cause {
-  /** `open`: the case opened the app at a URL. `action`: the learner did something. `time`: the case let a paused clock run. */
-  kind: 'open' | 'action' | 'time';
+  /** `open`: the case opened the app at a URL. `action`: the learner did something. `time`: the case let a paused clock run.
+   *  `page`: the page went on by itself after the screen before, on an answer it had been waiting for, say. */
+  kind: 'open' | 'action' | 'time' | 'page';
   url: string;
   /** For `time`: how long, and what that wait is to the learner. */
   elapsed?: { ms: number; why: string };

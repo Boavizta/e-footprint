@@ -44,7 +44,7 @@ skills, which your sub-agents follow. `map …` is the map's command (`code-map`
    - a **validation**: a check of the lot on the whole app, by eye or by ear. The lot ships fully
      tested. A failed check reopens the lot later; it never holds the run. **What a browser can
      answer, an agent checks**, once the lot is reviewed: a script played once, outside the suites
-     (`repository.md` § "Gates"), its verdict written in the gates file. Only what the device
+     (`repository.md` § "Gates"), its verdict written in the run notes. Only what the device
      alone can show is left to the user, and the item says why no browser shows it;
    - an **evidence gate**: later work hinges on a reading the run cannot produce. Only what comes
      before it ships, and the run goes on with the lots that do not wait on it. Never guess the
@@ -164,11 +164,15 @@ holds), a **change of the plan**, or **quality**, classed `EVIDENT-FIX` or
   reversibly parks the lot.
 - **A defect outside the plan is not fixed in the lot.** Code that no place names, wrong before
   the lot or widened by it, goes to the run notes under "Found on the way", and where it goes
-  next is asked under "To decide" in the gates file. It is
-  a `To confirm:` only where the lot's own places are in question. A regression the lot itself
-  introduces, on a path that worked, is the lot's to fix.
+  next is asked under "To decide" in the gates file. It is a `To confirm:` only where the lot's own
+  places, or a document they make false, are in question. A regression the lot itself introduces,
+  on a path that worked, is the lot's to fix.
 - Anything that would cross `repository.md` § "Autonomy" becomes a post-run operation in the
   gates file.
+- **A suspected defect is settled in the lot, never left as a lead.** One the reviewer only read
+  in the code, one its own fix brings up, one that reaches an earlier lot's code: have it
+  reproduce the case while it holds the context, then decide the fix here. Found again by the
+  global review, it is paid twice.
 
 Send the approved fixes to the same reviewer. **A fix is a commit of its piece**, with the
 piece's line in its message and the gates a reviewer's fix takes (`repository.md` § "Gates"). Then
@@ -223,9 +227,10 @@ reviewer goes straight to the code.
 
 1. The lot passes `map check <feature>` and the lot's gate (`repository.md` § "Gates"). The last
    lot passes the check alone: its gate is the end-of-run gate.
-2. Append what the lot produced: to the gates file its checks, operations and evidence slots; to
-   the run notes the reviewer's **leads for the global review** (what the lot added, introduced,
-   deferred, and any overlap it suspects with another lot), each with its file.
+2. Append what the lot produced: to the gates file what it asks of the user; to the run notes the
+   checks an agent made, with their verdicts, and the reviewer's **leads for the global review**
+   (what the lot added, introduced, deferred, and any overlap it suspects with another lot), each
+   with its file.
 3. Commit `plan.md`, the gates file and the run notes, by name.
 4. Go on to the next lot that owes something. A decision the plan now holds is not waited on:
    the reviewer answers it after the run, and a lot that would be built on an answer nobody gave
@@ -290,15 +295,14 @@ do or decide goes to the gates file, everything else to the run notes**, and nei
 other. The gates file is short enough to be read whole.
 
 `gates.md` is the user's to-do list after a run, written so they can act without re-reading the
-plan. A later session reads verdicts from it.
+plan. Every item in it waits on them; the spend at its top is there to be read.
 
 ```markdown
 # <Feature> — gates
 
-## To decide             ← numbered; a question the plan page does not hold (a defect outside the plan, say), what each answer does, your recommendation, an "Answer:" line
-## Checklist             ← numbered; something downstream waits on each; exact steps, what to look for, a "Verdict:" line
-## Post-run operations   ← the exact commands, in order, with the confirmation each needs
-## Evidence              ← per evidence gate: which reading the next work needs, and a slot to paste it
+## Spend                 ← the ledger's table (cost and time by lot and by agent), then its reading: three bullets at most, a line each
+## To do                 ← numbered, in the order to do them: a check, a reading to bring back, an operation to run or to allow; exact steps, what to look for, a "Verdict:" or "Answer:" line
+## To decide             ← numbered; only a question outside the plan (a defect found on the way, say); what each answer does, your recommendation, an "Answer:" line
 ## Watch in normal use   ← the trigger moment and what to observe; no planned effort
 ## Parked                ← a lot, what was tried, what a person must decide or supply
 ```
@@ -309,12 +313,14 @@ Nothing in it waits on the user.
 ```markdown
 # <Feature> — run notes (for the agents)
 
+## The checks an agent made   ← each with its verdict, what was seen, and the script that plays it
+## Operations after the runs   ← those done, with their date; those an agent runs, with their commands, and the ones that wait for the user's word
 ## Standing calls        ← the gate sorting, deferred work, a supervisor not on its pinned model, each use of the autonomy granted
-## Reading the evidence  ← per evidence gate: what makes the raw reading complete, and how to read it
+## Reading the evidence  ← per evidence gate: what makes the raw reading complete, how to read it, then the reading itself once it is made
 ## Soak                  ← what an agent looks up after a deploy: where, what count or line, what it would mean
 ## Found on the way      ← a defect outside the plan: what was seen, how it was confirmed (run or read), what the lot changed of it. It goes to `bug-fixes` or to the backlog on the user's word
 ## Leads for the global review   ← per lot, from its reviewer, each with its file; struck once settled, with the commit or the reason
-## End-of-run gate       ← the full suite and the build; a red suite's diagnosis
+## End-of-run gate       ← its suites and the build; a red suite's diagnosis
 ## Spend                 ← the ledger's summary, verbatim, and two sentences at most
 ```
 
@@ -323,30 +329,50 @@ Nothing in it waits on the user.
   reviewer reads and answers them, and a second copy goes stale at the next answer. A step that
   needs one names its piece (`plan.md` § `#piece`) and says only what the user must do, run or
   watch.
+- **A question about a piece is a `To confirm:` of that piece**, never an item of "To decide": what
+  the plan says, how it was built, a document or a glossary entry the change makes false. The
+  user answers it on the plan page, beside the change it follows from.
+- **What an agent did or can do is not in the gates file**: a check a script played, a merge, a
+  suite to run, the commands of an operation the user only allows. It is in the run notes, and
+  the gates file asks for the user's word alone.
+- **An item that is settled leaves the gates file.** Once the user has given a verdict or an answer
+  and it is acted on, move it to the run notes with its date, or to the file it changes. An empty
+  heading goes too.
 - **An evidence gate asks for the raw reading, never for a verdict**, and names the build it must
   be read on. What an agent looks for in it goes to the run notes. Never write it as a closed
   choice between the ranked hypotheses: the reading can refute them all while looking clean, and
   then nothing ships.
-- **"Checklist" is for what something downstream waits on** and the user must schedule. What they
+- **"To do" is for what something downstream waits on** and the user must schedule. What they
   would meet while simply using the product goes under "Watch in normal use".
 
 ## When the last lot is reviewed
 
-1. **Global review.** Spawn `reviewer-global` over the delivery's whole range: seams between lots,
-   near-duplicate helpers, early code a later lot half-superseded, dead code, documentation no
-   single lot made stale, tests that overlap. It starts from the files two or more pieces
-   changed, the run notes' leads and the range's diff statistics, and does not re-argue a
-   lot's review. Triage as in step 4; its fixes are commits of their pieces, a fix at a seam of
-   the piece whose lot came later (`task-review` § "The global review"). Then run the lot check
-   again and write what was decided as in step 5: a fix that edits a reproduction takes its
-   `Changed:` from you, as a lot's fix does. Strike each lead the review settled, with its
-   commit or the reason nothing was done.
+1. **Global review.** It is for what stands between lots, so its reach follows how they stand on
+   each other. Read that off the delivery's reasons and what each lot calls, and write in the
+   brief of `reviewer-global` which lots are in which group:
+   - **lots that stand on each other** (one calls, extends or corrects what another built) are
+     read together, over their whole range: seams, near-duplicate helpers, early code a later
+     lot half-superseded, dead code, documentation no single lot made stale, tests that overlap;
+   - **a lot that stands on no other**, as most lots of a bug batch, is read only in the files
+     another lot changed too, and through its open leads in the run notes.
+
+   With one lot in the delivery there is no global review: tell the lot's reviewer so in its
+   brief, and it settles its leads itself. Nor is there one when no lot stands on another, no
+   file is shared and no lead is open. Say in the run notes which reach was chosen and why.
+
+   It does not re-argue a lot's review. Triage as in step 4; its fixes are commits of their
+   pieces, a fix at a seam of the piece whose lot came later (`task-review` § "The global
+   review"). Then run the lot check again and write what was decided as in step 5: a fix that
+   edits a reproduction takes its `Changed:` from you, as a lot's fix does. Strike each lead the
+   review settled, with its commit or the reason nothing was done.
 2. **The final gate.** Spawn `light` to run the end-of-run gate (`repository.md` § "Gates") and
    report, per red suite, the failing files and the first failing assertion of each. It never
    edits code. An obvious, scoped cause goes to an `implementer`; anything else is recorded under
    "End-of-run gate" in the run notes and the run still closes.
-3. **Measure the run** with the ledger's commands (`repository.md` § "Commands") and paste the
-   summary under "Spend" in the run notes.
+3. **Measure the run** with the ledger's commands (`repository.md` § "Commands"). The summary goes
+   under "Spend" in the run notes. The table by lot and by agent opens the gates file, with what it
+   shows in three bullets at most: where the cost went, the lot or the role that stands out and
+   why, what to do differently. A figure whose cause is not known is given without one.
 4. **Close**: commit the gates file, the run notes and the plan, and tell the user what landed,
    what is parked,
    the decisions left to answer, the gates, the suite's state and the spend. Suggest

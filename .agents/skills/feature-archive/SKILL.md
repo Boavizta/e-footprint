@@ -21,22 +21,29 @@ none, run the tests first (`repository.md` § "Commands"). The gate and the chec
 plan's reproductions, those of another feature included, on whatever each needs: `repository.md`
 § "Archive" says where an archive may run.
 
-1. **The archive gate passes** (`repository.md` § "Commands"): no `planned` call, `@planned`
+1. **The project's tests pass, run whole**: those `repository.md` § "Archive" names, since the runs
+   before may each have run only the tests their changes touched. **Launch them in the background as
+   your first act**, before you read or ask anything, and do not wait for them: meanwhile read what
+   steps 1 to 5 read, and discuss with the user what to promote, park and drop, and preconditions 3
+   and 4. Until they pass, edit no file, which the run could read half-way, and run neither the
+   archive gate nor the check, which read the stories the run is writing. Stop on a failure and say
+   what failed: nothing is promoted, stripped or deleted over a red test.
+2. **The archive gate passes** (`repository.md` § "Commands"): no `planned` call, `@planned`
    comment or planned test of the feature is left, no journey case is left to write, and every
    rule of its spec is owned by one written test or by a confirmed waiver. A failing gate is
    unfinished work: say what it lists and stop. What is built keeps its marks through the gate:
    the `built` calls, the tags of the written tests and the planned screens stand until step 6,
    since the plan page reads the delivery by them.
-2. **Nothing waits for the reviewer.** `map check <feature>` shows no unit that differs from the
+3. **Nothing waits for the reviewer.** `map check <feature>` shows no unit that differs from the
    approval and no `To confirm:`. Every item of the gates file that is the user's (a check on a
    device, an operation after the run) carries its verdict or is marked done, or is parked in
    step 3 below. An operation the file leaves open is open: ask the user, never infer that it
    was done. Deleting the folder would delete the question with it.
-3. **The user wants to archive now.** Archiving deletes the folder; if that is unclear, ask.
+4. **The user wants to archive now.** Archiving deletes the folder; if that is unclear, ask.
 
 A feature of the earlier form (`tasks.md`, a `plan.html`) is archived when every task is done and
 no `IMPL-DECISION` or `PLAN-UPDATE` callout is still `TO CONFIRM` or `PROPOSED`. The gate of
-precondition 1 does not apply to it.
+precondition 2 does not apply to it.
 
 ## Process
 

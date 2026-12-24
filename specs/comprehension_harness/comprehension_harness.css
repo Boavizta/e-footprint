@@ -291,12 +291,13 @@
   .dl.moved { background: var(--dom-bg); color: var(--muted); } .dl.moved .sign { color: var(--faint); }
   details.moves { font-size: .88rem; color: var(--muted); } details.moves > summary { cursor: pointer; } details.moves b { color: var(--ink); }
   .moverow { margin: .4rem 0 0; } .moverow .route { font-size: .8rem; margin-bottom: .1rem; }
-  .verdict { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin: .3rem 0 0 .9rem; font-size: .84rem; }
+  .verdict { max-width: 53.1rem; display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin: .3rem 0 0 .9rem; font-size: .84rem; }
   .verdict button, #approve-plan { font: 600 .8rem/1.5 system-ui, sans-serif; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: .1rem .6rem; cursor: pointer; color: var(--ink); }
   .verdict button:hover:not(:disabled), #approve-plan:hover:not(:disabled) { border-color: var(--accent); } .verdict button:disabled, #approve-plan:disabled { color: var(--faint); cursor: default; }
   .verdict[data-state="saving"] .vstate { color: var(--muted); }
   .verdict[data-state="approved"] .vstate { color: #15803d; font-weight: 600; } .verdict:is([data-state="refused"], [data-state="failed"]) .vstate { color: #b91c1c; font-weight: 600; }
   .verdict .vhint { color: var(--faint); } .verdict .vform { display: flex; gap: .4rem; align-items: flex-end; flex-basis: 100%; } .verdict .vform[hidden], .verdict .vhint[hidden] { display: none; }
+  .verdict .next-answer { margin-left: auto; font-weight: 600; white-space: nowrap; } .verdict .next-answer[hidden] { display: none; }
   .verdict textarea { flex: 1; max-width: 44rem; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .4rem; }
   .pbox.review { font-size: .9rem; } .pbox.review .approve { margin: .6rem 0 .2rem; } #approve-plan { margin-right: .4rem; background: var(--accent-soft); } #review-blocked { color: var(--muted); }
   .edit .ask { border-left: 3px solid #f59e0b; background: #fffbeb; padding: .35rem .6rem; border-radius: 4px; max-width: 54rem; margin: .35rem 0; font-size: .92rem; }
@@ -411,5 +412,21 @@
   .cfile { display: inline-block; margin-right: .9rem; white-space: nowrap; } .cfile small { color: var(--faint); } .cfile a.src { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .commits > .cblock { margin: .1rem 0; font-size: .8rem; } .csum { color: var(--accent); border-bottom: 1px dotted var(--accent); text-decoration: none; }
   .commits > .cpart { margin: .45rem 0 .2rem; padding: .2rem .5rem; font-size: .8rem; color: #92400e; background: #fffbeb; border-left: 3px solid #fcd34d; } .cpart .csha code { font-size: .76rem; color: var(--accent); border-bottom: 1px dotted var(--accent); }
+  /* The lots of a delivery: on top of the page, then each under a heading that stays while it is read. What a link
+     or the script scrolls to stops under that heading; a lot itself goes to the very top, where its own takes over. */
+  .lots { padding: .3rem .9rem; }
+  .lot-row { padding: .45rem 0; } .lot-row + .lot-row, .lot-row + .lot-wave, .lot-wave + .lot-row, .lot-wave + .lot-wave { border-top: 1px solid var(--line); }
+  .lot-link { font-weight: 600; } .lot-row > small { color: var(--muted); font-size: .8rem; margin-left: .4rem; }
+  .lot-pieces { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-top: .2rem; }
+  .lot-piece { display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: baseline; min-width: 0; } .lot-piece .slug { overflow-wrap: anywhere; }
+  .to-answer { font: 600 .7rem/1.6 system-ui, sans-serif; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 0 .45rem; white-space: nowrap; } .to-answer[hidden] { display: none; }
+  .lot-wave { padding-bottom: .2rem; } .lot-wave > .kicker { margin: .5rem 0 0; } .lot-wave > .lot-row { margin-left: .2rem; padding-left: .7rem; border-left: 2px solid var(--accent-soft); }
+  html:has(.lot-head) { --lot-head: 2.7rem; scroll-padding-top: var(--lot-head); }
+  .lot { margin-top: 2rem; scroll-margin-top: calc(-1 * var(--lot-head)); }
+  .lot-head { position: sticky; top: 0; z-index: 2; height: var(--lot-head); display: flex; align-items: center; gap: 1rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .lot-head h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lot-head nav { display: flex; gap: 1rem; font-size: .86rem; font-weight: 600; white-space: nowrap; }
+  .lot > .lede { margin: .6rem 0 1rem; }
+  @media (max-width: 46rem) { .lot-head .lot-name { display: none; } }
   .badge { font: 600 .66rem/1.6 system-ui, sans-serif; color: #b45309; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 999px; padding: 0 .45rem; white-space: nowrap; }
   @media (max-width: 46rem) { .pline, .pbox.rules .pline { grid-template-columns: 4.6rem 1fr; } .pline.nstep { grid-template-columns: 6.8rem 1fr; } .pline .clause { grid-column: 2; } .pbox.rules .pline .where { grid-column: 2; } .pbox.outside .pline { grid-template-columns: 1fr; } .pbox.outside .pline .clause { grid-column: 1; } }

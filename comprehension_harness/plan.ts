@@ -822,6 +822,8 @@ export interface Plan {
   beforePlan: string | null;
   /** A waiver of `plan.md` that names no rule of `spec.md`. */
   unknownWaivers: PlanWaiver[];
+  /** The pieces with tests to write that show no code (`showsNoCode`). */
+  codeless: string[];
   /** A `#slug` of `plan.md` that names no piece. */
   unknownRefs: Array<{ slug: string; section: string; line: number }>;
   /** A `#slug` of a lot that names no piece, planned or approved. */
@@ -2265,7 +2267,7 @@ export function groupEdits(delta: UnitDelta, changes: PlanChange[], piece: PlanP
  */
 function routineRefusals(e: UnitEdit, commits: PieceCommit[], layout: Layout): string[] {
   if (!e.change.routine) return [];
-  const isWording = (file: string) => !layout.isProduct(file) && (layout.isTest(file) || /\.(?:md|html)$/.test(file));
+  const isWording = (file: string) => isWordingFile(file, layout);
   const commentedFile = (text: string) => /^\S+ (\S+) — /.exec(text)?.[1] ?? '';
   const isMinor = (l: DeltaLine) => l.facet === 'tests' || l.facet === REWRITTEN || l.facet === 'reason'
     || (l.facet === 'comments' && isWording(commentedFile(l.text))) || (l.facet === UNPLANNED && l.text.startsWith('test '));
@@ -2407,6 +2409,20 @@ export function lotLeft(plan: Pick<Plan, 'pieces' | 'journeyCases'>, lot: PlanLo
     tests: pieces.reduce((n, x) => n + x.todos.filter(isOpenTest).length, 0),
     cases: plan.journeyCases.filter((c) => lot.screens.includes(c.screen)).length,
   };
+}
+
+/** Whether a file holds a test or a doc and no code: a page of the product's own code, a template, is code. */
+const isWordingFile = (file: string, layout: Layout) => !layout.isProduct(file) && (layout.isTest(file) || /\.(?:md|html)$/.test(file));
+
+/** Whether a piece has tests to write and shows no code they are for: no place where it changes code, planned or
+ *  built. Its comments on tests and docs show none, and evidence is where a bug shows, not where it is fixed. A
+ *  piece `plan.md` does not hold yet is not asked, nor a refactoring, whose tests can be all it moves. */
+function showsNoCode(piece: PlanPiece, layout: Layout): boolean {
+  if (piece.doc === null || piece.doc.kind === 'refactoring' || !piece.todos.some(isOpenTest)) return false;
+  // A folder of code holds its own docs, a runbook beside its scripts: a comment there announces code by its place alone.
+  const isCode = (file: string) => !file.endsWith('.md') && !isWordingFile(file, layout);
+  return piece.built.sites.length === 0 && piece.marks.length === 0 && !piece.built.comments.some((line) => isCode(fileOfComment(line)))
+    && piece.sites.every((s) => s.change === 'evidence') && piece.statics.every((s) => s.place === undefined && !isCode(s.file));
 }
 
 // ── Assembly ───────────────────────────────────────────────────────────────────
@@ -2698,6 +2714,7 @@ export function assemblePlans(input: PlanInput): Plan[] {
       unknownCommitPieces: commits.flatMap((c) => c.pieces.filter((slug) => !bySlug.has(slug)).map((slug) => ({ sha: c.sha, slug }))),
       baseKnown: docs.commits?.baseKnown ?? true,
       beforePlan: docs.beforePlan ?? null,
+      codeless: pieces.filter((piece) => showsNoCode(piece, input.layout)).map((piece) => piece.slug),
       unknownRefs: doc ? doc.sections.flatMap((s) => [...new Set([...(s.piece === null ? [] : [s.piece]), ...s.slugs])].filter((slug) => !named(slug)).map((slug) => ({ slug, section: s.title, line: s.line }))) : [],
     };
     // The approval keeps a journey case by its words alone: where it stands is read from the cases that stand now.
@@ -2854,6 +2871,8 @@ export function findings(plan: Plan, archive = false): { failures: string[]; inf
       if (x.change === 'added' && callersOf(plan, x).length === 0 && testsNaming(plan, x).length === 0) failures.push(`planned: ${at(x)} the new \`${x.fn}\` (#${s.slug}) is named by no other site — the clause of the place that will call it names it in backticks, and the page draws it there; an entry point nothing calls is named by the title of a planned test that calls it`);
     }
   }
+  // Tests with no code beside them: the reviewer reads what is checked and not what is written, nor in which file.
+  for (const slug of plan.codeless) failures.push(`planned: ${plan.doc!.file}:${plan.pieces.find((s) => s.slug === slug)!.doc!.section.line} #${slug} has tests to write and shows no code — plan the place where its code goes: a shell for a new function, in its new file if need be, a planned call on code that runs, or a comment naming its place in a file the stack reads no call in`);
   // The approved plan: what differs from it says why, and a "Changed:" stands on a difference.
   const unitOf = unitNameOf;
   for (const d of plan.delta ?? []) {

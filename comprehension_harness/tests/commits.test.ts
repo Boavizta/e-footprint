@@ -9,10 +9,10 @@
  * that no fixture of this file is itself a site when the renderer scans `tests/`.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as commits from '../commits';
 import { LAYOUT } from './layout';
 import { hashingTitles, lineTitles } from './titles';
@@ -143,6 +143,20 @@ describe('readPieceCommits', () => {
     expect(change.removals?.find((r) => r.title === 'twin')?.line).toBeUndefined();
   });
 
+  it('reads a commit by its own lines: a removed line that looks like a count is no file, and a new test file had no text before', () => {
+    const [table, fresh] = ['src/table.txt', 'tests/fresh.test.ts'];
+    write(table, '\t3\tnowhere.ts\nkept\n');
+    const approved = commit('a table');
+    write(table, 'kept\n');
+    write(fresh, tests(`it('sorts → 排', () => {});`));
+    commit('two files at once\n\nPiece: rows#cut');
+    write(fresh, tests(`it('sorts → 排', () => {});`, `it('a second', () => {});`));
+    commit('the next commit\n\nPiece: rows#cut');
+    const [first, second] = readPieceCommits('rows', approved, repo).list;
+    expect(first.files).toEqual([{ file: table, added: 0, removed: 1, line: 1 }, { file: fresh, added: 3, removed: 0, line: 1 }]);
+    expect([first.introducedTests, second.introducedTests]).toEqual([[{ file: fresh, title: 'sorts → 排' }], [{ file: fresh, title: 'a second' }]]);
+  });
+
   it('reads a commit whose message says "Review: in person", and no other, as reviewed in person', () => {
     write('src/reader.ts', 'export const read = 3;\n');
     commit('the rename\n\nPiece: demo#cut\nReview: in person');
@@ -196,6 +210,26 @@ describe('commitBeforePlan', () => {
   });
 });
 
+describe('headLog', () => {
+  it('names the log a commit moves, in a linked worktree its own, and none where there is no repository', () => {
+    const root = mkdtempSync(join(tmpdir(), 'comprehension-head-log-'));
+    try {
+      const [main, linked, bare] = ['main', 'linked', 'bare'].map((name) => join(root, name));
+      mkdirSync(main);
+      mkdirSync(bare);
+      const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, stdio: 'ignore' });
+      git(main, 'init', '-q');
+      git(main, 'commit', '-q', '--allow-empty', '-m', 'the root');
+      git(main, 'worktree', 'add', '-q', '-b', 'side', linked);
+      const entries = () => [main, linked].map((cwd) => readFileSync(commits.headLog(cwd)!, 'utf8').trim().split('\n').length);
+      const [ofMain, ofLinked] = entries();
+      git(linked, 'commit', '-q', '--allow-empty', '-m', 'on the side');
+      expect(entries()).toEqual([ofMain, ofLinked + 1]);
+      expect(commits.headLog(bare)).toBeNull();
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+});
+
 describe('hunkReader', () => {
   let repo = '';
   const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -232,5 +266,71 @@ describe('hunkReader', () => {
     // The file as the approval's commit held it, which a line taken off is read into; none where it held none.
     expect(commits.textAt(base, FILE, repo)).toBe('one\ntwo\nthree\n');
     expect(commits.textAt(base, 'nowhere.ts', repo)).toBeNull();
+  });
+});
+
+describe('lineTracer', () => {
+  let repo = '';
+  let kept = '';
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const FILE = 'reader.ts';
+  const write = (...lines: string[]) => writeFileSync(join(repo, FILE), `${lines.join('\n')}\n`);
+  const commit = (message: string) => {
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+    return git('rev-parse', 'HEAD');
+  };
+  // A render: a tracer is made for one.
+  const trace = (from: number, to: number, since: string) => commits.lineTracer(repo, kept)(FILE, from, to, since);
+  let [approved, cut] = ['', ''];
+
+  beforeEach(() => {
+    repo = mkdtempSync(join(tmpdir(), 'comprehension-traces-'));
+    kept = join(repo, '.git', 'cache', 'traces.json');
+    git('init', '-q');
+    write('one', 'two', 'three', 'four', 'five');
+    commit('the root');
+    write('one', 'two', 'three', 'four', 'FIVE');
+    approved = commit('the plan is approved');
+    write('one', 'TWO', 'three', 'four', 'FIVE');
+    cut = commit('the second line');
+  });
+  afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+  it('names the commits that changed the lines, oldest first, and none for a file being edited or a commit git does not know', () => {
+    expect([trace(2, 2, approved), trace(5, 5, approved), trace(1, 5, approved), trace(3, 3, approved)]).toEqual([[cut], [approved], [approved, cut], []]);
+    expect(trace(2, 2, '0000000000000000000000000000000000000000')).toBeNull();
+    write('zero', 'one', 'TWO', 'three', 'four', 'FIVE');
+    expect(trace(2, 2, approved)).toBeNull();
+  });
+
+  it('answers from the disk while other files move, and traces again once a commit changes the file', () => {
+    trace(2, 2, approved);
+    // What is kept is replaced by an answer git would not give, so that one read from it is seen.
+    const mark = () => writeFileSync(kept, readFileSync(kept, 'utf8').replaceAll(cut, 'kept'));
+    mark();
+    writeFileSync(join(repo, 'other.ts'), 'other\n');
+    commit('another file');
+    expect(trace(2, 2, approved)).toEqual(['kept']);
+    write('one', 'two again', 'three', 'four', 'FIVE');
+    const again = commit('the second line, again');
+    expect(trace(2, 2, approved)).toEqual([cut, again]);
+    // A file that is not JSON is a cache that was lost.
+    writeFileSync(kept, '{');
+    expect(trace(2, 2, approved)).toEqual([cut, again]);
+  });
+
+  it('traces again when a merge brings in the commits that changed the file', () => {
+    git('checkout', '-q', '-b', 'side');
+    write('one', 'TWO', 'three', 'four', 'FIVE', 'six');
+    commit('a sixth line');
+    write('one', 'TWO, aside', 'three', 'four', 'FIVE', 'six');
+    const aside = commit('the second line, on the side');
+    git('checkout', '-q', '-');
+    writeFileSync(join(repo, 'other.ts'), 'other\n');
+    commit('another file');
+    expect(trace(2, 2, approved)).toEqual([cut]);
+    git('merge', '-q', '--no-ff', '-m', 'the side comes back', 'side');
+    expect(trace(2, 2, approved)).toEqual([cut, aside]);
   });
 });

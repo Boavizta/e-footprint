@@ -579,8 +579,9 @@ describe('a bug', () => {
   it('reads a reproduction as written and still owed: its lot is not delivered, and the archive gate holds', () => {
     const [plan] = assemble({ todos: [reproduction()], docs: docs('# P\n\n## #cut\n\nCuts.\n\n## Delivery\n\n- **a** #cut — why\n', null) });
     expect(lotLeft(plan, plan.doc!.lots[0])).toEqual({ sites: 0, tests: 1, cases: 0 });
-    expect(findings(plan).failures).toEqual([]);
-    expect(findings(plan, true).failures).toEqual(['archive demo: 1 planned site remains — #cut at tests/x.test.ts:3']);
+    // A bug with no place planned for its fix: the reproduction alone shows none.
+    expect(findings(plan).failures).toEqual([expect.stringContaining('#cut has tests to write and shows no code')]);
+    expect(findings(plan, true).failures.filter((f) => f.startsWith('archive'))).toEqual(['archive demo: 1 planned site remains — #cut at tests/x.test.ts:3']);
   });
 
   it('holds a place that expects a value to a reproduction that saw another there', () => {
@@ -893,6 +894,42 @@ describe('a new function nobody names', () => {
     const caller = { ...todo('seam', 'tests/narratives/due.test.ts', 12, null, 'narrative'), title: '`latestPriors` lists the two latest priors' };
     const [plan] = assemble({ sites: [shell], todos: [caller], docs: docs(null, null) });
     expect(findings(plan).failures).toEqual([]);
+  });
+});
+
+describe('a piece with tests to write and no code', () => {
+  const MD = '# P\n\n## #load\n\nThe loader writes the rows.\n';
+  const test = todo('load', 'tests/db/load.test.ts', 9);
+  const codelessOf = (input: Partial<PlanInput>, md = MD) => {
+    const [plan] = assemble({ todos: [test], docs: docs(md, null), ...input });
+    return findings(plan).failures.filter((f) => f.includes('shows no code'));
+  };
+
+  it('fails, whatever its comments on docs and tests say, or where a bug shows', () => {
+    const said = [expect.stringContaining('specs/features/demo/plan.md:3 #load has tests to write and shows no code — plan the place where its code goes')];
+    expect(codelessOf({})).toEqual(said);
+    expect(codelessOf({ statics: [comment('load', 'specs/loader.md', 4), comment('load', 'src/load/README.md', 4), comment('load', 'tests/db/other.test.ts', 2)] })).toEqual(said);
+    expect(codelessOf({ sites: [site('load', 'src/load.ts', 3, [], 'evidence')] })).toEqual(said);
+  });
+
+  it('passes with a place in code: a call, a comment in a file no call is read in, a page of the product\'s own code', () => {
+    expect(codelessOf({ sites: [site('load', 'src/load.ts', 3)] })).toEqual([]);
+    expect(codelessOf({ sites: [site('load', 'src/load.ts', 3, [], 'removed')] })).toEqual([]);
+    for (const file of ['static/load.scss', 'specs/features/demo/1-load.sql', 'src/load.html']) expect(codelessOf({ statics: [comment('load', file, 1)] })).toEqual([]);
+    expect(codelessOf({ statics: [{ ...comment('load', 'src/prompts/load.md', 1), place: 'the-prompt' }] })).toEqual([]);
+  });
+
+  it('is not asked of a refactoring, of a piece the plan does not hold yet, or once its tests are written', () => {
+    expect(codelessOf({}, MD.replace('The loader', 'Kind: refactoring\n\nThe loader'))).toEqual([]);
+    expect(codelessOf({ docs: docs(null, null) })).toEqual([]);
+    expect(codelessOf({ todos: [{ ...test, written: true }] })).toEqual([]);
+  });
+
+  it('passes once its place is code, while a test is still to write', () => {
+    const planned = assemble({ sites: [site('load', 'src/load.ts', 3)], todos: [test], docs: docs(`${MD}\n## Delivery\n\n- **the-load** #load — One lot.\n`, null) })[0];
+    const baseline: PlanBaseline = { feature: 'demo', base: 'abc12345', approvedOn: '2026-12-24', ...approvalOf(planned) };
+    const now = (feature: string) => ({ ...docs(`${MD}\n## Delivery\n\n- **the-load** #load — One lot.\n`, null)(feature), approved: { file: 'specs/features/demo/plan.approved.json', baseline } });
+    expect(codelessOf({ docs: now })).toEqual([]);
   });
 });
 
@@ -1239,7 +1276,8 @@ describe('the approved plan', () => {
     const changed = now({ sites: [{ ...crossedSite, slug: 'tools' }] }, text, before);
     const effect = changed.delta!.find((d) => d.name === '#cut')!.edits[0].affected[0];
     expect([effect.status, effect.before?.piece, effect.after?.piece]).toEqual(['moved', '#cut', '#tools']);
-    expect(findings(changed).failures).toEqual([]);
+    // The move leaves #cut its tests and no code, which the check says.
+    expect(findings(changed).failures).toEqual([expect.stringContaining('#cut has tests to write and shows no code')]);
   });
 
   it('distinguishes relocating a function from changing its planned behavior', () => {
@@ -1317,7 +1355,8 @@ describe('the approved plan', () => {
       remaining: { piece: '#cut', statement: 'The reader cuts.', reason: ['On stamps, before the read.'] },
     });
     expect(edit.affected[0].status).toBe('moved');
-    expect(findings(plan).failures).toEqual([]);
+    // The move leaves #cut its tests and no code, which the check says.
+    expect(findings(plan).failures).toEqual([expect.stringContaining('#cut has tests to write and shows no code')]);
   });
 
   it('requires one well-formed split source and keeps split-from out of questions', () => {
@@ -1367,7 +1406,7 @@ describe('the approved plan', () => {
   it('never infers a split from similar prose when no relationship was declared', () => {
     const plan = extraction(extractedText.replace('split-from #cut; ', ''));
     expect(plan.delta!.find((d) => d.name === '#tools')!.edits[0].split).toBeNull();
-    expect(findings(plan).failures).toEqual([]);
+    expect(findings(plan).failures).toEqual([expect.stringContaining('#cut has tests to write and shows no code')]);
   });
 
   // A piece with two edits: a reworded clause and one more test, each a `Changed:`; `claims` are the second's.
